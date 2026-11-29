@@ -70,6 +70,16 @@ codeunit 70013504 "Projects Contract ori"
                         Entry := ContractMgt.Parameter('tasks', 'array', false, 'New nested records inheriting the parent keys.');
                         Entry.Add('children', Parameters('Task', 'Create', true));
                         Result.Add(Entry);
+                        if (Operation = 'Create') and not Nested then begin
+                            Result.Add(DecorateParameter(ContractMgt.Parameter('copyTasksFrom', 'string', false, 'Existing project number to copy tasks from into the new project; cannot be combined with tasks.'), 'string', 20, ''));
+                            Result.Add(DecorateParameter(ContractMgt.Parameter('fromTaskNo', 'string', false, 'First source task number to copy; only with copyTasksFrom.'), 'string', 20, ''));
+                            Result.Add(DecorateParameter(ContractMgt.Parameter('toTaskNo', 'string', false, 'Last source task number to copy; only with copyTasksFrom.'), 'string', 20, ''));
+                            Result.Add(ContractMgt.Parameter('copyPlanningLines', 'boolean', false, 'Also copy planning lines; default false copies tasks only. Only with copyTasksFrom.'));
+                            Result.Add(ContractMgt.Parameter('copyPrices', 'boolean', false, 'Copy prices with planning lines; default true.'));
+                            Result.Add(ContractMgt.Parameter('copyQuantity', 'boolean', false, 'Copy quantities with planning lines; default true.'));
+                            Result.Add(ContractMgt.Parameter('copyDimensions', 'boolean', false, 'Copy task dimensions; default true.'));
+                            Result.Add(DecorateParameter(ContractMgt.Parameter('planningLineType', 'string', false, 'Both by default, or only Budget or Billable planning lines; used with copyPlanningLines.'), 'string', 0, 'Both,Budget,Billable'));
+                        end;
                     end;
             'Task':
                 begin
@@ -130,7 +140,8 @@ codeunit 70013504 "Projects Contract ori"
         Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'A key has the wrong JSON type, length, date or enum value.', 'Use the declared parameter schema.'));
         Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MultipleErrors, 'Several input values are invalid.', 'Correct every entry in errors and retry.'));
         Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller lacks the native table permission.', 'Ask an administrator for the required Business Central role.'));
-        Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The requested posting task does not exist in this project.', 'Supply an existing posting task number in taskNo.'));
+        Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The requested posting task, or the project in copyTasksFrom, does not exist.', 'Supply an existing posting task number in taskNo, or an existing project in copyTasksFrom.'));
+        Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, 'copyTasksFrom was sent together with tasks.', 'Send either copyTasksFrom or tasks; copy first and then call Projects.Task.Create, or create with tasks and then call Projects.Task.CopyFrom.'));
         Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central refuses validation or the record operation.', 'Correct the reported native validation error; the operation is rolled back.'));
     end;
 }

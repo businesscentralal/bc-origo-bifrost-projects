@@ -16,6 +16,7 @@ codeunit 70013514 "Projects Write ori"
         Contract: Codeunit "Projects Contract ori";
         Input: Codeunit "Projects Input ori";
         Gate: Codeunit "Projects Gate ori";
+        CreateCopy: Codeunit "Proj. Create Copy ori";
         Request: JsonObject;
         InvalidErr: Label 'Projects data must be a JSON object.', Comment = 'is-IS=Verkefnisgögn verða að vera JSON-hlutur.';
         MissingChangeErr: Label 'Send status or blocked to change the project state.', Comment = 'is-IS=Sendu status eða blocked til að breyta stöðu verkefnis.';
@@ -52,6 +53,9 @@ codeunit 70013514 "Projects Write ori"
             if not Gate.AssertEnabled(Argument, Database::"Job Planning Line", true) then
                 exit;
         end;
+        if (Kind = 'Project') and (Operation = 'Create') then
+            if not CreateCopy.Validate(Argument, Request) then
+                exit;
         if not CheckNestedPermissions(Argument, Request) then
             exit;
         if Argument."Omit Commit" then begin
@@ -277,6 +281,7 @@ codeunit 70013514 "Projects Write ori"
     local procedure WriteProject(Request: JsonObject; ProjectNo: Code[20]; CreateNew: Boolean)
     var
         Project: Record Job;
+        CreateCopy: Codeunit "Proj. Create Copy ori";
         Child: JsonToken;
         Token: JsonToken;
         TaskRequest: JsonObject;
@@ -292,6 +297,8 @@ codeunit 70013514 "Projects Write ori"
             Project.Insert(true)
         else
             Project.Modify(true);
+        if CreateNew and Request.Contains('copyTasksFrom') then
+            CreateCopy.CopyTasks(Request, Project);
         if Request.Get('tasks', Token) then
             foreach Child in Token.AsArray() do begin
                 TaskRequest := Child.AsObject();
