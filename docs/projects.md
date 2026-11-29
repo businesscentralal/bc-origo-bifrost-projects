@@ -70,11 +70,9 @@ update key or duplicate create key produces a native error and rolls back the en
 BC validates task totaling/indentation and resource, item and G/L planning fields.
 Normal BC prerequisites still apply.
 
-Always send `billToCustomerNo` on `Projects.Project.Create`: Business Central may refuse a project
-without a bill-to customer. Bifrost does not check this itself, so there is no `MissingParameter`;
-a refusal comes back as `BusinessCentralError` with BC's native text (ENU: `Bill-to Customer No. must have a value in Project: No.=<projectNo>.
-It cannot be zero or empty.`; an is-IS session gets BC's own translation). On
-`Projects.Project.Update` the parameter stays optional: omitted preserves the current value.
+`billToCustomerNo` is optional on `Projects.Project.Create`: the project is created without it (verified on BC 29 W1
+and IS). The project needs a bill-to customer before it can be invoiced; Business Central checks this when
+invoicing, so set it early (see the example). On `Projects.Project.Update` omitted preserves the current value.
 
 ## Responses and errors
 
