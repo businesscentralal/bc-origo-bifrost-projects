@@ -106,6 +106,20 @@ After creating your own customer `XCUSTOMER` (send it as `billToCustomerNo`), se
 }
 ```
 
+## Create a project with tasks copied from another project
+
+`Projects.Project.Create` accepts an optional `copyTasksFrom` (an existing project number, 20 characters maximum) and copies that project's tasks into the new project, as Business Central's Copy Project Tasks action does. The new header still comes from `projectNo`, `billToCustomerNo`, `description`, the dates and `currencyCode`.
+
+```json
+{"type":"Projects.Project.Create","version":"1.0","data":{"projectNo":"XTARGET","billToCustomerNo":"XCUSTOMER","description":"Copy of XSOURCE","copyTasksFrom":"XSOURCE","fromTaskNo":"X100","toTaskNo":"X900","copyPlanningLines":true,"copyPrices":true,"copyQuantity":true,"copyDimensions":true,"planningLineType":"Budget"}}
+```
+
+- `fromTaskNo` and `toTaskNo` are an inclusive source task range; either may be omitted.
+- Only tasks are copied by default. Send `copyPlanningLines: true` to copy planning lines too; `copyPrices`, `copyQuantity` (default true) and `planningLineType` (`Both` default, `Budget`, `Billable`) then apply. `copyDimensions` (default true) applies to the copied tasks. Flags must be JSON Booleans.
+- `copyTasksFrom` cannot be combined with a non-empty `tasks[]` (`ConflictingIdentifiers`); copy first and then call `Projects.Task.Create`, or create with `tasks[]` and then call `Projects.Task.CopyFrom`.
+- The copy options without `copyTasksFrom`, a `fromTaskNo` above `toTaskNo`, or an invalid Boolean or `planningLineType` is `InvalidParameterFormat`. An unknown source is `RecordNotFound` on `copyTasksFrom`. Missing task (or planning line) permissions are `PermissionDenied`. Nothing is inserted for these refusals.
+- A native failure while copying rolls back the new project and everything copied (`BusinessCentralError`). The response is unchanged: `status` and `projectNo`. Without `copyTasksFrom`, Create behaves as before.
+
 ## Copy a project
 
 ```json

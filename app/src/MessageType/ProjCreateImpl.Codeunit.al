@@ -128,8 +128,19 @@ codeunit 70013505 "Proj. Create Impl ori" implements "Msg Interface ori", "Msg D
     procedure GetExamples(var Examples: JsonArray): Boolean
     var
         Contract: Codeunit "Msg Contract Mgt ori";
+        Example: JsonObject;
+        Request: JsonObject;
     begin
         Examples.Add(Contract.Example('Projects.Project.Create', '{"type":"Projects.Project.Create","version":"1.0","data":{"projectNo":"XPROJECT","billToCustomerNo":"XCUSTOMER","description":"Example project"}}', '{"status":"Success","projectNo":"XPROJECT"}'));
+        Request.Add('projectNo', 'PROJECT-002');
+        Request.Add('description', 'Copy of the standard installation project');
+        Request.Add('copyTasksFrom', 'PROJECT-001');
+        Request.Add('fromTaskNo', '1000');
+        Request.Add('toTaskNo', '1999');
+        Request.Add('copyPlanningLines', true);
+        Request.Add('planningLineType', 'Budget');
+        Example.Add('data', Request);
+        Examples.Add(Example);
         exit(true);
     end;
     /// <summary>Provides localized operation help.</summary>
@@ -141,7 +152,7 @@ codeunit 70013505 "Proj. Create Impl ori" implements "Msg Interface ori", "Msg D
     /// <summary>Documents nested write behavior.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'billToCustomerNo is optional on Create: a project is created without it, but it needs a bill-to customer before it can be invoiced (Business Central checks this when invoicing), so set it early; see the example. Only supplied fields change. Nested records default to Create; operation Update explicitly changes an existing task or planning line. All changes roll back on a native error. No time sheets are processed.', Comment = 'is-IS=billToCustomerNo er valfrjálst við Create: verkefni er stofnað án þess, en það þarf reikningsviðskiptavin áður en hægt er að reikningsfæra það (Business Central athugar það við reikningsfærslu), svo stilltu hann snemma; sjá dæmið. Aðeins innsendar upplýsingar breytast. Innfelldar færslur eru sjálfgefið stofnaðar; aðgerðin Update breytir fyrirliggjandi verkhluta eða áætlunarlínu. Allar breytingar eru afturkallaðar við innbyggða villu. Tímaskýrslur eru ekki unnar.';
+        NotesLbl: Label 'billToCustomerNo is optional on Create: a project is created without it, but it needs a bill-to customer before it can be invoiced (Business Central checks this when invoicing), so set it early; see the example. Only supplied fields change. Nested records default to Create; operation Update explicitly changes an existing task or planning line. All changes roll back on a native error. No time sheets are processed. Send copyTasksFrom with an existing project number to copy its tasks into the new project, as the Copy Project Tasks action does; fromTaskNo and toTaskNo limit the task range. Planning lines are copied only when copyPlanningLines is true; copyPrices, copyQuantity and planningLineType then apply, and copyDimensions applies to the tasks. copyTasksFrom cannot be combined with tasks, and the copy options need copyTasksFrom.', Comment = 'is-IS=billToCustomerNo er valfrjálst við Create: verkefni er stofnað án þess, en það þarf reikningsviðskiptavin áður en hægt er að reikningsfæra það (Business Central athugar það við reikningsfærslu), svo stilltu hann snemma; sjá dæmið. Aðeins innsendar upplýsingar breytast. Innfelldar færslur eru sjálfgefið stofnaðar; aðgerðin Update breytir fyrirliggjandi verkhluta eða áætlunarlínu. Allar breytingar eru afturkallaðar við innbyggða villu. Tímaskýrslur eru ekki unnar. Sendu copyTasksFrom með númeri fyrirliggjandi verkefnis til að afrita verkhluta þess í nýja verkefnið, eins og aðgerðin Afrita verkhluta gerir; fromTaskNo og toTaskNo afmarka bil verkhluta. Áætlunarlínur eru aðeins afritaðar þegar copyPlanningLines er true; copyPrices, copyQuantity og planningLineType gilda þá og copyDimensions gildir um verkhluta. Ekki er hægt að nota copyTasksFrom með tasks og afritunarvalkostirnir krefjast copyTasksFrom.';
     begin
         Notes := NotesLbl;
         exit(true);

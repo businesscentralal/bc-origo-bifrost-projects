@@ -1378,9 +1378,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 759381675 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
-          <source>billToCustomerNo is optional on Create: a project is created without it, but it needs a bill-to customer before it can be invoiced (Business Central checks this when invoicing), so set it early; see the example. Only supplied fields change. Nested records default to Create; operation Update explicitly changes an existing task or planning line. All changes roll back on a native error. No time sheets are processed.</source>
-          <target>billToCustomerNo er valfrjálst við Create: verkefni er stofnað án þess, en það þarf reikningsviðskiptavin áður en hægt er að reikningsfæra það (Business Central athugar það við reikningsfærslu), svo stilltu hann snemma; sjá dæmið. Aðeins innsendar upplýsingar breytast. Innfelldar færslur eru sjálfgefið stofnaðar; aðgerðin Update breytir fyrirliggjandi verkhluta eða áætlunarlínu. Allar breytingar eru afturkallaðar við innbyggða villu. Tímaskýrslur eru ekki unnar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=billToCustomerNo er valfrjálst við Create: verkefni er stofnað án þess, en það þarf reikningsviðskiptavin áður en hægt er að reikningsfæra það (Business Central athugar það við reikningsfærslu), svo stilltu hann snemma; sjá dæmið. Aðeins innsendar upplýsingar breytast. Innfelldar færslur eru sjálfgefið stofnaðar; aðgerðin Update breytir fyrirliggjandi verkhluta eða áætlunarlínu. Allar breytingar eru afturkallaðar við innbyggða villu. Tímaskýrslur eru ekki unnar.</note>
+          <source>billToCustomerNo is optional on Create: a project is created without it, but it needs a bill-to customer before it can be invoiced (Business Central checks this when invoicing), so set it early; see the example. Only supplied fields change. Nested records default to Create; operation Update explicitly changes an existing task or planning line. All changes roll back on a native error. No time sheets are processed. Send copyTasksFrom with an existing project number to copy its tasks into the new project, as the Copy Project Tasks action does; fromTaskNo and toTaskNo limit the task range. Planning lines are copied only when copyPlanningLines is true; copyPrices, copyQuantity and planningLineType then apply, and copyDimensions applies to the tasks. copyTasksFrom cannot be combined with tasks, and the copy options need copyTasksFrom.</source>
+          <target>billToCustomerNo er valfrjálst við Create: verkefni er stofnað án þess, en það þarf reikningsviðskiptavin áður en hægt er að reikningsfæra það (Business Central athugar það við reikningsfærslu), svo stilltu hann snemma; sjá dæmið. Aðeins innsendar upplýsingar breytast. Innfelldar færslur eru sjálfgefið stofnaðar; aðgerðin Update breytir fyrirliggjandi verkhluta eða áætlunarlínu. Allar breytingar eru afturkallaðar við innbyggða villu. Tímaskýrslur eru ekki unnar. Sendu copyTasksFrom með númeri fyrirliggjandi verkefnis til að afrita verkhluta þess í nýja verkefnið, eins og aðgerðin Afrita verkhluta gerir; fromTaskNo og toTaskNo afmarka bil verkhluta. Áætlunarlínur eru aðeins afritaðar þegar copyPlanningLines er true; copyPrices, copyQuantity og planningLineType gilda þá og copyDimensions gildir um verkhluta. Ekki er hægt að nota copyTasksFrom með tasks og afritunarvalkostirnir krefjast copyTasksFrom.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=billToCustomerNo er valfrjálst við Create: verkefni er stofnað án þess, en það þarf reikningsviðskiptavin áður en hægt er að reikningsfæra það (Business Central athugar það við reikningsfærslu), svo stilltu hann snemma; sjá dæmið. Aðeins innsendar upplýsingar breytast. Innfelldar færslur eru sjálfgefið stofnaðar; aðgerðin Update breytir fyrirliggjandi verkhluta eða áætlunarlínu. Allar breytingar eru afturkallaðar við innbyggða villu. Tímaskýrslur eru ekki unnar. Sendu copyTasksFrom með númeri fyrirliggjandi verkefnis til að afrita verkhluta þess í nýja verkefnið, eins og aðgerðin Afrita verkhluta gerir; fromTaskNo og toTaskNo afmarka bil verkhluta. Áætlunarlínur eru aðeins afritaðar þegar copyPlanningLines er true; copyPrices, copyQuantity og planningLineType gilda þá og copyDimensions gildir um verkhluta. Ekki er hægt að nota copyTasksFrom með tasks og afritunarvalkostirnir krefjast copyTasksFrom.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Impl ori - Method GetNotes - NamedType NotesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2056570736 - NamedType 1603276784" size-unit="char" translate="yes" xml:space="preserve">
@@ -9668,6 +9668,36 @@
           <target>Verkefni - vettvangsheimsókn</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Verkefni - vettvangsheimsókn</note>
           <note from="Xliff Generator" annotates="general" priority="3">PermissionSet PROJ VISIT ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send copyTasksFrom with the documented copy options, types and values.</source>
+          <target>Sendu copyTasksFrom með skjalfestum afritunarvalkostum, gagnategundum og gildum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu copyTasksFrom með skjalfestum afritunarvalkostum, gagnategundum og gildum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType FormatLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 1239241815" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send copyTasksFrom, or remove the copy options.</source>
+          <target>Sendu copyTasksFrom eða fjarlægðu afritunarvalkostina.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu copyTasksFrom eða fjarlægðu afritunarvalkostina.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType NeedSourceLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 2565792320" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send either copyTasksFrom or tasks, not both. Create with copyTasksFrom and then call Projects.Task.Create, or create with tasks and then call Projects.Task.CopyFrom.</source>
+          <target>Sendu annaðhvort copyTasksFrom eða tasks, ekki hvort tveggja. Stofnaðu með copyTasksFrom og kallaðu síðan á Projects.Task.Create, eða stofnaðu með tasks og kallaðu síðan á Projects.Task.CopyFrom.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu annaðhvort copyTasksFrom eða tasks, ekki hvort tveggja. Stofnaðu með copyTasksFrom og kallaðu síðan á Projects.Task.Create, eða stofnaðu með tasks og kallaðu síðan á Projects.Task.CopyFrom.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType ExclusiveLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 2666638023" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Use a fromTaskNo that does not exceed toTaskNo.</source>
+          <target>Notaðu fromTaskNo sem er ekki hærra en toTaskNo.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu fromTaskNo sem er ekki hærra en toTaskNo.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType RangeLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 2970038953" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Choose an existing project in copyTasksFrom.</source>
+          <target>Veldu fyrirliggjandi verkefni í copyTasksFrom.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veldu fyrirliggjandi verkefni í copyTasksFrom.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType FindLbl</note>
         </trans-unit>
       </group>
     </body>
