@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — #121
+
+- `Projects.Project.Create` accepts optional `copyTasksFrom` (with `fromTaskNo`, `toTaskNo`, `copyPlanningLines` default false, `copyPrices`, `copyQuantity`, `copyDimensions`, `planningLineType`) to copy tasks, and optionally planning lines, from an existing project into the new project in the same transaction. Refuses `copyTasksFrom` with `tasks[]` (`ConflictingIdentifiers`), unknown source (`RecordNotFound`), missing permissions (`PermissionDenied`) and bad options (`InvalidParameterFormat`) before inserting anything. Without `copyTasksFrom` Create is unchanged. New object: codeunit 70013457 `Proj. Create Copy ori`. New tests: codeunit 97158 `Proj. Create Copy Tests ori`, 97193 (test-only failure subscriber) and 97159 `Proj Create Copy Perm ori`.
+
 ## Unreleased — #115
 
 - Put everyday is-IS search phrases into the is-IS catalogue descriptions (max 250 characters) and keyword labels of 17 Projects message types whose description held none of their keywords, so `list_message_types` finds them by Icelandic phrases (for example `nýtt verkefni`, `loka verkefni`, `sendir inn`). English text unchanged. New test codeunit 97199 `Proj. Is-IS Search Test ori` fails when a type has no is-IS keywords, copies the English list, or has none of them in the is-IS description. No new app objects.
