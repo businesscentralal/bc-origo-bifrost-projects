@@ -89,4 +89,4 @@
 ## Issue #117 object ledger
 
 - Page extension 70013504 `Bifrost Projects Setup ori`: Related menu setup link; no permission grants.
-- Test codeunit 97193 `Proj. Setup Nav. Tests ori`: TestPage invocation in both languages, including missing setup.
+- Tests in codeunit 97191 `Projects Domain Tests ori` (the 97100–97199 test range is full): Related-menu TestPage invocation in both languages, including missing setup.
