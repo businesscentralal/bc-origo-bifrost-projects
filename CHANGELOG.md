@@ -5,6 +5,9 @@
 - Help and docs only: `Projects.Project.Create` help (description, notes, new example), the shared `billToCustomerNo` parameter text, `docs/projects.md` and the README now say that `billToCustomerNo` is optional at creation (verified on BC 29 W1 and IS: Create succeeds without it) and that the project needs a bill-to customer before it can be invoiced (BC checks this when invoicing). The example sends it. Update keeps the parameter optional. is-IS translations updated. No new objects, no behaviour change.
 
 - `Projects.Project.Create` accepts optional `copyTasksFrom` (with `fromTaskNo`, `toTaskNo`, `copyPlanningLines` default false, `copyPrices`, `copyQuantity`, `copyDimensions`, `planningLineType`) to copy tasks, and optionally planning lines, from an existing project into the new project in the same transaction. Refuses `copyTasksFrom` with `tasks[]` (`ConflictingIdentifiers`), unknown source (`RecordNotFound`), missing permissions (`PermissionDenied`) and bad options (`InvalidParameterFormat`) before inserting anything. Without `copyTasksFrom` Create is unchanged. New object: codeunit 70013457 `Proj. Create Copy ori`. New tests: codeunit 97158 `Proj. Create Copy Tests ori`, 97193 (test-only failure subscriber) and 97159 `Proj Create Copy Perm ori`.
+## [28.1.1.0] — Unreleased — #117
+
+- Add page extension 70013504 `Bifrost Projects Setup ori`: **Projects Setup** in the Bifröst Related menu after **Bifrost Setup**, with English/Icelandic captions and ToolTips and the existing setup permissions. Require Foundation 28.0.19.0, which provides the extensible Bifröst page. Document the entry point and add TestPage coverage in codeunit 97193 `Proj. Setup Nav. Tests ori`.
 
 ## Unreleased — #115
 
