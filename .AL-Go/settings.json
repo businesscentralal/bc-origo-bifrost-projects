@@ -58,7 +58,7 @@
     "tools/Test-BifrostPipeline.ps1"
   ],
   "deliverToAppSource": {
-    "productId": "944fc172-4cb2-419a-ba01-6b452b637f83",
+    "productId": "914b26d0-88a4-4f1b-992f-153d78c49eca",
     "mainAppFolder": "app",
     "branches": [
       "main"
