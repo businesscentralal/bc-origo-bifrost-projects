@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — #128
+
+- `Projects.MyTimeSheetLine.Set`: optional boolean Chargeable on new/existing own lines, returned in results; 100-line limit; additive project/resource, projectTaskNo and hours[].quantity aliases. Submitted, Approved and posted edits return PreconditionFailed. An explicit hours edit leaving an eligible existing line with zero total deletes it and its day details, returning deleted=true. Existing Self permissions suffice.
+- Four EN/is-IS Help contracts direct callers to native project comments before writing time. No Project/Project Task fields or new product objects. New test codeunit 97118 `Proj. Own Line 128 Tests ori`; existing 97160 status expectation updated. Icelandic XLF synchronized. Pre-existing analyzer warnings corrected by ordering variables and making test setup field assignments explicit; one test file renamed to match its object.
+
 ## Unreleased — #119 / #121
 
 - Help and docs only: `Projects.Project.Create` help (description, notes, new example), the shared `billToCustomerNo` parameter text, `docs/projects.md` and the README now say that `billToCustomerNo` is optional at creation (verified on BC 29 W1 and IS: Create succeeds without it) and that the project needs a bill-to customer before it can be invoiced (BC checks this when invoicing). The example sends it. Update keeps the parameter optional. is-IS translations updated. No new objects, no behaviour change.

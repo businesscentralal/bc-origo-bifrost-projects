@@ -1365,6 +1365,36 @@
           <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verk, verkhluti, áætlunarlína, afrita</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Copy Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send copyTasksFrom with the documented copy options, types and values.</source>
+          <target>Sendu copyTasksFrom með skjalfestum afritunarvalkostum, gagnategundum og gildum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu copyTasksFrom með skjalfestum afritunarvalkostum, gagnategundum og gildum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType FormatLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 1239241815" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send copyTasksFrom, or remove the copy options.</source>
+          <target>Sendu copyTasksFrom eða fjarlægðu afritunarvalkostina.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu copyTasksFrom eða fjarlægðu afritunarvalkostina.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType NeedSourceLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 2565792320" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send either copyTasksFrom or tasks, not both. Create with copyTasksFrom and then call Projects.Task.Create, or create with tasks and then call Projects.Task.CopyFrom.</source>
+          <target>Sendu annaðhvort copyTasksFrom eða tasks, ekki hvort tveggja. Stofnaðu með copyTasksFrom og kallaðu síðan á Projects.Task.Create, eða stofnaðu með tasks og kallaðu síðan á Projects.Task.CopyFrom.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu annaðhvort copyTasksFrom eða tasks, ekki hvort tveggja. Stofnaðu með copyTasksFrom og kallaðu síðan á Projects.Task.Create, eða stofnaðu með tasks og kallaðu síðan á Projects.Task.CopyFrom.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType ExclusiveLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 2666638023" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Use a fromTaskNo that does not exceed toTaskNo.</source>
+          <target>Notaðu fromTaskNo sem er ekki hærra en toTaskNo.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu fromTaskNo sem er ekki hærra en toTaskNo.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType RangeLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 2970038953" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Choose an existing project in copyTasksFrom.</source>
+          <target>Veldu fyrirliggjandi verkefni í copyTasksFrom.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veldu fyrirliggjandi verkefni í copyTasksFrom.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType FindLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 759381675 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates project headers with optional tasks and planning lines. billToCustomerNo is optional at creation, but the project needs a bill-to customer before it can be invoiced.</source>
           <target>Stofnar nýtt verkefni með valfrjálsum verkhlutum og áætlunarlínum. billToCustomerNo er valfrjálst við stofnun, en verkefnið þarf reikningsviðskiptavin áður en hægt er að reikningsfæra það.</target>
@@ -5673,6 +5703,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Bókar samþykktar tímaskýrslulínur og staðfestir færslurnar. Aðgerðin er óafturkræf. Óþekktum lyklum er hafnað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType PostOverviewLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 932309119 - NamedType 3859971531" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Project managers: keep time-registration guidance in the project comments (Comment Line, Table Name = Job, No. = project number). Before writing time sheet lines, read and follow those comments, including chargeable, task and work type instructions. Read them with Data.Records.Get, subject "Comment Line", data.tableView "WHERE(Table Name=CONST(Job),No.=CONST(&lt;projectNo&gt;))". For example: internal project, all lines not chargeable; task 1010 not chargeable; use work type DV. No project or project task fields are added.</source>
+          <target>Verkefnastjórar: geymið leiðbeiningar um tímaskráningu í athugasemdum verkefnis (Comment Line, Table Name = Job, No. = verkefnisnúmer). Áður en tímaskýrslulínur eru skrifaðar skal lesa athugasemdirnar og fylgja þeim, þar á meðal fyrirmælum um reikningshæfni, verkhluta og vinnugerð. Lesið þær með Data.Records.Get, subject "Comment Line", data.tableView "WHERE(Table Name=CONST(Job),No.=CONST(&lt;projectNo&gt;))". Dæmi: innra verkefni, allar línur óreikningshæfar; verkhluti 1010 óreikningshæfur; notið vinnugerð DV. Engum reitum er bætt við verkefni eða verkhluta.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Verkefnastjórar: geymið leiðbeiningar um tímaskráningu í athugasemdum verkefnis (Comment Line, Table Name = Job, No. = verkefnisnúmer). Áður en tímaskýrslulínur eru skrifaðar skal lesa athugasemdirnar og fylgja þeim, þar á meðal fyrirmælum um reikningshæfni, verkhluta og vinnugerð. Lesið þær með Data.Records.Get, subject "Comment Line", data.tableView "WHERE(Table Name=CONST(Job),No.=CONST(&lt;projectNo&gt;))". Dæmi: innra verkefni, allar línur óreikningshæfar; verkhluti 1010 óreikningshæfur; notið vinnugerð DV. Engum reitum er bætt við verkefni eða verkhluta.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType ProjectGuidanceLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 2193968713" size-unit="char" translate="yes" xml:space="preserve">
           <source>Discover the available time sheet operations.</source>
           <target>Finndu tiltækar tímaskýrsluaðgerðir.</target>
@@ -7096,9 +7132,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS My Line Set Impl ori - NamedType MissingParameterNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3259626437 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
-          <source>No delete: zero hours keeps the day with 0. Item and resource usage lines are not part of this version.</source>
-          <target>Engin eyðing: núll stundir halda deginum með 0. Notkunarlínur vara og forða eru ekki hluti af þessari útgáfu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Engin eyðing: núll stundir halda deginum með 0. Notkunarlínur vara og forða eru ekki hluti af þessari útgáfu.</note>
+          <source>An explicit hours edit that leaves an existing Open or Rejected, unposted line with zero total hours deletes that line and its day details. The result has deleted=true. A zero day stays when other days still have hours. Chargeable-only edits preserve hours and description. Submitted, Approved and posted lines are refused with PreconditionFailed. No separate delete type or flag.</source>
+          <target>Breyting á stundum sem skilur fyrirliggjandi opna eða hafnaða, óbókaða línu eftir með núll stundir samtals eyðir línunni og dagfærslum hennar. Svarið sýnir deleted=true. Dagur með núll stundir helst þegar aðrir dagar hafa enn stundir. Breyting eingöngu á chargeable varðveitir stundir og lýsingu. Innsendum, samþykktum og bókuðum línum er hafnað með PreconditionFailed. Engin sérstök eyðingartegund eða eyðingarflagg.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Breyting á stundum sem skilur fyrirliggjandi opna eða hafnaða, óbókaða línu eftir með núll stundir samtals eyðir línunni og dagfærslum hennar. Svarið sýnir deleted=true. Dagur með núll stundir helst þegar aðrir dagar hafa enn stundir. Breyting eingöngu á chargeable varðveitir stundir og lýsingu. Innsendum, samþykktum og bókuðum línum er hafnað með PreconditionFailed. Engin sérstök eyðingartegund eða eyðingarflagg.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS My Line Set Impl ori - NamedType NotesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3259626437 - NamedType 3593894611" size-unit="char" translate="yes" xml:space="preserve">
@@ -7114,9 +7150,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS My Line Set Impl ori - NamedType Param0Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3259626437 - NamedType 2430905912" size-unit="char" translate="yes" xml:space="preserve">
-          <source>1..50 entries. Each entry: optional lineNo (edit an Open or Rejected line; omit to add), type (Job or Resource, required to add), projectNo and taskNo (required to add a Job line), workTypeCode, description, days [{date, hours}] with dates inside the sheet period and hours 0..24.</source>
-          <target>1..50 færslur. Hver færsla: valfrjálst lineNo (breyta opinni eða hafnaðri línu; sleppt til að bæta við), type (Job eða Resource, nauðsynlegt til að bæta við), projectNo og taskNo (nauðsynleg fyrir nýja Job línu), workTypeCode, description, days [{date, hours}] með dagsetningum innan tímabils og stundum 0..24.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=1..50 færslur. Hver færsla: valfrjálst lineNo (breyta opinni eða hafnaðri línu; sleppt til að bæta við), type (Job eða Resource, nauðsynlegt til að bæta við), projectNo og taskNo (nauðsynleg fyrir nýja Job línu), workTypeCode, description, days [{date, hours}] með dagsetningum innan tímabils og stundum 0..24.</note>
+          <source>1..100 entries. Preferred keys match Projects.TimeSheetLine.Set: type project or resource; projectNo and projectTaskNo for a new project line; hours [{date, quantity}]. Existing keys Job/Resource, taskNo and days [{date, hours}] remain supported. Optional lineNo edits an own Open or Rejected, unposted line; omit to add. Optional chargeable is a JSON boolean; omit to keep the existing value or the Business Central default on a new line. workTypeCode and description are optional. Dates must be inside the sheet period and hours 0..24. Conflicting aliases are refused.</source>
+          <target>1..100 færslur. Ráðlagðir lyklar samsvara Projects.TimeSheetLine.Set: type project eða resource; projectNo og projectTaskNo fyrir nýja verkefnalínu; hours [{date, quantity}]. Eldri lyklar Job/Resource, taskNo og days [{date, hours}] virka áfram. Valfrjálst lineNo breytir eigin opinni eða hafnaðri, óbókaðri línu; sleppt til að bæta við. Valfrjálst chargeable er JSON-sanngildi; sleppt til að halda fyrra gildi eða sjálfgefnu gildi Business Central á nýrri línu. workTypeCode og description eru valfrjáls. Dagsetningar verða að vera innan tímabils og stundir 0..24. Ósamræmanlegum samheitum er hafnað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=1..100 færslur. Ráðlagðir lyklar samsvara Projects.TimeSheetLine.Set: type project eða resource; projectNo og projectTaskNo fyrir nýja verkefnalínu; hours [{date, quantity}]. Eldri lyklar Job/Resource, taskNo og days [{date, hours}] virka áfram. Valfrjálst lineNo breytir eigin opinni eða hafnaðri, óbókaðri línu; sleppt til að bæta við. Valfrjálst chargeable er JSON-sanngildi; sleppt til að halda fyrra gildi eða sjálfgefnu gildi Business Central á nýrri línu. workTypeCode og description eru valfrjáls. Dagsetningar verða að vera innan tímabils og stundir 0..24. Ósamræmanlegum samheitum er hafnað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS My Line Set Impl ori - NamedType Param1Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3259626437 - NamedType 3234028707" size-unit="char" translate="yes" xml:space="preserve">
@@ -7150,9 +7186,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS My Line Set Impl ori - NamedType Resp0Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3259626437 - NamedType 1598584729" size-unit="char" translate="yes" xml:space="preserve">
-          <source>One node per entry: lineNo, created, status (Open) and totalHours.</source>
-          <target>Einn hnútur á hverja færslu: lineNo, created, status (Open) og totalHours.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Einn hnútur á hverja færslu: lineNo, created, status (Open) og totalHours.</note>
+          <source>One node per entry: lineNo, created, status, totalHours, chargeable and deleted (true when an edited zero-total line was deleted).</source>
+          <target>Einn hnútur á hverja færslu: lineNo, created, status, totalHours, chargeable og deleted (true þegar breyttri línu með núll stundir samtals var eytt).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Einn hnútur á hverja færslu: lineNo, created, status, totalHours, chargeable og deleted (true þegar breyttri línu með núll stundir samtals var eytt).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS My Line Set Impl ori - NamedType Resp1Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3259626437 - NamedType 4074533824" size-unit="char" translate="yes" xml:space="preserve">
@@ -7809,6 +7845,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=verkbókarlínur fyrir samþykktar tímaskýrslufærslur</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Post Confirm ori - Method GetConfirmCount - NamedType LinesTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1044233224 - NamedType 1328023059" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send one spelling per key, or send matching values for both spellings.</source>
+          <target>Sendu eina stafsetningu hvers lykils eða sömu gildi fyrir báðar stafsetningar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu eina stafsetningu hvers lykils eða sömu gildi fyrir báðar stafsetningar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Service Mgt ori - NamedType AliasNextTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1044233224 - NamedType 218455988" size-unit="char" translate="yes" xml:space="preserve">
           <source>You own more than one time sheet resource; send resourceNo.</source>
           <target>Þú átt fleiri en einn tímaskýrsluforða; sendu resourceNo.</target>
@@ -7846,15 +7888,15 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Service Mgt ori - NamedType IsolatedNextTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1044233224 - NamedType 3251293775" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Only open or rejected lines can be changed.</source>
-          <target>Aðeins er hægt að breyta opnum eða höfnuðum línum.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins er hægt að breyta opnum eða höfnuðum línum.</note>
+          <source>Only unposted open or rejected lines can be changed.</source>
+          <target>Aðeins er hægt að breyta óbókuðum opnum eða höfnuðum línum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins er hægt að breyta óbókuðum opnum eða höfnuðum línum.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Service Mgt ori - NamedType LockedLineMsg</note>
         </trans-unit>
         <trans-unit id="Codeunit 1044233224 - NamedType 2589703445" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask the approver to reject the line, then edit it.</source>
-          <target>Biddu samþykkjanda að hafna línunni og breyttu henni síðan.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu samþykkjanda að hafna línunni og breyttu henni síðan.</note>
+          <source>Use an unposted Open or Rejected line. Add a new line for posted time.</source>
+          <target>Notaðu óbókaða opna eða hafnaða línu. Bættu við nýrri línu fyrir bókaðan tíma.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu óbókaða opna eða hafnaða línu. Bættu við nýrri línu fyrir bókaðan tíma.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Service Mgt ori - NamedType LockedLineNextTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1044233224 - NamedType 2016197661" size-unit="char" translate="yes" xml:space="preserve">
@@ -9680,36 +9722,6 @@
           <target>Verkefni - vettvangsheimsókn</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Verkefni - vettvangsheimsókn</note>
           <note from="Xliff Generator" annotates="general" priority="3">PermissionSet PROJ VISIT ori - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send copyTasksFrom with the documented copy options, types and values.</source>
-          <target>Sendu copyTasksFrom með skjalfestum afritunarvalkostum, gagnategundum og gildum.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu copyTasksFrom með skjalfestum afritunarvalkostum, gagnategundum og gildum.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType FormatLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 1239241815" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send copyTasksFrom, or remove the copy options.</source>
-          <target>Sendu copyTasksFrom eða fjarlægðu afritunarvalkostina.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu copyTasksFrom eða fjarlægðu afritunarvalkostina.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType NeedSourceLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 2565792320" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send either copyTasksFrom or tasks, not both. Create with copyTasksFrom and then call Projects.Task.Create, or create with tasks and then call Projects.Task.CopyFrom.</source>
-          <target>Sendu annaðhvort copyTasksFrom eða tasks, ekki hvort tveggja. Stofnaðu með copyTasksFrom og kallaðu síðan á Projects.Task.Create, eða stofnaðu með tasks og kallaðu síðan á Projects.Task.CopyFrom.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu annaðhvort copyTasksFrom eða tasks, ekki hvort tveggja. Stofnaðu með copyTasksFrom og kallaðu síðan á Projects.Task.Create, eða stofnaðu með tasks og kallaðu síðan á Projects.Task.CopyFrom.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType ExclusiveLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 2666638023" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Use a fromTaskNo that does not exceed toTaskNo.</source>
-          <target>Notaðu fromTaskNo sem er ekki hærra en toTaskNo.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu fromTaskNo sem er ekki hærra en toTaskNo.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType RangeLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 2970038953" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Choose an existing project in copyTasksFrom.</source>
-          <target>Veldu fyrirliggjandi verkefni í copyTasksFrom.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Veldu fyrirliggjandi verkefni í copyTasksFrom.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType FindLbl</note>
         </trans-unit>
       </group>
     </body>

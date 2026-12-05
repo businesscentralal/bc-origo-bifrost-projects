@@ -22,11 +22,11 @@ codeunit 70013568 "TS Pending Approval ori" implements "Msg Interface ori", "Msg
     /// <summary>Checks all native tables used by the query.</summary>
     procedure IsEnabled(): Boolean
     var
-        ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
         Header: Record "Time Sheet Header";
         Line: Record "Time Sheet Line";
         Detail: Record "Time Sheet Detail";
         Resource: Record Resource;
+        ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
     begin
         if not ProjectsDomainGate.IsTypeEnabled("Message Type ori"::"Projects.PendingApproval.Get") then
             exit(false);

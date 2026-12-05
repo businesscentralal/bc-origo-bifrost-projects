@@ -8,6 +8,7 @@ codeunit 70013556 "TS Contract Parts ori"
     Access = Internal;
 
     var
+        ProjectGuidanceLbl: Label 'Project managers: keep time-registration guidance in the project comments (Comment Line, Table Name = Job, No. = project number). Before writing time sheet lines, read and follow those comments, including chargeable, task and work type instructions. Read them with Data.Records.Get, subject "Comment Line", data.tableView "WHERE(Table Name=CONST(Job),No.=CONST(<projectNo>))". For example: internal project, all lines not chargeable; task 1010 not chargeable; use work type DV. No project or project task fields are added.', Comment = 'is-IS=Verkefnastjórar: geymið leiðbeiningar um tímaskráningu í athugasemdum verkefnis (Comment Line, Table Name = Job, No. = verkefnisnúmer). Áður en tímaskýrslulínur eru skrifaðar skal lesa athugasemdirnar og fylgja þeim, þar á meðal fyrirmælum um reikningshæfni, verkhluta og vinnugerð. Lesið þær með Data.Records.Get, subject "Comment Line", data.tableView "WHERE(Table Name=CONST(Job),No.=CONST(<projectNo>))". Dæmi: innra verkefni, allar línur óreikningshæfar; verkhluti 1010 óreikningshæfur; notið vinnugerð DV. Engum reitum er bætt við verkefni eða verkhluta.';
         SubmitSheetTxt: Label 'Time sheet number. Send this or resourceNo plus date.', Comment = 'is-IS=Númer tímaskýrslu. Sendu þetta eða resourceNo ásamt date.';
         SubmitResourceTxt: Label 'Resource number, together with date, when timeSheetNo is omitted.', Comment = 'is-IS=Númer auðlindar ásamt date þegar timeSheetNo er sleppt.';
         SubmitDateTxt: Label 'ISO date inside the time sheet, together with resourceNo.', Comment = 'is-IS=ISO-dagsetning innan tímaskýrslunnar ásamt resourceNo.';
@@ -103,6 +104,12 @@ codeunit 70013556 "TS Contract Parts ori"
         ReopenNotesLbl: Label 'Returns reopenedLines. Unknown keys are refused.', Comment = 'is-IS=Skilar reopenedLines. Óþekktum lyklum er hafnað.';
         PostNotesLbl: Label 'Returns postedLines. Posting commits. Posted entries cannot be undone.', Comment = 'is-IS=Skilar postedLines. Bókun staðfestir færslurnar. Ekki er hægt að afturkalla bókaðar færslur.';
         ArchiveNotesLbl: Label 'Returns archived. The request has no parameters.', Comment = 'is-IS=Skilar archived. Beiðnin hefur engar færibreytur.';
+
+    /// <summary>Shared guidance for agents planning or writing project time.</summary>
+    procedure GetProjectGuidance(): Text
+    begin
+        exit(ProjectGuidanceLbl);
+    end;
 
     /// <summary>Declares the approval request keys.</summary>
     procedure AddApproveParameters(var Parameters: JsonArray): Boolean

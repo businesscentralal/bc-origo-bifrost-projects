@@ -90,3 +90,7 @@
 
 - Page extension 70013504 `Bifrost Projects Setup ori`: Related menu setup link; no permission grants.
 - Tests in codeunit 97191 `Projects Domain Tests ori` (the 97100–97199 test range is full): Related-menu TestPage invocation in both languages, including missing setup.
+
+## Issue #128 object ledger
+
+- Test codeunit 97118 `Proj. Own Line 128 Tests ori`; no new product objects or permission grants.

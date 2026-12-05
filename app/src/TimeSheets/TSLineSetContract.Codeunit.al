@@ -190,8 +190,11 @@ codeunit 70013521 "TS Line Set Contract ori"
 
     /// <summary>Explains line selection, status rules and hours handling.</summary>
     procedure GetNotes(var Notes: Text): Boolean
+    var
+        Parts: Codeunit "TS Contract Parts ori";
     begin
         Notes := NotesDescriptionLbl;
+        Notes += ' ' + Parts.GetProjectGuidance();
         exit(true);
     end;
 

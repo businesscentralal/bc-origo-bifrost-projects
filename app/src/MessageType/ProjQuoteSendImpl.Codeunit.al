@@ -257,8 +257,8 @@ codeunit 70013548 "Proj. Quote Send Impl ori" implements "Msg Interface ori", "M
     /// <summary>Checks enablement, licence and version, then sends the quote.</summary>
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
     var
-        ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
         Setup: Record "Projects Setup ori";
+        ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
         Gate: Codeunit "Projects Gate ori";
         DisabledErr: Label 'Projects messages are disabled for this company.', Comment = 'is-IS=Verkefnaskilaboð eru óvirk fyrir þetta fyrirtæki.';
         EnableLbl: Label 'Enable Projects in Projects Setup.', Comment = 'is-IS=Virkjaðu verkefni í uppsetningu verkefna.';
