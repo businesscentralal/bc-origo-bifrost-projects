@@ -101,7 +101,8 @@ codeunit 70013578 "TS Sheet Restrict ori"
     begin
         foreach MessageName in MessageType.Names() do
             if ((MessageName.StartsWith('Projects.TimeSheet.') and (MessageName <> 'Projects.TimeSheet.Create')) or
-                MessageName.StartsWith('Projects.TimeSheetLine.') or (MessageName = 'Projects.Absence.Register')) and
+                MessageName.StartsWith('Projects.TimeSheetLine.') or (MessageName = 'Projects.Absence.Register') or
+                (MessageName = 'Projects.MyTimeSheetLine.Set') or (MessageName = 'Projects.MyTimeSheet.Submit')) and
                not (MessageName.EndsWith('.Get') or MessageName.EndsWith('.List'))
             then begin
                 if Hint <> '' then

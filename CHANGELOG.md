@@ -3,6 +3,10 @@
 ## Unreleased — #130
 
 - Align is-IS Resource and Project/Job terminology with Business Central: Forði and Verkefni, with matching inflections in time-sheet help, errors, discovery keywords and test fixtures. Preserve general work, WIP and Project Task terminology. English text is unchanged; Icelandic AL comments and XLF stay synchronized. Add the translation glossary and localized regression coverage in existing test codeunit 97199. No new object IDs. Reorder local declarations without behavioral changes to clear nine existing CodeCop AA0021 warnings during validation; use explicit domain fixture assignments and the matching test filename to clear six pre-existing test analyzer warnings without changing test behavior.
+## Unreleased — #129
+
+- Help for `Projects.MyTimeSheet.Get/Create/Submit`, `Projects.MyTimeSheetLine.Set` and `Projects.TimeSheetApproval.Get/Approve/Reject`: every error code has its own `when` and `fix`, `required` matches the code (`timeSheetNo` and `lines` on MyTimeSheetLine.Set, `startingDate` on MyTimeSheet.Create), `related` names real alternatives with `useInsteadWhen`, and each type documents `effect.changes`, `permissionSet`, `preconditions` and `target`. The `Data.Records.Set` refusal for Time Sheet Line and Detail now also names `Projects.MyTimeSheetLine.Set` and `Projects.MyTimeSheet.Submit`. All texts in en-US and is-IS.
+- New object: codeunit 70013485 `TS Self Help ori`. Test codeunit 97118 `TS Self Help Tests`.
 
 ## Unreleased — #119 / #121
 
