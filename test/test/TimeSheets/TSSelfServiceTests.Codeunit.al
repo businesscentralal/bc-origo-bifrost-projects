@@ -725,7 +725,7 @@ codeunit 97160 "TS Self Service Tests"
         Request.Add('timeSheetNo', OwnNo);
         Request.Add('lines', OneEntry(Entry));
         Execute(TempArgument, "Message Type ori"::"Projects.MyTimeSheetLine.Set", Request);
-        AssertCode(TempArgument, 'InvalidLine', 'lines.lineNo');
+        AssertCode(TempArgument, 'PreconditionFailed', 'lines.lineNo');
         Detail.Get(OwnNo, 10000, Header."Starting Date");
         Assert.AreEqual(8, Detail.Quantity, 'A submitted line keeps its hours.');
     end;
