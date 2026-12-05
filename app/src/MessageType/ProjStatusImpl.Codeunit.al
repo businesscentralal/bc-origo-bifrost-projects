@@ -33,7 +33,7 @@ codeunit 70013516 "Proj. Status Impl ori" implements "Msg Interface ori", "Msg D
     /// <summary>Provides localized discovery terms.</summary>
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'project, job, task, planning line, status, block, unblock', Comment = 'is-IS=verkefni, verk, verkhluti, áætlunarlína, staða, loka, opna, stöðu verkefnis, loka verkefni';
+        KeywordsLbl: Label 'project, job, task, planning line, status, block, unblock', Comment = 'is-IS=verkefni, verkhluti, áætlunarlína, staða, loka, opna, stöðu verkefnis, loka verkefni';
     begin
         exit(KeywordsLbl);
     end;

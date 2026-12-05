@@ -9,7 +9,7 @@ codeunit 70013556 "TS Contract Parts ori"
 
     var
         SubmitSheetTxt: Label 'Time sheet number. Send this or resourceNo plus date.', Comment = 'is-IS=Númer tímaskýrslu. Sendu þetta eða resourceNo ásamt date.';
-        SubmitResourceTxt: Label 'Resource number, together with date, when timeSheetNo is omitted.', Comment = 'is-IS=Númer auðlindar ásamt date þegar timeSheetNo er sleppt.';
+        SubmitResourceTxt: Label 'Resource number, together with date, when timeSheetNo is omitted.', Comment = 'is-IS=Númer forða ásamt date þegar timeSheetNo er sleppt.';
         SubmitDateTxt: Label 'ISO date inside the time sheet, together with resourceNo.', Comment = 'is-IS=ISO-dagsetning innan tímaskýrslunnar ásamt resourceNo.';
         SubmitLinesTxt: Label 'Optional line numbers. Omit for all open lines. An empty array selects none.', Comment = 'is-IS=Valfrjáls línunúmer. Sleppt til að velja allar opnar línur. Tómt fylki velur engar.';
         SubmitSuccessTxt: Label 'Success.', Comment = 'is-IS=Tókst.';

@@ -18,9 +18,9 @@ codeunit 70013457 "Proj. Create Copy ori"
     /// <summary>Checks the copy options before any record is written.</summary>
     procedure Validate(var Argument: Record "Message Argument ori"; Request: JsonObject): Boolean
     var
+        SourceProject: Record Job;
         Input: Codeunit "Projects Followup Input ori";
         Gate: Codeunit "Projects Gate ori";
-        SourceProject: Record Job;
         Token: JsonToken;
         Raw: Text;
         OptionKey: Text;

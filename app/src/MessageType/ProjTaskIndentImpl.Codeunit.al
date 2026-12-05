@@ -10,8 +10,8 @@ codeunit 70013419 "Proj. Task Indent Impl ori" implements "Msg Interface ori", "
     /// <summary>Checks company enablement and native table write permission.</summary>
     procedure IsEnabled(): Boolean
     var
-        ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
         FullRole: Record "Proj. Posting ori";
+        ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
         Gate: Codeunit "Projects Gate ori";
     begin
         if not ProjectsDomainGate.IsTypeEnabled("Message Type ori"::"Projects.Task.Indent") then

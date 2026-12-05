@@ -32,7 +32,7 @@ codeunit 70013593 "TS Line Set Mgt ori"
         PostedNextTxt: Label 'Posted lines cannot change. Add a new line instead.', Comment = 'is-IS=Bókuðum línum er ekki hægt að breyta. Bættu frekar við nýrri línu.';
         TypeChangeNextTxt: Label 'Keep the line type, or add a new line with the other type.', Comment = 'is-IS=Haltu tegund línunnar eða bættu við nýrri línu með hinni tegundinni.';
         AssemblyNextTxt: Label 'Assembly lines come from assembly orders. Change their hours with lineNo.', Comment = 'is-IS=Samsetningarlínur koma úr samsetningarpöntunum. Breyttu klukkustundum þeirra með lineNo.';
-        LinkEmployeeNextTxt: Label 'Link the resource to an employee in BC.', Comment = 'is-IS=Tengdu auðlindina við starfsmann í BC.';
+        LinkEmployeeNextTxt: Label 'Link the resource to an employee in BC.', Comment = 'is-IS=Tengdu forðann við starfsmann í BC.';
         LimitNextTxt: Label 'Send at most 100 lines per call.', Comment = 'is-IS=Sendu að hámarki 100 línur í hverju kalli.';
         AssignSetNextTxt: Label 'Assign the BIFROST Full ori permission set.', Comment = 'is-IS=Úthlutaðu heimildasamstæðunni BIFROST Full ori.';
         FixLineNextTxt: Label 'Fix the line and send the call again.', Comment = 'is-IS=Lagfærðu línuna og sendu kallið aftur.';
@@ -49,7 +49,7 @@ codeunit 70013593 "TS Line Set Mgt ori"
         PostedLineMsg: Label 'The line is posted and cannot change.', Comment = 'is-IS=Línan er bókuð og er ekki hægt að breyta.';
         TypeChangeMsg: Label 'The type of an existing line cannot change.', Comment = 'is-IS=Ekki er hægt að breyta tegund línu sem er til.';
         AssemblyMsg: Label 'Assembly lines cannot be added through this type.', Comment = 'is-IS=Ekki er hægt að bæta við samsetningarlínum með þessari tegund.';
-        LinkEmployeeMsg: Label 'The resource is not linked to an employee.', Comment = 'is-IS=Auðlindin er ekki tengd við starfsmann.';
+        LinkEmployeeMsg: Label 'The resource is not linked to an employee.', Comment = 'is-IS=Forðinn er ekki tengdur við starfsmann.';
         LimitMsg: Label 'The request has too many lines.', Comment = 'is-IS=Beiðnin hefur of margar línur.';
         AssignSetMsg: Label 'The caller cannot write time sheets.', Comment = 'is-IS=Kallandinn getur ekki skrifað tímaskýrslur.';
         FixLineMsg: Label 'Business Central rejected a line: %1', Comment = 'is-IS=Business Central hafnaði línu: %1';

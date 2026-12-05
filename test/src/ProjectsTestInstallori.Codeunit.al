@@ -14,7 +14,12 @@ codeunit 97192 "Projects Test Install ori"
     begin
         Setup.InsertIfNotExists();
         Setup.Get();
-        Setup.SetAllDomains(true);
+        Setup."Project Operations" := true;
+        Setup."Time Sheets" := true;
+        Setup."Time Sheet Usage" := true;
+        Setup."Field Service and Van" := true;
+        Setup."Follow-up Requests" := true;
+        Setup."Reports and Statistics" := true;
         Setup.Modify(true);
     end;
 }

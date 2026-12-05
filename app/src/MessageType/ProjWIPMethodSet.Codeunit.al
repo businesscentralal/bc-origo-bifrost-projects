@@ -32,7 +32,7 @@ codeunit 70013541 "Proj. WIP Method Set ori" implements "Msg Interface ori", "Ms
     /// <summary>Provides localized discovery terms.</summary>
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'project, job, WIP, method, recognized costs, recognized sales, set', Comment = 'is-IS=verkefni, verk, VÍV, aðferð, færður kostnaður, færð sala, skrifa';
+        KeywordsLbl: Label 'project, job, WIP, method, recognized costs, recognized sales, set', Comment = 'is-IS=verkefni, VÍV, aðferð, færður kostnaður, færð sala, skrifa';
     begin
         exit(KeywordsLbl);
     end;

@@ -29,7 +29,7 @@ codeunit 70013564 "TS Line FromPlan Impl ori" implements "Msg Interface ori", "M
     /// <summary>Implements GetDescription for the time-sheet line message.</summary>
     procedure GetDescription(): Text[250]
     var
-        DescriptionLbl: Label 'Creates lines from project planning.', Comment = 'is-IS=Býr til línur úr verkáætlun.';
+        DescriptionLbl: Label 'Creates lines from project planning.', Comment = 'is-IS=Býr til línur úr verkefnaáætlun.';
     begin
         exit(DescriptionLbl);
     end;
@@ -45,7 +45,7 @@ codeunit 70013564 "TS Line FromPlan Impl ori" implements "Msg Interface ori", "M
     /// <summary>Implements GetSelectionDescription for the time-sheet line message.</summary>
     procedure GetSelectionDescription(): Text
     var
-        SelectionLbl: Label 'Projects.TimeSheetLine.CreateFromPlanning: Creates lines from project planning.', Comment = 'is-IS=Projects.TimeSheetLine.CreateFromPlanning: Býr til línur úr verkáætlun.';
+        SelectionLbl: Label 'Projects.TimeSheetLine.CreateFromPlanning: Creates lines from project planning.', Comment = 'is-IS=Projects.TimeSheetLine.CreateFromPlanning: Býr til línur úr verkefnaáætlun.';
     begin
         exit(SelectionLbl);
     end;

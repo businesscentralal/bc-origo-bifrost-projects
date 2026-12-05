@@ -33,7 +33,7 @@ codeunit 70013515 "Proj. Copy Impl ori" implements "Msg Interface ori", "Msg Dis
     /// <summary>Provides localized discovery terms.</summary>
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'project, job, task, planning line, copy', Comment = 'is-IS=verkefni, verk, verkhluti, áætlunarlína, afrita';
+        KeywordsLbl: Label 'project, job, task, planning line, copy', Comment = 'is-IS=verkefni, verkhluti, áætlunarlína, afrita';
     begin
         exit(KeywordsLbl);
     end;

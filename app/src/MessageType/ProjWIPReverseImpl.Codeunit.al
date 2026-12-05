@@ -34,7 +34,7 @@ codeunit 70013406 "Proj. WIP Reverse Impl ori" implements "Msg Interface ori", "
     /// <summary>Provides localized discovery terms.</summary>
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'project, job, work in progress, WIP, reverse', Comment = 'is-IS=verkefni, verk, verk í vinnslu, VÍV, bakfæra';
+        KeywordsLbl: Label 'project, job, work in progress, WIP, reverse', Comment = 'is-IS=verkefni, verk í vinnslu, VÍV, bakfæra';
     begin
         exit(KeywordsLbl);
     end;
