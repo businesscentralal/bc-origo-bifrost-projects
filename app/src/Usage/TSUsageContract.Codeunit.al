@@ -23,7 +23,7 @@ codeunit 70013404 "TS Usage Contract ori"
         EntryNosTxt: Label 'Optional array of usage entry numbers. Without it every eligible line of the time sheet is used.', Comment = 'is-IS=Valfrjáls listi af færslunúmerum notkunar. Án hans eru allar gjaldgengar línur tímaskýrslunnar notaðar.';
         CommentTxt: Label 'Optional comment, at most 250 characters.', Comment = 'is-IS=Valfrjáls athugasemd, mest 250 stafir.';
         EntryNoTxt: Label 'The usage entry number.', Comment = 'is-IS=Færslunúmer notkunar.';
-        JournalTxt: Label 'Journal template or batch for this kind of usage (item, resource, or job when the sheet line has a project).', Comment = 'is-IS=Færslubókarsniðmát eða keyrsla fyrir þessa tegund notkunar (vara, aðfang eða verk þegar tímaskýrslulínan hefur verkefni).';
+        JournalTxt: Label 'Journal template or batch for this kind of usage (item, resource, or job when the sheet line has a project).', Comment = 'is-IS=Færslubókarsniðmát eða keyrsla fyrir þessa tegund notkunar (vara, aðfang eða verkefni þegar tímaskýrslulínan hefur verkefni).';
         ReverseTxt: Label 'true to also create the reversing journal line.', Comment = 'is-IS=true til að búa einnig til bakfærslulínu í færslubók.';
         StatusTxt: Label 'Optional status filter: Open, Submitted, Approved, Rejected, Transferred or Posted.', Comment = 'is-IS=Valfrjáls stöðusía: Open, Submitted, Approved, Rejected, Transferred eða Posted.';
         PendingTxt: Label 'true for the Submitted lines addressed to the caller as approver.', Comment = 'is-IS=true fyrir innsendar línur sem beinast að kallanda sem samþykktaraðila.';

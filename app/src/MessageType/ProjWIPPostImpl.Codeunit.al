@@ -35,7 +35,7 @@ codeunit 70013519 "Proj. WIP Post Impl ori" implements "Msg Interface ori", "Msg
     /// <summary>Provides localized discovery terms.</summary>
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'project, job, work in progress, WIP, post', Comment = 'is-IS=verkefni, verk, verk í vinnslu, VÍV, bóka';
+        KeywordsLbl: Label 'project, job, work in progress, WIP, post', Comment = 'is-IS=verkefni, verkefnis, verk í vinnslu, VÍV, bóka';
     begin
         exit(KeywordsLbl);
     end;

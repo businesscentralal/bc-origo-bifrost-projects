@@ -50,7 +50,7 @@ codeunit 70013571 "TS Sheet Create Impl ori" implements "Msg Interface ori", "Ms
     /// <summary>Provides GetSelectionDescription for time sheet creation.</summary>
     procedure GetSelectionDescription(): Text
     var
-        SelectionLbl: Label 'Projects.TimeSheet.Create: Creates time sheets for chosen resources and weeks.', Comment = 'is-IS=Projects.TimeSheet.Create: Býr til tímaskýrslur fyrir valdar auðlindir og vikur.';
+        SelectionLbl: Label 'Projects.TimeSheet.Create: Creates time sheets for chosen resources and weeks.', Comment = 'is-IS=Projects.TimeSheet.Create: Býr til tímaskýrslur fyrir valda forða og vikur.';
     begin
         exit(SelectionLbl);
     end;
@@ -165,16 +165,16 @@ codeunit 70013571 "TS Sheet Create Impl ori" implements "Msg Interface ori", "Ms
     end;
 
     var
-        DescriptionLbl: Label 'Creates time sheets for chosen resources and weeks.', Comment = 'is-IS=Býr til tímaskýrslur fyrir valdar auðlindir og vikur.';
+        DescriptionLbl: Label 'Creates time sheets for chosen resources and weeks.', Comment = 'is-IS=Býr til tímaskýrslur fyrir valda forða og vikur.';
         MissingLbl: Label 'A required key is missing.', Comment = 'is-IS=Nauðsynlegur lykill vantar.';
         MissingNextLbl: Label 'Send the missing key.', Comment = 'is-IS=Sendu lykilinn sem vantar.';
         TypeLbl: Label 'A key has the wrong JSON type or value.', Comment = 'is-IS=Lykill er af röngu JSON-tagi eða hefur rangt gildi.';
         TypeNextLbl: Label 'Send the key with the documented type.', Comment = 'is-IS=Sendu lykilinn með skráðu tagi.';
         UnknownLbl: Label 'The request contains an unknown key.', Comment = 'is-IS=Beiðnin inniheldur óþekktan lykil.';
         UnknownNextLbl: Label 'Remove the unknown key.', Comment = 'is-IS=Fjarlægðu óþekkta lykilinn.';
-        ResourceLbl: Label 'The resource was not found, is blocked or does not use time sheets.', Comment = 'is-IS=Auðlindin fannst ekki, er læst eða notar ekki tímaskýrslur.';
-        ResourceNextLbl: Label 'Turn on Use Time Sheet on the resource.', Comment = 'is-IS=Kveiktu á Notaðu tímaskýrslu á auðlindinni.';
-        ConflictLbl: Label 'Choose resources in only one way.', Comment = 'is-IS=Veldu auðlindir á aðeins einn hátt.';
+        ResourceLbl: Label 'The resource was not found, is blocked or does not use time sheets.', Comment = 'is-IS=Forðinn fannst ekki, er læstur eða notar ekki tímaskýrslur.';
+        ResourceNextLbl: Label 'Turn on Use Time Sheet on the resource.', Comment = 'is-IS=Kveiktu á Notaðu tímaskýrslu á forðanum.';
+        ConflictLbl: Label 'Choose resources in only one way.', Comment = 'is-IS=Veldu forða á aðeins einn hátt.';
         ConflictNextLbl: Label 'Send only one of resourceNo, resourceNos or resourceGroup.', Comment = 'is-IS=Sendu aðeins eitt af resourceNo, resourceNos eða resourceGroup.';
         PermissionLbl: Label 'The caller lacks permission to create time sheets.', Comment = 'is-IS=Kallandinn hefur ekki heimild til að búa til tímaskýrslur.';
         PermissionNextLbl: Label 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', Comment = 'is-IS=Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.';
@@ -187,7 +187,7 @@ codeunit 70013571 "TS Sheet Create Impl ori" implements "Msg Interface ori", "Ms
         SetupLbl: Label 'Time sheet setup is incomplete or the caller is not a time sheet administrator.', Comment = 'is-IS=Uppsetning tímaskýrslna er ófullgerð eða kallandinn er ekki stjórnandi tímaskýrslna.';
         SetupNextLbl: Label 'Configure time sheet numbering and Time Sheet Admin. in User Setup.', Comment = 'is-IS=Stilltu númeraröð tímaskýrslna og Stjórnandi tímaskýrslna í notandauppsetningu.';
         WriteLbl: Label 'Business Central could not create the requested time sheets. Nothing was written.', Comment = 'is-IS=Business Central gat ekki búið til umbeðnar tímaskýrslur. Ekkert var skrifað.';
-        WriteNextLbl: Label 'Check the resource owners, approvers, numbering and open accounting periods, then retry.', Comment = 'is-IS=Athugaðu eigendur auðlinda, samþykktaraðila, númeraröð og opin reikningstímabil og reyndu aftur.';
+        WriteNextLbl: Label 'Check the resource owners, approvers, numbering and open accounting periods, then retry.', Comment = 'is-IS=Athugaðu eigendur forða, samþykktaraðila, númeraröð og opin reikningstímabil og reyndu aftur.';
 
     /// <summary>Checks all reads and writes used by the native report and optional planning lines.</summary>
     procedure CanCreate(): Boolean

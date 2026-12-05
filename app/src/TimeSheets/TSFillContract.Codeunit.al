@@ -8,8 +8,8 @@ codeunit 70013560 "TS Fill Contract ori"
     Access = Internal;
 
     var
-        CopyTxt: Label 'Copy line definitions from the resource''s immediately preceding time sheet. Daily hours remain empty. The operation commits its isolated changes. Repeating a copy adds the lines again.', Comment = 'is-IS=Afritaðu línuskilgreiningar úr næstu fyrri tímaskýrslu auðlindarinnar. Daglegar klukkustundir haldast tómar. Aðgerðin staðfestir einangraðar breytingar. Endurtekin afritun bætir línunum við aftur.';
-        PlanningTxt: Label 'Create lines from project planning for the resource within the time sheet period. Existing project/task combinations are skipped. Daily hours remain empty. The operation commits its isolated changes.', Comment = 'is-IS=Búðu til línur úr verkáætlun fyrir auðlindina innan tímabils tímaskýrslunnar. Fyrirliggjandi samsetningum verks og verkhluta er sleppt. Daglegar klukkustundir haldast tómar. Aðgerðin staðfestir einangraðar breytingar.';
+        CopyTxt: Label 'Copy line definitions from the resource''s immediately preceding time sheet. Daily hours remain empty. The operation commits its isolated changes. Repeating a copy adds the lines again.', Comment = 'is-IS=Afritaðu línuskilgreiningar úr næstu fyrri tímaskýrslu forðans. Daglegar klukkustundir haldast tómar. Aðgerðin staðfestir einangraðar breytingar. Endurtekin afritun bætir línunum við aftur.';
+        PlanningTxt: Label 'Create lines from project planning for the resource within the time sheet period. Existing project/task combinations are skipped. Daily hours remain empty. The operation commits its isolated changes.', Comment = 'is-IS=Búðu til línur úr verkefnaáætlun fyrir forðann innan tímabils tímaskýrslunnar. Fyrirliggjandi samsetningum verkefnis og verkhluta er sleppt. Daglegar klukkustundir haldast tómar. Aðgerðin staðfestir einangraðar breytingar.';
         NumberTxt: Label 'Destination time sheet number. Send exactly one of timeSheetNo and timeSheetId.', Comment = 'is-IS=Númer tímaskýrslunnar sem tekur við línunum. Sendu nákvæmlega annað af timeSheetNo og timeSheetId.';
         IdTxt: Label 'Destination time sheet system ID (GUID), instead of timeSheetNo.', Comment = 'is-IS=Kerfisauðkenni tímaskýrslunnar (GUID), í stað timeSheetNo.';
         EnvelopeTxt: Label 'Parameters are supplied in data. The subject is not an identifier.', Comment = 'is-IS=Stikar eru sendir í data. Subject er ekki auðkenni.';
@@ -31,7 +31,7 @@ codeunit 70013560 "TS Fill Contract ori"
         OwnerTxt: Label 'The caller is not the owner.', Comment = 'is-IS=Kallandinn er ekki eigandinn.';
         OwnerNextTxt: Label 'Ask the owner.', Comment = 'is-IS=Biddu eigandann.';
         PermissionNextTxt: Label 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', Comment = 'is-IS=Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.';
-        PreviousTxt: Label 'There is no previous time sheet for the resource.', Comment = 'is-IS=Engin fyrri tímaskýrsla er til fyrir auðlindina.';
+        PreviousTxt: Label 'There is no previous time sheet for the resource.', Comment = 'is-IS=Engin fyrri tímaskýrsla er til fyrir forðann.';
         PreviousNextTxt: Label 'Add lines by hand.', Comment = 'is-IS=Bættu við línum handvirkt.';
         TransactionTxt: Label 'This action requires an isolated transaction.', Comment = 'is-IS=Þessi aðgerð krefst einangraðrar færslu.';
         TransactionNextTxt: Label 'Run this action outside an uncommitted batch.', Comment = 'is-IS=Keyrðu þessa aðgerð utan óstaðfestrar lotu.';

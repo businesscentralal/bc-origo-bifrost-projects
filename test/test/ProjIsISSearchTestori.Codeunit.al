@@ -64,12 +64,12 @@ codeunit 97199 "Proj. Is-IS Search Test ori"
     begin
         OriginalLanguage := GlobalLanguage();
         GlobalLanguage(1039);
-        AssertKeywords("Message Type ori"::"Projects.Project.Create", 'verkefni, verk, verkhluti, áætlunarlína, stofna, nýtt verkefni, stofna verkefni');
-        AssertKeywords("Message Type ori"::"Projects.PlanningLine.Create", 'verkefni, verk, verkhluti, áætlunarlína, stofna, áætlunarlínur verkefna');
-        AssertKeywords("Message Type ori"::"Projects.Task.Create", 'verkefni, verk, verkhluti, áætlunarlína, stofna, nýja verkhluta');
-        AssertKeywords("Message Type ori"::"Projects.PlanningLine.Update", 'verkefni, verk, verkhluti, áætlunarlína, uppfæra, áætlunarlínur verkefna');
-        AssertKeywords("Message Type ori"::"Projects.Task.Update", 'verkefni, verk, verkhluti, áætlunarlína, uppfæra, verkhluta verkefnis');
-        AssertKeywords("Message Type ori"::"Projects.Project.Update", 'verkefni, verk, verkhluti, áætlunarlína, uppfæra, verkefnishaus');
+        AssertKeywords("Message Type ori"::"Projects.Project.Create", 'verkefni, verkefnis, verkhluti, áætlunarlína, stofna, nýtt verkefni, stofna verkefni');
+        AssertKeywords("Message Type ori"::"Projects.PlanningLine.Create", 'verkefni, verkefnis, verkhluti, áætlunarlína, stofna, áætlunarlínur verkefna');
+        AssertKeywords("Message Type ori"::"Projects.Task.Create", 'verkefni, verkefnis, verkhluti, áætlunarlína, stofna, nýja verkhluta');
+        AssertKeywords("Message Type ori"::"Projects.PlanningLine.Update", 'verkefni, verkefnis, verkhluti, áætlunarlína, uppfæra, áætlunarlínur verkefna');
+        AssertKeywords("Message Type ori"::"Projects.Task.Update", 'verkefni, verkefnis, verkhluti, áætlunarlína, uppfæra, verkhluta verkefnis');
+        AssertKeywords("Message Type ori"::"Projects.Project.Update", 'verkefni, verkefnis, verkhluti, áætlunarlína, uppfæra, verkefnishaus');
         GlobalLanguage(OriginalLanguage);
     end;
 
@@ -84,6 +84,75 @@ codeunit 97199 "Proj. Is-IS Search Test ori"
         GlobalLanguage(1039);
         AssertTimeSheetSelections();
         GlobalLanguage(OriginalLanguage);
+    end;
+
+    [Test]
+    procedure Scenario_130_AC01_AC02_TimeSheetHelp_UsesBcEntityNames()
+    var
+        Contract: Interface "Msg Contract ori";
+        Overview: Text;
+        Notes: Text;
+        OriginalLanguage: Integer;
+    begin
+        // Issue #130 | Time: no date dependency | Risk: localized entity names drift from BC.
+        OriginalLanguage := GlobalLanguage();
+        GlobalLanguage(1039);
+        Contract := "Message Type ori"::"Projects.TimeSheetLine.Set";
+        Contract.GetOverview(Overview);
+        Contract.GetNotes(Notes);
+        GlobalLanguage(OriginalLanguage);
+        Assert.IsTrue(Overview.Contains('(verkefni, forði, fjarvist eða þjónusta)'), 'Line types use the BC Icelandic entity names.');
+        Assert.IsTrue(Notes.Contains('þegar verkefninu er breytt'), 'Project uses the definite dative form.');
+        Assert.IsFalse(LowerCase(Overview + Notes).Contains('auðlind'), 'Legacy Resource terminology must not appear.');
+    end;
+
+    [Test]
+    procedure Scenario_130_AC01_InvalidInputHelp_UsesResourceInflections()
+    var
+        Contract: Interface "Msg Contract ori";
+        Errors: JsonArray;
+        ErrorText: Text;
+        OriginalLanguage: Integer;
+    begin
+        // Issue #130 | Time: no date dependency | Risk: error chapters retain old inflections.
+        OriginalLanguage := GlobalLanguage();
+        GlobalLanguage(1039);
+        Contract := "Message Type ori"::"Projects.Absence.Register";
+        Contract.GetErrors(Errors);
+        Errors.WriteTo(ErrorText);
+        GlobalLanguage(OriginalLanguage);
+        Assert.IsTrue(ErrorText.Contains('Forðinn er ekki tengdur við starfsmann.'), 'Invalid employee relationship uses masculine agreement.');
+        Assert.IsTrue(ErrorText.Contains('Tengdu forðann við starfsmann í BC.'), 'Recovery uses the definite accusative form.');
+        Assert.IsTrue(ErrorText.Contains('forðanúmer'), 'Resource number uses the BC compound.');
+        Assert.IsFalse(LowerCase(ErrorText).Contains('auðlind'), 'Error chapters must use Forði.');
+    end;
+
+    [Test]
+    procedure Scenario_130_AC02_AC03_WipAndEnglish_ArePreserved()
+    var
+        Impl: Interface "Msg Interface ori";
+        Contract: Interface "Msg Contract ori";
+        Discovery: Interface "Msg Discovery ori";
+        Overview: Text;
+        Description: Text;
+        Keywords: Text;
+        OriginalLanguage: Integer;
+    begin
+        // Issue #130 | Time: no date dependency | Risk: replacing Project also changes general work/WIP.
+        OriginalLanguage := GlobalLanguage();
+        GlobalLanguage(1039);
+        Impl := "Message Type ori"::"Projects.WIP.Calculate";
+        Discovery := "Message Type ori"::"Projects.WIP.Calculate";
+        Description := Impl.GetDescription();
+        Keywords := Discovery.GetKeywords();
+        GlobalLanguage(1033);
+        Contract := "Message Type ori"::"Projects.TimeSheetLine.Set";
+        Contract.GetOverview(Overview);
+        GlobalLanguage(OriginalLanguage);
+        Assert.IsTrue(Description.Contains('verk í vinnslu'), 'WIP keeps the general work term.');
+        Assert.IsTrue(Keywords.Contains('verkefni, verkefnis, verk í vinnslu'), 'Project keyword changes while WIP remains.');
+        Assert.IsFalse(Keywords.Contains('verkefni, verk,'), 'Project must not retain the legacy entity alias.');
+        Assert.IsTrue(Overview.Contains('(project, resource, absence or service)'), 'English entity names stay unchanged.');
     end;
 
     local procedure AssertKeywords(MessageType: Enum "Message Type ori"; Expected: Text)

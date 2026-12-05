@@ -12,7 +12,7 @@ codeunit 70013552 "TS Absence Contract ori"
 
     var
         SheetParameterLbl: Label 'Time sheet number. Send this or resourceNo plus date. With quantity, date may also be sent as its day.', Comment = 'is-IS=Númer tímaskýrslu. Sendu þetta eða resourceNo ásamt date. Með quantity má einnig senda date sem dag magnsins.';
-        ResourceParameterLbl: Label 'Resource number, together with date, when timeSheetNo is omitted. Date also supplies the day for quantity.', Comment = 'is-IS=Númer auðlindar ásamt date þegar timeSheetNo er sleppt. Date gefur einnig dag fyrir quantity.';
+        ResourceParameterLbl: Label 'Resource number, together with date, when timeSheetNo is omitted. Date also supplies the day for quantity.', Comment = 'is-IS=Númer forða ásamt date þegar timeSheetNo er sleppt. Date gefur einnig dag fyrir quantity.';
         DateParameterLbl: Label 'ISO date inside the time sheet. With resourceNo it selects the sheet; with timeSheetNo and quantity it is the quantity day.', Comment = 'is-IS=ISO-dagsetning innan tímaskýrslunnar. Með resourceNo velur hún tímaskýrslu; með timeSheetNo og quantity er hún dagur magnsins.';
         CauseParameterLbl: Label 'Cause of absence code.', Comment = 'is-IS=Kóði fjarvistarástæðu.';
         HoursParameterLbl: Label 'Days as objects with date and quantity. Do not combine with quantity.', Comment = 'is-IS=Dagar sem hlutir með date og quantity. Ekki nota með quantity.';
@@ -23,7 +23,7 @@ codeunit 70013552 "TS Absence Contract ori"
         SheetDescriptionLbl: Label 'Time sheet number.', Comment = 'is-IS=Númer tímaskýrslu.';
         LineDescriptionLbl: Label 'Absence line number.', Comment = 'is-IS=Númer fjarvistarlínu.';
         CauseDescriptionLbl: Label 'Cause of absence.', Comment = 'is-IS=Fjarvistarástæða.';
-        ResourceDescriptionLbl: Label 'Resource number of the time sheet.', Comment = 'is-IS=Númer auðlindar tímaskýrslunnar.';
+        ResourceDescriptionLbl: Label 'Resource number of the time sheet.', Comment = 'is-IS=Númer forða tímaskýrslunnar.';
         HoursDescriptionLbl: Label 'Hours written, per day.', Comment = 'is-IS=Skráðar klukkustundir eftir dögum.';
         WarningsDescriptionLbl: Label 'Present when hours fall on a non-working day. The line is still written.', Comment = 'is-IS=Birtist þegar klukkustundir lenda á degi sem er ekki vinnudagur. Línan er samt skráð.';
         MissingMessageLbl: Label 'A required key is missing.', Comment = 'is-IS=Nauðsynlegur lykill vantar.';
@@ -36,10 +36,10 @@ codeunit 70013552 "TS Absence Contract ori"
         UnknownDescriptionLbl: Label 'This native type refuses keys it does not document. Processing stops.', Comment = 'is-IS=Þessi tegund hafnar óskráðum lyklum. Vinnslan stöðvast.';
         UnknownNextLbl: Label 'Remove the unknown key.', Comment = 'is-IS=Fjarlægðu óþekkta lykilinn.';
         IdentifierMessageLbl: Label 'The identifier does not match a record.', Comment = 'is-IS=Auðkennið passar ekki við færslu.';
-        IdentifierDescriptionLbl: Label 'The time sheet, resource or cause was not found.', Comment = 'is-IS=Tímaskýrslan, auðlindin eða fjarvistarástæðan fannst ekki.';
+        IdentifierDescriptionLbl: Label 'The time sheet, resource or cause was not found.', Comment = 'is-IS=Tímaskýrslan, forðinn eða fjarvistarástæðan fannst ekki.';
         IdentifierNextLbl: Label 'Use an identifier that exists.', Comment = 'is-IS=Notaðu auðkenni sem er til.';
         ConflictMessageLbl: Label 'The request names the record in more than one way.', Comment = 'is-IS=Beiðnin nefnir færsluna á fleiri en einn hátt.';
-        ConflictDescriptionLbl: Label 'Two identifiers were sent for one time sheet or resource.', Comment = 'is-IS=Tvö auðkenni voru send fyrir eina tímaskýrslu eða auðlind.';
+        ConflictDescriptionLbl: Label 'Two identifiers were sent for one time sheet or resource.', Comment = 'is-IS=Tvö auðkenni voru send fyrir eina tímaskýrslu eða einn forða.';
         ConflictNextLbl: Label 'Send only one identifier for the time sheet.', Comment = 'is-IS=Sendu aðeins eitt auðkenni fyrir tímaskýrsluna.';
         InvalidHoursMessageLbl: Label 'Hours dates must be unique and inside the time sheet period.', Comment = 'is-IS=Dagsetningar klukkustunda verða að vera einstakar og innan tímabils tímaskýrslunnar.';
         InvalidHoursDescriptionLbl: Label 'A requested hour date is outside the selected time sheet or appears more than once.', Comment = 'is-IS=Dagsetning klukkustunda er utan valinnar tímaskýrslu eða birtist oftar en einu sinni.';
@@ -47,9 +47,9 @@ codeunit 70013552 "TS Absence Contract ori"
         PermissionMessageLbl: Label 'The caller cannot run this type.', Comment = 'is-IS=Kallandinn getur ekki keyrt þessa tegund.';
         PermissionDescriptionLbl: Label 'This type needs write access to time sheets.', Comment = 'is-IS=Þessi tegund þarf skrifheimild á tímaskýrslum.';
         PermissionNextLbl: Label 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', Comment = 'is-IS=Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.';
-        EmployeeMessageLbl: Label 'The resource is not linked to an employee.', Comment = 'is-IS=Auðlindin er ekki tengd við starfsmann.';
-        EmployeeDescriptionLbl: Label 'No employee has this resource number. Nothing is written.', Comment = 'is-IS=Enginn starfsmaður hefur þetta auðlindarnúmer. Ekkert er skráð.';
-        EmployeeNextLbl: Label 'Link the resource to an employee in BC.', Comment = 'is-IS=Tengdu auðlindina við starfsmann í BC.';
+        EmployeeMessageLbl: Label 'The resource is not linked to an employee.', Comment = 'is-IS=Forðinn er ekki tengdur við starfsmann.';
+        EmployeeDescriptionLbl: Label 'No employee has this resource number. Nothing is written.', Comment = 'is-IS=Enginn starfsmaður hefur þetta forðanúmer. Ekkert er skráð.';
+        EmployeeNextLbl: Label 'Link the resource to an employee in BC.', Comment = 'is-IS=Tengdu forðann við starfsmann í BC.';
         CauseMessageLbl: Label 'The cause of absence was not found.', Comment = 'is-IS=Fjarvistarástæðan fannst ekki.';
         CauseMissingDescriptionLbl: Label 'The code is not in Causes of Absence.', Comment = 'is-IS=Kóðinn er ekki í fjarvistarástæðum.';
         CauseNextLbl: Label 'Use a code from Causes of Absence.', Comment = 'is-IS=Notaðu kóða úr fjarvistarástæðum.';
@@ -59,7 +59,7 @@ codeunit 70013552 "TS Absence Contract ori"
         WorkflowStepDescriptionLbl: Label 'Register the absence line and its hours.', Comment = 'is-IS=Skráðu fjarvistarlínuna og klukkustundir hennar.';
         WorkflowDescriptionLbl: Label 'Read the returned line before the next call. The line becomes an Employee Absence when the time sheet is posted.', Comment = 'is-IS=Lestu línuna sem var skilað fyrir næsta kall. Línan verður að starfsmannafjarvist þegar tímaskýrslan er bókuð.';
         OverviewDescriptionLbl: Label 'Projects.Absence.Register adds an absence line with a cause of absence and hours per day to a time sheet. A refusal writes nothing. Unknown keys are refused.', Comment = 'is-IS=Projects.Absence.Register bætir fjarvistarlínu með fjarvistarástæðu og klukkustundum eftir dögum við tímaskýrslu. Höfnun skráir ekkert. Óþekktum lyklum er hafnað.';
-        NotesDescriptionLbl: Label 'Link the resource to an employee in BC. Use a code from Causes of Absence. Hours on Saturday or Sunday are written and returned with a warning. Employee Absence is created when the line is posted by Business Central, not by this type. The write is committed when the call succeeds.', Comment = 'is-IS=Tengdu auðlindina við starfsmann í BC. Notaðu kóða úr fjarvistarástæðum. Klukkustundir á laugardegi eða sunnudegi eru skráðar og skilað með viðvörun. Business Central stofnar starfsmannafjarvist þegar línan er bókuð. Skráning er staðfest þegar kallið tekst.';
+        NotesDescriptionLbl: Label 'Link the resource to an employee in BC. Use a code from Causes of Absence. Hours on Saturday or Sunday are written and returned with a warning. Employee Absence is created when the line is posted by Business Central, not by this type. The write is committed when the call succeeds.', Comment = 'is-IS=Tengdu forðann við starfsmann í BC. Notaðu kóða úr fjarvistarástæðum. Klukkustundir á laugardegi eða sunnudegi eru skráðar og skilað með viðvörun. Business Central stofnar starfsmannafjarvist þegar línan er bókuð. Skráning er staðfest þegar kallið tekst.';
 
     /// <summary>Declares exactly the six supported absence request keys.</summary>
     procedure AddAbsenceParameters(var Parameters: JsonArray): Boolean

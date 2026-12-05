@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — #130
+
+- Align is-IS Resource and Project/Job terminology with Business Central: Forði and Verkefni, with matching inflections in time-sheet help, errors, discovery keywords and test fixtures. Preserve general work, WIP and Project Task terminology. English text is unchanged; Icelandic AL comments and XLF stay synchronized. Add the translation glossary and localized regression coverage in existing test codeunit 97199. No new object IDs. Reorder local declarations without behavioral changes to clear nine existing CodeCop AA0021 warnings during validation; use explicit domain fixture assignments and the matching test filename to clear six pre-existing test analyzer warnings without changing test behavior.
+
 ## Unreleased — #119 / #121
 
 - Help and docs only: `Projects.Project.Create` help (description, notes, new example), the shared `billToCustomerNo` parameter text, `docs/projects.md` and the README now say that `billToCustomerNo` is optional at creation (verified on BC 29 W1 and IS: Create succeeds without it) and that the project needs a bill-to customer before it can be invoiced (BC checks this when invoicing). The example sends it. Update keeps the parameter optional. is-IS translations updated. No new objects, no behaviour change.

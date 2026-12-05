@@ -39,7 +39,7 @@ page 97135 "TS Submit Fixtures"
                 Image = New;
                 ApplicationArea = All;
                 Caption = 'Create owned fixtures', Comment = 'is-IS=Stofna eigin prófunargögn';
-                ToolTip = 'Creates isolated resource and time sheet records for this acceptance check.', Comment = 'is-IS=Stofnar einangruð auðlinda- og tímaskýrslugögn fyrir prófunina.';
+                ToolTip = 'Creates isolated resource and time sheet records for this acceptance check.', Comment = 'is-IS=Stofnar einangruð forða- og tímaskýrslugögn fyrir prófunina.';
                 trigger OnAction()
                 begin
                     CreateFixtures();
@@ -50,7 +50,7 @@ page 97135 "TS Submit Fixtures"
                 Image = Delete;
                 ApplicationArea = All;
                 Caption = 'Clean owned fixtures', Comment = 'is-IS=Hreinsa eigin prófunargögn';
-                ToolTip = 'Removes only the exact resource and time sheets created by this fixture.', Comment = 'is-IS=Fjarlægir aðeins þá auðlind og tímaskýrslur sem þessi prófun stofnaði.';
+                ToolTip = 'Removes only the exact resource and time sheets created by this fixture.', Comment = 'is-IS=Fjarlægir aðeins þann forða og tímaskýrslur sem þessi prófun stofnaði.';
                 trigger OnAction()
                 begin
                     CleanupFixtures();
