@@ -7642,9 +7642,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType DecisionRuntimeWhenLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3428741650 - NamedType 2855860829" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Every line to edit is Open or Rejected. Item and resource usage lines are not part of this type.</source>
-          <target>Allar línur sem á að breyta eru Open eða Rejected. Notkunarlínur vara og forða eru ekki hluti af þessari tegund.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Allar línur sem á að breyta eru Open eða Rejected. Notkunarlínur vara og forða eru ekki hluti af þessari tegund.</note>
+          <source>Every line to edit is unposted Open or Rejected and has no posted or partially posted details. Item and resource usage lines are not part of this type.</source>
+          <target>Allar línur sem á að breyta eru óbókaðar Open eða Rejected og hafa enga bókaða eða að hluta bókaða sundurliðun. Notkunarlínur vara og forða eru ekki hluti af þessari tegund.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Allar línur sem á að breyta eru óbókaðar Open eða Rejected og hafa enga bókaða eða að hluta bókaða sundurliðun. Notkunarlínur vara og forða eru ekki hluti af þessari tegund.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType EditablePreLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3428741650 - NamedType 2068277514" size-unit="char" translate="yes" xml:space="preserve">
@@ -7726,15 +7726,15 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType IsolatedFixLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3428741650 - NamedType 283655363" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Inserts or updates Time Sheet Line and Time Sheet Detail records of the caller's own sheet in one transaction. An edited Rejected line returns to Open. Zero hours keep the day with 0; nothing is deleted. Any failure rolls back the whole call.</source>
-          <target>Setur inn eða uppfærir Time Sheet Line og Time Sheet Detail á eigin skýrslu kallanda í einni færslu. Breytt Rejected lína fer aftur í Open. Núll stundir halda deginum með 0; engu er eytt. Hvert bilun afturkallar allt kallið.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Setur inn eða uppfærir Time Sheet Line og Time Sheet Detail á eigin skýrslu kallanda í einni færslu. Breytt Rejected lína fer aftur í Open. Núll stundir halda deginum með 0; engu er eytt. Hvert bilun afturkallar allt kallið.</note>
+          <source>Inserts or updates Time Sheet Line and Time Sheet Detail records of the caller's own sheet in one transaction. An edited Rejected line returns to Open. An explicit non-empty hours/days edit that leaves an existing eligible line with zero total hours deletes the line and all its details, returning deleted=true. A zero-hour day is kept if other days still have hours. Creating a zero-hour line or editing chargeable only does not delete it. Any failure rolls back the whole call.</source>
+          <target>Setur inn eða uppfærir Time Sheet Line og Time Sheet Detail á eigin skýrslu kallanda í einni færslu. Breytt Rejected lína fer aftur í Open. Bein breyting með ótómu hours/days-fylki sem skilur eftir núll heildarstundir á fyrirliggjandi breytanlegri línu eyðir línunni og allri sundurliðun hennar og skilar deleted=true. Degi með núll stundir er haldið ef aðrir dagar hafa enn stundir. Stofnun línu með núll stundir eða breyting á chargeable eingöngu eyðir henni ekki. Sérhver bilun afturkallar allt kallið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Setur inn eða uppfærir Time Sheet Line og Time Sheet Detail á eigin skýrslu kallanda í einni færslu. Breytt Rejected lína fer aftur í Open. Bein breyting með ótómu hours/days-fylki sem skilur eftir núll heildarstundir á fyrirliggjandi breytanlegri línu eyðir línunni og allri sundurliðun hennar og skilar deleted=true. Degi með núll stundir er haldið ef aðrir dagar hafa enn stundir. Stofnun línu með núll stundir eða breyting á chargeable eingöngu eyðir henni ekki. Sérhver bilun afturkallar allt kallið.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LineChangesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3428741650 - NamedType 1589457821" size-unit="char" translate="yes" xml:space="preserve">
-          <source>timeSheetNo, lines or a line key has the wrong JSON type, length or value: lines is not an array of 1..50 objects, type is not Job or Resource, or a day has an invalid date or hours.</source>
-          <target>timeSheetNo, lines eða lykill línu er af röngu JSON-tagi, lengd eða gildi: lines er ekki fylki með 1..50 hlutum, type er ekki Job eða Resource, eða dagur hefur ógilda dagsetningu eða stundir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=timeSheetNo, lines eða lykill línu er af röngu JSON-tagi, lengd eða gildi: lines er ekki fylki með 1..50 hlutum, type er ekki Job eða Resource, eða dagur hefur ógilda dagsetningu eða stundir.</note>
+          <source>timeSheetNo, lines or a line key has the wrong JSON type, length or value: lines must contain 1..100 objects, type must be project/resource (or legacy Job/Resource), chargeable must be boolean, and hours[].quantity (or days[].hours) must be numeric with a valid date.</source>
+          <target>timeSheetNo, lines eða lykill línu er af röngu JSON-tagi, lengd eða gildi: lines verður að innihalda 1..100 hluti, type verður að vera project/resource (eða eldri Job/Resource), chargeable verður að vera boole-gildi og hours[].quantity (eða days[].hours) verður að vera tala með gildri dagsetningu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=timeSheetNo, lines eða lykill línu er af röngu JSON-tagi, lengd eða gildi: lines verður að innihalda 1..100 hluti, type verður að vera project/resource (eða eldri Job/Resource), chargeable verður að vera boole-gildi og hours[].quantity (eða days[].hours) verður að vera tala með gildri dagsetningu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LineFormatWhenLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3428741650 - NamedType 2212344086" size-unit="char" translate="yes" xml:space="preserve">
@@ -7750,15 +7750,15 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LineInvalidWhenLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3428741650 - NamedType 2470569851" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask the approver to reject the line, or have an administrator reopen it with Projects.TimeSheet.Reopen, then edit it.</source>
-          <target>Biddu samþykkjanda að hafna línunni, eða láttu stjórnanda opna hana aftur með Projects.TimeSheet.Reopen, og breyttu henni síðan.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu samþykkjanda að hafna línunni, eða láttu stjórnanda opna hana aftur með Projects.TimeSheet.Reopen, og breyttu henni síðan.</note>
+          <source>Use an unposted Open or Rejected line. For unposted Submitted or Approved time, ask the approver to reject the line or an administrator to reopen it with Projects.TimeSheet.Reopen. Add a new line for posted or partially posted time.</source>
+          <target>Notaðu óbókaða Open eða Rejected línu. Fyrir óbókaðan Submitted eða Approved tíma skaltu biðja samþykkjanda að hafna línunni eða stjórnanda að opna hana aftur með Projects.TimeSheet.Reopen. Bættu við nýrri línu fyrir bókaðan eða að hluta bókaðan tíma.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu óbókaða Open eða Rejected línu. Fyrir óbókaðan Submitted eða Approved tíma skaltu biðja samþykkjanda að hafna línunni eða stjórnanda að opna hana aftur með Projects.TimeSheet.Reopen. Bættu við nýrri línu fyrir bókaðan eða að hluta bókaðan tíma.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LineLockedFixLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3428741650 - NamedType 1080470494" size-unit="char" translate="yes" xml:space="preserve">
-          <source>A line to edit is Submitted or Approved; only Open or Rejected lines can be changed.</source>
-          <target>Lína sem á að breyta er Submitted eða Approved; aðeins Open eða Rejected línum er hægt að breyta.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Lína sem á að breyta er Submitted eða Approved; aðeins Open eða Rejected línum er hægt að breyta.</note>
+          <source>A line to edit is Submitted, Approved, posted or partially posted; only unposted Open or Rejected lines can be changed.</source>
+          <target>Lína sem á að breyta er Submitted, Approved, bókuð eða bókuð að hluta; aðeins óbókuðum Open eða Rejected línum er hægt að breyta.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lína sem á að breyta er Submitted, Approved, bókuð eða bókuð að hluta; aðeins óbókuðum Open eða Rejected línum er hægt að breyta.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LineLockedWhenLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3428741650 - NamedType 2432361032" size-unit="char" translate="yes" xml:space="preserve">

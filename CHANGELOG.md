@@ -2,6 +2,8 @@
 
 ## Unreleased — #128
 
+- Reconcile shared self-service Help with the 100-line aliases, zero-total deletion effect and PreconditionFailed refusal for submitted, approved, posted or partially posted lines. Synchronize EN/is-IS contracts and add Help regression coverage.
+
 - `Projects.MyTimeSheetLine.Set`: optional boolean Chargeable on new/existing own lines, returned in results; 100-line limit; additive project/resource, projectTaskNo and hours[].quantity aliases. Submitted, Approved and posted edits return PreconditionFailed. An explicit hours edit leaving an eligible existing line with zero total deletes it and its day details, returning deleted=true. Existing Self permissions suffice.
 - Four EN/is-IS Help contracts direct callers to native project comments before writing time. No Project/Project Task fields or new product objects. New test codeunit 97132 `Proj. Own Line 128 Tests ori`; existing 97160 status expectation updated. Icelandic XLF synchronized. Pre-existing analyzer warnings corrected by ordering variables and making test setup field assignments explicit; one test file renamed to match its object.
 ## Unreleased — #130
