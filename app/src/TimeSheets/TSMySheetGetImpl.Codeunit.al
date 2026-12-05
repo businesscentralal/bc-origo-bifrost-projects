@@ -10,7 +10,6 @@ codeunit 70013584 "TS My Sheet Get Impl ori" implements "Msg Interface ori", "Ms
     var
         DescriptionLbl: Label 'Reads the caller''s own time sheets with lines, daily hours and comments.', Comment = 'is-IS=Les eigin tímaskýrslur kallanda með línum, daglegum stundum og athugasemdum.';
         KeywordsLbl: Label 'time sheet, my time sheet, own, hours, read', Comment = 'is-IS=tímaskýrsla, mín tímaskýrsla, eigin, stundir, lesa';
-        RefusedLbl: Label 'The time sheet request cannot be processed.', Comment = 'is-IS=Ekki er hægt að vinna úr beiðni um tímaskýrslu.';
         OverviewLbl: Label 'Returns only time sheets whose Owner User ID is the authenticated caller. Another user''s sheet is refused with no data. A caller who owns no resource or sheet is refused. No writes occur.', Comment = 'is-IS=Skilar aðeins tímaskýrslum þar sem Owner User ID er auðkenndur kallandi. Tímaskýrslu annars notanda er hafnað án gagna. Kallanda sem á engan forða eða skýrslu er hafnað. Engin skrif fara fram.';
         NotesLbl: Label 'The caller identity is the session user; no user is read from the request. Item and resource usage lines are not part of this version.', Comment = 'is-IS=Kallandi er notandi lotunnar; enginn notandi er lesinn úr beiðninni. Notkunarlínur vara og forða eru ekki hluti af þessari útgáfu.';
         Param0Lbl: Label 'Optional own time sheet number, maximum 20 characters.', Comment = 'is-IS=Valfrjálst númer eigin tímaskýrslu, mest 20 stafir.';
@@ -21,12 +20,6 @@ codeunit 70013584 "TS My Sheet Get Impl ori" implements "Msg Interface ori", "Ms
         Param5Lbl: Label 'Number of matching sheets to skip, integer >= 0, default 0.', Comment = 'is-IS=Fjöldi samsvarandi skýrslna sem sleppt er, heiltala >= 0, sjálfgefið 0.';
         Resp0Lbl: Label 'Own sheets: timeSheetNo, timeSheetId, resourceNo, startingDate, endingDate and lines [lineNo, type, status, projectNo, taskNo, causeOfAbsenceCode, workTypeCode, description, chargeable, posted, days [{date,hours}], totalHours, comments [{date,comment}]]. A rejection comment is returned on its line.', Comment = 'is-IS=Eigin skýrslur: timeSheetNo, timeSheetId, resourceNo, startingDate, endingDate og lines [lineNo, type, status, projectNo, taskNo, causeOfAbsenceCode, workTypeCode, description, chargeable, posted, days [{date,hours}], totalHours, comments [{date,comment}]]. Höfnunarathugasemd er skilað á línunni.';
         Resp1Lbl: Label 'Whether more matching sheets exist after this page.', Comment = 'is-IS=Hvort fleiri samsvarandi skýrslur eru á eftir síðunni.';
-        PermissionDeniedNextLbl: Label 'Read the refusal message: your own sheet, your queue or the time sheet permission set.', Comment = 'is-IS=Lestu höfnunarskilaboðin: eigin skýrsla, þín biðröð eða heimildasafn tímaskýrslna.';
-        MissingParameterNextLbl: Label 'Send the missing key.', Comment = 'is-IS=Sendu lykilinn sem vantar.';
-        InvalidParameterNextLbl: Label 'Use from <= to.', Comment = 'is-IS=Notaðu from <= to.';
-        InvalidParameterFormatNextLbl: Label 'Send the key with the documented type.', Comment = 'is-IS=Sendu lykilinn með skráðu tagi.';
-        UnknownParameterNextLbl: Label 'Remove the unknown key.', Comment = 'is-IS=Fjarlægðu óþekkta lykilinn.';
-        RecordNotFoundNextLbl: Label 'Use an identifier that exists.', Comment = 'is-IS=Notaðu auðkenni sem er til.';
 
     /// <summary>Shows the type only to callers with the tables it uses.</summary>
     procedure IsEnabled(): Boolean
@@ -82,10 +75,12 @@ codeunit 70013584 "TS My Sheet Get Impl ori" implements "Msg Interface ori", "Ms
         exit(true);
     end;
 
-    /// <summary>The caller identity supplies the scope.</summary>
+    /// <summary>Describes the keys that identify the time sheet.</summary>
     procedure GetTarget(var Target: JsonArray): Boolean
+    var
+        Help: Codeunit "TS Self Help ori";
     begin
-        exit(false);
+        exit(Help.GetTarget("Message Type ori"::"Projects.MyTimeSheet.Get", Target));
     end;
 
     /// <summary>Declares the accepted keys.</summary>
@@ -115,26 +110,20 @@ codeunit 70013584 "TS My Sheet Get Impl ori" implements "Msg Interface ori", "Ms
         exit(true);
     end;
 
-    /// <summary>Documents every refusal with a next step.</summary>
+    /// <summary>Documents every error code with its own when and fix.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
-        Contract: Codeunit "Msg Contract Mgt ori";
+        Help: Codeunit "TS Self Help ori";
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, RefusedLbl, PermissionDeniedNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, RefusedLbl, MissingParameterNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, RefusedLbl, InvalidParameterNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, RefusedLbl, InvalidParameterFormatNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, RefusedLbl, UnknownParameterNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RefusedLbl, RecordNotFoundNextLbl));
-        exit(true);
+        exit(Help.GetErrors("Message Type ori"::"Projects.MyTimeSheet.Get", Errors));
     end;
 
-    /// <summary>Declares the effect.</summary>
+    /// <summary>Declares effect, changes, permission sets and preconditions.</summary>
     procedure GetEffect(var Effect: JsonObject): Boolean
+    var
+        Help: Codeunit "TS Self Help ori";
     begin
-        Effect.Add('effect', 'read');
-        Effect.Add('idempotent', true);
-        exit(true);
+        exit(Help.GetEffect("Message Type ori"::"Projects.MyTimeSheet.Get", Effect));
     end;
 
     /// <summary>Uses standard Foundation metering.</summary>
@@ -143,13 +132,12 @@ codeunit 70013584 "TS My Sheet Get Impl ori" implements "Msg Interface ori", "Ms
         exit(false);
     end;
 
-    /// <summary>Points to the other self-service and approval types.</summary>
+    /// <summary>Names the real alternative message types.</summary>
     procedure GetRelated(var Related: JsonArray): Boolean
     var
-        Contract: Codeunit "Msg Contract Mgt ori";
+        Help: Codeunit "TS Self Help ori";
     begin
-        Related.Add(Contract.RelatedEntry('Help.MessageTypes.Get', KeywordsLbl));
-        exit(true);
+        exit(Help.GetRelated("Message Type ori"::"Projects.MyTimeSheet.Get", Related));
     end;
 
     /// <summary>No workflow beyond the single call.</summary>

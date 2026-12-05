@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — #129
+
+- Help for `Projects.MyTimeSheet.Get/Create/Submit`, `Projects.MyTimeSheetLine.Set` and `Projects.TimeSheetApproval.Get/Approve/Reject`: every error code has its own `when` and `fix`, `required` matches the code (`timeSheetNo` and `lines` on MyTimeSheetLine.Set, `startingDate` on MyTimeSheet.Create), `related` names real alternatives with `useInsteadWhen`, and each type documents `effect.changes`, `permissionSet`, `preconditions` and `target`. The `Data.Records.Set` refusal for Time Sheet Line and Detail now also names `Projects.MyTimeSheetLine.Set` and `Projects.MyTimeSheet.Submit`. All texts in en-US and is-IS.
+- New object: codeunit 70013485 `TS Self Help ori`. Test codeunit 97118 `TS Self Help Tests`.
+
 ## Unreleased — #119 / #121
 
 - Help and docs only: `Projects.Project.Create` help (description, notes, new example), the shared `billToCustomerNo` parameter text, `docs/projects.md` and the README now say that `billToCustomerNo` is optional at creation (verified on BC 29 W1 and IS: Create succeeds without it) and that the project needs a bill-to customer before it can be invoiced (BC checks this when invoicing). The example sends it. Update keeps the parameter optional. is-IS translations updated. No new objects, no behaviour change.

@@ -10,7 +10,6 @@ codeunit 70013588 "TS Approval Reject Impl ori" implements "Msg Interface ori", 
     var
         DescriptionLbl: Label 'Rejects submitted lines on a time sheet in the caller''s approval queue, with a reason.', Comment = 'is-IS=Hafnar innsendum línum á tímaskýrslu í samþykktarbiðröð kallanda, með ástæðu.';
         KeywordsLbl: Label 'time sheet, approval, reject, reason, approver', Comment = 'is-IS=tímaskýrsla, samþykki, hafna, ástæða, samþykkjandi';
-        RefusedLbl: Label 'The time sheet request cannot be processed.', Comment = 'is-IS=Ekki er hægt að vinna úr beiðni um tímaskýrslu.';
         OverviewLbl: Label 'The approver named on the sheet rejects submitted lines with a reason; the employee can then edit and submit again. The caller can never reject their own sheet. Each successful call commits; a failure rolls back every selected line.', Comment = 'is-IS=Samþykkjandi sem er nefndur á skýrslunni hafnar innsendum línum með ástæðu; starfsmaðurinn getur þá lagfært og sent inn aftur. Kallandi getur aldrei hafnað eigin skýrslu. Hvert heppnað kall staðfestir; mistök afturkalla allar valdar línur.';
         NotesLbl: Label 'Approver only, checked here and again by the native writer. Every selected line must be Submitted. Role separation is the sheet''s approver identity, not the assigned permission set.', Comment = 'is-IS=Aðeins samþykkjandi, athugað hér og aftur í innbyggða skrifaranum. Allar valdar línur verða að vera innsendar. Aðskilnaður hlutverka byggist á samþykkjanda skýrslunnar, ekki á úthlutuðu heimildasetti.';
         Param0Lbl: Label 'Time sheet number. Send exactly one of timeSheetNo and timeSheetId.', Comment = 'is-IS=Númer tímaskýrslu. Sendu nákvæmlega annað hvort timeSheetNo eða timeSheetId.';
@@ -18,15 +17,6 @@ codeunit 70013588 "TS Approval Reject Impl ori" implements "Msg Interface ori", 
         Param2Lbl: Label 'Positive integer line numbers. Omit for all submitted lines; an empty array selects none.', Comment = 'is-IS=Jákvæðar heiltölur línunúmera. Sleppt fyrir allar innsendar línur; tómt fylki velur engar.';
         Param3Lbl: Label 'Rejection reason, at most 80 characters, stored on every rejected line and returned by Projects.MyTimeSheet.Get.', Comment = 'is-IS=Ástæða höfnunar, mest 80 stafir, vistuð á hverri hafnaðri línu og skilað af Projects.MyTimeSheet.Get.';
         Resp0Lbl: Label 'Selected lines: timeSheetNo, lineNo, status (Rejected), changed.', Comment = 'is-IS=Valdar línur: timeSheetNo, lineNo, status (Rejected), changed.';
-        PermissionDeniedNextLbl: Label 'Read the refusal message: your own sheet, your queue or the time sheet permission set.', Comment = 'is-IS=Lestu höfnunarskilaboðin: eigin skýrsla, þín biðröð eða heimildasafn tímaskýrslna.';
-        MissingParameterNextLbl: Label 'Send the missing key.', Comment = 'is-IS=Sendu lykilinn sem vantar.';
-        InvalidParameterFormatNextLbl: Label 'Send the key with the documented type.', Comment = 'is-IS=Sendu lykilinn með skráðu tagi.';
-        UnknownParameterNextLbl: Label 'Remove the unknown key.', Comment = 'is-IS=Fjarlægðu óþekkta lykilinn.';
-        RecordNotFoundNextLbl: Label 'Use an identifier that exists.', Comment = 'is-IS=Notaðu auðkenni sem er til.';
-        ConflictingIdentifiersNextLbl: Label 'Send only one identifier for the time sheet.', Comment = 'is-IS=Sendu aðeins eitt auðkenni fyrir tímaskýrsluna.';
-        InvalidLineNextLbl: Label 'Select lines in the status the action needs.', Comment = 'is-IS=Veldu línur í þeirri stöðu sem aðgerðin krefst.';
-        BusinessCentralErrorNextLbl: Label 'Correct the Business Central error and retry.', Comment = 'is-IS=Leiðréttu Business Central villuna og reyndu aftur.';
-        PreconditionFailedNextLbl: Label 'Add lines first, or run outside an uncommitted batch.', Comment = 'is-IS=Bættu við línum fyrst, eða keyrðu utan óstaðfestrar lotu.';
 
     /// <summary>Shows the type only to callers with the tables it uses.</summary>
     procedure IsEnabled(): Boolean
@@ -83,10 +73,12 @@ codeunit 70013588 "TS Approval Reject Impl ori" implements "Msg Interface ori", 
         exit(true);
     end;
 
-    /// <summary>The caller identity supplies the scope.</summary>
+    /// <summary>Describes the keys that identify the time sheet.</summary>
     procedure GetTarget(var Target: JsonArray): Boolean
+    var
+        Help: Codeunit "TS Self Help ori";
     begin
-        exit(false);
+        exit(Help.GetTarget("Message Type ori"::"Projects.TimeSheetApproval.Reject", Target));
     end;
 
     /// <summary>Declares the accepted keys.</summary>
@@ -113,29 +105,20 @@ codeunit 70013588 "TS Approval Reject Impl ori" implements "Msg Interface ori", 
         exit(true);
     end;
 
-    /// <summary>Documents every refusal with a next step.</summary>
+    /// <summary>Documents every error code with its own when and fix.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
-        Contract: Codeunit "Msg Contract Mgt ori";
+        Help: Codeunit "TS Self Help ori";
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, RefusedLbl, PermissionDeniedNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, RefusedLbl, MissingParameterNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, RefusedLbl, InvalidParameterFormatNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, RefusedLbl, UnknownParameterNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RefusedLbl, RecordNotFoundNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, RefusedLbl, ConflictingIdentifiersNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidLine, RefusedLbl, InvalidLineNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, RefusedLbl, BusinessCentralErrorNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, RefusedLbl, PreconditionFailedNextLbl));
-        exit(true);
+        exit(Help.GetErrors("Message Type ori"::"Projects.TimeSheetApproval.Reject", Errors));
     end;
 
-    /// <summary>Declares the effect.</summary>
+    /// <summary>Declares effect, changes, permission sets and preconditions.</summary>
     procedure GetEffect(var Effect: JsonObject): Boolean
+    var
+        Help: Codeunit "TS Self Help ori";
     begin
-        Effect.Add('effect', 'write');
-        Effect.Add('idempotent', false);
-        exit(true);
+        exit(Help.GetEffect("Message Type ori"::"Projects.TimeSheetApproval.Reject", Effect));
     end;
 
     /// <summary>Uses standard Foundation metering.</summary>
@@ -144,13 +127,12 @@ codeunit 70013588 "TS Approval Reject Impl ori" implements "Msg Interface ori", 
         exit(false);
     end;
 
-    /// <summary>Points to the other self-service and approval types.</summary>
+    /// <summary>Names the real alternative message types.</summary>
     procedure GetRelated(var Related: JsonArray): Boolean
     var
-        Contract: Codeunit "Msg Contract Mgt ori";
+        Help: Codeunit "TS Self Help ori";
     begin
-        Related.Add(Contract.RelatedEntry('Help.MessageTypes.Get', KeywordsLbl));
-        exit(true);
+        exit(Help.GetRelated("Message Type ori"::"Projects.TimeSheetApproval.Reject", Related));
     end;
 
     /// <summary>No workflow beyond the single call.</summary>
