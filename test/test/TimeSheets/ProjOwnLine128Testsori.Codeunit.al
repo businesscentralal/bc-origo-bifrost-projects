@@ -8,7 +8,7 @@ using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
 
 /// <summary>Issue #128: own-line billing, zero-total deletion, compatible keys and project-comment guidance.</summary>
-codeunit 97118 "Proj. Own Line 128 Tests ori"
+codeunit 97132 "Proj. Own Line 128 Tests ori"
 {
     Subtype = Test;
     TestPermissions = Disabled;
