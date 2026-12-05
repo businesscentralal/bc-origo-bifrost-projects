@@ -164,8 +164,11 @@ codeunit 70013584 "TS My Sheet Get Impl ori" implements "Msg Interface ori", "Ms
 
     /// <summary>Returns edge cases.</summary>
     procedure GetNotes(var Notes: Text): Boolean
+    var
+        Parts: Codeunit "TS Contract Parts ori";
     begin
         Notes := NotesLbl;
+        Notes += ' ' + Parts.GetProjectGuidance();
         exit(true);
     end;
 

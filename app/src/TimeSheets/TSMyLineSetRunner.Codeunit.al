@@ -45,16 +45,36 @@ codeunit 70013590 "TS My Line Set Runner ori"
         exit(Results);
     end;
 
+    /// <summary>Checks line status and both fully and partially posted details before editing.</summary>
+    procedure IsEditable(Line: Record "Time Sheet Line"): Boolean
+    var
+        Detail: Record "Time Sheet Detail";
+    begin
+        if Line.Posted or not (Line.Status in [Line.Status::Open, Line.Status::Rejected]) then
+            exit(false);
+        Detail.ReadIsolation := IsolationLevel::ReadCommitted;
+        Detail.SetRange("Time Sheet No.", Line."Time Sheet No.");
+        Detail.SetRange("Time Sheet Line No.", Line."Line No.");
+        Detail.SetFilter("Posted Quantity", '<>0');
+        if not Detail.IsEmpty() then
+            exit(false);
+        Detail.SetRange("Posted Quantity");
+        Detail.SetRange(Posted, true);
+        exit(Detail.IsEmpty());
+    end;
+
     local procedure ApplyEntry(Header: Record "Time Sheet Header"; Entry: JsonObject) Result: JsonObject
     var
         Line: Record "Time Sheet Line";
         Token: JsonToken;
         Created: Boolean;
+        Hours: Decimal;
+        Deleted: Boolean;
     begin
         if Entry.Get('lineNo', Token) then begin
             Line.ReadIsolation := IsolationLevel::UpdLock;
             Line.Get(Header."No.", Token.AsValue().AsInteger());
-            if not (Line.Status in [Line.Status::Open, Line.Status::Rejected]) then
+            if not IsEditable(Line) then
                 Error(ErrorInfo.Create(LockedLineErr));
             // An edited rejected line goes back to Open so the owner can submit it again.
             if Line.Status = Line.Status::Rejected then begin
@@ -85,13 +105,26 @@ codeunit 70013590 "TS My Line Set Runner ori"
             Line.Validate("Work Type Code", CopyStr(Token.AsValue().AsText(), 1, MaxStrLen(Line."Work Type Code")));
         if Entry.Get('description', Token) then
             Line.Validate(Description, CopyStr(Token.AsValue().AsText(), 1, MaxStrLen(Line.Description)));
+        if Entry.Get('chargeable', Token) then
+            Line.Validate(Chargeable, Token.AsValue().AsBoolean());
         Line.Modify(true);
         if Entry.Get('days', Token) then
             SetDays(Line, Token.AsArray());
+        Hours := TotalHours(Line);
+        // Delete only an edited line whose hours were explicitly set to zero.
+        // A chargeable-only edit must preserve an existing empty line.
+        Deleted := false;
+        if not Created then
+            if Entry.Get('days', Token) then
+                Deleted := (Token.AsArray().Count() > 0) and (Hours = 0);
+        if Deleted then
+            Line.Delete(true);
         Result.Add('lineNo', Line."Line No.");
         Result.Add('created', Created);
         Result.Add('status', Line.Status.Names().Get(Line.Status.Ordinals().IndexOf(Line.Status.AsInteger())));
-        Result.Add('totalHours', TotalHours(Line));
+        Result.Add('totalHours', Hours);
+        Result.Add('chargeable', Line.Chargeable);
+        Result.Add('deleted', Deleted);
     end;
 
     local procedure SetDays(Line: Record "Time Sheet Line"; Days: JsonArray)
@@ -108,7 +141,7 @@ codeunit 70013590 "TS My Line Set Runner ori"
             Hours := DayObject.GetDecimal('hours');
             Detail.ReadIsolation := IsolationLevel::UpdLock;
             if Detail.Get(Line."Time Sheet No.", Line."Line No.", DayDate) then begin
-                // Zero hours keeps the day with 0; this type never deletes records.
+                // Keep a zero day when another day still has hours; ApplyEntry deletes an edited zero-total line.
                 Detail.Validate(Quantity, Hours);
                 Detail.Modify(true);
             end else

@@ -11,11 +11,11 @@ codeunit 70013589 "TS My Line Set Impl ori" implements "Msg Interface ori", "Msg
         DescriptionLbl: Label 'Adds or edits lines and daily hours on the caller''s own time sheet while a line is Open or Rejected.', Comment = 'is-IS=Bætir við eða breytir línum og daglegum stundum á eigin tímaskýrslu kallanda meðan lína er opin eða höfnuð.';
         KeywordsLbl: Label 'time sheet, my time sheet, line, hours, register, edit', Comment = 'is-IS=tímaskýrsla, mín tímaskýrsla, lína, stundir, skrá, breyta';
         OverviewLbl: Label 'Adds or edits lines on a time sheet whose Owner User ID is the authenticated caller. Submitted and approved lines cannot be changed; an edited rejected line returns to Open for a new submit. All entries are written in one transaction: a Business Central error rolls back the whole call.', Comment = 'is-IS=Bætir við eða breytir línum á tímaskýrslu þar sem Owner User ID er auðkenndur kallandi. Ekki er hægt að breyta innsendum eða samþykktum línum; breytt höfnuð lína verður opin og má senda inn aftur. Allar færslur eru skrifaðar í einni færslu: villa í Business Central afturkallar allt kallið.';
-        NotesLbl: Label 'No delete: zero hours keeps the day with 0. Item and resource usage lines are not part of this version.', Comment = 'is-IS=Engin eyðing: núll stundir halda deginum með 0. Notkunarlínur vara og forða eru ekki hluti af þessari útgáfu.';
+        NotesLbl: Label 'An explicit hours edit that leaves an existing Open or Rejected, unposted line with zero total hours deletes that line and its day details. The result has deleted=true. A zero day stays when other days still have hours. Chargeable-only edits preserve hours and description. Submitted, Approved and posted lines are refused with PreconditionFailed. No separate delete type or flag.', Comment = 'is-IS=Breyting á stundum sem skilur fyrirliggjandi opna eða hafnaða, óbókaða línu eftir með núll stundir samtals eyðir línunni og dagfærslum hennar. Svarið sýnir deleted=true. Dagur með núll stundir helst þegar aðrir dagar hafa enn stundir. Breyting eingöngu á chargeable varðveitir stundir og lýsingu. Innsendum, samþykktum og bókuðum línum er hafnað með PreconditionFailed. Engin sérstök eyðingartegund eða eyðingarflagg.';
         Param0Lbl: Label 'Own time sheet number, maximum 20 characters. Required.', Comment = 'is-IS=Númer eigin tímaskýrslu, mest 20 stafir. Nauðsynlegt.';
-        Param1Lbl: Label '1..50 entries. Each entry: optional lineNo (edit an Open or Rejected line; omit to add), type (Job or Resource, required to add), projectNo and taskNo (required to add a Job line), workTypeCode, description, days [{date, hours}] with dates inside the sheet period and hours 0..24.', Comment = 'is-IS=1..50 færslur. Hver færsla: valfrjálst lineNo (breyta opinni eða hafnaðri línu; sleppt til að bæta við), type (Job eða Resource, nauðsynlegt til að bæta við), projectNo og taskNo (nauðsynleg fyrir nýja Job línu), workTypeCode, description, days [{date, hours}] með dagsetningum innan tímabils og stundum 0..24.';
+        Param1Lbl: Label '1..100 entries. Preferred keys match Projects.TimeSheetLine.Set: type project or resource; projectNo and projectTaskNo for a new project line; hours [{date, quantity}]. Existing keys Job/Resource, taskNo and days [{date, hours}] remain supported. Optional lineNo edits an own Open or Rejected, unposted line; omit to add. Optional chargeable is a JSON boolean; omit to keep the existing value or the Business Central default on a new line. workTypeCode and description are optional. Dates must be inside the sheet period and hours 0..24. Conflicting aliases are refused.', Comment = 'is-IS=1..100 færslur. Ráðlagðir lyklar samsvara Projects.TimeSheetLine.Set: type project eða resource; projectNo og projectTaskNo fyrir nýja verkefnalínu; hours [{date, quantity}]. Eldri lyklar Job/Resource, taskNo og days [{date, hours}] virka áfram. Valfrjálst lineNo breytir eigin opinni eða hafnaðri, óbókaðri línu; sleppt til að bæta við. Valfrjálst chargeable er JSON-sanngildi; sleppt til að halda fyrra gildi eða sjálfgefnu gildi Business Central á nýrri línu. workTypeCode og description eru valfrjáls. Dagsetningar verða að vera innan tímabils og stundir 0..24. Ósamræmanlegum samheitum er hafnað.';
         Resp0Lbl: Label 'The own time sheet.', Comment = 'is-IS=Eigin tímaskýrslan.';
-        Resp1Lbl: Label 'One node per entry: lineNo, created, status (Open) and totalHours.', Comment = 'is-IS=Einn hnútur á hverja færslu: lineNo, created, status (Open) og totalHours.';
+        Resp1Lbl: Label 'One node per entry: lineNo, created, status, totalHours, chargeable and deleted (true when an edited zero-total line was deleted).', Comment = 'is-IS=Einn hnútur á hverja færslu: lineNo, created, status, totalHours, chargeable og deleted (true þegar breyttri línu með núll stundir samtals var eytt).';
 
     /// <summary>Shows the type only to callers with the tables it uses.</summary>
     procedure IsEnabled(): Boolean
@@ -144,7 +144,7 @@ codeunit 70013589 "TS My Line Set Impl ori" implements "Msg Interface ori", "Msg
     var
         Contract: Codeunit "Msg Contract Mgt ori";
     begin
-        Examples.Add(Contract.Example('Projects.MyTimeSheetLine.Set', '{"type":"Projects.MyTimeSheetLine.Set","data":{"timeSheetNo":"TS0001","lines":[{"type":"Job","projectNo":"JOB00010","taskNo":"1010","description":"Design","days":[{"date":"2026-11-16","hours":4}]}]}}', '{"status":"Success","timeSheetNo":"TS0001","lines":[{"lineNo":10000,"created":true,"status":"Open","totalHours":4}]}'));
+        Examples.Add(Contract.Example('Projects.MyTimeSheetLine.Set', '{"type":"Projects.MyTimeSheetLine.Set","data":{"timeSheetNo":"TS0001","lines":[{"type":"project","projectNo":"JOB00010","projectTaskNo":"1010","description":"Design","chargeable":false,"hours":[{"date":"2026-11-16","quantity":4}]}]}}', '{"status":"Success","timeSheetNo":"TS0001","lines":[{"lineNo":10000,"created":true,"status":"Open","totalHours":4,"chargeable":false,"deleted":false}]}'));
         exit(true);
     end;
 
@@ -157,8 +157,11 @@ codeunit 70013589 "TS My Line Set Impl ori" implements "Msg Interface ori", "Msg
 
     /// <summary>Returns edge cases.</summary>
     procedure GetNotes(var Notes: Text): Boolean
+    var
+        Parts: Codeunit "TS Contract Parts ori";
     begin
         Notes := NotesLbl;
+        Notes += ' ' + Parts.GetProjectGuidance();
         exit(true);
     end;
 

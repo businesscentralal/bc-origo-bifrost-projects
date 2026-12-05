@@ -13,7 +13,7 @@ using System.Security.User;
 /// Convenience bundle for employees who keep their own time sheets through Bifrost (#38, Architect ruling C, 18.11.2026).
 /// Direct tabledata, like native BC time sheets: the user can also open time sheets in the client.
 /// Separation is the sheet's owner identity, checked in code; the set carries no approval or posting data.
-/// Assign together with BIFROST Read ori.
+/// Assign together with BIFROST Read ori. Existing RIMD rights cover deletion of own zero-total lines and details (#128).
 /// </summary>
 permissionset 70013586 "PROJ TS SELF ori"
 {

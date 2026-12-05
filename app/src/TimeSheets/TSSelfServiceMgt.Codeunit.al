@@ -39,13 +39,14 @@ codeunit 70013583 "TS Self Service Mgt ori"
         ChooseResourceNextTxt: Label 'You own more than one time sheet resource; send resourceNo.', Comment = 'is-IS=Þú átt fleiri en einn tímaskýrsluforða; sendu resourceNo.';
         NotOwnResourceNextTxt: Label 'Use a resource whose Time Sheet Owner User ID is your user.', Comment = 'is-IS=Notaðu forða þar sem Time Sheet Owner User ID er notandinn þinn.';
         NotOwnResourceMsg: Label 'The resource is not a time sheet resource of the caller.', Comment = 'is-IS=Forðinn er ekki tímaskýrsluforði kallanda.';
-        LockedLineMsg: Label 'Only open or rejected lines can be changed.', Comment = 'is-IS=Aðeins er hægt að breyta opnum eða höfnuðum línum.';
-        LockedLineNextTxt: Label 'Ask the approver to reject the line, then edit it.', Comment = 'is-IS=Biddu samþykkjanda að hafna línunni og breyttu henni síðan.';
+        LockedLineMsg: Label 'Only unposted open or rejected lines can be changed.', Comment = 'is-IS=Aðeins er hægt að breyta óbókuðum opnum eða höfnuðum línum.';
+        LockedLineNextTxt: Label 'Use an unposted Open or Rejected line. Add a new line for posted time.', Comment = 'is-IS=Notaðu óbókaða opna eða hafnaða línu. Bættu við nýrri línu fyrir bókaðan tíma.';
         IsolatedMsg: Label 'This operation requires an isolated transaction.', Comment = 'is-IS=Þessi aðgerð krefst einangraðrar færslu.';
         IsolatedNextTxt: Label 'Run this action outside an uncommitted batch.', Comment = 'is-IS=Keyrðu þessa aðgerð utan óstaðfestrar lotu.';
         MissingNextTxt: Label 'Send the missing key.', Comment = 'is-IS=Sendu lykilinn sem vantar.';
         TypeChangeNextTxt: Label 'Keep the line type; add a new line for another type.', Comment = 'is-IS=Haltu tegund línunnar; bættu við nýrri línu fyrir aðra tegund.';
         DayRangeNextTxt: Label 'Use dates inside the time sheet period and hours from 0 to 24.', Comment = 'is-IS=Notaðu dagsetningar innan tímabils tímaskýrslunnar og stundir frá 0 til 24.';
+        AliasNextTxt: Label 'Send one spelling per key, or send matching values for both spellings.', Comment = 'is-IS=Sendu eina stafsetningu hvers lykils eða sömu gildi fyrir báðar stafsetningar.';
         RetryNextTxt: Label 'Correct the Business Central error and retry.', Comment = 'is-IS=Leiðréttu Business Central villuna og reyndu aftur.';
 
     /// <summary>True when the caller can read native time sheets.</summary>
@@ -311,6 +312,8 @@ codeunit 70013583 "TS Self Service Mgt ori"
         Entry: JsonToken;
         ParameterName: Text;
         SheetNo: Code[20];
+        NormalizedEntry: JsonObject;
+        NormalizedEntries: JsonArray;
     begin
         Argument.AssertVersion1();
         if not CanReadSheets() then begin
@@ -353,13 +356,17 @@ codeunit 70013583 "TS Self Service Mgt ori"
             BadFormat(Argument, 'lines');
             exit;
         end;
-        if (Token.AsArray().Count() = 0) or (Token.AsArray().Count() > 50) then begin
+        if (Token.AsArray().Count() = 0) or (Token.AsArray().Count() > 100) then begin
             BadFormat(Argument, 'lines');
             exit;
         end;
-        foreach Entry in Token.AsArray() do
-            if not ValidateLineEntry(Argument, Header, Entry) then
+        foreach Entry in Token.AsArray() do begin
+            if not NormalizeLineEntry(Argument, Entry, NormalizedEntry) then
                 exit;
+            if not ValidateLineEntry(Argument, Header, NormalizedEntry.AsToken()) then
+                exit;
+            NormalizedEntries.Add(NormalizedEntry);
+        end;
         if Argument."Omit Commit" then begin
             Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, IsolatedMsg, '', IsolatedNextTxt);
             exit;
@@ -368,7 +375,7 @@ codeunit 70013583 "TS Self Service Mgt ori"
         // so the runner has its own transaction that commits or rolls back as a whole.
         if Database.IsInWriteTransaction() then
             Commit();
-        Runner.SetRequest(Header."No.", Token.AsArray());
+        Runner.SetRequest(Header."No.", NormalizedEntries);
         if not Runner.Run() then begin
             Refuse(Argument, "Bifrost Error Code ori"::BusinessCentralError, CopyStr(GetLastErrorText(), 1, 250), 'lines', RetryNextTxt);
             exit;
@@ -382,6 +389,7 @@ codeunit 70013583 "TS Self Service Mgt ori"
     local procedure ValidateLineEntry(var Argument: Record "Message Argument ori"; Header: Record "Time Sheet Header"; Entry: JsonToken): Boolean
     var
         Line: Record "Time Sheet Line";
+        Runner: Codeunit "TS My Line Set Runner ori";
         EntryObject: JsonObject;
         Token: JsonToken;
         Day: JsonToken;
@@ -396,7 +404,7 @@ codeunit 70013583 "TS Self Service Mgt ori"
             exit(BadFormat(Argument, 'lines'));
         EntryObject := Entry.AsObject();
         foreach ParameterName in EntryObject.Keys() do
-            if not (ParameterName in ['lineNo', 'type', 'projectNo', 'taskNo', 'workTypeCode', 'description', 'days']) then begin
+            if not (ParameterName in ['lineNo', 'type', 'projectNo', 'taskNo', 'workTypeCode', 'description', 'days', 'chargeable']) then begin
                 Refuse(Argument, "Bifrost Error Code ori"::UnknownParameter, RefusedMsg, 'lines.' + ParameterName, UnknownNextTxt);
                 exit(false);
             end;
@@ -409,8 +417,8 @@ codeunit 70013583 "TS Self Service Mgt ori"
                 Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, RefusedMsg, 'lines.lineNo', NotFoundNextTxt);
                 exit(false);
             end;
-            if not (Line.Status in [Line.Status::Open, Line.Status::Rejected]) then begin
-                Refuse(Argument, "Bifrost Error Code ori"::InvalidLine, LockedLineMsg, 'lines.lineNo', LockedLineNextTxt);
+            if not Runner.IsEditable(Line) then begin
+                Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, LockedLineMsg, 'lines.lineNo', LockedLineNextTxt);
                 exit(false);
             end;
         end;
@@ -450,6 +458,9 @@ codeunit 70013583 "TS Self Service Mgt ori"
         if EntryObject.Get('workTypeCode', Token) then
             if not IsText(Token, 10, true) then
                 exit(BadFormat(Argument, 'lines.workTypeCode'));
+        if EntryObject.Get('chargeable', Token) then
+            if not IsBoolean(Token) then
+                exit(BadFormat(Argument, 'lines.chargeable'));
         if EntryObject.Get('description', Token) then
             if not IsText(Token, MaxStrLen(Line.Description), true) then
                 exit(BadFormat(Argument, 'lines.description'));
@@ -477,6 +488,75 @@ codeunit 70013583 "TS Self Service Mgt ori"
             end;
         end;
         exit(true);
+    end;
+
+    local procedure NormalizeLineEntry(var Argument: Record "Message Argument ori"; Entry: JsonToken; var Normalized: JsonObject): Boolean
+    var
+        Token: JsonToken;
+        Day: JsonToken;
+        DayObject: JsonObject;
+        Days: JsonArray;
+    begin
+        Clear(Normalized);
+        if not Entry.IsObject() then
+            exit(BadFormat(Argument, 'lines'));
+        Normalized := Entry.AsObject();
+        if not NormalizeAlias(Argument, Normalized, 'projectTaskNo', 'taskNo', 'lines.projectTaskNo') then
+            exit(false);
+        if not NormalizeAlias(Argument, Normalized, 'hours', 'days', 'lines.hours') then
+            exit(false);
+        if Normalized.Get('type', Token) then
+            if IsText(Token, 20, false) then
+                case Token.AsValue().AsText() of
+                    'project':
+                        Normalized.Replace('type', 'Job');
+                    'resource':
+                        Normalized.Replace('type', 'Resource');
+                end;
+        if Normalized.Get('days', Token) then begin
+            if not Token.IsArray() then
+                exit(BadFormat(Argument, 'lines.days'));
+            foreach Day in Token.AsArray() do begin
+                if not Day.IsObject() then
+                    exit(BadFormat(Argument, 'lines.days'));
+                DayObject := Day.AsObject();
+                if not NormalizeAlias(Argument, DayObject, 'quantity', 'hours', 'lines.days') then
+                    exit(false);
+                Days.Add(DayObject);
+            end;
+            Normalized.Replace('days', Days);
+        end;
+        exit(true);
+    end;
+
+    local procedure NormalizeAlias(var Argument: Record "Message Argument ori"; var Value: JsonObject; AliasName: Text; Name: Text; ParameterName: Text): Boolean
+    var
+        AliasToken: JsonToken;
+        Token: JsonToken;
+        AliasText: Text;
+        ValueText: Text;
+    begin
+        if not Value.Get(AliasName, AliasToken) then
+            exit(true);
+        if Value.Get(Name, Token) then begin
+            AliasToken.WriteTo(AliasText);
+            Token.WriteTo(ValueText);
+            if AliasText <> ValueText then begin
+                Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, RefusedMsg, ParameterName, AliasNextTxt);
+                exit(false);
+            end;
+        end else
+            Value.Add(Name, AliasToken);
+        Value.Remove(AliasName);
+        exit(true);
+    end;
+
+    local procedure IsBoolean(Token: JsonToken): Boolean
+    var
+        Raw: Text;
+    begin
+        Token.WriteTo(Raw);
+        exit(Raw in ['true', 'false']);
     end;
 
     local procedure IsText(Token: JsonToken; MaxLength: Integer; AllowEmpty: Boolean): Boolean

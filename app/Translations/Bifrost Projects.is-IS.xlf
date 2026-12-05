@@ -5541,6 +5541,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Bókar samþykktar tímaskýrslulínur og staðfestir færslurnar. Aðgerðin er óafturkræf. Óþekktum lyklum er hafnað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType PostOverviewLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 932309119 - NamedType 3859971531" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Project managers: keep time-registration guidance in the project comments (Comment Line, Table Name = Job, No. = project number). Before writing time sheet lines, read and follow those comments, including chargeable, task and work type instructions. Read them with Data.Records.Get, subject "Comment Line", data.tableView "WHERE(Table Name=CONST(Job),No.=CONST(&lt;projectNo&gt;))". For example: internal project, all lines not chargeable; task 1010 not chargeable; use work type DV. No project or project task fields are added.</source>
+          <target>Verkefnastjórar: geymið leiðbeiningar um tímaskráningu í athugasemdum verkefnis (Comment Line, Table Name = Job, No. = verkefnisnúmer). Áður en tímaskýrslulínur eru skrifaðar skal lesa athugasemdirnar og fylgja þeim, þar á meðal fyrirmælum um reikningshæfni, verkhluta og vinnugerð. Lesið þær með Data.Records.Get, subject "Comment Line", data.tableView "WHERE(Table Name=CONST(Job),No.=CONST(&lt;projectNo&gt;))". Dæmi: innra verkefni, allar línur óreikningshæfar; verkhluti 1010 óreikningshæfur; notið vinnugerð DV. Engum reitum er bætt við verkefni eða verkhluta.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Verkefnastjórar: geymið leiðbeiningar um tímaskráningu í athugasemdum verkefnis (Comment Line, Table Name = Job, No. = verkefnisnúmer). Áður en tímaskýrslulínur eru skrifaðar skal lesa athugasemdirnar og fylgja þeim, þar á meðal fyrirmælum um reikningshæfni, verkhluta og vinnugerð. Lesið þær með Data.Records.Get, subject "Comment Line", data.tableView "WHERE(Table Name=CONST(Job),No.=CONST(&lt;projectNo&gt;))". Dæmi: innra verkefni, allar línur óreikningshæfar; verkhluti 1010 óreikningshæfur; notið vinnugerð DV. Engum reitum er bætt við verkefni eða verkhluta.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType ProjectGuidanceLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 2193968713" size-unit="char" translate="yes" xml:space="preserve">
           <source>Discover the available time sheet operations.</source>
           <target>Finndu tiltækar tímaskýrsluaðgerðir.</target>
@@ -6934,9 +6940,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS My Line Set Impl ori - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3259626437 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
-          <source>No delete: zero hours keeps the day with 0. Item and resource usage lines are not part of this version.</source>
-          <target>Engin eyðing: núll stundir halda deginum með 0. Notkunarlínur vara og forða eru ekki hluti af þessari útgáfu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Engin eyðing: núll stundir halda deginum með 0. Notkunarlínur vara og forða eru ekki hluti af þessari útgáfu.</note>
+          <source>An explicit hours edit that leaves an existing Open or Rejected, unposted line with zero total hours deletes that line and its day details. The result has deleted=true. A zero day stays when other days still have hours. Chargeable-only edits preserve hours and description. Submitted, Approved and posted lines are refused with PreconditionFailed. No separate delete type or flag.</source>
+          <target>Breyting á stundum sem skilur fyrirliggjandi opna eða hafnaða, óbókaða línu eftir með núll stundir samtals eyðir línunni og dagfærslum hennar. Svarið sýnir deleted=true. Dagur með núll stundir helst þegar aðrir dagar hafa enn stundir. Breyting eingöngu á chargeable varðveitir stundir og lýsingu. Innsendum, samþykktum og bókuðum línum er hafnað með PreconditionFailed. Engin sérstök eyðingartegund eða eyðingarflagg.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Breyting á stundum sem skilur fyrirliggjandi opna eða hafnaða, óbókaða línu eftir með núll stundir samtals eyðir línunni og dagfærslum hennar. Svarið sýnir deleted=true. Dagur með núll stundir helst þegar aðrir dagar hafa enn stundir. Breyting eingöngu á chargeable varðveitir stundir og lýsingu. Innsendum, samþykktum og bókuðum línum er hafnað með PreconditionFailed. Engin sérstök eyðingartegund eða eyðingarflagg.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS My Line Set Impl ori - NamedType NotesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3259626437 - NamedType 3593894611" size-unit="char" translate="yes" xml:space="preserve">
@@ -6952,9 +6958,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS My Line Set Impl ori - NamedType Param0Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3259626437 - NamedType 2430905912" size-unit="char" translate="yes" xml:space="preserve">
-          <source>1..50 entries. Each entry: optional lineNo (edit an Open or Rejected line; omit to add), type (Job or Resource, required to add), projectNo and taskNo (required to add a Job line), workTypeCode, description, days [{date, hours}] with dates inside the sheet period and hours 0..24.</source>
-          <target>1..50 færslur. Hver færsla: valfrjálst lineNo (breyta opinni eða hafnaðri línu; sleppt til að bæta við), type (Job eða Resource, nauðsynlegt til að bæta við), projectNo og taskNo (nauðsynleg fyrir nýja Job línu), workTypeCode, description, days [{date, hours}] með dagsetningum innan tímabils og stundum 0..24.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=1..50 færslur. Hver færsla: valfrjálst lineNo (breyta opinni eða hafnaðri línu; sleppt til að bæta við), type (Job eða Resource, nauðsynlegt til að bæta við), projectNo og taskNo (nauðsynleg fyrir nýja Job línu), workTypeCode, description, days [{date, hours}] með dagsetningum innan tímabils og stundum 0..24.</note>
+          <source>1..100 entries. Preferred keys match Projects.TimeSheetLine.Set: type project or resource; projectNo and projectTaskNo for a new project line; hours [{date, quantity}]. Existing keys Job/Resource, taskNo and days [{date, hours}] remain supported. Optional lineNo edits an own Open or Rejected, unposted line; omit to add. Optional chargeable is a JSON boolean; omit to keep the existing value or the Business Central default on a new line. workTypeCode and description are optional. Dates must be inside the sheet period and hours 0..24. Conflicting aliases are refused.</source>
+          <target>1..100 færslur. Ráðlagðir lyklar samsvara Projects.TimeSheetLine.Set: type project eða resource; projectNo og projectTaskNo fyrir nýja verkefnalínu; hours [{date, quantity}]. Eldri lyklar Job/Resource, taskNo og days [{date, hours}] virka áfram. Valfrjálst lineNo breytir eigin opinni eða hafnaðri, óbókaðri línu; sleppt til að bæta við. Valfrjálst chargeable er JSON-sanngildi; sleppt til að halda fyrra gildi eða sjálfgefnu gildi Business Central á nýrri línu. workTypeCode og description eru valfrjáls. Dagsetningar verða að vera innan tímabils og stundir 0..24. Ósamræmanlegum samheitum er hafnað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=1..100 færslur. Ráðlagðir lyklar samsvara Projects.TimeSheetLine.Set: type project eða resource; projectNo og projectTaskNo fyrir nýja verkefnalínu; hours [{date, quantity}]. Eldri lyklar Job/Resource, taskNo og days [{date, hours}] virka áfram. Valfrjálst lineNo breytir eigin opinni eða hafnaðri, óbókaðri línu; sleppt til að bæta við. Valfrjálst chargeable er JSON-sanngildi; sleppt til að halda fyrra gildi eða sjálfgefnu gildi Business Central á nýrri línu. workTypeCode og description eru valfrjáls. Dagsetningar verða að vera innan tímabils og stundir 0..24. Ósamræmanlegum samheitum er hafnað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS My Line Set Impl ori - NamedType Param1Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3259626437 - NamedType 403644410" size-unit="char" translate="yes" xml:space="preserve">
@@ -6964,9 +6970,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS My Line Set Impl ori - NamedType Resp0Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3259626437 - NamedType 1598584729" size-unit="char" translate="yes" xml:space="preserve">
-          <source>One node per entry: lineNo, created, status (Open) and totalHours.</source>
-          <target>Einn hnútur á hverja færslu: lineNo, created, status (Open) og totalHours.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Einn hnútur á hverja færslu: lineNo, created, status (Open) og totalHours.</note>
+          <source>One node per entry: lineNo, created, status, totalHours, chargeable and deleted (true when an edited zero-total line was deleted).</source>
+          <target>Einn hnútur á hverja færslu: lineNo, created, status, totalHours, chargeable og deleted (true þegar breyttri línu með núll stundir samtals var eytt).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Einn hnútur á hverja færslu: lineNo, created, status, totalHours, chargeable og deleted (true þegar breyttri línu með núll stundir samtals var eytt).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS My Line Set Impl ori - NamedType Resp1Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2200747293 - NamedType 1118029907" size-unit="char" translate="yes" xml:space="preserve">
@@ -7473,6 +7479,654 @@
           <note from="Developer" annotates="general" priority="2">is-IS=verkbókarlínur fyrir samþykktar tímaskýrslufærslur</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Post Confirm ori - Method GetConfirmCount - NamedType LinesTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 3775528186" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assign PROJ TS APPROVER ori with BIFROST Read ori and read only sheets from your queue.</source>
+          <target>Úthlutaðu PROJ TS APPROVER ori með BIFROST Read ori og lestu aðeins skýrslur úr þinni biðröð.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu PROJ TS APPROVER ori með BIFROST Read ori og lestu aðeins skýrslur úr þinni biðröð.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType ApprovalGetPermFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 309788095" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller cannot read the time sheet tables, is not an approver of any resource, or timeSheetNo names a sheet outside the queue.</source>
+          <target>Kallandinn getur ekki lesið tímaskýrslutöflurnar, er ekki samþykkjandi neins forða, eða timeSheetNo vísar á skýrslu utan biðraðar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn getur ekki lesið tímaskýrslutöflurnar, er ekki samþykkjandi neins forða, eða timeSheetNo vísar á skýrslu utan biðraðar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType ApprovalGetPermWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2109153428" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Sets the selected Submitted lines to Approved through the native approve action; approving absence lines also posts their absence entries. Already Approved selected lines return changed false. A successful call commits; any failure rolls back all selected lines.</source>
+          <target>Setur valdar Submitted línur í Approved með innlendu samþykktaraðgerðinni; samþykki fjarvistarlína bókar einnig fjarvistarfærslur þeirra. Valdar línur sem eru þegar Approved skila changed false. Heppnað kall staðfestir breytingar; bilun afturkallar allar valdar línur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Setur valdar Submitted línur í Approved með innlendu samþykktaraðgerðinni; samþykki fjarvistarlína bókar einnig fjarvistarfærslur þeirra. Valdar línur sem eru þegar Approved skila changed false. Heppnað kall staðfestir breytingar; bilun afturkallar allar valdar línur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType ApproveChangesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 951115164" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A selected line is not Submitted. An explicitly selected Approved line is returned with changed false.</source>
+          <target>Valin lína er ekki Submitted. Valin lína sem er þegar Approved skilar changed false.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Valin lína er ekki Submitted. Valin lína sem er þegar Approved skilar changed false.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType ApproveInvalidWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1020763756" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller is Time Sheet Approver User ID of the sheet, does not own it, and has the PROJ TS APPROVER ori permission set.</source>
+          <target>Kallandinn er Time Sheet Approver User ID skýrslunnar, á hana ekki og hefur heimildasafnið PROJ TS APPROVER ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn er Time Sheet Approver User ID skýrslunnar, á hana ekki og hefur heimildasafnið PROJ TS APPROVER ori.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType ApproverPreLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 916100803" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller is Time Sheet Approver User ID on a resource and has the PROJ TS APPROVER ori permission set.</source>
+          <target>Kallandinn er Time Sheet Approver User ID á forða og hefur heimildasafnið PROJ TS APPROVER ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn er Time Sheet Approver User ID á forða og hefur heimildasafnið PROJ TS APPROVER ori.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType ApproverQueuePreLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 696430973" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send only one identifier for the time sheet.</source>
+          <target>Sendu aðeins eitt auðkenni fyrir tímaskýrsluna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu aðeins eitt auðkenni fyrir tímaskýrsluna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType ConflictFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 3964979788" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Both timeSheetNo and timeSheetId were sent.</source>
+          <target>Bæði timeSheetNo og timeSheetId voru send.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bæði timeSheetNo og timeSheetId voru send.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType ConflictWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 51509325" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Inserts one Time Sheet Header, with its lines left empty, for the caller's resource and period. If the sheet already exists nothing changes (created false). A successful call commits.</source>
+          <target>Setur inn eina Time Sheet Header fyrir forða og tímabil kallanda, án lína. Ef skýrslan er þegar til breytist ekkert (created false). Heppnað kall staðfestir breytingar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Setur inn eina Time Sheet Header fyrir forða og tímabil kallanda, án lína. Ef skýrslan er þegar til breytist ekkert (created false). Heppnað kall staðfestir breytingar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreateChangesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1275202515" size-unit="char" translate="yes" xml:space="preserve">
+          <source>startingDate is not a YYYY-MM-DD date or resourceNo is longer than 20 characters.</source>
+          <target>startingDate er ekki dagsetning á sniðinu YYYY-MM-DD eða resourceNo er lengra en 20 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=startingDate er ekki dagsetning á sniðinu YYYY-MM-DD eða resourceNo er lengra en 20 stafir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreateFormatWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1257451276" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Use a startingDate on the Time Sheet First Weekday from Resources Setup.</source>
+          <target>Notaðu startingDate á Time Sheet First Weekday úr Resources Setup.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu startingDate á Time Sheet First Weekday úr Resources Setup.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreateInvalidFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2153667461" size-unit="char" translate="yes" xml:space="preserve">
+          <source>startingDate is not the first weekday of a time sheet period in Resources Setup.</source>
+          <target>startingDate er ekki fyrsti vikudagur tímaskýrslutímabils í Resources Setup.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=startingDate er ekki fyrsti vikudagur tímaskýrslutímabils í Resources Setup.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreateInvalidWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 3879598735" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send startingDate; send resourceNo when you own more than one time sheet resource.</source>
+          <target>Sendu startingDate; sendu resourceNo þegar þú átt fleiri en einn tímaskýrsluforða.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu startingDate; sendu resourceNo þegar þú átt fleiri en einn tímaskýrsluforða.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreateMissingFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2082259794" size-unit="char" translate="yes" xml:space="preserve">
+          <source>startingDate is missing, or you own more than one time sheet resource and resourceNo is missing.</source>
+          <target>startingDate vantar, eða þú átt fleiri en einn tímaskýrsluforða og resourceNo vantar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=startingDate vantar, eða þú átt fleiri en einn tímaskýrsluforða og resourceNo vantar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreateMissingWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 3949462309" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assign PROJ TS SELF ori with BIFROST Read ori, use a resource whose Time Sheet Owner User ID is your user, or ask an administrator to set it.</source>
+          <target>Úthlutaðu PROJ TS SELF ori með BIFROST Read ori, notaðu forða þar sem Time Sheet Owner User ID er notandinn þinn, eða biddu stjórnanda að skrá það.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu PROJ TS SELF ori með BIFROST Read ori, notaðu forða þar sem Time Sheet Owner User ID er notandinn þinn, eða biddu stjórnanda að skrá það.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreatePermFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2342106612" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller cannot create time sheets, the resource is not a time sheet resource of the caller, or the caller owns no time sheet resource.</source>
+          <target>Kallandinn getur ekki stofnað tímaskýrslur, forðinn er ekki tímaskýrsluforði kallanda, eða kallandinn á engan tímaskýrsluforða.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn getur ekki stofnað tímaskýrslur, forðinn er ekki tímaskýrsluforði kallanda, eða kallandinn á engan tímaskýrsluforða.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreatePermWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2553930490" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask an administrator to set Time Sheet Nos. in Resources Setup, or run the call outside an uncommitted batch.</source>
+          <target>Biddu stjórnanda að setja Time Sheet Nos. í Resources Setup, eða keyrðu kallið utan óstaðfestrar lotu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda að setja Time Sheet Nos. í Resources Setup, eða keyrðu kallið utan óstaðfestrar lotu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreatePreFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 3568849855" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Resources Setup has no Time Sheet Nos., or the call runs inside an uncommitted batch.</source>
+          <target>Resources Setup hefur ekki Time Sheet Nos., eða kallið keyrir í óstaðfestri lotu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Resources Setup hefur ekki Time Sheet Nos., eða kallið keyrir í óstaðfestri lotu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreatePreWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2371328074" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Business Central refused to create the sheet; the message carries its error text.</source>
+          <target>Business Central hafnaði því að stofna skýrsluna; skilaboðin bera villutexta þess.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Business Central hafnaði því að stofna skýrsluna; skilaboðin bera villutexta þess.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreateRuntimeWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 642302487" size-unit="char" translate="yes" xml:space="preserve">
+          <source>timeSheetNo is longer than 20 characters, timeSheetId is not a GUID, lineNos holds a value that is not a positive integer, or comment is longer than 80 characters.</source>
+          <target>timeSheetNo er lengra en 20 stafir, timeSheetId er ekki GUID, lineNos inniheldur gildi sem er ekki jákvæð heiltala, eða comment er lengra en 80 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=timeSheetNo er lengra en 20 stafir, timeSheetId er ekki GUID, lineNos inniheldur gildi sem er ekki jákvæð heiltala, eða comment er lengra en 80 stafir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType DecisionFormatWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2410004507" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send exactly one of timeSheetNo and timeSheetId.</source>
+          <target>Sendu nákvæmlega annað hvort timeSheetNo eða timeSheetId.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu nákvæmlega annað hvort timeSheetNo eða timeSheetId.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType DecisionMissingFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 3833160254" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Neither timeSheetNo nor timeSheetId was sent.</source>
+          <target>Hvorki timeSheetNo né timeSheetId var sent.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Hvorki timeSheetNo né timeSheetId var sent.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType DecisionMissingWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2365313671" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The time sheet, or a selected lineNo, does not exist.</source>
+          <target>Tímaskýrslan, eða valið lineNo, er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tímaskýrslan, eða valið lineNo, er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType DecisionNotFoundWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 288548249" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assign PROJ TS APPROVER ori with BIFROST Read ori and decide only on sheets from your queue that you do not own.</source>
+          <target>Úthlutaðu PROJ TS APPROVER ori með BIFROST Read ori og taktu aðeins ákvörðun um skýrslur úr þinni biðröð sem þú átt ekki.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu PROJ TS APPROVER ori með BIFROST Read ori og taktu aðeins ákvörðun um skýrslur úr þinni biðröð sem þú átt ekki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType DecisionPermFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1926393992" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller cannot write the time sheet tables, is not an approver of any resource, is not the Approver User ID of this sheet, or owns the sheet.</source>
+          <target>Kallandinn getur ekki skrifað tímaskýrslutöflurnar, er ekki samþykkjandi neins forða, er ekki Approver User ID þessarar skýrslu, eða á skýrsluna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn getur ekki skrifað tímaskýrslutöflurnar, er ekki samþykkjandi neins forða, er ekki Approver User ID þessarar skýrslu, eða á skýrsluna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType DecisionPermWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 3147623915" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The call runs inside an uncommitted batch, but the action must commit on its own.</source>
+          <target>Kallið keyrir í óstaðfestri lotu en aðgerðin verður að staðfesta sjálf.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallið keyrir í óstaðfestri lotu en aðgerðin verður að staðfesta sjálf.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType DecisionPreWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1530893862" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Business Central refused the action; all selected lines are rolled back.</source>
+          <target>Business Central hafnaði aðgerðinni; allar valdar línur eru afturkallaðar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Business Central hafnaði aðgerðinni; allar valdar línur eru afturkallaðar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType DecisionRuntimeWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2855860829" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Every line to edit is unposted Open or Rejected and has no posted or partially posted details. Item and resource usage lines are not part of this type.</source>
+          <target>Allar línur sem á að breyta eru óbókaðar Open eða Rejected og hafa enga bókaða eða að hluta bókaða sundurliðun. Notkunarlínur vara og forða eru ekki hluti af þessari tegund.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Allar línur sem á að breyta eru óbókaðar Open eða Rejected og hafa enga bókaða eða að hluta bókaða sundurliðun. Notkunarlínur vara og forða eru ekki hluti af þessari tegund.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType EditablePreLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2068277514" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the key with the documented type, length and range.</source>
+          <target>Sendu lykilinn með skráðu tagi, lengd og bili.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu lykilinn með skráðu tagi, lengd og bili.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType FormatFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1540401912" size-unit="char" translate="yes" xml:space="preserve">
+          <source>timeSheetNo is longer than 20 characters, from or to is not a YYYY-MM-DD date, or take is outside 1..100 or skip is below 0.</source>
+          <target>timeSheetNo er lengra en 20 stafir, from eða to er ekki dagsetning á sniðinu YYYY-MM-DD, eða take er utan 1..100 eða skip er undir 0.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=timeSheetNo er lengra en 20 stafir, from eða to er ekki dagsetning á sniðinu YYYY-MM-DD, eða take er utan 1..100 eða skip er undir 0.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType GetApprovalFormatWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2499885397" size-unit="char" translate="yes" xml:space="preserve">
+          <source>timeSheetNo is longer than 20 characters, from or to is not a YYYY-MM-DD date, status is not Open, Submitted, Rejected or Approved, or take is outside 1..100 or skip is below 0.</source>
+          <target>timeSheetNo er lengra en 20 stafir, from eða to er ekki dagsetning á sniðinu YYYY-MM-DD, status er ekki Open, Submitted, Rejected eða Approved, eða take er utan 1..100 eða skip er undir 0.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=timeSheetNo er lengra en 20 stafir, from eða to er ekki dagsetning á sniðinu YYYY-MM-DD, status er ekki Open, Submitted, Rejected eða Approved, eða take er utan 1..100 eða skip er undir 0.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType GetFormatWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 3882774894" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send from &lt;= to.</source>
+          <target>Sendu from &lt;= to.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu from &lt;= to.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType GetInvalidFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1544677715" size-unit="char" translate="yes" xml:space="preserve">
+          <source>from is later than to.</source>
+          <target>from er síðar en to.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=from er síðar en to.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType GetInvalidWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 950460113" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send both from and to, or neither.</source>
+          <target>Sendu bæði from og to, eða hvorugt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu bæði from og to, eða hvorugt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType GetMissingFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 4170151872" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Only one of from and to was sent.</source>
+          <target>Aðeins annað af from og to var sent.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins annað af from og to var sent.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType GetMissingWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 4156879173" size-unit="char" translate="yes" xml:space="preserve">
+          <source>timeSheetNo does not match a time sheet in your own sheets or queue.</source>
+          <target>timeSheetNo passar ekki við tímaskýrslu í þínum skýrslum eða biðröð.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=timeSheetNo passar ekki við tímaskýrslu í þínum skýrslum eða biðröð.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType GetNotFoundWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2061862195" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assign PROJ TS SELF ori with BIFROST Read ori and read only your own sheets.</source>
+          <target>Úthlutaðu PROJ TS SELF ori með BIFROST Read ori og lestu aðeins eigin skýrslur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu PROJ TS SELF ori með BIFROST Read ori og lestu aðeins eigin skýrslur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType GetPermFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 4267458774" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller cannot read the time sheet tables, is not an owner of any resource, or timeSheetNo names another user's sheet.</source>
+          <target>Kallandinn getur ekki lesið tímaskýrslutöflurnar, er ekki eigandi neins forða, eða timeSheetNo vísar á skýrslu annars notanda.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn getur ekki lesið tímaskýrslutöflurnar, er ekki eigandi neins forða, eða timeSheetNo vísar á skýrslu annars notanda.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType GetPermWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1692136287" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Projects.TimeSheet.Get when an administrator reads sheets of any user.</source>
+          <target>Projects.TimeSheet.Get þegar stjórnandi les skýrslur hvaða notanda sem er.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Projects.TimeSheet.Get þegar stjórnandi les skýrslur hvaða notanda sem er.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType GetTimeSheetUseLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 3163071312" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read the queue with Projects.TimeSheetApproval.Get and select Submitted lines, or omit lineNos.</source>
+          <target>Lestu biðröðina með Projects.TimeSheetApproval.Get og veldu Submitted línur, eða slepptu lineNos.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lestu biðröðina með Projects.TimeSheetApproval.Get og veldu Submitted línur, eða slepptu lineNos.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType InvalidDecisionFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1742801852" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Run the call outside an uncommitted batch.</source>
+          <target>Keyrðu kallið utan óstaðfestrar lotu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Keyrðu kallið utan óstaðfestrar lotu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType IsolatedFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 283655363" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Inserts or updates Time Sheet Line and Time Sheet Detail records of the caller's own sheet in one transaction. An edited Rejected line returns to Open. An explicit non-empty hours/days edit that leaves an existing eligible line with zero total hours deletes the line and all its details, returning deleted=true. A zero-hour day is kept if other days still have hours. Creating a zero-hour line or editing chargeable only does not delete it. Any failure rolls back the whole call.</source>
+          <target>Setur inn eða uppfærir Time Sheet Line og Time Sheet Detail á eigin skýrslu kallanda í einni færslu. Breytt Rejected lína fer aftur í Open. Bein breyting með ótómu hours/days-fylki sem skilur eftir núll heildarstundir á fyrirliggjandi breytanlegri línu eyðir línunni og allri sundurliðun hennar og skilar deleted=true. Degi með núll stundir er haldið ef aðrir dagar hafa enn stundir. Stofnun línu með núll stundir eða breyting á chargeable eingöngu eyðir henni ekki. Sérhver bilun afturkallar allt kallið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Setur inn eða uppfærir Time Sheet Line og Time Sheet Detail á eigin skýrslu kallanda í einni færslu. Breytt Rejected lína fer aftur í Open. Bein breyting með ótómu hours/days-fylki sem skilur eftir núll heildarstundir á fyrirliggjandi breytanlegri línu eyðir línunni og allri sundurliðun hennar og skilar deleted=true. Degi með núll stundir er haldið ef aðrir dagar hafa enn stundir. Stofnun línu með núll stundir eða breyting á chargeable eingöngu eyðir henni ekki. Sérhver bilun afturkallar allt kallið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LineChangesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1589457821" size-unit="char" translate="yes" xml:space="preserve">
+          <source>timeSheetNo, lines or a line key has the wrong JSON type, length or value: lines must contain 1..100 objects, type must be project/resource (or legacy Job/Resource), chargeable must be boolean, and hours[].quantity (or days[].hours) must be numeric with a valid date.</source>
+          <target>timeSheetNo, lines eða lykill línu er af röngu JSON-tagi, lengd eða gildi: lines verður að innihalda 1..100 hluti, type verður að vera project/resource (eða eldri Job/Resource), chargeable verður að vera boole-gildi og hours[].quantity (eða days[].hours) verður að vera tala með gildri dagsetningu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=timeSheetNo, lines eða lykill línu er af röngu JSON-tagi, lengd eða gildi: lines verður að innihalda 1..100 hluti, type verður að vera project/resource (eða eldri Job/Resource), chargeable verður að vera boole-gildi og hours[].quantity (eða days[].hours) verður að vera tala með gildri dagsetningu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LineFormatWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2212344086" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Use dates inside the sheet period, each date once per line, hours from 0 to 24, and keep the line type; add a new line for another type.</source>
+          <target>Notaðu dagsetningar innan tímabils skýrslunnar, hverja dagsetningu einu sinni á línu, stundir frá 0 til 24, og haltu tegund línunnar; bættu við nýrri línu fyrir aðra tegund.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu dagsetningar innan tímabils skýrslunnar, hverja dagsetningu einu sinni á línu, stundir frá 0 til 24, og haltu tegund línunnar; bættu við nýrri línu fyrir aðra tegund.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LineInvalidFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 3870964763" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A day is outside the time sheet period, appears twice on one line, has hours outside 0..24, or the type of an existing line is changed.</source>
+          <target>Dagur er utan tímabils skýrslunnar, kemur tvisvar fyrir á einni línu, hefur stundir utan 0..24, eða tegund línu sem er til er breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Dagur er utan tímabils skýrslunnar, kemur tvisvar fyrir á einni línu, hefur stundir utan 0..24, eða tegund línu sem er til er breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LineInvalidWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2470569851" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Use an unposted Open or Rejected line. For unposted Submitted or Approved time, ask the approver to reject the line or an administrator to reopen it with Projects.TimeSheet.Reopen. Add a new line for posted or partially posted time.</source>
+          <target>Notaðu óbókaða Open eða Rejected línu. Fyrir óbókaðan Submitted eða Approved tíma skaltu biðja samþykkjanda að hafna línunni eða stjórnanda að opna hana aftur með Projects.TimeSheet.Reopen. Bættu við nýrri línu fyrir bókaðan eða að hluta bókaðan tíma.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu óbókaða Open eða Rejected línu. Fyrir óbókaðan Submitted eða Approved tíma skaltu biðja samþykkjanda að hafna línunni eða stjórnanda að opna hana aftur með Projects.TimeSheet.Reopen. Bættu við nýrri línu fyrir bókaðan eða að hluta bókaðan tíma.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LineLockedFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1080470494" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A line to edit is Submitted, Approved, posted or partially posted; only unposted Open or Rejected lines can be changed.</source>
+          <target>Lína sem á að breyta er Submitted, Approved, bókuð eða bókuð að hluta; aðeins óbókuðum Open eða Rejected línum er hægt að breyta.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lína sem á að breyta er Submitted, Approved, bókuð eða bókuð að hluta; aðeins óbókuðum Open eða Rejected línum er hægt að breyta.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LineLockedWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2432361032" size-unit="char" translate="yes" xml:space="preserve">
+          <source>timeSheetNo or lines is missing; or a new line (no lineNo) lacks type, or a Job line lacks projectNo or taskNo.</source>
+          <target>timeSheetNo eða lines vantar; eða ný lína (án lineNo) vantar type, eða Job-línu vantar projectNo eða taskNo.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=timeSheetNo eða lines vantar; eða ný lína (án lineNo) vantar type, eða Job-línu vantar projectNo eða taskNo.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LineMissingWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 568238349" size-unit="char" translate="yes" xml:space="preserve">
+          <source>timeSheetNo or a lineNo does not exist.</source>
+          <target>timeSheetNo eða lineNo er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=timeSheetNo eða lineNo er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LineNotFoundWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2647056153" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The call runs inside an uncommitted batch, but the write must commit on its own.</source>
+          <target>Kallið keyrir í óstaðfestri lotu en skrifið verður að staðfesta sjálft.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallið keyrir í óstaðfestri lotu en skrifið verður að staðfesta sjálft.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LinePreWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1944235056" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Business Central refused a line or day; all entries of the call are rolled back and the message carries its error text.</source>
+          <target>Business Central hafnaði línu eða degi; allar færslur kallsins eru afturkallaðar og skilaboðin bera villutexta þess.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Business Central hafnaði línu eða degi; allar færslur kallsins eru afturkallaðar og skilaboðin bera villutexta þess.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LineRuntimeWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 3295069530" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the missing key.</source>
+          <target>Sendu lykilinn sem vantar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu lykilinn sem vantar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType MissingKeyFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1469669111" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Use a sheet from your queue; read it with Projects.TimeSheetApproval.Get.</source>
+          <target>Notaðu skýrslu úr þinni biðröð; lestu hana með Projects.TimeSheetApproval.Get.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu skýrslu úr þinni biðröð; lestu hana með Projects.TimeSheetApproval.Get.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType NotApproverFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1569319226" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The time sheet names another user as Approver User ID.</source>
+          <target>Tímaskýrslan nefnir annan notanda sem Approver User ID.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tímaskýrslan nefnir annan notanda sem Approver User ID.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType NotApproverWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 3952560250" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Use an identifier that exists.</source>
+          <target>Notaðu auðkenni sem er til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu auðkenni sem er til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType NotFoundFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2057498283" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Use one of your own sheets (read them with Projects.MyTimeSheet.Get). To work on another user's sheet an administrator uses Projects.TimeSheetLine.Set.</source>
+          <target>Notaðu eigin skýrslu (lestu þær með Projects.MyTimeSheet.Get). Stjórnandi notar Projects.TimeSheetLine.Set til að vinna með skýrslu annars notanda.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu eigin skýrslu (lestu þær með Projects.MyTimeSheet.Get). Stjórnandi notar Projects.TimeSheetLine.Set til að vinna með skýrslu annars notanda.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType NotOwnerFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1473694798" size-unit="char" translate="yes" xml:space="preserve">
+          <source>timeSheetNo names a sheet whose Owner User ID is another user.</source>
+          <target>timeSheetNo vísar á skýrslu sem annar notandi á (Owner User ID).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=timeSheetNo vísar á skýrslu sem annar notandi á (Owner User ID).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType NotOwnerWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 3302944256" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller is Time Sheet Owner User ID on a resource and has the PROJ TS SELF ori permission set.</source>
+          <target>Kallandinn er Time Sheet Owner User ID á forða og hefur heimildasafnið PROJ TS SELF ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn er Time Sheet Owner User ID á forða og hefur heimildasafnið PROJ TS SELF ori.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType OwnerPreLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 3139155909" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assign PROJ TS SELF ori together with BIFROST Read ori.</source>
+          <target>Úthlutaðu PROJ TS SELF ori ásamt BIFROST Read ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu PROJ TS SELF ori ásamt BIFROST Read ori.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType PermSelfFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1851875843" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller cannot read or write the time sheet tables.</source>
+          <target>Kallandinn getur ekki lesið eða skrifað tímaskýrslutöflurnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn getur ekki lesið eða skrifað tímaskýrslutöflurnar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType PermTablesWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 774781647" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reads only; nothing is written.</source>
+          <target>Les aðeins; engu er skrifað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Les aðeins; engu er skrifað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType ReadChangesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2662812500" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Sets the selected Submitted lines to Rejected through the native reject action and stores comment on each rejected line. A successful call commits; any failure rolls back all selected lines.</source>
+          <target>Setur valdar Submitted línur í Rejected með innlendu höfnunaraðgerðinni og vistar comment á hverri hafnaðri línu. Heppnað kall staðfestir breytingar; bilun afturkallar allar valdar línur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Setur valdar Submitted línur í Rejected með innlendu höfnunaraðgerðinni og vistar comment á hverri hafnaðri línu. Heppnað kall staðfestir breytingar; bilun afturkallar allar valdar línur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RejectChangesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2704750684" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A selected line is not Submitted.</source>
+          <target>Valin lína er ekki Submitted.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Valin lína er ekki Submitted.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RejectInvalidWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2836969704" size-unit="char" translate="yes" xml:space="preserve">
+          <source>you register absence, not project or resource hours.</source>
+          <target>þú skráir fjarvist, ekki verk- eða forðastundir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=þú skráir fjarvist, ekki verk- eða forðastundir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelAbsenceLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 3271027295" size-unit="char" translate="yes" xml:space="preserve">
+          <source>you add or edit lines and hours on your own sheet.</source>
+          <target>þú bætir við eða breytir línum og stundum á eigin skýrslu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=þú bætir við eða breytir línum og stundum á eigin skýrslu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelAddLinesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 3770809955" size-unit="char" translate="yes" xml:space="preserve">
+          <source>an administrator approves sheets across approvers.</source>
+          <target>stjórnandi samþykkir skýrslur þvert á samþykkjendur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=stjórnandi samþykkir skýrslur þvert á samþykkjendur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelAdminApproveLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1975832342" size-unit="char" translate="yes" xml:space="preserve">
+          <source>an administrator creates a sheet for another user's resource.</source>
+          <target>stjórnandi stofnar skýrslu fyrir forða annars notanda.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=stjórnandi stofnar skýrslu fyrir forða annars notanda.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelAdminCreateLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1370291982" size-unit="char" translate="yes" xml:space="preserve">
+          <source>you need keys the self-service type lacks, or you work on another user's sheet (administrator).</source>
+          <target>þú þarft lykla sem sjálfsafgreiðslutegundin hefur ekki, eða vinnur með skýrslu annars notanda (stjórnandi).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=þú þarft lykla sem sjálfsafgreiðslutegundin hefur ekki, eða vinnur með skýrslu annars notanda (stjórnandi).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelAdminLineSetLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 3011664166" size-unit="char" translate="yes" xml:space="preserve">
+          <source>an administrator sends lines in for the owner.</source>
+          <target>stjórnandi sendir línur inn fyrir eigandann.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=stjórnandi sendir línur inn fyrir eigandann.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelAdminSubmitLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 4056500394" size-unit="char" translate="yes" xml:space="preserve">
+          <source>the submitted hours are correct.</source>
+          <target>innsendar stundir eru réttar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=innsendar stundir eru réttar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelApproveLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 578016223" size-unit="char" translate="yes" xml:space="preserve">
+          <source>you need a sheet for a period that has none.</source>
+          <target>þú þarft skýrslu fyrir tímabil sem hefur enga.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=þú þarft skýrslu fyrir tímabil sem hefur enga.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelCreateLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 4244440019" size-unit="char" translate="yes" xml:space="preserve">
+          <source>you read your own sheets, not your queue.</source>
+          <target>þú lest eigin skýrslur, ekki biðröðina þína.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=þú lest eigin skýrslur, ekki biðröðina þína.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelOwnGetLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 203074212" size-unit="char" translate="yes" xml:space="preserve">
+          <source>you read the queue of submitted sheets and their hours before deciding.</source>
+          <target>þú lest biðröð innsendra skýrslna og stundir þeirra áður en þú tekur ákvörðun.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=þú lest biðröð innsendra skýrslna og stundir þeirra áður en þú tekur ákvörðun.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelQueueLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2386400559" size-unit="char" translate="yes" xml:space="preserve">
+          <source>you read your own sheets, line status and rejection comments, or check whether a sheet exists.</source>
+          <target>þú lest eigin skýrslur, stöðu lína og höfnunarathugasemdir, eða athugar hvort skýrsla er til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=þú lest eigin skýrslur, stöðu lína og höfnunarathugasemdir, eða athugar hvort skýrsla er til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelReadOwnLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 256449298" size-unit="char" translate="yes" xml:space="preserve">
+          <source>the hours need correction; the owner then edits the lines and submits again.</source>
+          <target>laga þarf stundirnar; eigandinn breytir þá línunum og sendir aftur inn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=laga þarf stundirnar; eigandinn breytir þá línunum og sendir aftur inn.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelRejectLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 367966518" size-unit="char" translate="yes" xml:space="preserve">
+          <source>you must change lines that are already Submitted or Approved (an administrator reopens them first).</source>
+          <target>þú þarft að breyta línum sem eru þegar Submitted eða Approved (stjórnandi opnar þær fyrst aftur).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=þú þarft að breyta línum sem eru þegar Submitted eða Approved (stjórnandi opnar þær fyrst aftur).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelReopenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1792618335" size-unit="char" translate="yes" xml:space="preserve">
+          <source>the lines are complete and ready for approval.</source>
+          <target>línurnar eru fullkláraðar og tilbúnar til samþykktar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=línurnar eru fullkláraðar og tilbúnar til samþykktar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelSubmitLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 971199179" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct the Business Central error in the message and retry.</source>
+          <target>Leiðréttu Business Central villuna í skilaboðunum og reyndu aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu Business Central villuna í skilaboðunum og reyndu aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RuntimeFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2339124514" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask another approver to decide on your own time sheet.</source>
+          <target>Biddu annan samþykkjanda að taka ákvörðun um eigin tímaskýrslu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu annan samþykkjanda að taka ákvörðun um eigin tímaskýrslu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SelfApproveFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2217913607" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller is both owner and approver of the time sheet.</source>
+          <target>Kallandinn er bæði eigandi og samþykkjandi tímaskýrslunnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn er bæði eigandi og samþykkjandi tímaskýrslunnar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SelfApproveWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 977312758" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Resources Setup has Time Sheet Nos. and startingDate is on the Time Sheet First Weekday.</source>
+          <target>Resources Setup hefur Time Sheet Nos. og startingDate er á Time Sheet First Weekday.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Resources Setup hefur Time Sheet Nos. og startingDate er á Time Sheet First Weekday.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SetupPreLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1896659014" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The time sheet exists and belongs to the caller; Create it first with Projects.MyTimeSheet.Create when the period has none.</source>
+          <target>Tímaskýrslan er til og tilheyrir kallanda; stofnaðu hana fyrst með Projects.MyTimeSheet.Create ef tímabilið hefur enga.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tímaskýrslan er til og tilheyrir kallanda; stofnaðu hana fyrst með Projects.MyTimeSheet.Create ef tímabilið hefur enga.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SheetExistsPreLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1003143965" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Sets the selected Open or Rejected lines to Submitted through the native submit action. Already Submitted lines return changed false. A successful call commits; any failure rolls back all selected lines.</source>
+          <target>Setur valdar Open eða Rejected línur í Submitted með innlendu innsendingaraðgerðinni. Línur sem eru þegar Submitted skila changed false. Heppnað kall staðfestir breytingar; bilun afturkallar allar valdar línur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Setur valdar Open eða Rejected línur í Submitted með innlendu innsendingaraðgerðinni. Línur sem eru þegar Submitted skila changed false. Heppnað kall staðfestir breytingar; bilun afturkallar allar valdar línur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitChangesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1150653449" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send timeSheetNo, or resourceNo with date, not both.</source>
+          <target>Sendu timeSheetNo, eða resourceNo með date, ekki hvort tveggja.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu timeSheetNo, eða resourceNo með date, ekki hvort tveggja.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitConflictFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 402315256" size-unit="char" translate="yes" xml:space="preserve">
+          <source>timeSheetNo was sent together with resourceNo and date.</source>
+          <target>timeSheetNo var sent ásamt resourceNo og date.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=timeSheetNo var sent ásamt resourceNo og date.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitConflictWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 4011610800" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Add lines first with Projects.MyTimeSheetLine.Set, or run the call outside an uncommitted batch.</source>
+          <target>Bættu við línum fyrst með Projects.MyTimeSheetLine.Set, eða keyrðu kallið utan óstaðfestrar lotu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bættu við línum fyrst með Projects.MyTimeSheetLine.Set, eða keyrðu kallið utan óstaðfestrar lotu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitEmptyFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2949925353" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The sheet has no open lines to submit, or the call runs inside an uncommitted batch.</source>
+          <target>Skýrslan hefur engar opnar línur til að senda inn, eða kallið keyrir í óstaðfestri lotu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skýrslan hefur engar opnar línur til að senda inn, eða kallið keyrir í óstaðfestri lotu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitEmptyWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2611586595" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A key has the wrong type, or lineNos holds a value that is not a positive integer.</source>
+          <target>Lykill er af röngu tagi, eða lineNos inniheldur gildi sem er ekki jákvæð heiltala.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lykill er af röngu tagi, eða lineNos inniheldur gildi sem er ekki jákvæð heiltala.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitFormatWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2661617724" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Select only Open or Rejected lines, fix the line and submit again.</source>
+          <target>Veldu aðeins Open eða Rejected línur, lagfærðu línuna og sendu aftur inn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veldu aðeins Open eða Rejected línur, lagfærðu línuna og sendu aftur inn.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitInvalidFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2129275445" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A selected line cannot be submitted, for example it is Approved or Business Central refuses it.</source>
+          <target>Ekki er hægt að senda valda línu inn, til dæmis er hún Approved eða Business Central hafnar henni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekki er hægt að senda valda línu inn, til dæmis er hún Approved eða Business Central hafnar henni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitInvalidWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 4126677023" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send timeSheetNo, or resourceNo together with date.</source>
+          <target>Sendu timeSheetNo, eða resourceNo ásamt date.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu timeSheetNo, eða resourceNo ásamt date.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitMissingFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 767694946" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Neither timeSheetNo nor resourceNo with date was sent.</source>
+          <target>Hvorki timeSheetNo né resourceNo með date var sent.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Hvorki timeSheetNo né resourceNo með date var sent.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitMissingWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 536276755" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The time sheet, or a selected lineNo, does not exist.</source>
+          <target>Tímaskýrslan, eða valið lineNo, er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tímaskýrslan, eða valið lineNo, er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitNotFoundWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 3872344245" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assign PROJ TS SELF ori with BIFROST Read ori and submit only your own sheets.</source>
+          <target>Úthlutaðu PROJ TS SELF ori með BIFROST Read ori og sendu aðeins eigin skýrslur inn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu PROJ TS SELF ori með BIFROST Read ori og sendu aðeins eigin skýrslur inn.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitPermFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2972566020" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller cannot read or write the time sheet tables, is not an owner of any resource, or the sheet belongs to another user.</source>
+          <target>Kallandinn getur ekki lesið eða skrifað tímaskýrslutöflurnar, er ekki eigandi neins forða, eða skýrslan tilheyrir öðrum notanda.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn getur ekki lesið eða skrifað tímaskýrslutöflurnar, er ekki eigandi neins forða, eða skýrslan tilheyrir öðrum notanda.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitPermWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1774610643" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The sheet has Open or Rejected lines. Each line must be valid for Business Central submission.</source>
+          <target>Skýrslan hefur Open eða Rejected línur. Hver lína verður að vera gild fyrir innsendingu í Business Central.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skýrslan hefur Open eða Rejected línur. Hver lína verður að vera gild fyrir innsendingu í Business Central.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitPreLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 260487610" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Business Central refused the submission; all selected lines are rolled back.</source>
+          <target>Business Central hafnaði innsendingunni; allar valdar línur eru afturkallaðar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Business Central hafnaði innsendingunni; allar valdar línur eru afturkallaðar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitRuntimeWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2292666072" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Every selected line is Submitted (the owner sent it with Projects.MyTimeSheet.Submit).</source>
+          <target>Allar valdar línur eru Submitted (eigandinn sendi þær með Projects.MyTimeSheet.Submit).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Allar valdar línur eru Submitted (eigandinn sendi þær með Projects.MyTimeSheet.Submit).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmittedPreLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 3014446210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Time sheet SystemId as a GUID; alternative to timeSheetNo.</source>
+          <target>SystemId tímaskýrslu sem GUID; valkostur við timeSheetNo.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=SystemId tímaskýrslu sem GUID; valkostur við timeSheetNo.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType TargetIdLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 3056566774" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Optional time sheet number, maximum 20 characters.</source>
+          <target>Valfrjálst tímaskýrslunúmer, mest 20 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Valfrjálst tímaskýrslunúmer, mest 20 stafir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType TargetOptionalSheetLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1905302871" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Time sheet number in the caller's queue. Send exactly one of timeSheetNo and timeSheetId.</source>
+          <target>Tímaskýrslunúmer í biðröð kallanda. Sendu nákvæmlega annað hvort timeSheetNo eða timeSheetId.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tímaskýrslunúmer í biðröð kallanda. Sendu nákvæmlega annað hvort timeSheetNo eða timeSheetId.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType TargetQueueSheetLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 3871163571" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Own resource number, with date, when timeSheetNo is omitted.</source>
+          <target>Númer eigin forða, með date, þegar timeSheetNo er sleppt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Númer eigin forða, með date, þegar timeSheetNo er sleppt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType TargetResourceLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1850996864" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Own time sheet number, maximum 20 characters.</source>
+          <target>Númer eigin tímaskýrslu, mest 20 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Númer eigin tímaskýrslu, mest 20 stafir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType TargetSheetLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1206737199" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove the unknown key.</source>
+          <target>Fjarlægðu óþekkta lykilinn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu óþekkta lykilinn.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType UnknownFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2469653682" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request contains a key this type does not accept.</source>
+          <target>Beiðnin inniheldur lykil sem þessi tegund tekur ekki við.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin inniheldur lykil sem þessi tegund tekur ekki við.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType UnknownWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 1307051270" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask an administrator to set your user as Time Sheet Owner User ID on your resource.</source>
+          <target>Biddu stjórnanda að skrá notandann þinn sem Time Sheet Owner User ID á forðann þinn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda að skrá notandann þinn sem Time Sheet Owner User ID á forðann þinn.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType UnmappedOwnerFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 835749707" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller is not Time Sheet Owner User ID on any resource.</source>
+          <target>Kallandinn er ekki Time Sheet Owner User ID á neinum forða.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn er ekki Time Sheet Owner User ID á neinum forða.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType UnmappedOwnerWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1044233224 - NamedType 1328023059" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send one spelling per key, or send matching values for both spellings.</source>
+          <target>Sendu eina stafsetningu hvers lykils eða sömu gildi fyrir báðar stafsetningar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu eina stafsetningu hvers lykils eða sömu gildi fyrir báðar stafsetningar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Service Mgt ori - NamedType AliasNextTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1044233224 - NamedType 218455988" size-unit="char" translate="yes" xml:space="preserve">
           <source>You own more than one time sheet resource; send resourceNo.</source>
           <target>Þú átt fleiri en einn tímaskýrsluforða; sendu resourceNo.</target>
@@ -7510,15 +8164,15 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Service Mgt ori - NamedType IsolatedNextTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1044233224 - NamedType 3251293775" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Only open or rejected lines can be changed.</source>
-          <target>Aðeins er hægt að breyta opnum eða höfnuðum línum.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins er hægt að breyta opnum eða höfnuðum línum.</note>
+          <source>Only unposted open or rejected lines can be changed.</source>
+          <target>Aðeins er hægt að breyta óbókuðum opnum eða höfnuðum línum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins er hægt að breyta óbókuðum opnum eða höfnuðum línum.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Service Mgt ori - NamedType LockedLineMsg</note>
         </trans-unit>
         <trans-unit id="Codeunit 1044233224 - NamedType 2589703445" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask the approver to reject the line, then edit it.</source>
-          <target>Biddu samþykkjanda að hafna línunni og breyttu henni síðan.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu samþykkjanda að hafna línunni og breyttu henni síðan.</note>
+          <source>Use an unposted Open or Rejected line. Add a new line for posted time.</source>
+          <target>Notaðu óbókaða opna eða hafnaða línu. Bættu við nýrri línu fyrir bókaðan tíma.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu óbókaða opna eða hafnaða línu. Bættu við nýrri línu fyrir bókaðan tíma.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Service Mgt ori - NamedType LockedLineNextTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1044233224 - NamedType 2016197661" size-unit="char" translate="yes" xml:space="preserve">
@@ -9346,672 +10000,6 @@
           <note from="Xliff Generator" annotates="general" priority="3">PermissionSet PROJ VISIT ori - Property Caption</note>
         </trans-unit>
       </group>
-        <trans-unit id="Codeunit 3428741650 - NamedType 3775528186" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Assign PROJ TS APPROVER ori with BIFROST Read ori and read only sheets from your queue.</source>
-          <target>Úthlutaðu PROJ TS APPROVER ori með BIFROST Read ori og lestu aðeins skýrslur úr þinni biðröð.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu PROJ TS APPROVER ori með BIFROST Read ori og lestu aðeins skýrslur úr þinni biðröð.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType ApprovalGetPermFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 309788095" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller cannot read the time sheet tables, is not an approver of any resource, or timeSheetNo names a sheet outside the queue.</source>
-          <target>Kallandinn getur ekki lesið tímaskýrslutöflurnar, er ekki samþykkjandi neins forða, eða timeSheetNo vísar á skýrslu utan biðraðar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn getur ekki lesið tímaskýrslutöflurnar, er ekki samþykkjandi neins forða, eða timeSheetNo vísar á skýrslu utan biðraðar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType ApprovalGetPermWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2109153428" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Sets the selected Submitted lines to Approved through the native approve action; approving absence lines also posts their absence entries. Already Approved selected lines return changed false. A successful call commits; any failure rolls back all selected lines.</source>
-          <target>Setur valdar Submitted línur í Approved með innlendu samþykktaraðgerðinni; samþykki fjarvistarlína bókar einnig fjarvistarfærslur þeirra. Valdar línur sem eru þegar Approved skila changed false. Heppnað kall staðfestir breytingar; bilun afturkallar allar valdar línur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Setur valdar Submitted línur í Approved með innlendu samþykktaraðgerðinni; samþykki fjarvistarlína bókar einnig fjarvistarfærslur þeirra. Valdar línur sem eru þegar Approved skila changed false. Heppnað kall staðfestir breytingar; bilun afturkallar allar valdar línur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType ApproveChangesLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 951115164" size-unit="char" translate="yes" xml:space="preserve">
-          <source>A selected line is not Submitted. An explicitly selected Approved line is returned with changed false.</source>
-          <target>Valin lína er ekki Submitted. Valin lína sem er þegar Approved skilar changed false.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Valin lína er ekki Submitted. Valin lína sem er þegar Approved skilar changed false.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType ApproveInvalidWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1020763756" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller is Time Sheet Approver User ID of the sheet, does not own it, and has the PROJ TS APPROVER ori permission set.</source>
-          <target>Kallandinn er Time Sheet Approver User ID skýrslunnar, á hana ekki og hefur heimildasafnið PROJ TS APPROVER ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn er Time Sheet Approver User ID skýrslunnar, á hana ekki og hefur heimildasafnið PROJ TS APPROVER ori.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType ApproverPreLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 916100803" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller is Time Sheet Approver User ID on a resource and has the PROJ TS APPROVER ori permission set.</source>
-          <target>Kallandinn er Time Sheet Approver User ID á forða og hefur heimildasafnið PROJ TS APPROVER ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn er Time Sheet Approver User ID á forða og hefur heimildasafnið PROJ TS APPROVER ori.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType ApproverQueuePreLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 696430973" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send only one identifier for the time sheet.</source>
-          <target>Sendu aðeins eitt auðkenni fyrir tímaskýrsluna.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu aðeins eitt auðkenni fyrir tímaskýrsluna.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType ConflictFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 3964979788" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Both timeSheetNo and timeSheetId were sent.</source>
-          <target>Bæði timeSheetNo og timeSheetId voru send.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Bæði timeSheetNo og timeSheetId voru send.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType ConflictWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 51509325" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Inserts one Time Sheet Header, with its lines left empty, for the caller's resource and period. If the sheet already exists nothing changes (created false). A successful call commits.</source>
-          <target>Setur inn eina Time Sheet Header fyrir forða og tímabil kallanda, án lína. Ef skýrslan er þegar til breytist ekkert (created false). Heppnað kall staðfestir breytingar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Setur inn eina Time Sheet Header fyrir forða og tímabil kallanda, án lína. Ef skýrslan er þegar til breytist ekkert (created false). Heppnað kall staðfestir breytingar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreateChangesLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1275202515" size-unit="char" translate="yes" xml:space="preserve">
-          <source>startingDate is not a YYYY-MM-DD date or resourceNo is longer than 20 characters.</source>
-          <target>startingDate er ekki dagsetning á sniðinu YYYY-MM-DD eða resourceNo er lengra en 20 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=startingDate er ekki dagsetning á sniðinu YYYY-MM-DD eða resourceNo er lengra en 20 stafir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreateFormatWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1257451276" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Use a startingDate on the Time Sheet First Weekday from Resources Setup.</source>
-          <target>Notaðu startingDate á Time Sheet First Weekday úr Resources Setup.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu startingDate á Time Sheet First Weekday úr Resources Setup.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreateInvalidFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2153667461" size-unit="char" translate="yes" xml:space="preserve">
-          <source>startingDate is not the first weekday of a time sheet period in Resources Setup.</source>
-          <target>startingDate er ekki fyrsti vikudagur tímaskýrslutímabils í Resources Setup.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=startingDate er ekki fyrsti vikudagur tímaskýrslutímabils í Resources Setup.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreateInvalidWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 3879598735" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send startingDate; send resourceNo when you own more than one time sheet resource.</source>
-          <target>Sendu startingDate; sendu resourceNo þegar þú átt fleiri en einn tímaskýrsluforða.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu startingDate; sendu resourceNo þegar þú átt fleiri en einn tímaskýrsluforða.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreateMissingFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2082259794" size-unit="char" translate="yes" xml:space="preserve">
-          <source>startingDate is missing, or you own more than one time sheet resource and resourceNo is missing.</source>
-          <target>startingDate vantar, eða þú átt fleiri en einn tímaskýrsluforða og resourceNo vantar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=startingDate vantar, eða þú átt fleiri en einn tímaskýrsluforða og resourceNo vantar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreateMissingWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 3949462309" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Assign PROJ TS SELF ori with BIFROST Read ori, use a resource whose Time Sheet Owner User ID is your user, or ask an administrator to set it.</source>
-          <target>Úthlutaðu PROJ TS SELF ori með BIFROST Read ori, notaðu forða þar sem Time Sheet Owner User ID er notandinn þinn, eða biddu stjórnanda að skrá það.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu PROJ TS SELF ori með BIFROST Read ori, notaðu forða þar sem Time Sheet Owner User ID er notandinn þinn, eða biddu stjórnanda að skrá það.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreatePermFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2342106612" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller cannot create time sheets, the resource is not a time sheet resource of the caller, or the caller owns no time sheet resource.</source>
-          <target>Kallandinn getur ekki stofnað tímaskýrslur, forðinn er ekki tímaskýrsluforði kallanda, eða kallandinn á engan tímaskýrsluforða.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn getur ekki stofnað tímaskýrslur, forðinn er ekki tímaskýrsluforði kallanda, eða kallandinn á engan tímaskýrsluforða.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreatePermWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2553930490" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to set Time Sheet Nos. in Resources Setup, or run the call outside an uncommitted batch.</source>
-          <target>Biddu stjórnanda að setja Time Sheet Nos. í Resources Setup, eða keyrðu kallið utan óstaðfestrar lotu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda að setja Time Sheet Nos. í Resources Setup, eða keyrðu kallið utan óstaðfestrar lotu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreatePreFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 3568849855" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Resources Setup has no Time Sheet Nos., or the call runs inside an uncommitted batch.</source>
-          <target>Resources Setup hefur ekki Time Sheet Nos., eða kallið keyrir í óstaðfestri lotu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Resources Setup hefur ekki Time Sheet Nos., eða kallið keyrir í óstaðfestri lotu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreatePreWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2371328074" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Business Central refused to create the sheet; the message carries its error text.</source>
-          <target>Business Central hafnaði því að stofna skýrsluna; skilaboðin bera villutexta þess.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Business Central hafnaði því að stofna skýrsluna; skilaboðin bera villutexta þess.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreateRuntimeWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 642302487" size-unit="char" translate="yes" xml:space="preserve">
-          <source>timeSheetNo is longer than 20 characters, timeSheetId is not a GUID, lineNos holds a value that is not a positive integer, or comment is longer than 80 characters.</source>
-          <target>timeSheetNo er lengra en 20 stafir, timeSheetId er ekki GUID, lineNos inniheldur gildi sem er ekki jákvæð heiltala, eða comment er lengra en 80 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=timeSheetNo er lengra en 20 stafir, timeSheetId er ekki GUID, lineNos inniheldur gildi sem er ekki jákvæð heiltala, eða comment er lengra en 80 stafir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType DecisionFormatWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2410004507" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send exactly one of timeSheetNo and timeSheetId.</source>
-          <target>Sendu nákvæmlega annað hvort timeSheetNo eða timeSheetId.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu nákvæmlega annað hvort timeSheetNo eða timeSheetId.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType DecisionMissingFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 3833160254" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Neither timeSheetNo nor timeSheetId was sent.</source>
-          <target>Hvorki timeSheetNo né timeSheetId var sent.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Hvorki timeSheetNo né timeSheetId var sent.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType DecisionMissingWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2365313671" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The time sheet, or a selected lineNo, does not exist.</source>
-          <target>Tímaskýrslan, eða valið lineNo, er ekki til.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tímaskýrslan, eða valið lineNo, er ekki til.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType DecisionNotFoundWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 288548249" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Assign PROJ TS APPROVER ori with BIFROST Read ori and decide only on sheets from your queue that you do not own.</source>
-          <target>Úthlutaðu PROJ TS APPROVER ori með BIFROST Read ori og taktu aðeins ákvörðun um skýrslur úr þinni biðröð sem þú átt ekki.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu PROJ TS APPROVER ori með BIFROST Read ori og taktu aðeins ákvörðun um skýrslur úr þinni biðröð sem þú átt ekki.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType DecisionPermFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1926393992" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller cannot write the time sheet tables, is not an approver of any resource, is not the Approver User ID of this sheet, or owns the sheet.</source>
-          <target>Kallandinn getur ekki skrifað tímaskýrslutöflurnar, er ekki samþykkjandi neins forða, er ekki Approver User ID þessarar skýrslu, eða á skýrsluna.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn getur ekki skrifað tímaskýrslutöflurnar, er ekki samþykkjandi neins forða, er ekki Approver User ID þessarar skýrslu, eða á skýrsluna.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType DecisionPermWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 3147623915" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The call runs inside an uncommitted batch, but the action must commit on its own.</source>
-          <target>Kallið keyrir í óstaðfestri lotu en aðgerðin verður að staðfesta sjálf.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallið keyrir í óstaðfestri lotu en aðgerðin verður að staðfesta sjálf.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType DecisionPreWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1530893862" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Business Central refused the action; all selected lines are rolled back.</source>
-          <target>Business Central hafnaði aðgerðinni; allar valdar línur eru afturkallaðar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Business Central hafnaði aðgerðinni; allar valdar línur eru afturkallaðar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType DecisionRuntimeWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2855860829" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Every line to edit is Open or Rejected. Item and resource usage lines are not part of this type.</source>
-          <target>Allar línur sem á að breyta eru Open eða Rejected. Notkunarlínur vara og forða eru ekki hluti af þessari tegund.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Allar línur sem á að breyta eru Open eða Rejected. Notkunarlínur vara og forða eru ekki hluti af þessari tegund.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType EditablePreLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2068277514" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send the key with the documented type, length and range.</source>
-          <target>Sendu lykilinn með skráðu tagi, lengd og bili.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu lykilinn með skráðu tagi, lengd og bili.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType FormatFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1540401912" size-unit="char" translate="yes" xml:space="preserve">
-          <source>timeSheetNo is longer than 20 characters, from or to is not a YYYY-MM-DD date, or take is outside 1..100 or skip is below 0.</source>
-          <target>timeSheetNo er lengra en 20 stafir, from eða to er ekki dagsetning á sniðinu YYYY-MM-DD, eða take er utan 1..100 eða skip er undir 0.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=timeSheetNo er lengra en 20 stafir, from eða to er ekki dagsetning á sniðinu YYYY-MM-DD, eða take er utan 1..100 eða skip er undir 0.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType GetApprovalFormatWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2499885397" size-unit="char" translate="yes" xml:space="preserve">
-          <source>timeSheetNo is longer than 20 characters, from or to is not a YYYY-MM-DD date, status is not Open, Submitted, Rejected or Approved, or take is outside 1..100 or skip is below 0.</source>
-          <target>timeSheetNo er lengra en 20 stafir, from eða to er ekki dagsetning á sniðinu YYYY-MM-DD, status er ekki Open, Submitted, Rejected eða Approved, eða take er utan 1..100 eða skip er undir 0.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=timeSheetNo er lengra en 20 stafir, from eða to er ekki dagsetning á sniðinu YYYY-MM-DD, status er ekki Open, Submitted, Rejected eða Approved, eða take er utan 1..100 eða skip er undir 0.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType GetFormatWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 3882774894" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send from &lt;= to.</source>
-          <target>Sendu from &lt;= to.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu from &lt;= to.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType GetInvalidFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1544677715" size-unit="char" translate="yes" xml:space="preserve">
-          <source>from is later than to.</source>
-          <target>from er síðar en to.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=from er síðar en to.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType GetInvalidWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 950460113" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send both from and to, or neither.</source>
-          <target>Sendu bæði from og to, eða hvorugt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu bæði from og to, eða hvorugt.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType GetMissingFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 4170151872" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Only one of from and to was sent.</source>
-          <target>Aðeins annað af from og to var sent.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins annað af from og to var sent.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType GetMissingWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 4156879173" size-unit="char" translate="yes" xml:space="preserve">
-          <source>timeSheetNo does not match a time sheet in your own sheets or queue.</source>
-          <target>timeSheetNo passar ekki við tímaskýrslu í þínum skýrslum eða biðröð.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=timeSheetNo passar ekki við tímaskýrslu í þínum skýrslum eða biðröð.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType GetNotFoundWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2061862195" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Assign PROJ TS SELF ori with BIFROST Read ori and read only your own sheets.</source>
-          <target>Úthlutaðu PROJ TS SELF ori með BIFROST Read ori og lestu aðeins eigin skýrslur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu PROJ TS SELF ori með BIFROST Read ori og lestu aðeins eigin skýrslur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType GetPermFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 4267458774" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller cannot read the time sheet tables, is not an owner of any resource, or timeSheetNo names another user's sheet.</source>
-          <target>Kallandinn getur ekki lesið tímaskýrslutöflurnar, er ekki eigandi neins forða, eða timeSheetNo vísar á skýrslu annars notanda.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn getur ekki lesið tímaskýrslutöflurnar, er ekki eigandi neins forða, eða timeSheetNo vísar á skýrslu annars notanda.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType GetPermWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1692136287" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Projects.TimeSheet.Get when an administrator reads sheets of any user.</source>
-          <target>Projects.TimeSheet.Get þegar stjórnandi les skýrslur hvaða notanda sem er.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Projects.TimeSheet.Get þegar stjórnandi les skýrslur hvaða notanda sem er.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType GetTimeSheetUseLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 3163071312" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Read the queue with Projects.TimeSheetApproval.Get and select Submitted lines, or omit lineNos.</source>
-          <target>Lestu biðröðina með Projects.TimeSheetApproval.Get og veldu Submitted línur, eða slepptu lineNos.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Lestu biðröðina með Projects.TimeSheetApproval.Get og veldu Submitted línur, eða slepptu lineNos.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType InvalidDecisionFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1742801852" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Run the call outside an uncommitted batch.</source>
-          <target>Keyrðu kallið utan óstaðfestrar lotu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Keyrðu kallið utan óstaðfestrar lotu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType IsolatedFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2506052021" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The call runs inside an uncommitted batch, but the action must commit on its own.</source>
-          <target>Kallið keyrir í óstaðfestri lotu en aðgerðin verður að staðfesta sjálf.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallið keyrir í óstaðfestri lotu en aðgerðin verður að staðfesta sjálf.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType IsolatedWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 283655363" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Inserts or updates Time Sheet Line and Time Sheet Detail records of the caller's own sheet in one transaction. An edited Rejected line returns to Open. Zero hours keep the day with 0; nothing is deleted. Any failure rolls back the whole call.</source>
-          <target>Setur inn eða uppfærir Time Sheet Line og Time Sheet Detail á eigin skýrslu kallanda í einni færslu. Breytt Rejected lína fer aftur í Open. Núll stundir halda deginum með 0; engu er eytt. Hvert bilun afturkallar allt kallið.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Setur inn eða uppfærir Time Sheet Line og Time Sheet Detail á eigin skýrslu kallanda í einni færslu. Breytt Rejected lína fer aftur í Open. Núll stundir halda deginum með 0; engu er eytt. Hvert bilun afturkallar allt kallið.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LineChangesLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1589457821" size-unit="char" translate="yes" xml:space="preserve">
-          <source>timeSheetNo, lines or a line key has the wrong JSON type, length or value: lines is not an array of 1..50 objects, type is not Job or Resource, or a day has an invalid date or hours.</source>
-          <target>timeSheetNo, lines eða lykill línu er af röngu JSON-tagi, lengd eða gildi: lines er ekki fylki með 1..50 hlutum, type er ekki Job eða Resource, eða dagur hefur ógilda dagsetningu eða stundir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=timeSheetNo, lines eða lykill línu er af röngu JSON-tagi, lengd eða gildi: lines er ekki fylki með 1..50 hlutum, type er ekki Job eða Resource, eða dagur hefur ógilda dagsetningu eða stundir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LineFormatWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2212344086" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Use dates inside the sheet period, each date once per line, hours from 0 to 24, and keep the line type; add a new line for another type.</source>
-          <target>Notaðu dagsetningar innan tímabils skýrslunnar, hverja dagsetningu einu sinni á línu, stundir frá 0 til 24, og haltu tegund línunnar; bættu við nýrri línu fyrir aðra tegund.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu dagsetningar innan tímabils skýrslunnar, hverja dagsetningu einu sinni á línu, stundir frá 0 til 24, og haltu tegund línunnar; bættu við nýrri línu fyrir aðra tegund.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LineInvalidFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 3870964763" size-unit="char" translate="yes" xml:space="preserve">
-          <source>A day is outside the time sheet period, appears twice on one line, has hours outside 0..24, or the type of an existing line is changed.</source>
-          <target>Dagur er utan tímabils skýrslunnar, kemur tvisvar fyrir á einni línu, hefur stundir utan 0..24, eða tegund línu sem er til er breytt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Dagur er utan tímabils skýrslunnar, kemur tvisvar fyrir á einni línu, hefur stundir utan 0..24, eða tegund línu sem er til er breytt.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LineInvalidWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2470569851" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask the approver to reject the line, or have an administrator reopen it with Projects.TimeSheet.Reopen, then edit it.</source>
-          <target>Biddu samþykkjanda að hafna línunni, eða láttu stjórnanda opna hana aftur með Projects.TimeSheet.Reopen, og breyttu henni síðan.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu samþykkjanda að hafna línunni, eða láttu stjórnanda opna hana aftur með Projects.TimeSheet.Reopen, og breyttu henni síðan.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LineLockedFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1080470494" size-unit="char" translate="yes" xml:space="preserve">
-          <source>A line to edit is Submitted or Approved; only Open or Rejected lines can be changed.</source>
-          <target>Lína sem á að breyta er Submitted eða Approved; aðeins Open eða Rejected línum er hægt að breyta.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Lína sem á að breyta er Submitted eða Approved; aðeins Open eða Rejected línum er hægt að breyta.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LineLockedWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2432361032" size-unit="char" translate="yes" xml:space="preserve">
-          <source>timeSheetNo or lines is missing; or a new line (no lineNo) lacks type, or a Job line lacks projectNo or taskNo.</source>
-          <target>timeSheetNo eða lines vantar; eða ný lína (án lineNo) vantar type, eða Job-línu vantar projectNo eða taskNo.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=timeSheetNo eða lines vantar; eða ný lína (án lineNo) vantar type, eða Job-línu vantar projectNo eða taskNo.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LineMissingWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 568238349" size-unit="char" translate="yes" xml:space="preserve">
-          <source>timeSheetNo or a lineNo does not exist.</source>
-          <target>timeSheetNo eða lineNo er ekki til.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=timeSheetNo eða lineNo er ekki til.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LineNotFoundWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2647056153" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The call runs inside an uncommitted batch, but the write must commit on its own.</source>
-          <target>Kallið keyrir í óstaðfestri lotu en skrifið verður að staðfesta sjálft.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallið keyrir í óstaðfestri lotu en skrifið verður að staðfesta sjálft.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LinePreWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1944235056" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Business Central refused a line or day; all entries of the call are rolled back and the message carries its error text.</source>
-          <target>Business Central hafnaði línu eða degi; allar færslur kallsins eru afturkallaðar og skilaboðin bera villutexta þess.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Business Central hafnaði línu eða degi; allar færslur kallsins eru afturkallaðar og skilaboðin bera villutexta þess.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType LineRuntimeWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 3295069530" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send the missing key.</source>
-          <target>Sendu lykilinn sem vantar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu lykilinn sem vantar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType MissingKeyFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1469669111" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Use a sheet from your queue; read it with Projects.TimeSheetApproval.Get.</source>
-          <target>Notaðu skýrslu úr þinni biðröð; lestu hana með Projects.TimeSheetApproval.Get.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu skýrslu úr þinni biðröð; lestu hana með Projects.TimeSheetApproval.Get.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType NotApproverFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1569319226" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The time sheet names another user as Approver User ID.</source>
-          <target>Tímaskýrslan nefnir annan notanda sem Approver User ID.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tímaskýrslan nefnir annan notanda sem Approver User ID.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType NotApproverWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 3952560250" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Use an identifier that exists.</source>
-          <target>Notaðu auðkenni sem er til.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu auðkenni sem er til.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType NotFoundFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2057498283" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Use one of your own sheets (read them with Projects.MyTimeSheet.Get). To work on another user's sheet an administrator uses Projects.TimeSheetLine.Set.</source>
-          <target>Notaðu eigin skýrslu (lestu þær með Projects.MyTimeSheet.Get). Stjórnandi notar Projects.TimeSheetLine.Set til að vinna með skýrslu annars notanda.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu eigin skýrslu (lestu þær með Projects.MyTimeSheet.Get). Stjórnandi notar Projects.TimeSheetLine.Set til að vinna með skýrslu annars notanda.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType NotOwnerFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1473694798" size-unit="char" translate="yes" xml:space="preserve">
-          <source>timeSheetNo names a sheet whose Owner User ID is another user.</source>
-          <target>timeSheetNo vísar á skýrslu sem annar notandi á (Owner User ID).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=timeSheetNo vísar á skýrslu sem annar notandi á (Owner User ID).</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType NotOwnerWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 3302944256" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller is Time Sheet Owner User ID on a resource and has the PROJ TS SELF ori permission set.</source>
-          <target>Kallandinn er Time Sheet Owner User ID á forða og hefur heimildasafnið PROJ TS SELF ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn er Time Sheet Owner User ID á forða og hefur heimildasafnið PROJ TS SELF ori.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType OwnerPreLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2839841822" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Assign PROJ TS APPROVER ori together with BIFROST Read ori.</source>
-          <target>Úthlutaðu PROJ TS APPROVER ori ásamt BIFROST Read ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu PROJ TS APPROVER ori ásamt BIFROST Read ori.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType PermApproverFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 3139155909" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Assign PROJ TS SELF ori together with BIFROST Read ori.</source>
-          <target>Úthlutaðu PROJ TS SELF ori ásamt BIFROST Read ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu PROJ TS SELF ori ásamt BIFROST Read ori.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType PermSelfFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1851875843" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller cannot read or write the time sheet tables.</source>
-          <target>Kallandinn getur ekki lesið eða skrifað tímaskýrslutöflurnar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn getur ekki lesið eða skrifað tímaskýrslutöflurnar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType PermTablesWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 774781647" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Reads only; nothing is written.</source>
-          <target>Les aðeins; engu er skrifað.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Les aðeins; engu er skrifað.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType ReadChangesLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2662812500" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Sets the selected Submitted lines to Rejected through the native reject action and stores comment on each rejected line. A successful call commits; any failure rolls back all selected lines.</source>
-          <target>Setur valdar Submitted línur í Rejected með innlendu höfnunaraðgerðinni og vistar comment á hverri hafnaðri línu. Heppnað kall staðfestir breytingar; bilun afturkallar allar valdar línur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Setur valdar Submitted línur í Rejected með innlendu höfnunaraðgerðinni og vistar comment á hverri hafnaðri línu. Heppnað kall staðfestir breytingar; bilun afturkallar allar valdar línur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RejectChangesLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2704750684" size-unit="char" translate="yes" xml:space="preserve">
-          <source>A selected line is not Submitted.</source>
-          <target>Valin lína er ekki Submitted.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Valin lína er ekki Submitted.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RejectInvalidWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2836969704" size-unit="char" translate="yes" xml:space="preserve">
-          <source>you register absence, not project or resource hours.</source>
-          <target>þú skráir fjarvist, ekki verk- eða forðastundir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=þú skráir fjarvist, ekki verk- eða forðastundir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelAbsenceLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 3271027295" size-unit="char" translate="yes" xml:space="preserve">
-          <source>you add or edit lines and hours on your own sheet.</source>
-          <target>þú bætir við eða breytir línum og stundum á eigin skýrslu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=þú bætir við eða breytir línum og stundum á eigin skýrslu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelAddLinesLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 3770809955" size-unit="char" translate="yes" xml:space="preserve">
-          <source>an administrator approves sheets across approvers.</source>
-          <target>stjórnandi samþykkir skýrslur þvert á samþykkjendur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=stjórnandi samþykkir skýrslur þvert á samþykkjendur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelAdminApproveLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1975832342" size-unit="char" translate="yes" xml:space="preserve">
-          <source>an administrator creates a sheet for another user's resource.</source>
-          <target>stjórnandi stofnar skýrslu fyrir forða annars notanda.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=stjórnandi stofnar skýrslu fyrir forða annars notanda.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelAdminCreateLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1370291982" size-unit="char" translate="yes" xml:space="preserve">
-          <source>you need keys the self-service type lacks, or you work on another user's sheet (administrator).</source>
-          <target>þú þarft lykla sem sjálfsafgreiðslutegundin hefur ekki, eða vinnur með skýrslu annars notanda (stjórnandi).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=þú þarft lykla sem sjálfsafgreiðslutegundin hefur ekki, eða vinnur með skýrslu annars notanda (stjórnandi).</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelAdminLineSetLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 3011664166" size-unit="char" translate="yes" xml:space="preserve">
-          <source>an administrator sends lines in for the owner.</source>
-          <target>stjórnandi sendir línur inn fyrir eigandann.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=stjórnandi sendir línur inn fyrir eigandann.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelAdminSubmitLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 4056500394" size-unit="char" translate="yes" xml:space="preserve">
-          <source>the submitted hours are correct.</source>
-          <target>innsendar stundir eru réttar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=innsendar stundir eru réttar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelApproveLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 578016223" size-unit="char" translate="yes" xml:space="preserve">
-          <source>you need a sheet for a period that has none.</source>
-          <target>þú þarft skýrslu fyrir tímabil sem hefur enga.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=þú þarft skýrslu fyrir tímabil sem hefur enga.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelCreateLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 4244440019" size-unit="char" translate="yes" xml:space="preserve">
-          <source>you read your own sheets, not your queue.</source>
-          <target>þú lest eigin skýrslur, ekki biðröðina þína.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=þú lest eigin skýrslur, ekki biðröðina þína.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelOwnGetLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 203074212" size-unit="char" translate="yes" xml:space="preserve">
-          <source>you read the queue of submitted sheets and their hours before deciding.</source>
-          <target>þú lest biðröð innsendra skýrslna og stundir þeirra áður en þú tekur ákvörðun.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=þú lest biðröð innsendra skýrslna og stundir þeirra áður en þú tekur ákvörðun.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelQueueLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2386400559" size-unit="char" translate="yes" xml:space="preserve">
-          <source>you read your own sheets, line status and rejection comments, or check whether a sheet exists.</source>
-          <target>þú lest eigin skýrslur, stöðu lína og höfnunarathugasemdir, eða athugar hvort skýrsla er til.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=þú lest eigin skýrslur, stöðu lína og höfnunarathugasemdir, eða athugar hvort skýrsla er til.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelReadOwnLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 256449298" size-unit="char" translate="yes" xml:space="preserve">
-          <source>the hours need correction; the owner then edits the lines and submits again.</source>
-          <target>laga þarf stundirnar; eigandinn breytir þá línunum og sendir aftur inn.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=laga þarf stundirnar; eigandinn breytir þá línunum og sendir aftur inn.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelRejectLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 367966518" size-unit="char" translate="yes" xml:space="preserve">
-          <source>you must change lines that are already Submitted or Approved (an administrator reopens them first).</source>
-          <target>þú þarft að breyta línum sem eru þegar Submitted eða Approved (stjórnandi opnar þær fyrst aftur).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=þú þarft að breyta línum sem eru þegar Submitted eða Approved (stjórnandi opnar þær fyrst aftur).</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelReopenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1792618335" size-unit="char" translate="yes" xml:space="preserve">
-          <source>the lines are complete and ready for approval.</source>
-          <target>línurnar eru fullkláraðar og tilbúnar til samþykktar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=línurnar eru fullkláraðar og tilbúnar til samþykktar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RelSubmitLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 971199179" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Correct the Business Central error in the message and retry.</source>
-          <target>Leiðréttu Business Central villuna í skilaboðunum og reyndu aftur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu Business Central villuna í skilaboðunum og reyndu aftur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RuntimeFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2339124514" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask another approver to decide on your own time sheet.</source>
-          <target>Biddu annan samþykkjanda að taka ákvörðun um eigin tímaskýrslu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu annan samþykkjanda að taka ákvörðun um eigin tímaskýrslu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SelfApproveFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2217913607" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller is both owner and approver of the time sheet.</source>
-          <target>Kallandinn er bæði eigandi og samþykkjandi tímaskýrslunnar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn er bæði eigandi og samþykkjandi tímaskýrslunnar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SelfApproveWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 977312758" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Resources Setup has Time Sheet Nos. and startingDate is on the Time Sheet First Weekday.</source>
-          <target>Resources Setup hefur Time Sheet Nos. og startingDate er á Time Sheet First Weekday.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Resources Setup hefur Time Sheet Nos. og startingDate er á Time Sheet First Weekday.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SetupPreLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1896659014" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The time sheet exists and belongs to the caller; Create it first with Projects.MyTimeSheet.Create when the period has none.</source>
-          <target>Tímaskýrslan er til og tilheyrir kallanda; stofnaðu hana fyrst með Projects.MyTimeSheet.Create ef tímabilið hefur enga.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tímaskýrslan er til og tilheyrir kallanda; stofnaðu hana fyrst með Projects.MyTimeSheet.Create ef tímabilið hefur enga.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SheetExistsPreLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1003143965" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Sets the selected Open or Rejected lines to Submitted through the native submit action. Already Submitted lines return changed false. A successful call commits; any failure rolls back all selected lines.</source>
-          <target>Setur valdar Open eða Rejected línur í Submitted með innlendu innsendingaraðgerðinni. Línur sem eru þegar Submitted skila changed false. Heppnað kall staðfestir breytingar; bilun afturkallar allar valdar línur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Setur valdar Open eða Rejected línur í Submitted með innlendu innsendingaraðgerðinni. Línur sem eru þegar Submitted skila changed false. Heppnað kall staðfestir breytingar; bilun afturkallar allar valdar línur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitChangesLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1150653449" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send timeSheetNo, or resourceNo with date, not both.</source>
-          <target>Sendu timeSheetNo, eða resourceNo með date, ekki hvort tveggja.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu timeSheetNo, eða resourceNo með date, ekki hvort tveggja.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitConflictFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 402315256" size-unit="char" translate="yes" xml:space="preserve">
-          <source>timeSheetNo was sent together with resourceNo and date.</source>
-          <target>timeSheetNo var sent ásamt resourceNo og date.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=timeSheetNo var sent ásamt resourceNo og date.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitConflictWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 4011610800" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Add lines first with Projects.MyTimeSheetLine.Set, or run the call outside an uncommitted batch.</source>
-          <target>Bættu við línum fyrst með Projects.MyTimeSheetLine.Set, eða keyrðu kallið utan óstaðfestrar lotu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Bættu við línum fyrst með Projects.MyTimeSheetLine.Set, eða keyrðu kallið utan óstaðfestrar lotu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitEmptyFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2949925353" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The sheet has no open lines to submit, or the call runs inside an uncommitted batch.</source>
-          <target>Skýrslan hefur engar opnar línur til að senda inn, eða kallið keyrir í óstaðfestri lotu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Skýrslan hefur engar opnar línur til að senda inn, eða kallið keyrir í óstaðfestri lotu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitEmptyWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2611586595" size-unit="char" translate="yes" xml:space="preserve">
-          <source>A key has the wrong type, or lineNos holds a value that is not a positive integer.</source>
-          <target>Lykill er af röngu tagi, eða lineNos inniheldur gildi sem er ekki jákvæð heiltala.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Lykill er af röngu tagi, eða lineNos inniheldur gildi sem er ekki jákvæð heiltala.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitFormatWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2661617724" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Select only Open or Rejected lines, fix the line and submit again.</source>
-          <target>Veldu aðeins Open eða Rejected línur, lagfærðu línuna og sendu aftur inn.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Veldu aðeins Open eða Rejected línur, lagfærðu línuna og sendu aftur inn.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitInvalidFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2129275445" size-unit="char" translate="yes" xml:space="preserve">
-          <source>A selected line cannot be submitted, for example it is Approved or Business Central refuses it.</source>
-          <target>Ekki er hægt að senda valda línu inn, til dæmis er hún Approved eða Business Central hafnar henni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Ekki er hægt að senda valda línu inn, til dæmis er hún Approved eða Business Central hafnar henni.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitInvalidWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 4126677023" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send timeSheetNo, or resourceNo together with date.</source>
-          <target>Sendu timeSheetNo, eða resourceNo ásamt date.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu timeSheetNo, eða resourceNo ásamt date.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitMissingFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 767694946" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Neither timeSheetNo nor resourceNo with date was sent.</source>
-          <target>Hvorki timeSheetNo né resourceNo með date var sent.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Hvorki timeSheetNo né resourceNo með date var sent.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitMissingWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 536276755" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The time sheet, or a selected lineNo, does not exist.</source>
-          <target>Tímaskýrslan, eða valið lineNo, er ekki til.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tímaskýrslan, eða valið lineNo, er ekki til.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitNotFoundWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 3872344245" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Assign PROJ TS SELF ori with BIFROST Read ori and submit only your own sheets.</source>
-          <target>Úthlutaðu PROJ TS SELF ori með BIFROST Read ori og sendu aðeins eigin skýrslur inn.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu PROJ TS SELF ori með BIFROST Read ori og sendu aðeins eigin skýrslur inn.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitPermFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2972566020" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller cannot read or write the time sheet tables, is not an owner of any resource, or the sheet belongs to another user.</source>
-          <target>Kallandinn getur ekki lesið eða skrifað tímaskýrslutöflurnar, er ekki eigandi neins forða, eða skýrslan tilheyrir öðrum notanda.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn getur ekki lesið eða skrifað tímaskýrslutöflurnar, er ekki eigandi neins forða, eða skýrslan tilheyrir öðrum notanda.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitPermWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1774610643" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The sheet has Open or Rejected lines. Each line must be valid for Business Central submission.</source>
-          <target>Skýrslan hefur Open eða Rejected línur. Hver lína verður að vera gild fyrir innsendingu í Business Central.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Skýrslan hefur Open eða Rejected línur. Hver lína verður að vera gild fyrir innsendingu í Business Central.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitPreLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 260487610" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Business Central refused the submission; all selected lines are rolled back.</source>
-          <target>Business Central hafnaði innsendingunni; allar valdar línur eru afturkallaðar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Business Central hafnaði innsendingunni; allar valdar línur eru afturkallaðar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmitRuntimeWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2292666072" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Every selected line is Submitted (the owner sent it with Projects.MyTimeSheet.Submit).</source>
-          <target>Allar valdar línur eru Submitted (eigandinn sendi þær með Projects.MyTimeSheet.Submit).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Allar valdar línur eru Submitted (eigandinn sendi þær með Projects.MyTimeSheet.Submit).</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SubmittedPreLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 3014446210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Time sheet SystemId as a GUID; alternative to timeSheetNo.</source>
-          <target>SystemId tímaskýrslu sem GUID; valkostur við timeSheetNo.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=SystemId tímaskýrslu sem GUID; valkostur við timeSheetNo.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType TargetIdLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 3056566774" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Optional time sheet number, maximum 20 characters.</source>
-          <target>Valfrjálst tímaskýrslunúmer, mest 20 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Valfrjálst tímaskýrslunúmer, mest 20 stafir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType TargetOptionalSheetLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1905302871" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Time sheet number in the caller's queue. Send exactly one of timeSheetNo and timeSheetId.</source>
-          <target>Tímaskýrslunúmer í biðröð kallanda. Sendu nákvæmlega annað hvort timeSheetNo eða timeSheetId.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tímaskýrslunúmer í biðröð kallanda. Sendu nákvæmlega annað hvort timeSheetNo eða timeSheetId.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType TargetQueueSheetLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 3871163571" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Own resource number, with date, when timeSheetNo is omitted.</source>
-          <target>Númer eigin forða, með date, þegar timeSheetNo er sleppt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Númer eigin forða, með date, þegar timeSheetNo er sleppt.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType TargetResourceLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1850996864" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Own time sheet number, maximum 20 characters.</source>
-          <target>Númer eigin tímaskýrslu, mest 20 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Númer eigin tímaskýrslu, mest 20 stafir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType TargetSheetLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1206737199" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Remove the unknown key.</source>
-          <target>Fjarlægðu óþekkta lykilinn.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu óþekkta lykilinn.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType UnknownFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2469653682" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The request contains a key this type does not accept.</source>
-          <target>Beiðnin inniheldur lykil sem þessi tegund tekur ekki við.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin inniheldur lykil sem þessi tegund tekur ekki við.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType UnknownWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1930906954" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to set your user as Time Sheet Approver User ID on the resources you approve.</source>
-          <target>Biddu stjórnanda að skrá notandann þinn sem Time Sheet Approver User ID á forðana sem þú samþykkir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda að skrá notandann þinn sem Time Sheet Approver User ID á forðana sem þú samþykkir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType UnmappedApproverFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1487344591" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller is not Time Sheet Approver User ID on any resource.</source>
-          <target>Kallandinn er ekki Time Sheet Approver User ID á neinum forða.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn er ekki Time Sheet Approver User ID á neinum forða.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType UnmappedApproverWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1307051270" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to set your user as Time Sheet Owner User ID on your resource.</source>
-          <target>Biddu stjórnanda að skrá notandann þinn sem Time Sheet Owner User ID á forðann þinn.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda að skrá notandann þinn sem Time Sheet Owner User ID á forðann þinn.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType UnmappedOwnerFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 835749707" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller is not Time Sheet Owner User ID on any resource.</source>
-          <target>Kallandinn er ekki Time Sheet Owner User ID á neinum forða.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn er ekki Time Sheet Owner User ID á neinum forða.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType UnmappedOwnerWhenLbl</note>
-        </trans-unit>
     </body>
   </file>
 </xliff>

@@ -322,7 +322,7 @@ Seven types let an employee work on their own time sheets and an approver work o
 |---|---|---|
 | `Projects.MyTimeSheet.Get` | Owner | Reads own sheets (Owner User ID = caller) with lines, daily hours (`days`), `totalHours` and `comments`. Optional `timeSheetNo`, `from` + `to`, `status` (Open, Submitted, Rejected, Approved), `take` (1..100), `skip`. |
 | `Projects.MyTimeSheet.Create` | Owner | Creates the own sheet for one period (`startingDate` on the Time Sheet First Weekday; `resourceNo` only when the caller owns several time sheet resources), with the rules of the native Create Time Sheets report. The caller does not need Time Sheet Admin. An existing sheet returns `created` false. |
-| `Projects.MyTimeSheetLine.Set` | Owner | Adds or edits own lines (`timeSheetNo`, `lines` 1..50: optional `lineNo`, `type` Job or Resource, `projectNo`, `taskNo`, `workTypeCode`, `description`, `days` [{`date`, `hours`}]). Only Open or Rejected lines can change; an edited rejected line returns to Open. All entries are one transaction. No delete: zero hours keeps the day. |
+| `Projects.MyTimeSheetLine.Set` | Owner | Adds or edits own lines (`timeSheetNo`, `lines` 1..100: optional `lineNo`, `type` Job or Resource, `projectNo`, `taskNo`, `workTypeCode`, `description`, `days` [{`date`, `hours`}]). Only Open or Rejected lines can change; an edited rejected line returns to Open. All entries are one transaction. Optional `chargeable` changes billing without changing omitted hours or description. Preferred keys: `type` project/resource, `projectTaskNo`, `hours` [{`date`, `quantity`}]; legacy keys remain accepted. An explicit hours edit leaving an unposted line at zero total deletes that line and its day details, returning `deleted: true`; a zero day stays if other days have hours. Submitted, Approved and posted lines return `PreconditionFailed`. |
 | `Projects.MyTimeSheet.Submit` | Owner | Submits own open lines (`timeSheetNo`, or `resourceNo` + `date`; optional `lineNos`). |
 | `Projects.TimeSheetApproval.Get` | Approver | Reads sheets whose Approver User ID is the caller and that hold submitted lines. The caller's own sheets are never listed. Optional `timeSheetNo`, `from` + `to`, `take`, `skip`. |
 | `Projects.TimeSheetApproval.Approve` | Approver | Approves submitted lines, per line (`lineNos`) or for the whole sheet. |
@@ -451,3 +451,11 @@ Ask `Projects.MyDay.Get` with optional ISO `date` (today by default), `resourceN
 Ask `Projects.VisitBrief.Get` with required `projectNo` and `taskNo` (and optional owned `resourceNo`). It returns project/task descriptions, the project's ship-to snapshot, remaining planned resources/items, own task time across all dates, own usage, project/task systemIds in `recordIds`, summary and nextSteps. `history` and `followUps` are currently empty, reserved for #83/#87. Projects does not read attachments or depend on another feature app.
 
 A missing current sheet or task line is a successful read: nextSteps offers `Projects.MyTimeSheet.Create` or `Projects.MyTimeSheetLine.Set` with parameters. No read writes anything. Missing identifiers, malformed dates/types/lengths, unknown keys/records, ambiguous ownership, foreign resources and unmapped callers return typed Foundation errors with localized nextStep guidance. Help chapters stay English in both 1033 and 1039; discovery and refusals are localized.
+
+### Read project comments before registering time
+
+```json
+{"type":"Data.Records.Get","subject":"Comment Line","data":{"tableView":"WHERE(Table Name=CONST(Job),No.=CONST(<projectNo>))"}}
+```
+
+Project managers keep time-registration guidance in these native project comments: for example, all time on an internal project is not chargeable, task 1010 is not chargeable, or use work type DV. Read and follow the comments before using `Projects.MyTimeSheetLine.Set` or `Projects.TimeSheetLine.Set`; the planning Help for `Projects.MyTimeSheet.Get` and `Projects.MyDay.Get` points to the same source. No fields are added to Project or Project Task.
