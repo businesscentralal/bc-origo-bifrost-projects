@@ -10,22 +10,12 @@ codeunit 70013589 "TS My Line Set Impl ori" implements "Msg Interface ori", "Msg
     var
         DescriptionLbl: Label 'Adds or edits lines and daily hours on the caller''s own time sheet while a line is Open or Rejected.', Comment = 'is-IS=Bætir við eða breytir línum og daglegum stundum á eigin tímaskýrslu kallanda meðan lína er opin eða höfnuð.';
         KeywordsLbl: Label 'time sheet, my time sheet, line, hours, register, edit', Comment = 'is-IS=tímaskýrsla, mín tímaskýrsla, lína, stundir, skrá, breyta';
-        RefusedLbl: Label 'The time sheet request cannot be processed.', Comment = 'is-IS=Ekki er hægt að vinna úr beiðni um tímaskýrslu.';
         OverviewLbl: Label 'Adds or edits lines on a time sheet whose Owner User ID is the authenticated caller. Submitted and approved lines cannot be changed; an edited rejected line returns to Open for a new submit. All entries are written in one transaction: a Business Central error rolls back the whole call.', Comment = 'is-IS=Bætir við eða breytir línum á tímaskýrslu þar sem Owner User ID er auðkenndur kallandi. Ekki er hægt að breyta innsendum eða samþykktum línum; breytt höfnuð lína verður opin og má senda inn aftur. Allar færslur eru skrifaðar í einni færslu: villa í Business Central afturkallar allt kallið.';
         NotesLbl: Label 'An explicit hours edit that leaves an existing Open or Rejected, unposted line with zero total hours deletes that line and its day details. The result has deleted=true. A zero day stays when other days still have hours. Chargeable-only edits preserve hours and description. Submitted, Approved and posted lines are refused with PreconditionFailed. No separate delete type or flag.', Comment = 'is-IS=Breyting á stundum sem skilur fyrirliggjandi opna eða hafnaða, óbókaða línu eftir með núll stundir samtals eyðir línunni og dagfærslum hennar. Svarið sýnir deleted=true. Dagur með núll stundir helst þegar aðrir dagar hafa enn stundir. Breyting eingöngu á chargeable varðveitir stundir og lýsingu. Innsendum, samþykktum og bókuðum línum er hafnað með PreconditionFailed. Engin sérstök eyðingartegund eða eyðingarflagg.';
         Param0Lbl: Label 'Own time sheet number, maximum 20 characters. Required.', Comment = 'is-IS=Númer eigin tímaskýrslu, mest 20 stafir. Nauðsynlegt.';
         Param1Lbl: Label '1..100 entries. Preferred keys match Projects.TimeSheetLine.Set: type project or resource; projectNo and projectTaskNo for a new project line; hours [{date, quantity}]. Existing keys Job/Resource, taskNo and days [{date, hours}] remain supported. Optional lineNo edits an own Open or Rejected, unposted line; omit to add. Optional chargeable is a JSON boolean; omit to keep the existing value or the Business Central default on a new line. workTypeCode and description are optional. Dates must be inside the sheet period and hours 0..24. Conflicting aliases are refused.', Comment = 'is-IS=1..100 færslur. Ráðlagðir lyklar samsvara Projects.TimeSheetLine.Set: type project eða resource; projectNo og projectTaskNo fyrir nýja verkefnalínu; hours [{date, quantity}]. Eldri lyklar Job/Resource, taskNo og days [{date, hours}] virka áfram. Valfrjálst lineNo breytir eigin opinni eða hafnaðri, óbókaðri línu; sleppt til að bæta við. Valfrjálst chargeable er JSON-sanngildi; sleppt til að halda fyrra gildi eða sjálfgefnu gildi Business Central á nýrri línu. workTypeCode og description eru valfrjáls. Dagsetningar verða að vera innan tímabils og stundir 0..24. Ósamræmanlegum samheitum er hafnað.';
         Resp0Lbl: Label 'The own time sheet.', Comment = 'is-IS=Eigin tímaskýrslan.';
         Resp1Lbl: Label 'One node per entry: lineNo, created, status, totalHours, chargeable and deleted (true when an edited zero-total line was deleted).', Comment = 'is-IS=Einn hnútur á hverja færslu: lineNo, created, status, totalHours, chargeable og deleted (true þegar breyttri línu með núll stundir samtals var eytt).';
-        PermissionDeniedNextLbl: Label 'Read the refusal message: your own sheet, your queue or the time sheet permission set.', Comment = 'is-IS=Lestu höfnunarskilaboðin: eigin skýrsla, þín biðröð eða heimildasafn tímaskýrslna.';
-        MissingParameterNextLbl: Label 'Send the missing key.', Comment = 'is-IS=Sendu lykilinn sem vantar.';
-        InvalidParameterNextLbl: Label 'Use from <= to.', Comment = 'is-IS=Notaðu from <= to.';
-        InvalidParameterFormatNextLbl: Label 'Send the key with the documented type.', Comment = 'is-IS=Sendu lykilinn með skráðu tagi.';
-        UnknownParameterNextLbl: Label 'Remove the unknown key.', Comment = 'is-IS=Fjarlægðu óþekkta lykilinn.';
-        RecordNotFoundNextLbl: Label 'Use an identifier that exists.', Comment = 'is-IS=Notaðu auðkenni sem er til.';
-        InvalidLineNextLbl: Label 'Select lines in the status the action needs.', Comment = 'is-IS=Veldu línur í þeirri stöðu sem aðgerðin krefst.';
-        BusinessCentralErrorNextLbl: Label 'Correct the Business Central error and retry.', Comment = 'is-IS=Leiðréttu Business Central villuna og reyndu aftur.';
-        PreconditionFailedNextLbl: Label 'Add lines first, or run outside an uncommitted batch.', Comment = 'is-IS=Bættu við línum fyrst, eða keyrðu utan óstaðfestrar lotu.';
 
     /// <summary>Shows the type only to callers with the tables it uses.</summary>
     procedure IsEnabled(): Boolean
@@ -82,10 +72,12 @@ codeunit 70013589 "TS My Line Set Impl ori" implements "Msg Interface ori", "Msg
         exit(true);
     end;
 
-    /// <summary>The caller identity supplies the scope.</summary>
+    /// <summary>Describes the keys that identify the time sheet.</summary>
     procedure GetTarget(var Target: JsonArray): Boolean
+    var
+        Help: Codeunit "TS Self Help ori";
     begin
-        exit(false);
+        exit(Help.GetTarget("Message Type ori"::"Projects.MyTimeSheetLine.Set", Target));
     end;
 
     /// <summary>Declares the accepted keys.</summary>
@@ -111,29 +103,20 @@ codeunit 70013589 "TS My Line Set Impl ori" implements "Msg Interface ori", "Msg
         exit(true);
     end;
 
-    /// <summary>Documents every refusal with a next step.</summary>
+    /// <summary>Documents every error code with its own when and fix.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
-        Contract: Codeunit "Msg Contract Mgt ori";
+        Help: Codeunit "TS Self Help ori";
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, RefusedLbl, PermissionDeniedNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, RefusedLbl, MissingParameterNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, RefusedLbl, InvalidParameterNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, RefusedLbl, InvalidParameterFormatNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, RefusedLbl, UnknownParameterNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RefusedLbl, RecordNotFoundNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidLine, RefusedLbl, InvalidLineNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, RefusedLbl, BusinessCentralErrorNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, RefusedLbl, PreconditionFailedNextLbl));
-        exit(true);
+        exit(Help.GetErrors("Message Type ori"::"Projects.MyTimeSheetLine.Set", Errors));
     end;
 
-    /// <summary>Declares the effect.</summary>
+    /// <summary>Declares effect, changes, permission sets and preconditions.</summary>
     procedure GetEffect(var Effect: JsonObject): Boolean
+    var
+        Help: Codeunit "TS Self Help ori";
     begin
-        Effect.Add('effect', 'write');
-        Effect.Add('idempotent', false);
-        exit(true);
+        exit(Help.GetEffect("Message Type ori"::"Projects.MyTimeSheetLine.Set", Effect));
     end;
 
     /// <summary>Uses standard Foundation metering.</summary>
@@ -142,13 +125,12 @@ codeunit 70013589 "TS My Line Set Impl ori" implements "Msg Interface ori", "Msg
         exit(false);
     end;
 
-    /// <summary>Points to the other self-service and approval types.</summary>
+    /// <summary>Names the real alternative message types.</summary>
     procedure GetRelated(var Related: JsonArray): Boolean
     var
-        Contract: Codeunit "Msg Contract Mgt ori";
+        Help: Codeunit "TS Self Help ori";
     begin
-        Related.Add(Contract.RelatedEntry('Help.MessageTypes.Get', KeywordsLbl));
-        exit(true);
+        exit(Help.GetRelated("Message Type ori"::"Projects.MyTimeSheetLine.Set", Related));
     end;
 
     /// <summary>No workflow beyond the single call.</summary>
