@@ -33,7 +33,7 @@ codeunit 70013505 "Proj. Create Impl ori" implements "Msg Interface ori", "Msg D
     /// <summary>Provides localized discovery terms.</summary>
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'project, job, task, planning line, create', Comment = 'is-IS=verkefni, verk, verkhluti, áætlunarlína, stofna, nýtt verkefni, stofna verkefni';
+        KeywordsLbl: Label 'project, job, task, planning line, create', Comment = 'is-IS=verkefni, verkefnis, verkhluti, áætlunarlína, stofna, nýtt verkefni, stofna verkefni';
     begin
         exit(KeywordsLbl);
     end;

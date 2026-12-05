@@ -94,3 +94,10 @@
 ## Issue #128 object ledger
 
 - Test codeunit 97118 `Proj. Own Line 128 Tests ori`; no new product objects or permission grants.
+
+## Translations — is-IS glossary (#130)
+
+- BC **Resource = Forði**: forði (nominative), forða (accusative/dative/genitive), forðar (nominative plural), forðann/forðinn/forðanum/forðans (definite forms); compounds use forða-, e.g. forðanúmer, forðaflokkur, forðauppsetning. Match adjective gender and case.
+- BC **Project / Job = Verkefni**: verkefni, verkefnið, verkefninu, verkefnis, verkefna; compounds use verkefna-, e.g. verkefnalína and verkefnaáætlun. Keep verkhluti for Project Task.
+- Keep verk only for work in general, including verk í vinnslu (WIP); do not use it as a Project alias in captions, help, errors or search keywords.
+- The AL `Comment = 'is-IS=…'` text is authoritative. Compile, run `tools/Update-IcelandicXlf.ps1`, then `tools/Test-IcelandicXlfInSync.ps1`; keep English source text unchanged for terminology-only corrections.

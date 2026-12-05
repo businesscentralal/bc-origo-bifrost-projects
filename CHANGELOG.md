@@ -4,6 +4,9 @@
 
 - `Projects.MyTimeSheetLine.Set`: optional boolean Chargeable on new/existing own lines, returned in results; 100-line limit; additive project/resource, projectTaskNo and hours[].quantity aliases. Submitted, Approved and posted edits return PreconditionFailed. An explicit hours edit leaving an eligible existing line with zero total deletes it and its day details, returning deleted=true. Existing Self permissions suffice.
 - Four EN/is-IS Help contracts direct callers to native project comments before writing time. No Project/Project Task fields or new product objects. New test codeunit 97118 `Proj. Own Line 128 Tests ori`; existing 97160 status expectation updated. Icelandic XLF synchronized. Pre-existing analyzer warnings corrected by ordering variables and making test setup field assignments explicit; one test file renamed to match its object.
+## Unreleased — #130
+
+- Align is-IS Resource and Project/Job terminology with Business Central: Forði and Verkefni, with matching inflections in time-sheet help, errors, discovery keywords and test fixtures. Preserve general work, WIP and Project Task terminology. English text is unchanged; Icelandic AL comments and XLF stay synchronized. Add the translation glossary and localized regression coverage in existing test codeunit 97199. No new object IDs. Reorder local declarations without behavioral changes to clear nine existing CodeCop AA0021 warnings during validation; use explicit domain fixture assignments and the matching test filename to clear six pre-existing test analyzer warnings without changing test behavior.
 
 ## Unreleased — #119 / #121
 
