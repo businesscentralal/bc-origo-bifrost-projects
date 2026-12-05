@@ -1361,9 +1361,39 @@
         </trans-unit>
         <trans-unit id="Codeunit 2223901892 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, task, planning line, copy</source>
-          <target>verkefni, verk, verkhluti, áætlunarlína, afrita</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verk, verkhluti, áætlunarlína, afrita</note>
+          <target>verkefni, verkefnis, verkhluti, áætlunarlína, afrita</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verkhluti, áætlunarlína, afrita</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Copy Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send copyTasksFrom with the documented copy options, types and values.</source>
+          <target>Sendu copyTasksFrom með skjalfestum afritunarvalkostum, gagnategundum og gildum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu copyTasksFrom með skjalfestum afritunarvalkostum, gagnategundum og gildum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType FormatLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 1239241815" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send copyTasksFrom, or remove the copy options.</source>
+          <target>Sendu copyTasksFrom eða fjarlægðu afritunarvalkostina.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu copyTasksFrom eða fjarlægðu afritunarvalkostina.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType NeedSourceLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 2565792320" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send either copyTasksFrom or tasks, not both. Create with copyTasksFrom and then call Projects.Task.Create, or create with tasks and then call Projects.Task.CopyFrom.</source>
+          <target>Sendu annaðhvort copyTasksFrom eða tasks, ekki hvort tveggja. Stofnaðu með copyTasksFrom og kallaðu síðan á Projects.Task.Create, eða stofnaðu með tasks og kallaðu síðan á Projects.Task.CopyFrom.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu annaðhvort copyTasksFrom eða tasks, ekki hvort tveggja. Stofnaðu með copyTasksFrom og kallaðu síðan á Projects.Task.Create, eða stofnaðu með tasks og kallaðu síðan á Projects.Task.CopyFrom.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType ExclusiveLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 2666638023" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Use a fromTaskNo that does not exceed toTaskNo.</source>
+          <target>Notaðu fromTaskNo sem er ekki hærra en toTaskNo.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu fromTaskNo sem er ekki hærra en toTaskNo.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType RangeLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 2970038953" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Choose an existing project in copyTasksFrom.</source>
+          <target>Veldu fyrirliggjandi verkefni í copyTasksFrom.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veldu fyrirliggjandi verkefni í copyTasksFrom.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType FindLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 759381675 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates project headers with optional tasks and planning lines. billToCustomerNo is optional at creation, but the project needs a bill-to customer before it can be invoiced.</source>
@@ -1373,8 +1403,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 759381675 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, task, planning line, create</source>
-          <target>verkefni, verk, verkhluti, áætlunarlína, stofna, nýtt verkefni, stofna verkefni</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verk, verkhluti, áætlunarlína, stofna, nýtt verkefni, stofna verkefni</note>
+          <target>verkefni, verkefnis, verkhluti, áætlunarlína, stofna, nýtt verkefni, stofna verkefni</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verkhluti, áætlunarlína, stofna, nýtt verkefni, stofna verkefni</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 759381675 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
@@ -1865,8 +1895,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 1663075262 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, task, planning line, create</source>
-          <target>verkefni, verk, verkhluti, áætlunarlína, stofna, áætlunarlínur verkefna</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verk, verkhluti, áætlunarlína, stofna, áætlunarlínur verkefna</note>
+          <target>verkefni, verkefnis, verkhluti, áætlunarlína, stofna, áætlunarlínur verkefna</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verkhluti, áætlunarlína, stofna, áætlunarlínur verkefna</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Plan Create Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1663075262 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
@@ -2051,8 +2081,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3680531121 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, task, planning line, update</source>
-          <target>verkefni, verk, verkhluti, áætlunarlína, uppfæra, áætlunarlínur verkefna</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verk, verkhluti, áætlunarlína, uppfæra, áætlunarlínur verkefna</note>
+          <target>verkefni, verkefnis, verkhluti, áætlunarlína, uppfæra, áætlunarlínur verkefna</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verkhluti, áætlunarlína, uppfæra, áætlunarlínur verkefna</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Plan Update Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3680531121 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
@@ -2585,8 +2615,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 146361251 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, task, planning line, status, block, unblock</source>
-          <target>verkefni, verk, verkhluti, áætlunarlína, staða, loka, opna, stöðu verkefnis, loka verkefni</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verk, verkhluti, áætlunarlína, staða, loka, opna, stöðu verkefnis, loka verkefni</note>
+          <target>verkefni, verkefnis, verkhluti, áætlunarlína, staða, loka, opna, stöðu verkefnis, loka verkefni</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verkhluti, áætlunarlína, staða, loka, opna, stöðu verkefnis, loka verkefni</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Status Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 146361251 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
@@ -2675,8 +2705,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2908891376 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, task, planning line, create</source>
-          <target>verkefni, verk, verkhluti, áætlunarlína, stofna, nýja verkhluta</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verk, verkhluti, áætlunarlína, stofna, nýja verkhluta</note>
+          <target>verkefni, verkefnis, verkhluti, áætlunarlína, stofna, nýja verkhluta</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verkhluti, áætlunarlína, stofna, nýja verkhluta</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Task Create Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3190137808 - Method 1561766673 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
@@ -2729,8 +2759,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3692095307 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, task, planning line, update</source>
-          <target>verkefni, verk, verkhluti, áætlunarlína, uppfæra, verkhluta verkefnis</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verk, verkhluti, áætlunarlína, uppfæra, verkhluta verkefnis</note>
+          <target>verkefni, verkefnis, verkhluti, áætlunarlína, uppfæra, verkhluta verkefnis</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verkhluti, áætlunarlína, uppfæra, verkhluta verkefnis</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Task Update Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 529400816 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
@@ -2741,8 +2771,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 529400816 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, task, planning line, update</source>
-          <target>verkefni, verk, verkhluti, áætlunarlína, uppfæra, verkefnishaus</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verk, verkhluti, áætlunarlína, uppfæra, verkefnishaus</note>
+          <target>verkefni, verkefnis, verkhluti, áætlunarlína, uppfæra, verkefnishaus</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verkhluti, áætlunarlína, uppfæra, verkefnishaus</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Update Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 529400816 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
@@ -3713,8 +3743,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 4130552506 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, work in progress, WIP, calculate</source>
-          <target>verkefni, verk, verk í vinnslu, VÍV, reikna</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verk, verk í vinnslu, VÍV, reikna</note>
+          <target>verkefni, verkefnis, verk í vinnslu, VÍV, reikna</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verk í vinnslu, VÍV, reikna</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. WIP Calc Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4130552506 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
@@ -3731,8 +3761,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 265466543 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, work in progress, WIP, get</source>
-          <target>verkefni, verk, verk í vinnslu, VÍV, lesa, verka í vinnslu</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verk, verk í vinnslu, VÍV, lesa, verka í vinnslu</note>
+          <target>verkefni, verkefnis, verk í vinnslu, VÍV, lesa, verka í vinnslu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verk í vinnslu, VÍV, lesa, verka í vinnslu</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. WIP Get Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 265466543 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
@@ -3749,8 +3779,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 67364598 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, WIP, method, recognized costs, recognized sales, get</source>
-          <target>verkefni, verk, VÍV, aðferð, færður kostnaður, færð sala, lesa</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verk, VÍV, aðferð, færður kostnaður, færð sala, lesa</note>
+          <target>verkefni, verkefnis, VÍV, aðferð, færður kostnaður, færð sala, lesa</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, VÍV, aðferð, færður kostnaður, færð sala, lesa</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. WIP Method Get ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3149588994 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
@@ -3761,8 +3791,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3149588994 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, WIP, method, recognized costs, recognized sales, set</source>
-          <target>verkefni, verk, VÍV, aðferð, færður kostnaður, færð sala, skrifa</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verk, VÍV, aðferð, færður kostnaður, færð sala, skrifa</note>
+          <target>verkefni, verkefnis, VÍV, aðferð, færður kostnaður, færð sala, skrifa</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, VÍV, aðferð, færður kostnaður, færð sala, skrifa</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. WIP Method Set ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3445775645 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
@@ -3773,8 +3803,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3445775645 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, work in progress, WIP, post</source>
-          <target>verkefni, verk, verk í vinnslu, VÍV, bóka</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verk, verk í vinnslu, VÍV, bóka</note>
+          <target>verkefni, verkefnis, verk í vinnslu, VÍV, bóka</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verk í vinnslu, VÍV, bóka</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. WIP Post Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3445775645 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
@@ -3809,8 +3839,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 767892677 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, work in progress, WIP, reverse</source>
-          <target>verkefni, verk, verk í vinnslu, VÍV, bakfæra</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verk, verk í vinnslu, VÍV, bakfæra</note>
+          <target>verkefni, verkefnis, verk í vinnslu, VÍV, bakfæra</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verk í vinnslu, VÍV, bakfæra</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. WIP Reverse Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1150983558 - NamedType 2277945722" size-unit="char" translate="yes" xml:space="preserve">
@@ -4637,8 +4667,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2970237504 - NamedType 212738870" size-unit="char" translate="yes" xml:space="preserve">
           <source>Two identifiers were sent for one time sheet or resource.</source>
-          <target>Tvö auðkenni voru send fyrir eina tímaskýrslu eða auðlind.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tvö auðkenni voru send fyrir eina tímaskýrslu eða auðlind.</note>
+          <target>Tvö auðkenni voru send fyrir eina tímaskýrslu eða einn forða.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tvö auðkenni voru send fyrir eina tímaskýrslu eða einn forða.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Absence Contract ori - NamedType ConflictDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2970237504 - NamedType 2255458049" size-unit="char" translate="yes" xml:space="preserve">
@@ -4661,20 +4691,20 @@
         </trans-unit>
         <trans-unit id="Codeunit 2970237504 - NamedType 3373707642" size-unit="char" translate="yes" xml:space="preserve">
           <source>No employee has this resource number. Nothing is written.</source>
-          <target>Enginn starfsmaður hefur þetta auðlindarnúmer. Ekkert er skráð.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Enginn starfsmaður hefur þetta auðlindarnúmer. Ekkert er skráð.</note>
+          <target>Enginn starfsmaður hefur þetta forðanúmer. Ekkert er skráð.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Enginn starfsmaður hefur þetta forðanúmer. Ekkert er skráð.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Absence Contract ori - NamedType EmployeeDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2970237504 - NamedType 2965145405" size-unit="char" translate="yes" xml:space="preserve">
           <source>The resource is not linked to an employee.</source>
-          <target>Auðlindin er ekki tengd við starfsmann.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Auðlindin er ekki tengd við starfsmann.</note>
+          <target>Forðinn er ekki tengdur við starfsmann.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Forðinn er ekki tengdur við starfsmann.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Absence Contract ori - NamedType EmployeeMessageLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2970237504 - NamedType 3559999745" size-unit="char" translate="yes" xml:space="preserve">
           <source>Link the resource to an employee in BC.</source>
-          <target>Tengdu auðlindina við starfsmann í BC.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tengdu auðlindina við starfsmann í BC.</note>
+          <target>Tengdu forðann við starfsmann í BC.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tengdu forðann við starfsmann í BC.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Absence Contract ori - NamedType EmployeeNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2970237504 - NamedType 2398176457" size-unit="char" translate="yes" xml:space="preserve">
@@ -4691,8 +4721,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2970237504 - NamedType 1969710609" size-unit="char" translate="yes" xml:space="preserve">
           <source>The time sheet, resource or cause was not found.</source>
-          <target>Tímaskýrslan, auðlindin eða fjarvistarástæðan fannst ekki.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tímaskýrslan, auðlindin eða fjarvistarástæðan fannst ekki.</note>
+          <target>Tímaskýrslan, forðinn eða fjarvistarástæðan fannst ekki.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tímaskýrslan, forðinn eða fjarvistarástæðan fannst ekki.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Absence Contract ori - NamedType IdentifierDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2970237504 - NamedType 285639478" size-unit="char" translate="yes" xml:space="preserve">
@@ -4751,8 +4781,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2970237504 - NamedType 1720296865" size-unit="char" translate="yes" xml:space="preserve">
           <source>Link the resource to an employee in BC. Use a code from Causes of Absence. Hours on Saturday or Sunday are written and returned with a warning. Employee Absence is created when the line is posted by Business Central, not by this type. The write is committed when the call succeeds.</source>
-          <target>Tengdu auðlindina við starfsmann í BC. Notaðu kóða úr fjarvistarástæðum. Klukkustundir á laugardegi eða sunnudegi eru skráðar og skilað með viðvörun. Business Central stofnar starfsmannafjarvist þegar línan er bókuð. Skráning er staðfest þegar kallið tekst.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tengdu auðlindina við starfsmann í BC. Notaðu kóða úr fjarvistarástæðum. Klukkustundir á laugardegi eða sunnudegi eru skráðar og skilað með viðvörun. Business Central stofnar starfsmannafjarvist þegar línan er bókuð. Skráning er staðfest þegar kallið tekst.</note>
+          <target>Tengdu forðann við starfsmann í BC. Notaðu kóða úr fjarvistarástæðum. Klukkustundir á laugardegi eða sunnudegi eru skráðar og skilað með viðvörun. Business Central stofnar starfsmannafjarvist þegar línan er bókuð. Skráning er staðfest þegar kallið tekst.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tengdu forðann við starfsmann í BC. Notaðu kóða úr fjarvistarástæðum. Klukkustundir á laugardegi eða sunnudegi eru skráðar og skilað með viðvörun. Business Central stofnar starfsmannafjarvist þegar línan er bókuð. Skráning er staðfest þegar kallið tekst.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Absence Contract ori - NamedType NotesDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2970237504 - NamedType 12623041" size-unit="char" translate="yes" xml:space="preserve">
@@ -4799,14 +4829,14 @@
         </trans-unit>
         <trans-unit id="Codeunit 2970237504 - NamedType 70633538" size-unit="char" translate="yes" xml:space="preserve">
           <source>Resource number of the time sheet.</source>
-          <target>Númer auðlindar tímaskýrslunnar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Númer auðlindar tímaskýrslunnar.</note>
+          <target>Númer forða tímaskýrslunnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Númer forða tímaskýrslunnar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Absence Contract ori - NamedType ResourceDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2970237504 - NamedType 2820947227" size-unit="char" translate="yes" xml:space="preserve">
           <source>Resource number, together with date, when timeSheetNo is omitted. Date also supplies the day for quantity.</source>
-          <target>Númer auðlindar ásamt date þegar timeSheetNo er sleppt. Date gefur einnig dag fyrir quantity.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Númer auðlindar ásamt date þegar timeSheetNo er sleppt. Date gefur einnig dag fyrir quantity.</note>
+          <target>Númer forða ásamt date þegar timeSheetNo er sleppt. Date gefur einnig dag fyrir quantity.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Númer forða ásamt date þegar timeSheetNo er sleppt. Date gefur einnig dag fyrir quantity.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Absence Contract ori - NamedType ResourceParameterLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2970237504 - NamedType 1012109797" size-unit="char" translate="yes" xml:space="preserve">
@@ -4955,14 +4985,14 @@
         </trans-unit>
         <trans-unit id="Codeunit 2461216604 - NamedType 4027488045" size-unit="char" translate="yes" xml:space="preserve">
           <source>The resource is not linked to an employee.</source>
-          <target>Auðlindin er ekki tengd við starfsmann.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Auðlindin er ekki tengd við starfsmann.</note>
+          <target>Forðinn er ekki tengdur við starfsmann.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Forðinn er ekki tengdur við starfsmann.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Absence Mgt ori - NamedType LinkEmployeeMsg</note>
         </trans-unit>
         <trans-unit id="Codeunit 2461216604 - NamedType 3538500519" size-unit="char" translate="yes" xml:space="preserve">
           <source>Link the resource to an employee in BC.</source>
-          <target>Tengdu auðlindina við starfsmann í BC.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tengdu auðlindina við starfsmann í BC.</note>
+          <target>Tengdu forðann við starfsmann í BC.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tengdu forðann við starfsmann í BC.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Absence Mgt ori - NamedType LinkEmployeeNextTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2461216604 - NamedType 1591961950" size-unit="char" translate="yes" xml:space="preserve">
@@ -5693,8 +5723,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 1081969362" size-unit="char" translate="yes" xml:space="preserve">
           <source>Resource number, together with date, when timeSheetNo is omitted.</source>
-          <target>Númer auðlindar ásamt date þegar timeSheetNo er sleppt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Númer auðlindar ásamt date þegar timeSheetNo er sleppt.</note>
+          <target>Númer forða ásamt date þegar timeSheetNo er sleppt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Númer forða ásamt date þegar timeSheetNo er sleppt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType SubmitResourceTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 3851464265" size-unit="char" translate="yes" xml:space="preserve">
@@ -5777,8 +5807,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 2277945722" size-unit="char" translate="yes" xml:space="preserve">
           <source>Existing sheets with the same resource and period, in the same shape as created.</source>
-          <target>Fyrirliggjandi skýrslur fyrir sömu auðlind og tímabil, á sama sniði og created.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fyrirliggjandi skýrslur fyrir sömu auðlind og tímabil, á sama sniði og created.</note>
+          <target>Fyrirliggjandi skýrslur fyrir sama forða og tímabil, á sama sniði og created.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fyrirliggjandi skýrslur fyrir sama forða og tímabil, á sama sniði og created.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Create Contract ori - NamedType Text10Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 3472886041" size-unit="char" translate="yes" xml:space="preserve">
@@ -5819,26 +5849,26 @@
         </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 2173317403" size-unit="char" translate="yes" xml:space="preserve">
           <source>A resource is missing, blocked or does not use time sheets, or the selected group is empty.</source>
-          <target>Auðlind vantar, er læst eða notar ekki tímaskýrslur, eða valinn flokkur er tómur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Auðlind vantar, er læst eða notar ekki tímaskýrslur, eða valinn flokkur er tómur.</note>
+          <target>Forða vantar, hann er læstur eða notar ekki tímaskýrslur, eða valinn flokkur er tómur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Forða vantar, hann er læstur eða notar ekki tímaskýrslur, eða valinn flokkur er tómur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Create Contract ori - NamedType Text17Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 2553692530" size-unit="char" translate="yes" xml:space="preserve">
           <source>Turn on Use Time Sheet on the resource.</source>
-          <target>Kveiktu á Notaðu tímaskýrslu á auðlindinni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kveiktu á Notaðu tímaskýrslu á auðlindinni.</note>
+          <target>Kveiktu á Notaðu tímaskýrslu á forðanum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kveiktu á Notaðu tímaskýrslu á forðanum.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Create Contract ori - NamedType Text18Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 527311121" size-unit="char" translate="yes" xml:space="preserve">
           <source>More than one resource selector was supplied.</source>
-          <target>Fleiri en ein leið var notuð til að velja auðlindir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fleiri en ein leið var notuð til að velja auðlindir.</note>
+          <target>Fleiri en ein leið var notuð til að velja forða.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fleiri en ein leið var notuð til að velja forða.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Create Contract ori - NamedType Text19Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 1760757218" size-unit="char" translate="yes" xml:space="preserve">
           <source>Resource selection is supplied in data.</source>
-          <target>Val auðlinda er sent í data.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Val auðlinda er sent í data.</note>
+          <target>Val forða er sent í data.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Val forða er sent í data.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Create Contract ori - NamedType Text1Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 3853295839" size-unit="char" translate="yes" xml:space="preserve">
@@ -5903,8 +5933,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 2317934527" size-unit="char" translate="yes" xml:space="preserve">
           <source>First day of the first week, as an ISO date. Must match Time Sheet First Weekday in Resources Setup.</source>
-          <target>Fyrsti dagur fyrstu viku á ISO-sniði. Verður að samsvara fyrsta vikudegi tímaskýrslna í auðlindauppsetningu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fyrsti dagur fyrstu viku á ISO-sniði. Verður að samsvara fyrsta vikudegi tímaskýrslna í auðlindauppsetningu.</note>
+          <target>Fyrsti dagur fyrstu viku á ISO-sniði. Verður að samsvara fyrsta vikudegi tímaskýrslna í forðauppsetningu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fyrsti dagur fyrstu viku á ISO-sniði. Verður að samsvara fyrsta vikudegi tímaskýrslna í forðauppsetningu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Create Contract ori - NamedType Text2Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 1439423976" size-unit="char" translate="yes" xml:space="preserve">
@@ -5921,8 +5951,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 271412458" size-unit="char" translate="yes" xml:space="preserve">
           <source>Check the resource owners, approvers, numbering and open accounting periods, then retry.</source>
-          <target>Athugaðu eigendur auðlinda, samþykktaraðila, númeraröð og opin reikningstímabil og reyndu aftur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu eigendur auðlinda, samþykktaraðila, númeraröð og opin reikningstímabil og reyndu aftur.</note>
+          <target>Athugaðu eigendur forða, samþykktaraðila, númeraröð og opin reikningstímabil og reyndu aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu eigendur forða, samþykktaraðila, númeraröð og opin reikningstímabil og reyndu aftur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Create Contract ori - NamedType Text32Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 1507929481" size-unit="char" translate="yes" xml:space="preserve">
@@ -5933,8 +5963,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 1851263916" size-unit="char" translate="yes" xml:space="preserve">
           <source>Time Sheet Admin., time sheet numbering, resource owners and approvers, and open accounting periods must be configured.</source>
-          <target>Stilla þarf stjórnanda tímaskýrslna, númeraröð, eigendur og samþykktaraðila auðlinda og opin reikningstímabil.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Stilla þarf stjórnanda tímaskýrslna, númeraröð, eigendur og samþykktaraðila auðlinda og opin reikningstímabil.</note>
+          <target>Stilla þarf stjórnanda tímaskýrslna, númeraröð, eigendur og samþykktaraðila forða og opin reikningstímabil.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stilla þarf stjórnanda tímaskýrslna, númeraröð, eigendur og samþykktaraðila forða og opin reikningstímabil.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Create Contract ori - NamedType Text34Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 2345450315" size-unit="char" translate="yes" xml:space="preserve">
@@ -5945,8 +5975,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 1404409646" size-unit="char" translate="yes" xml:space="preserve">
           <source>Create sheets for selected resources and weeks.</source>
-          <target>Búa til skýrslur fyrir valdar auðlindir og vikur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Búa til skýrslur fyrir valdar auðlindir og vikur.</note>
+          <target>Búa til skýrslur fyrir valda forða og vikur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Búa til skýrslur fyrir valda forða og vikur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Create Contract ori - NamedType Text36Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 3320507213" size-unit="char" translate="yes" xml:space="preserve">
@@ -5957,14 +5987,14 @@
         </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 972840160" size-unit="char" translate="yes" xml:space="preserve">
           <source>Create weekly time sheets for a resource, a list of resources or a resource group. Existing sheets are returned under skipped; other sheets are returned under created.</source>
-          <target>Búðu til vikulegar tímaskýrslur fyrir auðlind, lista auðlinda eða auðlindaflokk. Fyrirliggjandi skýrslur birtast í skipped; nýjar skýrslur birtast í created.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Búðu til vikulegar tímaskýrslur fyrir auðlind, lista auðlinda eða auðlindaflokk. Fyrirliggjandi skýrslur birtast í skipped; nýjar skýrslur birtast í created.</note>
+          <target>Búðu til vikulegar tímaskýrslur fyrir forða, lista forða eða forðaflokk. Fyrirliggjandi skýrslur birtast í skipped; nýjar skýrslur birtast í created.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Búðu til vikulegar tímaskýrslur fyrir forða, lista forða eða forðaflokk. Fyrirliggjandi skýrslur birtast í skipped; nýjar skýrslur birtast í created.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Create Contract ori - NamedType Text38Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 3241426047" size-unit="char" translate="yes" xml:space="preserve">
           <source>All selected resources are checked before any write. Resource numbers are literal identifiers, not filters. The standard action requires a time sheet administrator and validates accounting periods and resource setup.</source>
-          <target>Allar valdar auðlindir eru athugaðar áður en skrifað er. Auðlindanúmer eru bókstafleg auðkenni, ekki síur. Hefðbundna aðgerðin krefst stjórnanda tímaskýrslna og staðfestir reikningstímabil og auðlindauppsetningu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Allar valdar auðlindir eru athugaðar áður en skrifað er. Auðlindanúmer eru bókstafleg auðkenni, ekki síur. Hefðbundna aðgerðin krefst stjórnanda tímaskýrslna og staðfestir reikningstímabil og auðlindauppsetningu.</note>
+          <target>Allir valdir forðar eru athugaðir áður en skrifað er. Forðanúmer eru bókstafleg auðkenni, ekki síur. Hefðbundna aðgerðin krefst stjórnanda tímaskýrslna og staðfestir reikningstímabil og forðauppsetningu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Allir valdir forðar eru athugaðir áður en skrifað er. Forðanúmer eru bókstafleg auðkenni, ekki síur. Hefðbundna aðgerðin krefst stjórnanda tímaskýrslna og staðfestir reikningstímabil og forðauppsetningu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Create Contract ori - NamedType Text39Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 49348640" size-unit="char" translate="yes" xml:space="preserve">
@@ -5975,26 +6005,26 @@
         </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 3704831365" size-unit="char" translate="yes" xml:space="preserve">
           <source>One literal resource number. Send exactly one of resourceNo, resourceNos or resourceGroup.</source>
-          <target>Eitt bókstaflegt auðlindanúmer. Sendu nákvæmlega eitt af resourceNo, resourceNos eða resourceGroup.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Eitt bókstaflegt auðlindanúmer. Sendu nákvæmlega eitt af resourceNo, resourceNos eða resourceGroup.</note>
+          <target>Eitt bókstaflegt forðanúmer. Sendu nákvæmlega eitt af resourceNo, resourceNos eða resourceGroup.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Eitt bókstaflegt forðanúmer. Sendu nákvæmlega eitt af resourceNo, resourceNos eða resourceGroup.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Create Contract ori - NamedType Text4Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 2852177702" size-unit="char" translate="yes" xml:space="preserve">
           <source>Nonempty list of literal resource numbers. Duplicates are processed once; every resource must exist and use time sheets.</source>
-          <target>Listi auðlindanúmera sem má ekki vera tómur. Tvítekningar eru unnar einu sinni; allar auðlindir verða að vera til og nota tímaskýrslur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Listi auðlindanúmera sem má ekki vera tómur. Tvítekningar eru unnar einu sinni; allar auðlindir verða að vera til og nota tímaskýrslur.</note>
+          <target>Listi forðanúmera sem má ekki vera tómur. Tvítekningar eru unnar einu sinni; allir forðar verða að vera til og nota tímaskýrslur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Listi forðanúmera sem má ekki vera tómur. Tvítekningar eru unnar einu sinni; allir forðar verða að vera til og nota tímaskýrslur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Create Contract ori - NamedType Text5Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 2729774467" size-unit="char" translate="yes" xml:space="preserve">
           <source>Resource group number. Every selected resource must be unblocked and use time sheets.</source>
-          <target>Númer auðlindaflokks. Allar valdar auðlindir verða að vera ólæstar og nota tímaskýrslur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Númer auðlindaflokks. Allar valdar auðlindir verða að vera ólæstar og nota tímaskýrslur.</note>
+          <target>Númer forðaflokks. Allir valdir forðar verða að vera ólæstir og nota tímaskýrslur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Númer forðaflokks. Allir valdir forðar verða að vera ólæstir og nota tímaskýrslur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Create Contract ori - NamedType Text6Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 1140769124" size-unit="char" translate="yes" xml:space="preserve">
           <source>Create lines from project planning for new sheets. Default: false. Existing sheets are not changed.</source>
-          <target>Búa til línur úr verkáætlun fyrir nýjar skýrslur. Sjálfgefið: false. Fyrirliggjandi skýrslum er ekki breytt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Búa til línur úr verkáætlun fyrir nýjar skýrslur. Sjálfgefið: false. Fyrirliggjandi skýrslum er ekki breytt.</note>
+          <target>Búa til línur úr verkefnaáætlun fyrir nýjar skýrslur. Sjálfgefið: false. Fyrirliggjandi skýrslum er ekki breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Búa til línur úr verkefnaáætlun fyrir nýjar skýrslur. Sjálfgefið: false. Fyrirliggjandi skýrslum er ekki breytt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Create Contract ori - NamedType Text7Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 542861257" size-unit="char" translate="yes" xml:space="preserve">
@@ -6023,8 +6053,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 205185506 - NamedType 397441207" size-unit="char" translate="yes" xml:space="preserve">
           <source>Copy line definitions from the resource's immediately preceding time sheet. Daily hours remain empty. The operation commits its isolated changes. Repeating a copy adds the lines again.</source>
-          <target>Afritaðu línuskilgreiningar úr næstu fyrri tímaskýrslu auðlindarinnar. Daglegar klukkustundir haldast tómar. Aðgerðin staðfestir einangraðar breytingar. Endurtekin afritun bætir línunum við aftur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Afritaðu línuskilgreiningar úr næstu fyrri tímaskýrslu auðlindarinnar. Daglegar klukkustundir haldast tómar. Aðgerðin staðfestir einangraðar breytingar. Endurtekin afritun bætir línunum við aftur.</note>
+          <target>Afritaðu línuskilgreiningar úr næstu fyrri tímaskýrslu forðans. Daglegar klukkustundir haldast tómar. Aðgerðin staðfestir einangraðar breytingar. Endurtekin afritun bætir línunum við aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Afritaðu línuskilgreiningar úr næstu fyrri tímaskýrslu forðans. Daglegar klukkustundir haldast tómar. Aðgerðin staðfestir einangraðar breytingar. Endurtekin afritun bætir línunum við aftur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Fill Contract ori - NamedType CopyTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 205185506 - NamedType 3154282853" size-unit="char" translate="yes" xml:space="preserve">
@@ -6131,8 +6161,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 205185506 - NamedType 528333983" size-unit="char" translate="yes" xml:space="preserve">
           <source>Create lines from project planning for the resource within the time sheet period. Existing project/task combinations are skipped. Daily hours remain empty. The operation commits its isolated changes.</source>
-          <target>Búðu til línur úr verkáætlun fyrir auðlindina innan tímabils tímaskýrslunnar. Fyrirliggjandi samsetningum verks og verkhluta er sleppt. Daglegar klukkustundir haldast tómar. Aðgerðin staðfestir einangraðar breytingar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Búðu til línur úr verkáætlun fyrir auðlindina innan tímabils tímaskýrslunnar. Fyrirliggjandi samsetningum verks og verkhluta er sleppt. Daglegar klukkustundir haldast tómar. Aðgerðin staðfestir einangraðar breytingar.</note>
+          <target>Búðu til línur úr verkefnaáætlun fyrir forðann innan tímabils tímaskýrslunnar. Fyrirliggjandi samsetningum verkefnis og verkhluta er sleppt. Daglegar klukkustundir haldast tómar. Aðgerðin staðfestir einangraðar breytingar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Búðu til línur úr verkefnaáætlun fyrir forðann innan tímabils tímaskýrslunnar. Fyrirliggjandi samsetningum verkefnis og verkhluta er sleppt. Daglegar klukkustundir haldast tómar. Aðgerðin staðfestir einangraðar breytingar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Fill Contract ori - NamedType PlanningTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 205185506 - NamedType 2296518826" size-unit="char" translate="yes" xml:space="preserve">
@@ -6143,8 +6173,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 205185506 - NamedType 3777262139" size-unit="char" translate="yes" xml:space="preserve">
           <source>There is no previous time sheet for the resource.</source>
-          <target>Engin fyrri tímaskýrsla er til fyrir auðlindina.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Engin fyrri tímaskýrsla er til fyrir auðlindina.</note>
+          <target>Engin fyrri tímaskýrsla er til fyrir forðann.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Engin fyrri tímaskýrsla er til fyrir forðann.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Fill Contract ori - NamedType PreviousTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 205185506 - NamedType 3937011365" size-unit="char" translate="yes" xml:space="preserve">
@@ -6263,8 +6293,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3637980814 - NamedType 3103368700" size-unit="char" translate="yes" xml:space="preserve">
           <source>The resource has no previous time sheet.</source>
-          <target>Auðlindin hefur enga fyrri tímaskýrslu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Auðlindin hefur enga fyrri tímaskýrslu.</note>
+          <target>Forðinn hefur enga fyrri tímaskýrslu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Forðinn hefur enga fyrri tímaskýrslu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Fill Mgt ori - NamedType PreviousMsg</note>
         </trans-unit>
         <trans-unit id="Codeunit 3637980814 - NamedType 2296518826" size-unit="char" translate="yes" xml:space="preserve">
@@ -6335,8 +6365,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2539297540 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates lines from project planning.</source>
-          <target>Býr til línur úr verkáætlun.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Býr til línur úr verkáætlun.</note>
+          <target>Býr til línur úr verkefnaáætlun.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Býr til línur úr verkefnaáætlun.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Line FromPlan Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2539297540 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
@@ -6347,14 +6377,14 @@
         </trans-unit>
         <trans-unit id="Codeunit 2539297540 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
           <source>Projects.TimeSheetLine.CreateFromPlanning: Creates lines from project planning.</source>
-          <target>Projects.TimeSheetLine.CreateFromPlanning: Býr til línur úr verkáætlun.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Projects.TimeSheetLine.CreateFromPlanning: Býr til línur úr verkáætlun.</note>
+          <target>Projects.TimeSheetLine.CreateFromPlanning: Býr til línur úr verkefnaáætlun.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Projects.TimeSheetLine.CreateFromPlanning: Býr til línur úr verkefnaáætlun.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Line FromPlan Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1609730855 - NamedType 2583988759" size-unit="char" translate="yes" xml:space="preserve">
           <source>A Business Central validation failed, for example a blocked project or resource or a closed accounting period. The whole call is rolled back.</source>
-          <target>Prófun í Business Central mistókst, til dæmis lokað verk eða auðlind eða lokað reikningstímabil. Allt kallið er afturkallað.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Prófun í Business Central mistókst, til dæmis lokað verk eða auðlind eða lokað reikningstímabil. Allt kallið er afturkallað.</note>
+          <target>Prófun í Business Central mistókst, til dæmis lokað verkefni eða læstur forði eða lokað reikningstímabil. Allt kallið er afturkallað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Prófun í Business Central mistókst, til dæmis lokað verkefni eða læstur forði eða lokað reikningstímabil. Allt kallið er afturkallað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Line Set Contract ori - NamedType BcDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1609730855 - NamedType 4056936236" size-unit="char" translate="yes" xml:space="preserve">
@@ -6413,8 +6443,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 1609730855 - NamedType 1969710609" size-unit="char" translate="yes" xml:space="preserve">
           <source>The time sheet, line, project, project task, cause of absence or service order was not found.</source>
-          <target>Tímaskýrslan, línan, verkið, verkhlutinn, fjarvistarástæðan eða þjónustupöntunin fannst ekki.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tímaskýrslan, línan, verkið, verkhlutinn, fjarvistarástæðan eða þjónustupöntunin fannst ekki.</note>
+          <target>Tímaskýrslan, línan, verkefnið, verkhlutinn, fjarvistarástæðan eða þjónustupöntunin fannst ekki.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tímaskýrslan, línan, verkefnið, verkhlutinn, fjarvistarástæðan eða þjónustupöntunin fannst ekki.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Line Set Contract ori - NamedType IdentifierDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1609730855 - NamedType 285639478" size-unit="char" translate="yes" xml:space="preserve">
@@ -6473,14 +6503,14 @@
         </trans-unit>
         <trans-unit id="Codeunit 1609730855 - NamedType 4178900354" size-unit="char" translate="yes" xml:space="preserve">
           <source>Lines to add or change, at most 100. Each line is an object: lineNo (integer, omit to add a line), type (project, resource, absence or service; required for a new line), projectNo and projectTaskNo (project lines, sent together), causeOfAbsenceCode (absence lines), serviceOrderNo (service lines), workTypeCode (project and resource lines), description (at most 100 characters), chargeable (boolean) and hours (array of objects with date and quantity).</source>
-          <target>Línur sem á að bæta við eða breyta, að hámarki 100. Hver lína er hlutur: lineNo (heiltala, slepptu til að bæta við línu), type (project, resource, absence eða service; nauðsynlegt fyrir nýja línu), projectNo og projectTaskNo (verklínur, send saman), causeOfAbsenceCode (fjarvistarlínur), serviceOrderNo (þjónustulínur), workTypeCode (verk- og auðlindalínur), description (að hámarki 100 stafir), chargeable (sanngildi) og hours (fylki hluta með date og quantity).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Línur sem á að bæta við eða breyta, að hámarki 100. Hver lína er hlutur: lineNo (heiltala, slepptu til að bæta við línu), type (project, resource, absence eða service; nauðsynlegt fyrir nýja línu), projectNo og projectTaskNo (verklínur, send saman), causeOfAbsenceCode (fjarvistarlínur), serviceOrderNo (þjónustulínur), workTypeCode (verk- og auðlindalínur), description (að hámarki 100 stafir), chargeable (sanngildi) og hours (fylki hluta með date og quantity).</note>
+          <target>Línur sem á að bæta við eða breyta, að hámarki 100. Hver lína er hlutur: lineNo (heiltala, slepptu til að bæta við línu), type (project, resource, absence eða service; nauðsynlegt fyrir nýja línu), projectNo og projectTaskNo (verkefnalínur, send saman), causeOfAbsenceCode (fjarvistarlínur), serviceOrderNo (þjónustulínur), workTypeCode (verkefna- og forðalínur), description (að hámarki 100 stafir), chargeable (sanngildi) og hours (fylki hluta með date og quantity).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Línur sem á að bæta við eða breyta, að hámarki 100. Hver lína er hlutur: lineNo (heiltala, slepptu til að bæta við línu), type (project, resource, absence eða service; nauðsynlegt fyrir nýja línu), projectNo og projectTaskNo (verkefnalínur, send saman), causeOfAbsenceCode (fjarvistarlínur), serviceOrderNo (þjónustulínur), workTypeCode (verkefna- og forðalínur), description (að hámarki 100 stafir), chargeable (sanngildi) og hours (fylki hluta með date og quantity).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Line Set Contract ori - NamedType LinesParameterLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1609730855 - NamedType 2456998954" size-unit="char" translate="yes" xml:space="preserve">
           <source>Only Open and Rejected lines change. Posted lines never change, the type of an existing line stays, assembly lines are not added here and absence needs a resource linked to an employee.</source>
-          <target>Aðeins opnum og höfnuðum línum er breytt. Bókuðum línum er aldrei breytt, tegund línu sem er til helst, samsetningarlínum er ekki bætt við hér og fjarvist þarf auðlind sem er tengd starfsmanni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins opnum og höfnuðum línum er breytt. Bókuðum línum er aldrei breytt, tegund línu sem er til helst, samsetningarlínum er ekki bætt við hér og fjarvist þarf auðlind sem er tengd starfsmanni.</note>
+          <target>Aðeins opnum og höfnuðum línum er breytt. Bókuðum línum er aldrei breytt, tegund línu sem er til helst, samsetningarlínum er ekki bætt við hér og fjarvist þarf forða sem er tengdur starfsmanni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins opnum og höfnuðum línum er breytt. Bókuðum línum er aldrei breytt, tegund línu sem er til helst, samsetningarlínum er ekki bætt við hér og fjarvist þarf forða sem er tengdur starfsmanni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Line Set Contract ori - NamedType LockedDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1609730855 - NamedType 130362925" size-unit="char" translate="yes" xml:space="preserve">
@@ -6515,14 +6545,14 @@
         </trans-unit>
         <trans-unit id="Codeunit 1609730855 - NamedType 1720296865" size-unit="char" translate="yes" xml:space="preserve">
           <source>Omit lineNo to add a line; send lineNo to change one. Only Open and Rejected lines change: reopen submitted or approved lines with Projects.TimeSheet.Reopen first. The type of an existing line cannot change. projectNo and projectTaskNo travel together because Business Central clears the task when the project changes. Hours are set per date; dates you do not send keep their hours, and 0 keeps the day with zero hours. A sent description replaces the one Business Central takes from the task or cause. Generic Data.Records.Set writes to time sheet lines and details are refused.</source>
-          <target>Slepptu lineNo til að bæta við línu; sendu lineNo til að breyta línu. Aðeins opnum og höfnuðum línum er breytt: opnaðu innsendar eða samþykktar línur fyrst aftur með Projects.TimeSheet.Reopen. Ekki er hægt að breyta tegund línu sem er til. projectNo og projectTaskNo eru send saman því Business Central hreinsar verkhlutann þegar verkinu er breytt. Klukkustundir eru settar eftir dagsetningu; dagsetningar sem þú sendir ekki halda klukkustundum sínum og 0 heldur deginum með núll klukkustundum. Send lýsing kemur í stað lýsingarinnar sem Business Central tekur úr verkhluta eða ástæðu. Almennum Data.Records.Set skráningum á línur og daga tímaskýrslna er hafnað.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Slepptu lineNo til að bæta við línu; sendu lineNo til að breyta línu. Aðeins opnum og höfnuðum línum er breytt: opnaðu innsendar eða samþykktar línur fyrst aftur með Projects.TimeSheet.Reopen. Ekki er hægt að breyta tegund línu sem er til. projectNo og projectTaskNo eru send saman því Business Central hreinsar verkhlutann þegar verkinu er breytt. Klukkustundir eru settar eftir dagsetningu; dagsetningar sem þú sendir ekki halda klukkustundum sínum og 0 heldur deginum með núll klukkustundum. Send lýsing kemur í stað lýsingarinnar sem Business Central tekur úr verkhluta eða ástæðu. Almennum Data.Records.Set skráningum á línur og daga tímaskýrslna er hafnað.</note>
+          <target>Slepptu lineNo til að bæta við línu; sendu lineNo til að breyta línu. Aðeins opnum og höfnuðum línum er breytt: opnaðu innsendar eða samþykktar línur fyrst aftur með Projects.TimeSheet.Reopen. Ekki er hægt að breyta tegund línu sem er til. projectNo og projectTaskNo eru send saman því Business Central hreinsar verkhlutann þegar verkefninu er breytt. Klukkustundir eru settar eftir dagsetningu; dagsetningar sem þú sendir ekki halda klukkustundum sínum og 0 heldur deginum með núll klukkustundum. Send lýsing kemur í stað lýsingarinnar sem Business Central tekur úr verkhluta eða ástæðu. Almennum Data.Records.Set skráningum á línur og daga tímaskýrslna er hafnað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Slepptu lineNo til að bæta við línu; sendu lineNo til að breyta línu. Aðeins opnum og höfnuðum línum er breytt: opnaðu innsendar eða samþykktar línur fyrst aftur með Projects.TimeSheet.Reopen. Ekki er hægt að breyta tegund línu sem er til. projectNo og projectTaskNo eru send saman því Business Central hreinsar verkhlutann þegar verkefninu er breytt. Klukkustundir eru settar eftir dagsetningu; dagsetningar sem þú sendir ekki halda klukkustundum sínum og 0 heldur deginum með núll klukkustundum. Send lýsing kemur í stað lýsingarinnar sem Business Central tekur úr verkhluta eða ástæðu. Almennum Data.Records.Set skráningum á línur og daga tímaskýrslna er hafnað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Line Set Contract ori - NamedType NotesDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1609730855 - NamedType 12623041" size-unit="char" translate="yes" xml:space="preserve">
           <source>Projects.TimeSheetLine.Set adds or changes time sheet lines (project, resource, absence or service) and their hours per day, like the lines and day columns of the Time Sheet page. Every value goes through Business Central validation. A refusal writes nothing.</source>
-          <target>Projects.TimeSheetLine.Set bætir við eða breytir línum tímaskýrslu (verk, auðlind, fjarvist eða þjónusta) og klukkustundum þeirra eftir dögum, eins og línur og dagadálkar síðunnar Tímaskýrsla. Öll gildi fara í gegnum prófanir Business Central. Höfnun skráir ekkert.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Projects.TimeSheetLine.Set bætir við eða breytir línum tímaskýrslu (verk, auðlind, fjarvist eða þjónusta) og klukkustundum þeirra eftir dögum, eins og línur og dagadálkar síðunnar Tímaskýrsla. Öll gildi fara í gegnum prófanir Business Central. Höfnun skráir ekkert.</note>
+          <target>Projects.TimeSheetLine.Set bætir við eða breytir línum tímaskýrslu (verkefni, forði, fjarvist eða þjónusta) og klukkustundum þeirra eftir dögum, eins og línur og dagadálkar síðunnar Tímaskýrsla. Öll gildi fara í gegnum prófanir Business Central. Höfnun skráir ekkert.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Projects.TimeSheetLine.Set bætir við eða breytir línum tímaskýrslu (verkefni, forði, fjarvist eða þjónusta) og klukkustundum þeirra eftir dögum, eins og línur og dagadálkar síðunnar Tímaskýrsla. Öll gildi fara í gegnum prófanir Business Central. Höfnun skráir ekkert.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Line Set Contract ori - NamedType OverviewDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1609730855 - NamedType 1127077545" size-unit="char" translate="yes" xml:space="preserve">
@@ -6569,8 +6599,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 1609730855 - NamedType 70633538" size-unit="char" translate="yes" xml:space="preserve">
           <source>Resource number of the time sheet.</source>
-          <target>Númer auðlindar tímaskýrslunnar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Númer auðlindar tímaskýrslunnar.</note>
+          <target>Númer forða tímaskýrslunnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Númer forða tímaskýrslunnar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Line Set Contract ori - NamedType ResourceDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1609730855 - NamedType 1012109797" size-unit="char" translate="yes" xml:space="preserve">
@@ -6803,14 +6833,14 @@
         </trans-unit>
         <trans-unit id="Codeunit 253578427 - NamedType 4027488045" size-unit="char" translate="yes" xml:space="preserve">
           <source>The resource is not linked to an employee.</source>
-          <target>Auðlindin er ekki tengd við starfsmann.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Auðlindin er ekki tengd við starfsmann.</note>
+          <target>Forðinn er ekki tengdur við starfsmann.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Forðinn er ekki tengdur við starfsmann.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Line Set Mgt ori - NamedType LinkEmployeeMsg</note>
         </trans-unit>
         <trans-unit id="Codeunit 253578427 - NamedType 3538500519" size-unit="char" translate="yes" xml:space="preserve">
           <source>Link the resource to an employee in BC.</source>
-          <target>Tengdu auðlindina við starfsmann í BC.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tengdu auðlindina við starfsmann í BC.</note>
+          <target>Tengdu forðann við starfsmann í BC.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tengdu forðann við starfsmann í BC.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Line Set Mgt ori - NamedType LinkEmployeeNextTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 253578427 - NamedType 3251293775" size-unit="char" translate="yes" xml:space="preserve">
@@ -7667,8 +7697,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 27495300 - NamedType 650235816" size-unit="char" translate="yes" xml:space="preserve">
           <source>Choose resources in only one way.</source>
-          <target>Veldu auðlindir á aðeins einn hátt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Veldu auðlindir á aðeins einn hátt.</note>
+          <target>Veldu forða á aðeins einn hátt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veldu forða á aðeins einn hátt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Sheet Create Impl ori - NamedType ConflictLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 27495300 - NamedType 3299433917" size-unit="char" translate="yes" xml:space="preserve">
@@ -7679,8 +7709,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 27495300 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates time sheets for chosen resources and weeks.</source>
-          <target>Býr til tímaskýrslur fyrir valdar auðlindir og vikur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Býr til tímaskýrslur fyrir valdar auðlindir og vikur.</note>
+          <target>Býr til tímaskýrslur fyrir valda forða og vikur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Býr til tímaskýrslur fyrir valda forða og vikur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Sheet Create Impl ori - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 27495300 - NamedType 3471704609" size-unit="char" translate="yes" xml:space="preserve">
@@ -7733,14 +7763,14 @@
         </trans-unit>
         <trans-unit id="Codeunit 27495300 - NamedType 3219801116" size-unit="char" translate="yes" xml:space="preserve">
           <source>The resource was not found, is blocked or does not use time sheets.</source>
-          <target>Auðlindin fannst ekki, er læst eða notar ekki tímaskýrslur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Auðlindin fannst ekki, er læst eða notar ekki tímaskýrslur.</note>
+          <target>Forðinn fannst ekki, er læstur eða notar ekki tímaskýrslur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Forðinn fannst ekki, er læstur eða notar ekki tímaskýrslur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Sheet Create Impl ori - NamedType ResourceLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 27495300 - NamedType 2443414761" size-unit="char" translate="yes" xml:space="preserve">
           <source>Turn on Use Time Sheet on the resource.</source>
-          <target>Kveiktu á Notaðu tímaskýrslu á auðlindinni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kveiktu á Notaðu tímaskýrslu á auðlindinni.</note>
+          <target>Kveiktu á Notaðu tímaskýrslu á forðanum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kveiktu á Notaðu tímaskýrslu á forðanum.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Sheet Create Impl ori - NamedType ResourceNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 27495300 - NamedType 2999628943" size-unit="char" translate="yes" xml:space="preserve">
@@ -7805,8 +7835,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 27495300 - NamedType 22627276" size-unit="char" translate="yes" xml:space="preserve">
           <source>Check the resource owners, approvers, numbering and open accounting periods, then retry.</source>
-          <target>Athugaðu eigendur auðlinda, samþykktaraðila, númeraröð og opin reikningstímabil og reyndu aftur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu eigendur auðlinda, samþykktaraðila, númeraröð og opin reikningstímabil og reyndu aftur.</note>
+          <target>Athugaðu eigendur forða, samþykktaraðila, númeraröð og opin reikningstímabil og reyndu aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu eigendur forða, samþykktaraðila, númeraröð og opin reikningstímabil og reyndu aftur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Sheet Create Impl ori - NamedType WriteNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 27495300 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
@@ -7817,8 +7847,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 27495300 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
           <source>Projects.TimeSheet.Create: Creates time sheets for chosen resources and weeks.</source>
-          <target>Projects.TimeSheet.Create: Býr til tímaskýrslur fyrir valdar auðlindir og vikur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Projects.TimeSheet.Create: Býr til tímaskýrslur fyrir valdar auðlindir og vikur.</note>
+          <target>Projects.TimeSheet.Create: Býr til tímaskýrslur fyrir valda forða og vikur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Projects.TimeSheet.Create: Býr til tímaskýrslur fyrir valda forða og vikur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Sheet Create Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3915644710 - NamedType 650235816" size-unit="char" translate="yes" xml:space="preserve">
@@ -8081,8 +8111,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 1207797176 - NamedType 3888979099" size-unit="char" translate="yes" xml:space="preserve">
           <source>Journal template or batch for this kind of usage (item, resource, or job when the sheet line has a project).</source>
-          <target>Færslubókarsniðmát eða keyrsla fyrir þessa tegund notkunar (vara, aðfang eða verk þegar tímaskýrslulínan hefur verkefni).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Færslubókarsniðmát eða keyrsla fyrir þessa tegund notkunar (vara, aðfang eða verk þegar tímaskýrslulínan hefur verkefni).</note>
+          <target>Færslubókarsniðmát eða keyrsla fyrir þessa tegund notkunar (vara, aðfang eða verkefni þegar tímaskýrslulínan hefur verkefni).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Færslubókarsniðmát eða keyrsla fyrir þessa tegund notkunar (vara, aðfang eða verkefni þegar tímaskýrslulínan hefur verkefni).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Usage Contract ori - NamedType JournalTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1207797176 - NamedType 3098819098" size-unit="char" translate="yes" xml:space="preserve">
@@ -9314,36 +9344,6 @@
           <target>Verkefni - vettvangsheimsókn</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Verkefni - vettvangsheimsókn</note>
           <note from="Xliff Generator" annotates="general" priority="3">PermissionSet PROJ VISIT ori - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send copyTasksFrom with the documented copy options, types and values.</source>
-          <target>Sendu copyTasksFrom með skjalfestum afritunarvalkostum, gagnategundum og gildum.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu copyTasksFrom með skjalfestum afritunarvalkostum, gagnategundum og gildum.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType FormatLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 1239241815" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send copyTasksFrom, or remove the copy options.</source>
-          <target>Sendu copyTasksFrom eða fjarlægðu afritunarvalkostina.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu copyTasksFrom eða fjarlægðu afritunarvalkostina.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType NeedSourceLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 2565792320" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send either copyTasksFrom or tasks, not both. Create with copyTasksFrom and then call Projects.Task.Create, or create with tasks and then call Projects.Task.CopyFrom.</source>
-          <target>Sendu annaðhvort copyTasksFrom eða tasks, ekki hvort tveggja. Stofnaðu með copyTasksFrom og kallaðu síðan á Projects.Task.Create, eða stofnaðu með tasks og kallaðu síðan á Projects.Task.CopyFrom.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu annaðhvort copyTasksFrom eða tasks, ekki hvort tveggja. Stofnaðu með copyTasksFrom og kallaðu síðan á Projects.Task.Create, eða stofnaðu með tasks og kallaðu síðan á Projects.Task.CopyFrom.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType ExclusiveLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 2666638023" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Use a fromTaskNo that does not exceed toTaskNo.</source>
-          <target>Notaðu fromTaskNo sem er ekki hærra en toTaskNo.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu fromTaskNo sem er ekki hærra en toTaskNo.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType RangeLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 2970038953" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Choose an existing project in copyTasksFrom.</source>
-          <target>Veldu fyrirliggjandi verkefni í copyTasksFrom.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Veldu fyrirliggjandi verkefni í copyTasksFrom.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType FindLbl</note>
         </trans-unit>
       </group>
         <trans-unit id="Codeunit 3428741650 - NamedType 3775528186" size-unit="char" translate="yes" xml:space="preserve">

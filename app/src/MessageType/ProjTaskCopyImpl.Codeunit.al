@@ -12,8 +12,8 @@ codeunit 70013425 "Proj. Task Copy Impl ori" implements "Msg Interface ori", "Ms
     /// <summary>Requires the feature Full role and the caller's native project permissions.</summary>
     procedure IsEnabled(): Boolean
     var
-        ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
         FullRole: Record "Proj. Posting ori";
+        ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
         Gate: Codeunit "Projects Gate ori";
     begin
         if not ProjectsDomainGate.IsTypeEnabled("Message Type ori"::"Projects.Task.CopyFrom") then

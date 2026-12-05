@@ -21,8 +21,8 @@ codeunit 70013427 "Proj. Plan Journal Impl ori" implements "Msg Interface ori", 
     /// <summary>Checks the company switch, feature role and caller-owned native rights.</summary>
     procedure IsEnabled(): Boolean
     var
-        ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
         FullRole: Record "Proj. Posting ori";
+        ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
         Gate: Codeunit "Projects Gate ori";
     begin
         if not ProjectsDomainGate.IsTypeEnabled("Message Type ori"::"Projects.PlanningLine.TransferToJournal") then

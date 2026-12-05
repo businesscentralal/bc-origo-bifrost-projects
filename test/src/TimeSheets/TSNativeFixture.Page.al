@@ -30,7 +30,7 @@ page 97118 "TS Native Fixture"
             {
                 ApplicationArea = All;
                 Caption = 'Create Fixture', Comment = 'is-IS=Stofna prófunargögn';
-                ToolTip = 'Create new resources, time sheets and project planning for MCP verification in the owned test company.', Comment = 'is-IS=Stofna nýjar auðlindir, tímaskýrslur og verkáætlun fyrir MCP-prófun í eigin prófunarfyrirtæki.';
+                ToolTip = 'Create new resources, time sheets and project planning for MCP verification in the owned test company.', Comment = 'is-IS=Stofna nýja forða, tímaskýrslur og verkefnaáætlun fyrir MCP-prófun í eigin prófunarfyrirtæki.';
                 Image = Create;
 
                 trigger OnAction()

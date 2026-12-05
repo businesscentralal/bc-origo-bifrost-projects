@@ -148,7 +148,12 @@ codeunit 97191 "Projects Domain Tests ori"
         // [GIVEN] Every domain is off.
         Library.Initialize();
         Setup.Get();
-        Setup.SetAllDomains(false);
+        Setup."Project Operations" := false;
+        Setup."Time Sheets" := false;
+        Setup."Time Sheet Usage" := false;
+        Setup."Field Service and Van" := false;
+        Setup."Follow-up Requests" := false;
+        Setup."Reports and Statistics" := false;
         Setup.Modify();
         // [WHEN] The guide turns on Time sheets and Field service, sets a field service value and finishes.
         Wizard.OpenEdit();
@@ -178,7 +183,12 @@ codeunit 97191 "Projects Domain Tests ori"
         // [GIVEN] Every domain is off.
         Library.Initialize();
         Setup.Get();
-        Setup.SetAllDomains(false);
+        Setup."Project Operations" := false;
+        Setup."Time Sheets" := false;
+        Setup."Time Sheet Usage" := false;
+        Setup."Field Service and Van" := false;
+        Setup."Follow-up Requests" := false;
+        Setup."Reports and Statistics" := false;
         Setup.Modify();
         // [WHEN] The guide changes a domain but is closed without Finish.
         Wizard.OpenEdit();
@@ -200,7 +210,12 @@ codeunit 97191 "Projects Domain Tests ori"
     begin
         Library.Initialize();
         Setup.Get();
-        Setup.SetAllDomains(false);
+        Setup."Project Operations" := false;
+        Setup."Time Sheets" := false;
+        Setup."Time Sheet Usage" := false;
+        Setup."Field Service and Van" := false;
+        Setup."Follow-up Requests" := false;
+        Setup."Reports and Statistics" := false;
         Setup.Modify();
         Wizard.OpenEdit();
         Wizard.NextStep.Invoke();
@@ -286,7 +301,20 @@ codeunit 97191 "Projects Domain Tests ori"
         Assert.IsTrue(ResponseText.Contains('nextStep'), 'The refusal must carry a nextStep');
         Assert.IsTrue(ResponseText.Contains(DomainCaption), 'The refusal must name the domain: ' + ResponseText);
         Setup.Get();
-        Setup.SetDomain(Domain, true);
+        case Domain of
+            Domain::ProjectOperations:
+                Setup."Project Operations" := true;
+            Domain::TimeSheets:
+                Setup."Time Sheets" := true;
+            Domain::TimeSheetUsage:
+                Setup."Time Sheet Usage" := true;
+            Domain::FieldService:
+                Setup."Field Service and Van" := true;
+            Domain::FollowUpRequests:
+                Setup."Follow-up Requests" := true;
+            Domain::Reports:
+                Setup."Reports and Statistics" := true;
+        end;
         Setup.Modify();
     end;
 

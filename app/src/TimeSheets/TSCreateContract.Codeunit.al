@@ -125,25 +125,25 @@ codeunit 70013557 "TS Create Contract ori"
     end;
 
     var
-        Text1Lbl: Label 'Resource selection is supplied in data.', Comment = 'is-IS=Val auðlinda er sent í data.';
-        Text2Lbl: Label 'First day of the first week, as an ISO date. Must match Time Sheet First Weekday in Resources Setup.', Comment = 'is-IS=Fyrsti dagur fyrstu viku á ISO-sniði. Verður að samsvara fyrsta vikudegi tímaskýrslna í auðlindauppsetningu.';
+        Text1Lbl: Label 'Resource selection is supplied in data.', Comment = 'is-IS=Val forða er sent í data.';
+        Text2Lbl: Label 'First day of the first week, as an ISO date. Must match Time Sheet First Weekday in Resources Setup.', Comment = 'is-IS=Fyrsti dagur fyrstu viku á ISO-sniði. Verður að samsvara fyrsta vikudegi tímaskýrslna í forðauppsetningu.';
         Text3Lbl: Label 'Number of weekly periods, from 1 to 52. Default: 1.', Comment = 'is-IS=Fjöldi vikna, frá 1 til 52. Sjálfgefið: 1.';
-        Text4Lbl: Label 'One literal resource number. Send exactly one of resourceNo, resourceNos or resourceGroup.', Comment = 'is-IS=Eitt bókstaflegt auðlindanúmer. Sendu nákvæmlega eitt af resourceNo, resourceNos eða resourceGroup.';
-        Text5Lbl: Label 'Nonempty list of literal resource numbers. Duplicates are processed once; every resource must exist and use time sheets.', Comment = 'is-IS=Listi auðlindanúmera sem má ekki vera tómur. Tvítekningar eru unnar einu sinni; allar auðlindir verða að vera til og nota tímaskýrslur.';
-        Text6Lbl: Label 'Resource group number. Every selected resource must be unblocked and use time sheets.', Comment = 'is-IS=Númer auðlindaflokks. Allar valdar auðlindir verða að vera ólæstar og nota tímaskýrslur.';
-        Text7Lbl: Label 'Create lines from project planning for new sheets. Default: false. Existing sheets are not changed.', Comment = 'is-IS=Búa til línur úr verkáætlun fyrir nýjar skýrslur. Sjálfgefið: false. Fyrirliggjandi skýrslum er ekki breytt.';
+        Text4Lbl: Label 'One literal resource number. Send exactly one of resourceNo, resourceNos or resourceGroup.', Comment = 'is-IS=Eitt bókstaflegt forðanúmer. Sendu nákvæmlega eitt af resourceNo, resourceNos eða resourceGroup.';
+        Text5Lbl: Label 'Nonempty list of literal resource numbers. Duplicates are processed once; every resource must exist and use time sheets.', Comment = 'is-IS=Listi forðanúmera sem má ekki vera tómur. Tvítekningar eru unnar einu sinni; allir forðar verða að vera til og nota tímaskýrslur.';
+        Text6Lbl: Label 'Resource group number. Every selected resource must be unblocked and use time sheets.', Comment = 'is-IS=Númer forðaflokks. Allir valdir forðar verða að vera ólæstir og nota tímaskýrslur.';
+        Text7Lbl: Label 'Create lines from project planning for new sheets. Default: false. Existing sheets are not changed.', Comment = 'is-IS=Búa til línur úr verkefnaáætlun fyrir nýjar skýrslur. Sjálfgefið: false. Fyrirliggjandi skýrslum er ekki breytt.';
         Text8Lbl: Label 'Success.', Comment = 'is-IS=Tókst.';
         Text9Lbl: Label 'New sheets with timeSheetNo, resourceNo, startingDate and endingDate.', Comment = 'is-IS=Nýjar skýrslur með timeSheetNo, resourceNo, startingDate og endingDate.';
-        Text10Lbl: Label 'Existing sheets with the same resource and period, in the same shape as created.', Comment = 'is-IS=Fyrirliggjandi skýrslur fyrir sömu auðlind og tímabil, á sama sniði og created.';
+        Text10Lbl: Label 'Existing sheets with the same resource and period, in the same shape as created.', Comment = 'is-IS=Fyrirliggjandi skýrslur fyrir sama forða og tímabil, á sama sniði og created.';
         Text11Lbl: Label 'A required key is missing.', Comment = 'is-IS=Nauðsynlegur lykill vantar.';
         Text12Lbl: Label 'Send the missing key.', Comment = 'is-IS=Sendu lykilinn sem vantar.';
         Text13Lbl: Label 'A key has the wrong JSON type or value.', Comment = 'is-IS=Lykill er af röngu JSON-tagi eða hefur rangt gildi.';
         Text14Lbl: Label 'Send the key with the documented type.', Comment = 'is-IS=Sendu lykilinn með skráðu tagi.';
         Text15Lbl: Label 'The request contains an unknown key.', Comment = 'is-IS=Beiðnin inniheldur óþekktan lykil.';
         Text16Lbl: Label 'Remove the unknown key.', Comment = 'is-IS=Fjarlægðu óþekkta lykilinn.';
-        Text17Lbl: Label 'A resource is missing, blocked or does not use time sheets, or the selected group is empty.', Comment = 'is-IS=Auðlind vantar, er læst eða notar ekki tímaskýrslur, eða valinn flokkur er tómur.';
-        Text18Lbl: Label 'Turn on Use Time Sheet on the resource.', Comment = 'is-IS=Kveiktu á Notaðu tímaskýrslu á auðlindinni.';
-        Text19Lbl: Label 'More than one resource selector was supplied.', Comment = 'is-IS=Fleiri en ein leið var notuð til að velja auðlindir.';
+        Text17Lbl: Label 'A resource is missing, blocked or does not use time sheets, or the selected group is empty.', Comment = 'is-IS=Forða vantar, hann er læstur eða notar ekki tímaskýrslur, eða valinn flokkur er tómur.';
+        Text18Lbl: Label 'Turn on Use Time Sheet on the resource.', Comment = 'is-IS=Kveiktu á Notaðu tímaskýrslu á forðanum.';
+        Text19Lbl: Label 'More than one resource selector was supplied.', Comment = 'is-IS=Fleiri en ein leið var notuð til að velja forða.';
         Text20Lbl: Label 'Send only one of resourceNo, resourceNos or resourceGroup.', Comment = 'is-IS=Sendu aðeins eitt af resourceNo, resourceNos eða resourceGroup.';
         Text21Lbl: Label 'The caller lacks permission to create time sheets.', Comment = 'is-IS=Kallandinn hefur ekki heimild til að búa til tímaskýrslur.';
         Text22Lbl: Label 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', Comment = 'is-IS=Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.';
@@ -156,14 +156,14 @@ codeunit 70013557 "TS Create Contract ori"
         Text29Lbl: Label 'numberOfPeriods is less than 1.', Comment = 'is-IS=numberOfPeriods er minna en 1.';
         Text30Lbl: Label 'Send a number from 1 to 52.', Comment = 'is-IS=Sendu tölu frá 1 til 52.';
         Text31Lbl: Label 'Business Central refused the creation. Nothing is written.', Comment = 'is-IS=Business Central hafnaði stofnuninni. Ekkert er skrifað.';
-        Text32Lbl: Label 'Check the resource owners, approvers, numbering and open accounting periods, then retry.', Comment = 'is-IS=Athugaðu eigendur auðlinda, samþykktaraðila, númeraröð og opin reikningstímabil og reyndu aftur.';
+        Text32Lbl: Label 'Check the resource owners, approvers, numbering and open accounting periods, then retry.', Comment = 'is-IS=Athugaðu eigendur forða, samþykktaraðila, númeraröð og opin reikningstímabil og reyndu aftur.';
         Text33Lbl: Label 'Creates weekly time sheets through the standard Create Time Sheets action. Normal queue execution commits the batch; a refusal creates no sheets.', Comment = 'is-IS=Býr til vikulegar tímaskýrslur með hefðbundinni aðgerð. Venjuleg biðraðarkeyrsla staðfestir lotuna; höfnun býr ekki til skýrslur.';
-        Text34Lbl: Label 'Time Sheet Admin., time sheet numbering, resource owners and approvers, and open accounting periods must be configured.', Comment = 'is-IS=Stilla þarf stjórnanda tímaskýrslna, númeraröð, eigendur og samþykktaraðila auðlinda og opin reikningstímabil.';
+        Text34Lbl: Label 'Time Sheet Admin., time sheet numbering, resource owners and approvers, and open accounting periods must be configured.', Comment = 'is-IS=Stilla þarf stjórnanda tímaskýrslna, númeraröð, eigendur og samþykktaraðila forða og opin reikningstímabil.';
         Text35Lbl: Label 'Discover available message types.', Comment = 'is-IS=Finna tiltækar skilaboðategundir.';
-        Text36Lbl: Label 'Create sheets for selected resources and weeks.', Comment = 'is-IS=Búa til skýrslur fyrir valdar auðlindir og vikur.';
+        Text36Lbl: Label 'Create sheets for selected resources and weeks.', Comment = 'is-IS=Búa til skýrslur fyrir valda forða og vikur.';
         Text37Lbl: Label 'Create one weekly time sheet.', Comment = 'is-IS=Búa til eina vikulega tímaskýrslu.';
-        Text38Lbl: Label 'Create weekly time sheets for a resource, a list of resources or a resource group. Existing sheets are returned under skipped; other sheets are returned under created.', Comment = 'is-IS=Búðu til vikulegar tímaskýrslur fyrir auðlind, lista auðlinda eða auðlindaflokk. Fyrirliggjandi skýrslur birtast í skipped; nýjar skýrslur birtast í created.';
-        Text39Lbl: Label 'All selected resources are checked before any write. Resource numbers are literal identifiers, not filters. The standard action requires a time sheet administrator and validates accounting periods and resource setup.', Comment = 'is-IS=Allar valdar auðlindir eru athugaðar áður en skrifað er. Auðlindanúmer eru bókstafleg auðkenni, ekki síur. Hefðbundna aðgerðin krefst stjórnanda tímaskýrslna og staðfestir reikningstímabil og auðlindauppsetningu.';
+        Text38Lbl: Label 'Create weekly time sheets for a resource, a list of resources or a resource group. Existing sheets are returned under skipped; other sheets are returned under created.', Comment = 'is-IS=Búðu til vikulegar tímaskýrslur fyrir forða, lista forða eða forðaflokk. Fyrirliggjandi skýrslur birtast í skipped; nýjar skýrslur birtast í created.';
+        Text39Lbl: Label 'All selected resources are checked before any write. Resource numbers are literal identifiers, not filters. The standard action requires a time sheet administrator and validates accounting periods and resource setup.', Comment = 'is-IS=Allir valdir forðar eru athugaðir áður en skrifað er. Forðanúmer eru bókstafleg auðkenni, ekki síur. Hefðbundna aðgerðin krefst stjórnanda tímaskýrslna og staðfestir reikningstímabil og forðauppsetningu.';
         RequestTok: Label '{"type":"Projects.TimeSheet.Create","data":{"startingDate":"2026-06-01","resourceNo":"XRESOURCE"}}', Locked = true;
         ResponseTok: Label '{"status":"Success","created":[{"timeSheetNo":"XTS0001","resourceNo":"XRESOURCE","startingDate":"2026-06-01","endingDate":"2026-06-07"}],"skipped":[]}', Locked = true;
 }
