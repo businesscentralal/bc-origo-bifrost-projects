@@ -33,7 +33,7 @@ codeunit 70013508 "Proj. Task Update Impl ori" implements "Msg Interface ori", "
     /// <summary>Provides localized discovery terms.</summary>
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'project, job, task, planning line, update', Comment = 'is-IS=verkefni, verkhluti, áætlunarlína, uppfæra, verkhluta verkefnis';
+        KeywordsLbl: Label 'project, job, task, planning line, update', Comment = 'is-IS=verkefni, verkefnis, verkhluti, áætlunarlína, uppfæra, verkhluta verkefnis';
     begin
         exit(KeywordsLbl);
     end;

@@ -1361,8 +1361,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2223901892 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, task, planning line, copy</source>
-          <target>verkefni, verkhluti, áætlunarlína, afrita</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkhluti, áætlunarlína, afrita</note>
+          <target>verkefni, verkefnis, verkhluti, áætlunarlína, afrita</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verkhluti, áætlunarlína, afrita</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Copy Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
@@ -1403,8 +1403,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 759381675 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, task, planning line, create</source>
-          <target>verkefni, verkhluti, áætlunarlína, stofna, nýtt verkefni, stofna verkefni</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkhluti, áætlunarlína, stofna, nýtt verkefni, stofna verkefni</note>
+          <target>verkefni, verkefnis, verkhluti, áætlunarlína, stofna, nýtt verkefni, stofna verkefni</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verkhluti, áætlunarlína, stofna, nýtt verkefni, stofna verkefni</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 759381675 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
@@ -1895,8 +1895,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 1663075262 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, task, planning line, create</source>
-          <target>verkefni, verkhluti, áætlunarlína, stofna, áætlunarlínur verkefna</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkhluti, áætlunarlína, stofna, áætlunarlínur verkefna</note>
+          <target>verkefni, verkefnis, verkhluti, áætlunarlína, stofna, áætlunarlínur verkefna</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verkhluti, áætlunarlína, stofna, áætlunarlínur verkefna</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Plan Create Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1663075262 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
@@ -2081,8 +2081,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3680531121 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, task, planning line, update</source>
-          <target>verkefni, verkhluti, áætlunarlína, uppfæra, áætlunarlínur verkefna</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkhluti, áætlunarlína, uppfæra, áætlunarlínur verkefna</note>
+          <target>verkefni, verkefnis, verkhluti, áætlunarlína, uppfæra, áætlunarlínur verkefna</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verkhluti, áætlunarlína, uppfæra, áætlunarlínur verkefna</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Plan Update Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3680531121 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
@@ -2615,8 +2615,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 146361251 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, task, planning line, status, block, unblock</source>
-          <target>verkefni, verkhluti, áætlunarlína, staða, loka, opna, stöðu verkefnis, loka verkefni</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkhluti, áætlunarlína, staða, loka, opna, stöðu verkefnis, loka verkefni</note>
+          <target>verkefni, verkefnis, verkhluti, áætlunarlína, staða, loka, opna, stöðu verkefnis, loka verkefni</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verkhluti, áætlunarlína, staða, loka, opna, stöðu verkefnis, loka verkefni</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Status Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 146361251 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
@@ -2705,8 +2705,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2908891376 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, task, planning line, create</source>
-          <target>verkefni, verkhluti, áætlunarlína, stofna, nýja verkhluta</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkhluti, áætlunarlína, stofna, nýja verkhluta</note>
+          <target>verkefni, verkefnis, verkhluti, áætlunarlína, stofna, nýja verkhluta</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verkhluti, áætlunarlína, stofna, nýja verkhluta</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Task Create Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3190137808 - Method 1561766673 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
@@ -2759,8 +2759,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3692095307 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, task, planning line, update</source>
-          <target>verkefni, verkhluti, áætlunarlína, uppfæra, verkhluta verkefnis</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkhluti, áætlunarlína, uppfæra, verkhluta verkefnis</note>
+          <target>verkefni, verkefnis, verkhluti, áætlunarlína, uppfæra, verkhluta verkefnis</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verkhluti, áætlunarlína, uppfæra, verkhluta verkefnis</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Task Update Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 529400816 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
@@ -2771,8 +2771,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 529400816 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, task, planning line, update</source>
-          <target>verkefni, verkhluti, áætlunarlína, uppfæra, verkefnishaus</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkhluti, áætlunarlína, uppfæra, verkefnishaus</note>
+          <target>verkefni, verkefnis, verkhluti, áætlunarlína, uppfæra, verkefnishaus</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verkhluti, áætlunarlína, uppfæra, verkefnishaus</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Update Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 529400816 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
@@ -3743,8 +3743,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 4130552506 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, work in progress, WIP, calculate</source>
-          <target>verkefni, verk í vinnslu, VÍV, reikna</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verk í vinnslu, VÍV, reikna</note>
+          <target>verkefni, verkefnis, verk í vinnslu, VÍV, reikna</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verk í vinnslu, VÍV, reikna</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. WIP Calc Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4130552506 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
@@ -3761,8 +3761,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 265466543 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, work in progress, WIP, get</source>
-          <target>verkefni, verk í vinnslu, VÍV, lesa, verka í vinnslu</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verk í vinnslu, VÍV, lesa, verka í vinnslu</note>
+          <target>verkefni, verkefnis, verk í vinnslu, VÍV, lesa, verka í vinnslu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verk í vinnslu, VÍV, lesa, verka í vinnslu</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. WIP Get Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 265466543 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
@@ -3779,8 +3779,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 67364598 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, WIP, method, recognized costs, recognized sales, get</source>
-          <target>verkefni, VÍV, aðferð, færður kostnaður, færð sala, lesa</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, VÍV, aðferð, færður kostnaður, færð sala, lesa</note>
+          <target>verkefni, verkefnis, VÍV, aðferð, færður kostnaður, færð sala, lesa</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, VÍV, aðferð, færður kostnaður, færð sala, lesa</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. WIP Method Get ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3149588994 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
@@ -3791,8 +3791,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3149588994 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, WIP, method, recognized costs, recognized sales, set</source>
-          <target>verkefni, VÍV, aðferð, færður kostnaður, færð sala, skrifa</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, VÍV, aðferð, færður kostnaður, færð sala, skrifa</note>
+          <target>verkefni, verkefnis, VÍV, aðferð, færður kostnaður, færð sala, skrifa</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, VÍV, aðferð, færður kostnaður, færð sala, skrifa</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. WIP Method Set ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3445775645 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
@@ -3803,8 +3803,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3445775645 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, work in progress, WIP, post</source>
-          <target>verkefni, verk í vinnslu, VÍV, bóka</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verk í vinnslu, VÍV, bóka</note>
+          <target>verkefni, verkefnis, verk í vinnslu, VÍV, bóka</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verk í vinnslu, VÍV, bóka</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. WIP Post Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3445775645 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
@@ -3839,8 +3839,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 767892677 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, job, work in progress, WIP, reverse</source>
-          <target>verkefni, verk í vinnslu, VÍV, bakfæra</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verk í vinnslu, VÍV, bakfæra</note>
+          <target>verkefni, verkefnis, verk í vinnslu, VÍV, bakfæra</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verk í vinnslu, VÍV, bakfæra</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. WIP Reverse Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1150983558 - NamedType 2277945722" size-unit="char" translate="yes" xml:space="preserve">

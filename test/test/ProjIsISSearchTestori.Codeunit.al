@@ -64,12 +64,12 @@ codeunit 97199 "Proj. Is-IS Search Test ori"
     begin
         OriginalLanguage := GlobalLanguage();
         GlobalLanguage(1039);
-        AssertKeywords("Message Type ori"::"Projects.Project.Create", 'verkefni, verkhluti, áætlunarlína, stofna, nýtt verkefni, stofna verkefni');
-        AssertKeywords("Message Type ori"::"Projects.PlanningLine.Create", 'verkefni, verkhluti, áætlunarlína, stofna, áætlunarlínur verkefna');
-        AssertKeywords("Message Type ori"::"Projects.Task.Create", 'verkefni, verkhluti, áætlunarlína, stofna, nýja verkhluta');
-        AssertKeywords("Message Type ori"::"Projects.PlanningLine.Update", 'verkefni, verkhluti, áætlunarlína, uppfæra, áætlunarlínur verkefna');
-        AssertKeywords("Message Type ori"::"Projects.Task.Update", 'verkefni, verkhluti, áætlunarlína, uppfæra, verkhluta verkefnis');
-        AssertKeywords("Message Type ori"::"Projects.Project.Update", 'verkefni, verkhluti, áætlunarlína, uppfæra, verkefnishaus');
+        AssertKeywords("Message Type ori"::"Projects.Project.Create", 'verkefni, verkefnis, verkhluti, áætlunarlína, stofna, nýtt verkefni, stofna verkefni');
+        AssertKeywords("Message Type ori"::"Projects.PlanningLine.Create", 'verkefni, verkefnis, verkhluti, áætlunarlína, stofna, áætlunarlínur verkefna');
+        AssertKeywords("Message Type ori"::"Projects.Task.Create", 'verkefni, verkefnis, verkhluti, áætlunarlína, stofna, nýja verkhluta');
+        AssertKeywords("Message Type ori"::"Projects.PlanningLine.Update", 'verkefni, verkefnis, verkhluti, áætlunarlína, uppfæra, áætlunarlínur verkefna');
+        AssertKeywords("Message Type ori"::"Projects.Task.Update", 'verkefni, verkefnis, verkhluti, áætlunarlína, uppfæra, verkhluta verkefnis');
+        AssertKeywords("Message Type ori"::"Projects.Project.Update", 'verkefni, verkefnis, verkhluti, áætlunarlína, uppfæra, verkefnishaus');
         GlobalLanguage(OriginalLanguage);
     end;
 
@@ -150,7 +150,7 @@ codeunit 97199 "Proj. Is-IS Search Test ori"
         Contract.GetOverview(Overview);
         GlobalLanguage(OriginalLanguage);
         Assert.IsTrue(Description.Contains('verk í vinnslu'), 'WIP keeps the general work term.');
-        Assert.IsTrue(Keywords.Contains('verkefni, verk í vinnslu'), 'Project keyword changes while WIP remains.');
+        Assert.IsTrue(Keywords.Contains('verkefni, verkefnis, verk í vinnslu'), 'Project keyword changes while WIP remains.');
         Assert.IsFalse(Keywords.Contains('verkefni, verk,'), 'Project must not retain the legacy entity alias.');
         Assert.IsTrue(Overview.Contains('(project, resource, absence or service)'), 'English entity names stay unchanged.');
     end;

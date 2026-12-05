@@ -34,7 +34,7 @@ codeunit 70013518 "Proj. WIP Calc Impl ori" implements "Msg Interface ori", "Msg
     /// <summary>Provides localized discovery terms.</summary>
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'project, job, work in progress, WIP, calculate', Comment = 'is-IS=verkefni, verk í vinnslu, VÍV, reikna';
+        KeywordsLbl: Label 'project, job, work in progress, WIP, calculate', Comment = 'is-IS=verkefni, verkefnis, verk í vinnslu, VÍV, reikna';
     begin
         exit(KeywordsLbl);
     end;
