@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — #135
+## [28.1.3.0] — 2026-12-06 — #135
 
 - Report Projects setup readiness, translated setup steps and the first useful message type through Foundation’s `Help.Apps.Get` app status event. Check the setup row, Enabled switch, domain switches, and Field Service travel/mileage defaults with one read and no writes. New codeunits 70013458 `Projects App Status Subs ori` and 70013459 `Projects App Status ori`; Read/Full execute permissions. Foundation dependency raised to 28.0.22.0 in product and tests; regression tests extend 97191.
 
