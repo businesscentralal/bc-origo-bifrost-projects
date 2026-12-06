@@ -3,6 +3,7 @@ namespace Origo.Bifrost.Projects.Test;
 using Microsoft.Inventory.Item;
 using Microsoft.Projects.Project.Job;
 using Microsoft.Projects.Project.Planning;
+using Microsoft.Projects.Resources.Resource;
 using Origo.Bifrost;
 using Origo.Bifrost.Projects;
 using System.TestLibraries.Utilities;
@@ -15,6 +16,8 @@ codeunit 97198 "Proj. Follow-up Tests ori"
     var
         Assert: Codeunit "Library Assert";
         Fixture: Codeunit "Proj. Follow-up Fixture ori";
+        LastReplay: JsonObject;
+        LastId: Integer;
 
     [Test]
     procedure Scenario_AC01_AC02_RequestPreviewConvert()
@@ -396,6 +399,258 @@ codeunit 97198 "Proj. Follow-up Tests ori"
         Assert.IsTrue(Response.GetObject('created').GetObject('task').GetText('taskNo') > '1000', 'Automatic task number follows source.');
         Assert.AreEqual(0, Response.GetObject('created').GetArray('planningLines').Count(), 'Description-only task has no invented quantities.');
         Fixture.Cleanup(Manifest);
+    end;
+
+    [Test]
+    procedure Scenario_AC17_RequestManyResConflict()
+    var
+        Manifest: JsonObject;
+        Response: JsonObject;
+        Second: Code[20];
+    begin
+        Manifest := Fixture.Seed();
+        Second := OwnedCopy(Manifest, UserId());
+        Response := Run("Message Type ori"::"Projects.FollowUp.Request", RequestJson(Manifest));
+        ResourceRefused(Response, 'ConflictingIdentifiers');
+        Assert.IsTrue(Response.GetText('expected').Contains(Manifest.GetText('resourceNo')) and Response.GetText('expected').Contains(Second), 'Both owned resources are listed.');
+        DropCopy(Second);
+        Fixture.Cleanup(Manifest);
+    end;
+
+    [Test]
+    procedure Scenario_AC18_RequestManyResNoRow()
+    var
+        Header: Record "Proj. Follow-up Request ori";
+        Manifest: JsonObject;
+        Second: Code[20];
+    begin
+        Manifest := Fixture.Seed();
+        Second := OwnedCopy(Manifest, UserId());
+        Run("Message Type ori"::"Projects.FollowUp.Request", RequestJson(Manifest));
+        Header.SetRange("Project No.", Manifest.GetText('projectNo'));
+        Assert.AreEqual(0, Header.Count(), 'No request row.');
+        DropCopy(Second);
+        Fixture.Cleanup(Manifest);
+    end;
+
+    [Test]
+    procedure Scenario_AC19_RequestStoresSelectedRes()
+    var
+        Header: Record "Proj. Follow-up Request ori";
+        Manifest: JsonObject;
+        Request: JsonObject;
+        Response: JsonObject;
+        Second: Code[20];
+    begin
+        Manifest := Fixture.Seed();
+        Second := OwnedCopy(Manifest, UserId());
+        Request := RequestJson(Manifest);
+        Request.Add('resourceNo', Second);
+        Response := Run("Message Type ori"::"Projects.FollowUp.Request", Request);
+        Success(Response);
+        Header.Get(Response.GetInteger('requestId'));
+        Assert.AreEqual(Second, Header."Resource No.", 'The selected resource is stored.');
+        DropCopy(Second);
+        Fixture.Cleanup(Manifest);
+    end;
+
+    [Test]
+    procedure Scenario_AC21_RequestForeignRes()
+    var
+        Manifest: JsonObject;
+        Request: JsonObject;
+        Foreign: Code[20];
+    begin
+        Manifest := Fixture.Seed();
+        Foreign := OwnedCopy(Manifest, 'X127FOREIGN');
+        Request := RequestJson(Manifest);
+        Request.Add('resourceNo', Foreign);
+        ResourceRefused(Run("Message Type ori"::"Projects.FollowUp.Request", Request), 'PermissionDenied');
+        DropCopy(Foreign);
+        Fixture.Cleanup(Manifest);
+    end;
+
+    [Test]
+    procedure Scenario_AC22_RequestUnknownRes()
+    var
+        Manifest: JsonObject;
+        Request: JsonObject;
+    begin
+        Manifest := Fixture.Seed();
+        Request := RequestJson(Manifest);
+        Request.Add('resourceNo', 'NOSUCHRES127');
+        ResourceRefused(Run("Message Type ori"::"Projects.FollowUp.Request", Request), 'RecordNotFound');
+        Fixture.Cleanup(Manifest);
+    end;
+
+    [Test]
+    procedure Scenario_AC23_ReplayUnknownRes()
+    var
+        Manifest: JsonObject;
+        Second: Code[20];
+    begin
+        Manifest := Fixture.Seed();
+        Second := OwnedCopy(Manifest, UserId());
+        ReplayWith(Manifest, 'NOSUCHRES127');
+        ResourceRefused(LastReplay, 'RecordNotFound');
+        DropCopy(Second);
+        Fixture.Cleanup(Manifest);
+    end;
+
+    [Test]
+    procedure Scenario_AC24_ReplayForeignRes()
+    var
+        Manifest: JsonObject;
+        Foreign: Code[20];
+    begin
+        Manifest := Fixture.Seed();
+        Foreign := OwnedCopy(Manifest, 'X127FOREIGN');
+        ReplayWith(Manifest, Foreign);
+        ResourceRefused(LastReplay, 'PermissionDenied');
+        DropCopy(Foreign);
+        Fixture.Cleanup(Manifest);
+    end;
+
+    [Test]
+    procedure Scenario_AC25_ReplayOtherOwnedRes()
+    var
+        Manifest: JsonObject;
+        Second: Code[20];
+    begin
+        Manifest := Fixture.Seed();
+        Second := OwnedCopy(Manifest, UserId());
+        ReplayWith(Manifest, Second);
+        ResourceRefused(LastReplay, 'ConflictingIdentifiers');
+        DropCopy(Second);
+        Fixture.Cleanup(Manifest);
+    end;
+
+    [Test]
+    procedure Scenario_AC26_ReplaySameResSameId()
+    var
+        Manifest: JsonObject;
+        Second: Code[20];
+    begin
+        Manifest := Fixture.Seed();
+        Second := OwnedCopy(Manifest, UserId());
+        ReplayWith(Manifest, Manifest.GetText('resourceNo'));
+        Success(LastReplay);
+        Assert.AreEqual(LastId, LastReplay.GetInteger('requestId'), 'The replay returns the original request.');
+        DropCopy(Second);
+        Fixture.Cleanup(Manifest);
+    end;
+
+    [Test]
+    procedure Scenario_AC50_ReplaySameResNoNewRow()
+    var
+        Header: Record "Proj. Follow-up Request ori";
+        Manifest: JsonObject;
+        Second: Code[20];
+    begin
+        Manifest := Fixture.Seed();
+        Second := OwnedCopy(Manifest, UserId());
+        ReplayWith(Manifest, Manifest.GetText('resourceNo'));
+        Header.SetRange("Project No.", Manifest.GetText('projectNo'));
+        Assert.AreEqual(1, Header.Count(), 'The replay writes no new row.');
+        DropCopy(Second);
+        Fixture.Cleanup(Manifest);
+    end;
+
+    [Test]
+    procedure Scenario_AC38_ConvertKeepsAssignment()
+    var
+        Planning: Record "Job Planning Line";
+        Manifest: JsonObject;
+        Request: JsonObject;
+        Response: JsonObject;
+        Assigned: Code[20];
+        Id: Integer;
+    begin
+        Manifest := Fixture.Seed();
+        Assigned := OwnedCopy(Manifest, 'X127FOREIGN');
+        Response := Run("Message Type ori"::"Projects.FollowUp.Request", RequestJson(Manifest));
+        Success(Response);
+        Id := Response.GetInteger('requestId');
+        Request := ConvertJson(Id, false);
+        Request.Add('resourceNo', Assigned);
+        Success(Run("Message Type ori"::"Projects.FollowUp.Convert", Request));
+        Planning.SetRange("Job No.", Manifest.GetText('projectNo'));
+        Planning.SetRange(Type, Planning.Type::Resource);
+        Planning.SetRange("No.", Assigned);
+        Assert.AreEqual(1, Planning.Count(), 'Planned on the manager-assigned resource.');
+        Planning.SetRange("No.");
+        Planning.DeleteAll(false);
+        DropCopy(Assigned);
+        Fixture.Cleanup(Manifest);
+    end;
+
+    [Test]
+    procedure Scenario_AC39_RejectNoResourceNo()
+    var
+        Manifest: JsonObject;
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        Manifest := Fixture.Seed();
+        Response := Run("Message Type ori"::"Projects.FollowUp.Request", RequestJson(Manifest));
+        Success(Response);
+        Request.Add('requestId', Response.GetInteger('requestId'));
+        Request.Add('reason', 'No longer needed');
+        Request.Add('resourceNo', Manifest.GetText('resourceNo'));
+        Refused(Run("Message Type ori"::"Projects.FollowUp.Reject", Request), 'UnknownParameter');
+        Fixture.Cleanup(Manifest);
+    end;
+
+    /// <summary>First call sends the fixture resource with a repeat key; the second call sends Selected.</summary>
+    local procedure ReplayWith(Manifest: JsonObject; Selected: Text)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        Request := RequestJson(Manifest);
+        Request.Add('clientRequestId', 'x127-replay');
+        Request.Add('resourceNo', Manifest.GetText('resourceNo'));
+        Response := Run("Message Type ori"::"Projects.FollowUp.Request", Request);
+        Success(Response);
+        LastId := Response.GetInteger('requestId');
+        Request.Replace('resourceNo', Selected);
+        LastReplay := Run("Message Type ori"::"Projects.FollowUp.Request", Request);
+    end;
+
+    /// <summary>Copies the fixture resource under a new number and owner.</summary>
+    local procedure OwnedCopy(Manifest: JsonObject; Owner: Text): Code[20]
+    var
+        Resource: Record Resource;
+        ResourceUnit: Record "Resource Unit of Measure";
+        Source: Record "Resource Unit of Measure";
+    begin
+        Resource.Get(Manifest.GetText('resourceNo'));
+        Resource."No." := CopyStr('X127' + DelChr(Format(CreateGuid(), 0, 4), '=', '{}-'), 1, 20);
+        Resource."Time Sheet Owner User ID" := CopyStr(UpperCase(Owner), 1, MaxStrLen(Resource."Time Sheet Owner User ID"));
+        Resource.Insert(false);
+        Source.SetRange("Resource No.", Manifest.GetText('resourceNo'));
+        Source.FindFirst();
+        ResourceUnit := Source;
+        ResourceUnit."Resource No." := Resource."No.";
+        ResourceUnit.Insert(false);
+        exit(Resource."No.");
+    end;
+
+    local procedure DropCopy(ResourceNo: Code[20])
+    var
+        Resource: Record Resource;
+        ResourceUnit: Record "Resource Unit of Measure";
+    begin
+        ResourceUnit.SetRange("Resource No.", ResourceNo);
+        ResourceUnit.DeleteAll(false);
+        if Resource.Get(ResourceNo) then
+            Resource.Delete(false);
+    end;
+
+    local procedure ResourceRefused(Response: JsonObject; Code: Text)
+    begin
+        Refused(Response, Code);
+        Assert.AreEqual('resourceNo', Response.GetText('parameter'), 'The refusal names resourceNo.');
     end;
 
     [Test]

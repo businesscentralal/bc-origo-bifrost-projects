@@ -79,6 +79,60 @@ codeunit 97187 "Proj. Visit Perm Tests ori"
         Assert.IsTrue(Expanded.IsEmpty(), 'PROJ FIELD TECH ori grants no journal or ledger insert.');
     end;
 
+    [Test]
+    procedure Scenario_AC40_StartNoPermDenied()
+    var
+        Lower: Codeunit "Library - Lower Permissions";
+        Response: JsonObject;
+    begin
+        Response := StartWithoutPermissions(Lower);
+        Assert.AreEqual('PermissionDenied', TextOf(Response, 'code'), Dump(Response));
+        Assert.AreEqual('', TextOf(Response, 'parameter'), Dump(Response));
+    end;
+
+    [Test]
+    procedure Scenario_AC41_StartNoPermNoRow()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Lower: Codeunit "Library - Lower Permissions";
+        Before: Integer;
+    begin
+        Before := Visit.Count();
+        StartWithoutPermissions(Lower);
+        Assert.AreEqual(Before, Visit.Count(), 'No visit row is written.');
+    end;
+
+    local procedure StartWithoutPermissions(var Lower: Codeunit "Library - Lower Permissions") Response: JsonObject
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        MsgInterface: Interface "Msg Interface ori";
+        Request: JsonObject;
+        ResourceNo: Code[20];
+        SheetNo: Code[20];
+        ProjectNo: Code[20];
+        TaskNo: Code[20];
+    begin
+        ClearVisitChangeLog();
+        Prepare(ResourceNo, SheetNo, ProjectNo, TaskNo);
+        Commit();
+        Request.Add('projectNo', ProjectNo);
+        Request.Add('taskNo', TaskNo);
+        Request.Add('kind', 'work');
+        Request.Add('resourceNo', ResourceNo);
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := "Message Type ori"::"Projects.Visit.Start";
+        TempArgument.Version := TempArgument.Version::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(Request);
+        MsgInterface := TempArgument.GetMessageTypeInterface();
+        Lower.PushPermissionSetWithoutDefaults('ProjVisit86None ori');
+        MsgInterface.ExecuteBifrostTask(TempArgument);
+        Response := TempArgument.GetResponseJson();
+        Lower.SetO365Full();
+        Lower.AddPermissionSet('PROJ VISIT ori');
+    end;
+
     local procedure ClearVisitChangeLog()
     var
         LogTable: Record "Change Log Setup (Table)";

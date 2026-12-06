@@ -9999,6 +9999,24 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Verkefni - vettvangsheimsókn</note>
           <note from="Xliff Generator" annotates="general" priority="3">PermissionSet PROJ VISIT ori - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Codeunit 4129493450 - NamedType 1809372892" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You own more than one resource. Send resourceNo with one of the listed resources.</source>
+          <target>Þú átt fleiri en einn forða. Sendu resourceNo með einum af forðunum sem eru taldir upp.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þú átt fleiri en einn forða. Sendu resourceNo með einum af forðunum sem eru taldir upp.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType ChooseNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4129493450 - NamedType 3065753965" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Use a resource whose Time Sheet Owner User ID is your user and that uses time sheets.</source>
+          <target>Notaðu forða þar sem Time Sheet Owner User ID er notandinn þinn og sem notar tímaskýrslur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu forða þar sem Time Sheet Owner User ID er notandinn þinn og sem notar tímaskýrslur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType OwnNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4129493450 - NamedType 1109429355" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Resource number, maximum 20 characters. Omitted means your only resource. Required when you own more than one resource.</source>
+          <target>Forðanúmer, mest 20 stafir. Ef sleppt er notaður eini forðinn þinn. Nauðsynlegt þegar þú átt fleiri en einn forða.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Forðanúmer, mest 20 stafir. Ef sleppt er notaður eini forðinn þinn. Nauðsynlegt þegar þú átt fleiri en einn forða.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType ResourceNoLbl</note>
+        </trans-unit>
       </group>
     </body>
   </file>

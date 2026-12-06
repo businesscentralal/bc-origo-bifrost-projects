@@ -475,6 +475,242 @@ codeunit 97194 "Proj. Visit Sign Tests ori"
         Refusal(Run("Message Type ori"::"Projects.VisitReport.Get", ById(Visit)), 'PermissionDenied');
     end;
 
+    [Test]
+    procedure Scenario_AC27_ReportVisitIdManyRes()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Response: JsonObject;
+        Second: Code[20];
+    begin
+        Fixture.Seed(Visit);
+        Second := SecondOwned();
+        Response := Run("Message Type ori"::"Projects.VisitReport.Get", ById(Visit));
+        ResourceRefusal(Response, 'ConflictingIdentifiers');
+        Assert.IsTrue(TextOf(Response, 'expected').Contains(Visit."Resource No.") and TextOf(Response, 'expected').Contains(Second), 'Both owned resources are listed: ' + Dump(Response));
+    end;
+
+    [Test]
+    procedure Scenario_AC28_ReportKeysManyRes()
+    var
+        Visit: Record "Proj. Field Visit ori";
+    begin
+        Fixture.Seed(Visit);
+        SecondOwned();
+        ResourceRefusal(Run("Message Type ori"::"Projects.VisitReport.Get", ByKeys(Visit)), 'ConflictingIdentifiers');
+    end;
+
+    [Test]
+    procedure Scenario_Report_SelectedOwnResource_Succeeds()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Request: JsonObject;
+    begin
+        Fixture.Seed(Visit);
+        SecondOwned();
+        Request := ById(Visit);
+        Request.Add('resourceNo', Visit."Resource No.");
+        Assert.AreEqual('Success', TextOf(Run("Message Type ori"::"Projects.VisitReport.Get", Request), 'status'), 'Selected own resource.');
+        Request := ByKeys(Visit);
+        Request.Add('resourceNo', Visit."Resource No.");
+        Assert.AreEqual('Success', TextOf(Run("Message Type ori"::"Projects.VisitReport.Get", Request), 'status'), 'Selected own resource by keys.');
+    end;
+
+    [Test]
+    procedure Scenario_AC30_ReportForeignRes()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Request: JsonObject;
+    begin
+        Fixture.Seed(Visit);
+        Request := ById(Visit);
+        Request.Add('resourceNo', ForeignResource());
+        ResourceRefusal(Run("Message Type ori"::"Projects.VisitReport.Get", Request), 'PermissionDenied');
+    end;
+
+    [Test]
+    procedure Scenario_AC31_ReportUnknownRes()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Request: JsonObject;
+    begin
+        Fixture.Seed(Visit);
+        Request := ById(Visit);
+        Request.Add('resourceNo', 'NOSUCHRES127');
+        ResourceRefusal(Run("Message Type ori"::"Projects.VisitReport.Get", Request), 'RecordNotFound');
+    end;
+
+    [Test]
+    procedure Scenario_AC32_SignVisitIdManyRes()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Response: JsonObject;
+        Second: Code[20];
+    begin
+        Fixture.Seed(Visit);
+        Second := SecondOwned();
+        Response := Run("Message Type ori"::"Projects.Visit.SignOff", SignRequest(Visit, Fixture.StageImage('image/png', true)));
+        ResourceRefusal(Response, 'ConflictingIdentifiers');
+        Assert.IsTrue(TextOf(Response, 'expected').Contains(Visit."Resource No.") and TextOf(Response, 'expected').Contains(Second), 'Both owned resources are listed: ' + Dump(Response));
+    end;
+
+    [Test]
+    procedure Scenario_AC33_SignManyResNotSigned()
+    var
+        Visit: Record "Proj. Field Visit ori";
+    begin
+        Fixture.Seed(Visit);
+        SecondOwned();
+        Run("Message Type ori"::"Projects.Visit.SignOff", SignRequest(Visit, Fixture.StageImage('image/png', true)));
+        Visit.Get(Visit."Entry No.");
+        Assert.IsFalse(Visit.Signed, 'The visit stays unsigned.');
+    end;
+
+    [Test]
+    procedure Scenario_AC34_SignKeysManyRes()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Request: JsonObject;
+    begin
+        Fixture.Seed(Visit);
+        SecondOwned();
+        Request := SignRequest(Visit, Fixture.StageImage('image/png', true));
+        Request.Remove('visitId');
+        Request.Add('projectNo', Visit."Project No.");
+        Request.Add('taskNo', Visit."Task No.");
+        Request.Add('date', Format(Visit.Date, 0, 9));
+        ResourceRefusal(Run("Message Type ori"::"Projects.Visit.SignOff", Request), 'ConflictingIdentifiers');
+    end;
+
+    [Test]
+    procedure Scenario_AC35_SignOwnRes()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Request: JsonObject;
+    begin
+        Fixture.Seed(Visit);
+        SecondOwned();
+        Request := SignRequest(Visit, Fixture.StageImage('image/png', true));
+        Request.Add('resourceNo', Visit."Resource No.");
+        Assert.AreEqual('Success', TextOf(Run("Message Type ori"::"Projects.Visit.SignOff", Request), 'status'), 'Signed with the selected resource.');
+        Visit.Get(Visit."Entry No.");
+        Assert.IsTrue(Visit.Signed, 'The visit is signed.');
+    end;
+
+    [Test]
+    procedure Scenario_AC36_SignMismatchRes()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Request: JsonObject;
+    begin
+        Fixture.Seed(Visit);
+        Request := SignRequest(Visit, Fixture.StageImage('image/png', true));
+        Request.Add('resourceNo', SecondOwned());
+        ResourceRefusal(Run("Message Type ori"::"Projects.Visit.SignOff", Request), 'ConflictingIdentifiers');
+        Visit.Get(Visit."Entry No.");
+        Assert.IsFalse(Visit.Signed, 'The visit stays unsigned.');
+    end;
+
+    [Test]
+    procedure Scenario_AC37_SignForeignRes()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Request: JsonObject;
+    begin
+        Fixture.Seed(Visit);
+        Request := SignRequest(Visit, Fixture.StageImage('image/png', true));
+        Request.Add('resourceNo', ForeignResource());
+        ResourceRefusal(Run("Message Type ori"::"Projects.Visit.SignOff", Request), 'PermissionDenied');
+    end;
+
+    [Test]
+    procedure Scenario_AC46_SignNoPermDenied()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Lower: Codeunit "Library - Lower Permissions";
+        Request: JsonObject;
+    begin
+        Fixture.Seed(Visit);
+        Request := SignRequest(Visit, CreateGuid());
+        Request.Add('resourceNo', Visit."Resource No.");
+        Commit();
+        Lower.PushPermissionSetWithoutDefaults('ProjVisit86None ori');
+        NoPermRefusal(Run("Message Type ori"::"Projects.Visit.SignOff", Request));
+    end;
+
+    [Test]
+    procedure Scenario_AC47_SignNoPermNotSigned()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Lower: Codeunit "Library - Lower Permissions";
+        Request: JsonObject;
+    begin
+        Fixture.Seed(Visit);
+        Request := SignRequest(Visit, CreateGuid());
+        Commit();
+        Lower.PushPermissionSetWithoutDefaults('ProjVisit86None ori');
+        Run("Message Type ori"::"Projects.Visit.SignOff", Request);
+        Lower.SetO365Full();
+        Lower.AddPermissionSet('PROJ VISIT ori');
+        Visit.Get(Visit."Entry No.");
+        Assert.IsFalse(Visit.Signed, 'The visit stays unsigned.');
+    end;
+
+    [Test]
+    procedure Scenario_AC48_ReportNoPermDenied()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Lower: Codeunit "Library - Lower Permissions";
+        Request: JsonObject;
+    begin
+        Fixture.Seed(Visit);
+        Request := ById(Visit);
+        Request.Add('resourceNo', Visit."Resource No.");
+        Commit();
+        Lower.PushPermissionSetWithoutDefaults('ProjVisit86None ori');
+        NoPermRefusal(Run("Message Type ori"::"Projects.VisitReport.Get", Request));
+    end;
+
+    local procedure ByKeys(Visit: Record "Proj. Field Visit ori") Request: JsonObject
+    begin
+        Request.Add('projectNo', Visit."Project No.");
+        Request.Add('taskNo', Visit."Task No.");
+        Request.Add('date', Format(Visit.Date, 0, 9));
+    end;
+
+    local procedure SecondOwned(): Code[20]
+    begin
+        exit(NewResource(CopyStr(UpperCase(UserId()), 1, 50)));
+    end;
+
+    local procedure ForeignResource(): Code[20]
+    begin
+        exit(NewResource('X127FOREIGN'));
+    end;
+
+    local procedure NewResource(Owner: Code[50]): Code[20]
+    var
+        Resource: Record Resource;
+    begin
+        Resource."No." := CopyStr('X127' + DelChr(Format(CreateGuid(), 0, 4), '=', '{}-'), 1, 20);
+        Resource.Name := 'Synthetic resource';
+        Resource."Use Time Sheet" := true;
+        Resource."Time Sheet Owner User ID" := Owner;
+        Resource.Insert();
+        exit(Resource."No.");
+    end;
+
+    local procedure ResourceRefusal(Response: JsonObject; Expected: Text)
+    begin
+        Refusal(Response, Expected);
+        Assert.AreEqual('resourceNo', TextOf(Response, 'parameter'), Dump(Response));
+    end;
+
+    local procedure NoPermRefusal(Response: JsonObject)
+    begin
+        Refusal(Response, 'PermissionDenied');
+        Assert.AreEqual('', TextOf(Response, 'parameter'), Dump(Response));
+    end;
+
     local procedure CheckPdf(LanguageId: Integer)
     var
         Visit: Record "Proj. Field Visit ori";

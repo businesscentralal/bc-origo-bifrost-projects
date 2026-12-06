@@ -295,7 +295,7 @@ codeunit 70013439 "Proj. Visit Mgt ori"
             exit(false);
         end;
         Request := Argument.GetRequestJson();
-        if not ResolveResource(Argument, ResourceNo) then
+        if not SelectResource(Argument, Request, true, RefusedText(), ResourceNo) then
             exit(false);
         if not ReadRequestId(Request, Argument, RequestId) then
             exit(false);
@@ -521,22 +521,48 @@ codeunit 70013439 "Proj. Visit Mgt ori"
         exit(true);
     end;
 
-    local procedure ResolveResource(var Argument: Record "Message Argument ori"; var ResourceNo: Code[20]): Boolean
+    /// <summary>Resolves the caller's resource. An optional resourceNo selects one of several owned resources; refusals write nothing.</summary>
+    procedure SelectResource(var Argument: Record "Message Argument ori"; Request: JsonObject; RequireTimeSheet: Boolean; RefusalText: Text; var ResourceNo: Code[20]): Boolean
     var
         Resource: Record Resource;
+        Token: JsonToken;
+        Requested: Text;
+        Owned: Text;
     begin
+        if Request.Get('resourceNo', Token) then begin
+            if not JsonText(Token, MaxStrLen(ResourceNo), false, Requested) then begin
+                Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, RefusalText, 'resourceNo', '', '', FormatNext());
+                exit(false);
+            end;
+            if not Resource.Get(CopyStr(Requested, 1, MaxStrLen(ResourceNo))) then begin
+                Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, RefusalText, 'resourceNo', '', '', OwnNext());
+                exit(false);
+            end;
+            if (CallerId() = '') or (UpperCase(Resource."Time Sheet Owner User ID") <> CallerId()) or (RequireTimeSheet and not Resource."Use Time Sheet") then begin
+                Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, RefusalText, 'resourceNo', '', '', OwnNext());
+                exit(false);
+            end;
+            ResourceNo := Resource."No.";
+            exit(true);
+        end;
         Resource.SetRange("Time Sheet Owner User ID", CallerId());
-        Resource.SetRange("Use Time Sheet", true);
+        if RequireTimeSheet then
+            Resource.SetRange("Use Time Sheet", true);
         if not Resource.FindSet() then begin
-            Fail(Argument, "Bifrost Error Code ori"::PermissionDenied, '', UnmappedNext());
+            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, RefusalText, '', '', '', UnmappedNext());
             exit(false);
         end;
         ResourceNo := Resource."No.";
-        if Resource.Next() <> 0 then begin
-            Fail(Argument, "Bifrost Error Code ori"::PreconditionFailed, '', ManyResourcesNext());
-            exit(false);
-        end;
-        exit(true);
+        if Resource.Next() = 0 then
+            exit(true);
+        Resource.FindSet();
+        repeat
+            if Owned <> '' then
+                Owned += ', ';
+            Owned += Resource."No.";
+        until Resource.Next() = 0;
+        Argument.RespondWithError("Bifrost Error Code ori"::ConflictingIdentifiers, RefusalText, 'resourceNo', '', Owned, ChooseNext());
+        exit(false);
     end;
 
     local procedure Replay(var Argument: Record "Message Argument ori"; ResourceNo: Code[20]; RequestId: Text): Boolean
@@ -627,11 +653,11 @@ codeunit 70013439 "Proj. Visit Mgt ori"
     begin
         case Operation of
             1:
-                Allowed.AddRange('projectNo', 'taskNo', 'kind', 'at', 'autoStop', 'clientRequestId');
+                Allowed.AddRange('projectNo', 'taskNo', 'kind', 'at', 'autoStop', 'resourceNo', 'clientRequestId');
             2:
-                Allowed.AddRange('visitId', 'at', 'note', 'clientRequestId');
+                Allowed.AddRange('visitId', 'at', 'note', 'resourceNo', 'clientRequestId');
             3:
-                Allowed.AddRange('visitId', 'projectNo', 'taskNo', 'mileageKm', 'outcome', 'clientRequestId');
+                Allowed.AddRange('visitId', 'projectNo', 'taskNo', 'mileageKm', 'outcome', 'resourceNo', 'clientRequestId');
         end;
         foreach KeyName in Request.Keys() do
             if not Allowed.Contains(KeyName) then begin
@@ -833,11 +859,25 @@ codeunit 70013439 "Proj. Visit Mgt ori"
         exit(Texts.UnmappedNext());
     end;
 
-    local procedure ManyResourcesNext(): Text
+    local procedure ChooseNext(): Text
     var
         Texts: Codeunit "Proj. Visit Contract ori";
     begin
-        exit(Texts.ManyResourcesNext());
+        exit(Texts.ChooseNext());
+    end;
+
+    local procedure OwnNext(): Text
+    var
+        Texts: Codeunit "Proj. Visit Contract ori";
+    begin
+        exit(Texts.OwnNext());
+    end;
+
+    local procedure RefusedText(): Text
+    var
+        Texts: Codeunit "Proj. Visit Contract ori";
+    begin
+        exit(Texts.RefusedText());
     end;
 
     local procedure PermissionNext(): Text

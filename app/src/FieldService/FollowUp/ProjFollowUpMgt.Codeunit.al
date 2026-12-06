@@ -129,14 +129,17 @@ codeunit 70013452 "Proj. Follow-up Mgt ori"
         Contract.AddParameters(Schema, Operation);
         if not ValidateObject(Argument, Request, Schema, '') then
             exit(false);
-        if Operation = 1 then
+        if Operation = 1 then begin
+            if not RequestResource(Argument, Request, ResourceNo) then
+                exit(false);
+            if ReplayOnOtherResource(Argument, Request, ResourceNo) then
+                exit(false);
             if Replay(Argument, Request) then
                 exit(true);
+        end;
         case Operation of
             1:
                 begin
-                    if not OwnResource(Argument, ResourceNo) then
-                        exit(false);
                     ProjectNo := CopyStr(TextValue(Request, 'projectNo'), 1, 20);
                     TaskNo := CopyStr(TextValue(Request, 'taskNo'), 1, 20);
                     if not OpenProject(Argument, ProjectNo) then
@@ -363,6 +366,29 @@ codeunit 70013452 "Proj. Follow-up Mgt ori"
         if Resource.Next() <> 0 then
             exit(Fail(Argument, "Bifrost Error Code ori"::PreconditionFailed, 'resourceNo', NextLbl));
         exit(true);
+    end;
+
+    /// <summary>Resolves the resource for a new request: optional resourceNo, owned by the caller; several owned and none sent is refused.</summary>
+    procedure RequestResource(var Argument: Record "Message Argument ori"; Request: JsonObject; var ResourceNo: Code[20]): Boolean
+    var
+        VisitMgt: Codeunit "Proj. Visit Mgt ori";
+    begin
+        exit(VisitMgt.SelectResource(Argument, Request, true, RefusedLbl, ResourceNo));
+    end;
+
+    local procedure ReplayOnOtherResource(var Argument: Record "Message Argument ori"; Request: JsonObject; ResourceNo: Code[20]): Boolean
+    var
+        Header: Record "Proj. Follow-up Request ori";
+    begin
+        if TextValue(Request, 'clientRequestId') = '' then
+            exit(false);
+        Header.SetRange("Requested By", UserSecurityId());
+        Header.SetRange("Client Request Id", TextValue(Request, 'clientRequestId'));
+        if not Header.FindFirst() then
+            exit(false);
+        if Header."Resource No." = ResourceNo then
+            exit(false);
+        exit(not Fail(Argument, "Bifrost Error Code ori"::ConflictingIdentifiers, 'resourceNo', NextLbl));
     end;
 
     local procedure OpenProject(var Argument: Record "Message Argument ori"; ProjectNo: Code[20]): Boolean

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — #127
+
+- `Projects.Visit.Start/Stop/Complete/SignOff`, `Projects.VisitItem.Register`, `Projects.VisitReport.Get` and `Projects.FollowUp.Request` accept an optional `resourceNo` (a resource whose Time Sheet Owner User ID is the caller). Omitted with one owned resource uses it; omitted with several returns ConflictingIdentifiers on `resourceNo` listing the owned resources; a foreign resource returns PermissionDenied and an unknown one RecordNotFound, all before any write. SignOff and VisitReport.Get resolve the resource before the visit lookup; a visitId on another resource than `resourceNo` is a conflict. FollowUp.Request validates the selection before the clientRequestId replay (another owned resource on replay is a conflict). `FollowUp.Convert` (manager assignment) and `FollowUp.Reject` are unchanged. No new objects. New tests in 97186, 97187, 97188, 97189, 97194 and 97198; Icelandic labels for the new parameter and refusal texts.
+
 ## Unreleased — #128
 
 - Reconcile shared self-service Help with the 100-line aliases, zero-total deletion effect and PreconditionFailed refusal for submitted, approved, posted or partially posted lines. Synchronize EN/is-IS contracts and add Help regression coverage.

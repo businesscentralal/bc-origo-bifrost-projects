@@ -21,6 +21,8 @@ codeunit 97186 "Proj. Visit Tests ori"
     var
         Assert: Codeunit "Library Assert";
         OtherOwnerTok: Label 'X83OTHER', Locked = true;
+        LastProject: Code[20];
+        LastTask: Code[20];
 
     [Test]
     procedure Scenario_AC01_TravelThenWork_WritesHours()
@@ -328,6 +330,136 @@ codeunit 97186 "Proj. Visit Tests ori"
         AssertHelp("Message Type ori"::"Projects.Visit.Start");
         AssertHelp("Message Type ori"::"Projects.Visit.Stop");
         AssertHelp("Message Type ori"::"Projects.Visit.Complete");
+    end;
+
+    [Test]
+    procedure Scenario_AC01_StartManyResConflict()
+    var
+        Response: JsonObject;
+        First: Code[20];
+        Second: Code[20];
+    begin
+        Response := ManyStart(First, Second, '');
+        AssertRefusal(Response, 'ConflictingIdentifiers', 'resourceNo', 'resourceNo');
+        Assert.IsTrue(TextOf(Response, 'expected').Contains(First) and TextOf(Response, 'expected').Contains(Second), 'Both owned resources are listed: ' + TextOf(Response, 'expected'));
+    end;
+
+    [Test]
+    procedure Scenario_AC02_StartManyResNoVisit()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Before: Integer;
+        First: Code[20];
+        Second: Code[20];
+    begin
+        Before := Visit.Count();
+        ManyStart(First, Second, '');
+        Assert.AreEqual(Before, Visit.Count(), 'No visit row is written.');
+    end;
+
+    [Test]
+    procedure Scenario_Start_SelectedOwnResource_Starts()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Response: JsonObject;
+        First: Code[20];
+        Second: Code[20];
+    begin
+        ManyStart(First, Second, '');
+        Response := ManyStart(First, Second, First);
+        Assert.AreEqual('Success', TextOf(Response, 'status'), Dump(Response));
+        Visit.SetRange("Resource No.", First);
+        Assert.AreEqual(1, Visit.Count(), 'The visit belongs to the selected resource.');
+    end;
+
+    [Test]
+    procedure Scenario_AC04_StartForeignRes()
+    var
+        First: Code[20];
+        Second: Code[20];
+    begin
+        AssertRefusal(ManyStart(First, Second, CreateResource('X127FOREIGN')), 'PermissionDenied', 'resourceNo', 'Time Sheet Owner');
+    end;
+
+    [Test]
+    procedure Scenario_AC05_StartUnknownRes()
+    var
+        First: Code[20];
+        Second: Code[20];
+    begin
+        AssertRefusal(ManyStart(First, Second, 'NOSUCHRES127'), 'RecordNotFound', 'resourceNo', 'Time Sheet Owner');
+    end;
+
+    [Test]
+    procedure Scenario_AC06_StopManyRes()
+    var
+        Response: JsonObject;
+        First: Code[20];
+        Second: Code[20];
+    begin
+        ManyStart(First, Second, '');
+        Response := Run("Message Type ori"::"Projects.Visit.Stop", StopJson(0, Clock(Today(), 090000T)));
+        AssertRefusal(Response, 'ConflictingIdentifiers', 'resourceNo', 'resourceNo');
+    end;
+
+    [Test]
+    procedure Scenario_AC08_StopForeignRes()
+    var
+        Request: JsonObject;
+        First: Code[20];
+        Second: Code[20];
+    begin
+        ManyStart(First, Second, '');
+        Request := StopJson(0, Clock(Today(), 090000T));
+        Request.Add('resourceNo', CreateResource('X127FOREIGN'));
+        AssertRefusal(Run("Message Type ori"::"Projects.Visit.Stop", Request), 'PermissionDenied', 'resourceNo', 'Time Sheet Owner');
+    end;
+
+    [Test]
+    procedure Scenario_AC09_CompleteManyRes()
+    var
+        Response: JsonObject;
+        First: Code[20];
+        Second: Code[20];
+    begin
+        ManyStart(First, Second, '');
+        Response := Run("Message Type ori"::"Projects.Visit.Complete", CompleteJson(0, '', '', 0, '', ''));
+        AssertRefusal(Response, 'ConflictingIdentifiers', 'resourceNo', 'resourceNo');
+    end;
+
+    [Test]
+    procedure Scenario_AC11_CompleteForeignRes()
+    var
+        Request: JsonObject;
+        First: Code[20];
+        Second: Code[20];
+    begin
+        ManyStart(First, Second, '');
+        Request := CompleteJson(0, '', '', 0, '', '');
+        Request.Add('resourceNo', CreateResource('X127FOREIGN'));
+        AssertRefusal(Run("Message Type ori"::"Projects.Visit.Complete", Request), 'PermissionDenied', 'resourceNo', 'Time Sheet Owner');
+    end;
+
+    /// <summary>Seeds a caller who owns two time sheet resources and starts work, sending resourceNo when it is not empty.</summary>
+    local procedure ManyStart(var First: Code[20]; var Second: Code[20]; Selected: Code[20]) Response: JsonObject
+    var
+        Request: JsonObject;
+        SheetNo: Code[20];
+        ProjectNo: Code[20];
+        TaskNo: Code[20];
+        Day: Date;
+    begin
+        Day := Today();
+        if First = '' then begin
+            Prepare(First, SheetNo, ProjectNo, TaskNo, Day, true, 1, false);
+            Second := CreateResource(UserId());
+            LastProject := ProjectNo;
+            LastTask := TaskNo;
+        end;
+        Request := StartJson(LastProject, LastTask, 'work', Clock(Day, 080000T), false, '');
+        if Selected <> '' then
+            Request.Add('resourceNo', Selected);
+        Response := Run("Message Type ori"::"Projects.Visit.Start", Request);
     end;
 
     local procedure AssertHelp(MessageType: Enum "Message Type ori")

@@ -32,6 +32,8 @@ codeunit 70013462 "Proj. Visit Sign Mgt ori"
     var
         Visit: Record "Proj. Field Visit ori";
         Resource: Record Resource;
+        Owned: Record Resource;
+        VisitMgt: Codeunit "Proj. Visit Mgt ori";
         Runner: Codeunit "Proj. Visit Sign Runner ori";
         Request: JsonObject;
         Response: JsonObject;
@@ -52,6 +54,7 @@ codeunit 70013462 "Proj. Visit Sign Mgt ori"
         Day: Date;
         OwnCount: Integer;
         FoundId: Integer;
+        SelectedNo: Code[20];
     begin
         Argument.AssertVersion1();
         if not CanRun(Sign) then begin
@@ -59,7 +62,7 @@ codeunit 70013462 "Proj. Visit Sign Mgt ori"
             exit;
         end;
         Request := Argument.GetRequestJson();
-        Keys.AddRange('visitId', 'projectNo', 'taskNo', 'date');
+        Keys.AddRange('visitId', 'projectNo', 'taskNo', 'date', 'resourceNo');
         if Sign then
             Keys.AddRange('signerName', 'signatureStagingId', 'clientRequestId', 'photoStagingIds');
         foreach KeyName in Request.Keys() do
@@ -67,6 +70,10 @@ codeunit 70013462 "Proj. Visit Sign Mgt ori"
                 Fail(Argument, "Bifrost Error Code ori"::UnknownParameter, KeyName);
                 exit;
             end;
+        Owned.SetRange("Time Sheet Owner User ID", UpperCase(UserId()));
+        if Request.Contains('resourceNo') or (Owned.Count() > 1) then
+            if not VisitMgt.SelectResource(Argument, Request, false, RefusedLbl, SelectedNo) then
+                exit;
         if not ReadText(Argument, Request, 'projectNo', 20, false, ProjectNo) or
            not ReadText(Argument, Request, 'taskNo', 20, false, TaskNo) or
            not ReadText(Argument, Request, 'date', 10, false, DateText)
@@ -86,6 +93,10 @@ codeunit 70013462 "Proj. Visit Sign Mgt ori"
                 Fail(Argument, "Bifrost Error Code ori"::RecordNotFound, 'visitId');
                 exit;
             end;
+            if (SelectedNo <> '') and (Visit."Resource No." <> SelectedNo) then begin
+                Fail(Argument, "Bifrost Error Code ori"::ConflictingIdentifiers, 'resourceNo');
+                exit;
+            end;
             if ((ProjectNo <> '') and (Visit."Project No." <> UpperCase(ProjectNo))) or
                ((TaskNo <> '') and (Visit."Task No." <> UpperCase(TaskNo))) or
                ((DateText <> '') and (Visit.Date <> Day))
@@ -101,6 +112,8 @@ codeunit 70013462 "Proj. Visit Sign Mgt ori"
             Visit.SetRange("Project No.", ProjectNo);
             Visit.SetRange("Task No.", TaskNo);
             Visit.SetRange(Date, Day);
+            if SelectedNo <> '' then
+                Visit.SetRange("Resource No.", SelectedNo);
             if not Visit.FindSet() then begin
                 Fail(Argument, "Bifrost Error Code ori"::RecordNotFound, 'visitId');
                 exit;

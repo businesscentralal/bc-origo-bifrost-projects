@@ -22,11 +22,13 @@ codeunit 70013465 "Proj. Visit Sign Contract ori"
     procedure AddParameters(var Parameters: JsonArray; Sign: Boolean)
     var
         Contract: Codeunit "Msg Contract Mgt ori";
+        VisitTexts: Codeunit "Proj. Visit Contract ori";
     begin
         Parameters.Add(Contract.Parameter('visitId', 'integer', false, VisitLbl));
         Parameters.Add(Contract.Parameter('projectNo', 'string', false, ProjectLbl));
         Parameters.Add(Contract.Parameter('taskNo', 'string', false, TaskLbl));
         Parameters.Add(Contract.Parameter('date', 'string', false, DateLbl));
+        Parameters.Add(Contract.Parameter('resourceNo', 'string', false, VisitTexts.ResourceNoText()));
         if not Sign then
             exit;
         Parameters.Add(Contract.Parameter('signerName', 'string', true, SignerLbl));

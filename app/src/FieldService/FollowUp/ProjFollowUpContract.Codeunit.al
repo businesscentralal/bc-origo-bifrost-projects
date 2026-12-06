@@ -34,6 +34,7 @@ codeunit 70013454 "Proj. Follow-up Contract ori"
     procedure AddParameters(var Parameters: JsonArray; Operation: Integer)
     var
         Input: Codeunit "Projects Followup Input ori";
+        VisitTexts: Codeunit "Proj. Visit Contract ori";
         Children: JsonArray;
         Parameter: JsonObject;
     begin
@@ -46,6 +47,7 @@ codeunit 70013454 "Proj. Follow-up Contract ori"
                     Parameters.Add(Input.Parameter('estimatedHours', 'number', false, HoursLbl, 0));
                     Parameters.Add(Input.Parameter('preferredDate', 'date', false, DateLbl, 0));
                     Parameters.Add(Input.Parameter('urgency', 'string', false, UrgencyLbl, 20));
+                    Parameters.Add(Input.Parameter('resourceNo', 'string', false, VisitTexts.ResourceNoText(), 20));
                     Parameters.Add(Input.Parameter('clientRequestId', 'string', false, ClientLbl, 100));
                     Children.Add(Input.Parameter('itemNo', 'string', false, ItemLbl, 20));
                     Children.Add(Input.Parameter('description', 'string', false, DescriptionLbl, 100));

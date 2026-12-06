@@ -111,7 +111,7 @@ codeunit 70013453 "Proj. Follow-up Runner ori"
         FileName: Text;
         ContentType: Text;
     begin
-        if not Mgt.OwnResource(Argument, ResourceNo) then
+        if not Mgt.RequestResource(Argument, Request, ResourceNo) then
             exit(false);
         Header.Init();
         Header."Project No." := CopyStr(Mgt.TextValue(Request, 'projectNo'), 1, 20);
