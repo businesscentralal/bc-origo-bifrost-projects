@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — #135
+
+- Report Projects setup readiness, translated setup steps and the first useful message type through Foundation’s `Help.Apps.Get` app status event. Check the setup row, Enabled switch, domain switches, and Field Service travel/mileage defaults with one read and no writes. New codeunits 70013458 `Projects App Status Subs ori` and 70013459 `Projects App Status ori`; Read/Full execute permissions. Foundation dependency raised to 28.0.22.0 in product and tests; regression tests extend 97191.
+
 ## Unreleased — #127
 
 - `Projects.Visit.Start/Stop/Complete/SignOff`, `Projects.VisitItem.Register`, `Projects.VisitReport.Get` and `Projects.FollowUp.Request` accept an optional `resourceNo` (a resource whose Time Sheet Owner User ID is the caller). Omitted with one owned resource uses it; omitted with several returns ConflictingIdentifiers on `resourceNo` listing the owned resources; a foreign resource returns PermissionDenied and an unknown one RecordNotFound, all before any write. SignOff and VisitReport.Get resolve the resource before the visit lookup; a visitId on another resource than `resourceNo` is a conflict. FollowUp.Request validates the selection before the clientRequestId replay (another owned resource on replay is a conflict). `FollowUp.Convert` (manager assignment) and `FollowUp.Reject` are unchanged. No new objects. New tests in 97186, 97187, 97188, 97189, 97194 and 97198; Icelandic labels for the new parameter and refusal texts.
