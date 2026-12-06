@@ -29,6 +29,10 @@ codeunit 97195 "Proj. Visit Sign Fixture ori"
         Index: Integer;
     begin
         Prefix := CopyStr('X86' + DelChr(Format(CreateGuid(), 0, 4), '=', '{}-'), 1, 20);
+        // The caller must own exactly this resource: leftovers from other suites would make resource selection ambiguous.
+        Resource.SetRange("Time Sheet Owner User ID", CopyStr(UpperCase(UserId()), 1, 50));
+        Resource.ModifyAll("Time Sheet Owner User ID", 'X86OTHER', false);
+        Resource.Reset();
         Resource."No." := Prefix;
         Resource.Name := 'Synthetic technician';
         Resource."Use Time Sheet" := true;

@@ -31,6 +31,9 @@ codeunit 70013441 "Proj. Visit Contract ori"
         ConflictNextLbl: Label 'Send the visitId of that project and task, or omit the project and task.', Comment = 'is-IS=Sendu visitId þess verkefnis og verkþáttar, eða slepptu verkefni og verkþætti.';
         UnmappedLbl: Label 'The caller is not the time sheet owner of a resource.', Comment = 'is-IS=Kallandi er ekki eigandi tímaskýrslu á forða.';
         UnmappedNextLbl: Label 'Ask an administrator to set you as the owner of your resource.', Comment = 'is-IS=Biddu stjórnanda að skrá þig sem eiganda forðans þíns.';
+        ResourceNoLbl: Label 'Resource number, maximum 20 characters. Omitted means your only resource. Required when you own more than one resource.', Comment = 'is-IS=Forðanúmer, mest 20 stafir. Ef sleppt er notaður eini forðinn þinn. Nauðsynlegt þegar þú átt fleiri en einn forða.';
+        ChooseNextLbl: Label 'You own more than one resource. Send resourceNo with one of the listed resources.', Comment = 'is-IS=Þú átt fleiri en einn forða. Sendu resourceNo með einum af forðunum sem eru taldir upp.';
+        OwnNextLbl: Label 'Use a resource whose Time Sheet Owner User ID is your user and that uses time sheets.', Comment = 'is-IS=Notaðu forða þar sem Time Sheet Owner User ID er notandinn þinn og sem notar tímaskýrslur.';
         ManyResourcesLbl: Label 'The caller owns more than one time sheet resource.', Comment = 'is-IS=Kallandi á fleiri en einn tímaskýrsluforða.';
         ManyResourcesNextLbl: Label 'Ask an administrator to leave one resource for field visits.', Comment = 'is-IS=Biddu stjórnanda að skilja einn forða eftir fyrir vettvangsheimsóknir.';
         RunningNextLbl: Label 'Stop the running visit with Projects.Visit.Stop, or send autoStop true.', Comment = 'is-IS=Stöðvaðu heimsóknina sem er í gangi með Projects.Visit.Stop, eða sendu autoStop true.';
@@ -81,6 +84,7 @@ codeunit 70013441 "Proj. Visit Contract ori"
         Parameters.Add(Contract.Parameter('kind', 'string', true, KindLbl));
         Parameters.Add(Contract.Parameter('at', 'string', false, AtLbl));
         Parameters.Add(Contract.Parameter('autoStop', 'boolean', false, AutoStopLbl));
+        Parameters.Add(Contract.Parameter('resourceNo', 'string', false, ResourceNoLbl));
         Parameters.Add(Contract.Parameter('clientRequestId', 'string', false, ClientRequestLbl));
     end;
 
@@ -92,6 +96,7 @@ codeunit 70013441 "Proj. Visit Contract ori"
         Parameters.Add(Contract.Parameter('visitId', 'integer', false, VisitIdStopLbl));
         Parameters.Add(Contract.Parameter('at', 'string', false, AtLbl));
         Parameters.Add(Contract.Parameter('note', 'string', false, NoteLbl));
+        Parameters.Add(Contract.Parameter('resourceNo', 'string', false, ResourceNoLbl));
         Parameters.Add(Contract.Parameter('clientRequestId', 'string', false, ClientRequestLbl));
     end;
 
@@ -105,6 +110,7 @@ codeunit 70013441 "Proj. Visit Contract ori"
         Parameters.Add(Contract.Parameter('taskNo', 'string', false, CompleteTaskLbl));
         Parameters.Add(Contract.Parameter('mileageKm', 'number', false, MileageLbl));
         Parameters.Add(Contract.Parameter('outcome', 'string', false, OutcomeLbl));
+        Parameters.Add(Contract.Parameter('resourceNo', 'string', false, ResourceNoLbl));
         Parameters.Add(Contract.Parameter('clientRequestId', 'string', false, ClientRequestLbl));
     end;
 
@@ -229,6 +235,21 @@ codeunit 70013441 "Proj. Visit Contract ori"
     procedure ManyResourcesNext(): Text
     begin
         exit(ManyResourcesNextLbl);
+    end;
+
+    procedure ChooseNext(): Text
+    begin
+        exit(ChooseNextLbl);
+    end;
+
+    procedure OwnNext(): Text
+    begin
+        exit(OwnNextLbl);
+    end;
+
+    procedure ResourceNoText(): Text
+    begin
+        exit(ResourceNoLbl);
     end;
 
     procedure RunningNext(): Text

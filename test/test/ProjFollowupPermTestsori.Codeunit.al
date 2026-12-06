@@ -111,6 +111,46 @@ codeunit 97189 "Proj. Follow-up Perm Tests ori"
     end;
 
     [Test]
+    procedure Scenario_AC44_RequestNoPermDenied()
+    var
+        Manifest: JsonObject;
+        Response: JsonObject;
+    begin
+        Manifest := Fixture.Seed();
+        Response := RequestWithoutPermissions(Manifest);
+        Assert.AreEqual('PermissionDenied', Response.GetText('code'), 'No-permission call refused.');
+        if Response.Contains('parameter') then
+            Assert.AreEqual('', Response.GetText('parameter'), 'No parameter is named.');
+        Fixture.Cleanup(Manifest);
+    end;
+
+    [Test]
+    procedure Scenario_AC45_RequestNoPermNoRow()
+    var
+        Header: Record "Proj. Follow-up Request ori";
+        Manifest: JsonObject;
+    begin
+        Manifest := Fixture.Seed();
+        RequestWithoutPermissions(Manifest);
+        Header.SetRange("Project No.", Manifest.GetText('projectNo'));
+        Assert.AreEqual(0, Header.Count(), 'No request row.');
+        Fixture.Cleanup(Manifest);
+    end;
+
+    local procedure RequestWithoutPermissions(Manifest: JsonObject) Response: JsonObject
+    var
+        Lower: Codeunit "Library - Lower Permissions";
+        Request: JsonObject;
+    begin
+        Request := Tests.RequestJson(Manifest);
+        Request.Add('resourceNo', Manifest.GetText('resourceNo'));
+        Commit();
+        Lower.PushPermissionSetWithoutDefaults('ProjVisit86None ori');
+        Response := Tests.Run("Message Type ori"::"Projects.FollowUp.Request", Request);
+        Lower.SetO365Full();
+    end;
+
+    [Test]
     procedure Z_CleanupLastFixture()
     begin
         Fixture.CleanupLast();

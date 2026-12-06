@@ -47,11 +47,13 @@ codeunit 70013476 "Proj. Van Contract ori"
     procedure AddRegisterParameters(var Parameters: JsonArray)
     var
         Contract: Codeunit "Msg Contract Mgt ori";
+        VisitTexts: Codeunit "Proj. Visit Contract ori";
     begin
         Parameters.Add(Contract.Parameter('projectNo', 'string', true, ProjectNoLbl));
         Parameters.Add(Contract.Parameter('taskNo', 'string', true, TaskNoLbl));
         Parameters.Add(Contract.Parameter('items', 'array', true, ItemsLbl));
         Parameters.Add(Contract.Parameter('date', 'string', false, DateLbl));
+        Parameters.Add(Contract.Parameter('resourceNo', 'string', false, VisitTexts.ResourceNoText()));
         Parameters.Add(Contract.Parameter('clientRequestId', 'string', false, ClientRequestLbl));
     end;
 

@@ -483,6 +483,131 @@ codeunit 97188 "Proj. Van Tests ori"
         AssertHelp("Message Type ori"::"Projects.VanStock.Get");
     end;
 
+    [Test]
+    procedure Scenario_AC12_RegisterManyResConflict()
+    var
+        Response: JsonObject;
+        SheetNo: Code[20];
+        First: Code[20];
+    begin
+        Response := ManyRegister(SheetNo, First, '');
+        AssertRefusal(Response, 'ConflictingIdentifiers', 'resourceNo', 'resourceNo');
+        Assert.IsTrue(TextOf(Response, 'expected').Contains(First), 'The owned resources are listed: ' + TextOf(Response, 'expected'));
+    end;
+
+    [Test]
+    procedure Scenario_AC13_RegisterManyResNoWrite()
+    var
+        Usage: Record "TS Usage Line ori";
+        SheetNo: Code[20];
+        First: Code[20];
+    begin
+        ManyRegister(SheetNo, First, '');
+        Usage.SetRange("Time Sheet No.", SheetNo);
+        Assert.AreEqual(0, Usage.Count(), 'No usage line is written.');
+    end;
+
+    [Test]
+    procedure Scenario_Register_SelectedOwnResource_Writes()
+    var
+        Usage: Record "TS Usage Line ori";
+        Response: JsonObject;
+        SheetNo: Code[20];
+        First: Code[20];
+    begin
+        Response := ManyRegister(SheetNo, First, 'OWN');
+        Assert.AreEqual('Success', TextOf(Response, 'status'), Dump(Response));
+        Usage.SetRange("Time Sheet No.", SheetNo);
+        Usage.SetRange("Resource No.", First);
+        Assert.AreEqual(1, Usage.Count(), 'The usage line belongs to the selected resource.');
+    end;
+
+    [Test]
+    procedure Scenario_AC15_RegisterForeignRes()
+    var
+        SheetNo: Code[20];
+        First: Code[20];
+    begin
+        AssertRefusal(ManyRegister(SheetNo, First, CreateResource('X127FOREIGN')), 'PermissionDenied', 'resourceNo', 'Time Sheet Owner');
+    end;
+
+    [Test]
+    procedure Scenario_AC16_RegisterUnknownRes()
+    var
+        SheetNo: Code[20];
+        First: Code[20];
+    begin
+        AssertRefusal(ManyRegister(SheetNo, First, 'NOSUCHRES127'), 'RecordNotFound', 'resourceNo', 'Time Sheet Owner');
+    end;
+
+    /// <summary>Seeds a caller who owns two resources (the first has the van) and registers one item. Selected 'OWN' sends the first resource.</summary>
+    local procedure ManyRegister(var SheetNo: Code[20]; var First: Code[20]; Selected: Code[20]) Response: JsonObject
+    var
+        Setup: Record "Proj. Technician Setup ori";
+        Request: JsonObject;
+        Van: Code[10];
+        ProjectNo: Code[20];
+        TaskNo: Code[20];
+        ItemNo: Code[20];
+    begin
+        Prepare(Van, SheetNo, ProjectNo, TaskNo);
+        Setup.SetRange("Van Location Code", Van);
+        Setup.FindFirst();
+        First := Setup."Resource No.";
+        CreateResource(UserId());
+        ItemNo := StockedItem(Van, 'Plug ' + Unique(), 10, false);
+        Request := Register(ProjectNo, TaskNo, ItemJson(ItemNo, '', 1), '');
+        if Selected = 'OWN' then
+            Request.Add('resourceNo', First)
+        else
+            if Selected <> '' then
+                Request.Add('resourceNo', Selected);
+        Response := Run("Message Type ori"::"Projects.VisitItem.Register", Request);
+    end;
+
+    [Test]
+    procedure Scenario_AC42_RegisterNoPermDenied()
+    var
+        SheetNo: Code[20];
+        Response: JsonObject;
+    begin
+        Response := RegisterWithoutPermissions(SheetNo);
+        AssertRefusal(Response, 'PermissionDenied', '', 'PROJ');
+    end;
+
+    [Test]
+    procedure Scenario_AC43_RegisterNoPermNoWrite()
+    var
+        Usage: Record "TS Usage Line ori";
+        SheetNo: Code[20];
+    begin
+        RegisterWithoutPermissions(SheetNo);
+        Usage.SetRange("Time Sheet No.", SheetNo);
+        Assert.RecordIsEmpty(Usage);
+    end;
+
+    local procedure RegisterWithoutPermissions(var SheetNo: Code[20]) Response: JsonObject
+    var
+        Setup: Record "Proj. Technician Setup ori";
+        Lower: Codeunit "Library - Lower Permissions";
+        Request: JsonObject;
+        Van: Code[10];
+        ProjectNo: Code[20];
+        TaskNo: Code[20];
+        ItemNo: Code[20];
+    begin
+        Prepare(Van, SheetNo, ProjectNo, TaskNo);
+        Setup.SetRange("Van Location Code", Van);
+        Setup.FindFirst();
+        ItemNo := StockedItem(Van, 'Perm ' + Unique(), 5, false);
+        Request := Register(ProjectNo, TaskNo, ItemJson(ItemNo, '', 1), '');
+        Request.Add('resourceNo', Setup."Resource No.");
+        Commit();
+        Lower.PushPermissionSetWithoutDefaults('ProjVisit86None ori');
+        Response := Run("Message Type ori"::"Projects.VisitItem.Register", Request);
+        Lower.SetO365Full();
+    end;
+
     local procedure Unique(): Text
     begin
         exit('Z' + CopyStr(DelChr(Format(CreateGuid(), 0, 4), '=', '{}-'), 1, 10));

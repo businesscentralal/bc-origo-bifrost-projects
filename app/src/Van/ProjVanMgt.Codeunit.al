@@ -36,10 +36,10 @@ codeunit 70013474 "Proj. Van Mgt ori"
         RequestId: Text;
         Allowed: List of [Text];
     begin
-        if not Open(Argument, ResourceNo) then
+        if not Open(Argument, ResourceNo, true) then
             exit;
         Request := Argument.GetRequestJson();
-        Allowed.AddRange('projectNo', 'taskNo', 'items', 'date', 'clientRequestId');
+        Allowed.AddRange('projectNo', 'taskNo', 'items', 'date', 'resourceNo', 'clientRequestId');
         if not AllowOnly(Argument, Request, Allowed) then
             exit;
         if not ReadOptional(Argument, Request, 'clientRequestId', 100, RequestId) then
@@ -60,7 +60,7 @@ codeunit 70013474 "Proj. Van Mgt ori"
         Location: Code[10];
         DefaultBin: Code[20];
     begin
-        if not Open(Argument, ResourceNo) then
+        if not Open(Argument, ResourceNo, false) then
             exit;
         Request := Argument.GetRequestJson();
         Allowed.AddRange('itemFilter', 'belowMinimumOnly');
@@ -75,9 +75,10 @@ codeunit 70013474 "Proj. Van Mgt ori"
         Stock(Argument, Location, DefaultBin, FilterText, BelowOnly);
     end;
 
-    local procedure Open(var Argument: Record "Message Argument ori"; var ResourceNo: Code[20]): Boolean
+    local procedure Open(var Argument: Record "Message Argument ori"; var ResourceNo: Code[20]; SelectByRequest: Boolean): Boolean
     var
         Resource: Record Resource;
+        VisitMgt: Codeunit "Proj. Visit Mgt ori";
     begin
         Argument.AssertVersion1();
         if not CanRun() then begin
@@ -88,6 +89,8 @@ codeunit 70013474 "Proj. Van Mgt ori"
             Fail(Argument, "Bifrost Error Code ori"::PreconditionFailed, '', VanContract.IsolatedNext());
             exit(false);
         end;
+        if SelectByRequest then
+            exit(VisitMgt.SelectResource(Argument, Argument.GetRequestJson(), true, VanContract.RefusedText(), ResourceNo));
         Resource.SetRange("Time Sheet Owner User ID", CallerId());
         Resource.SetRange("Use Time Sheet", true);
         if not Resource.FindFirst() then begin
