@@ -119,7 +119,8 @@ codeunit 97189 "Proj. Follow-up Perm Tests ori"
         Manifest := Fixture.Seed();
         Response := RequestWithoutPermissions(Manifest);
         Assert.AreEqual('PermissionDenied', Response.GetText('code'), 'No-permission call refused.');
-        Assert.IsFalse(Response.Contains('parameter') and (Response.GetText('parameter') <> ''), 'No parameter is named.');
+        if Response.Contains('parameter') then
+            Assert.AreEqual('', Response.GetText('parameter'), 'No parameter is named.');
         Fixture.Cleanup(Manifest);
     end;
 
