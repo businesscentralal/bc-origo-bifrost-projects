@@ -440,6 +440,38 @@ codeunit 97186 "Proj. Visit Tests ori"
         AssertRefusal(Run("Message Type ori"::"Projects.Visit.Complete", Request), 'PermissionDenied', 'resourceNo', 'Time Sheet Owner');
     end;
 
+    [Test]
+    procedure Scenario_AC07_StopOwnRes()
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        First: Code[20];
+        Second: Code[20];
+    begin
+        ManyStart(First, Second, '');
+        Assert.AreEqual('Success', TextOf(ManyStart(First, Second, First), 'status'), 'Started for the selected resource.');
+        Request := StopJson(0, Clock(Today(), 090000T));
+        Request.Add('resourceNo', First);
+        Response := Run("Message Type ori"::"Projects.Visit.Stop", Request);
+        Assert.AreEqual('Success', TextOf(Response, 'status'), Dump(Response));
+    end;
+
+    [Test]
+    procedure Scenario_AC10_CompleteOwnRes()
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        First: Code[20];
+        Second: Code[20];
+    begin
+        ManyStart(First, Second, '');
+        Assert.AreEqual('Success', TextOf(ManyStart(First, Second, First), 'status'), 'Started for the selected resource.');
+        Request := CompleteJson(0, LastProject, LastTask, 0, '', '');
+        Request.Add('resourceNo', First);
+        Response := Run("Message Type ori"::"Projects.Visit.Complete", Request);
+        Assert.AreEqual('Success', TextOf(Response, 'status'), Dump(Response));
+    end;
+
     /// <summary>Seeds a caller who owns two time sheet resources and starts work, sending resourceNo when it is not empty.</summary>
     local procedure ManyStart(var First: Code[20]; var Second: Code[20]; Selected: Code[20]) Response: JsonObject
     var
