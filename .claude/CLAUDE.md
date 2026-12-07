@@ -101,3 +101,8 @@
 - BC **Project / Job = Verkefni**: verkefni, verkefnið, verkefninu, verkefnis, verkefna; compounds use verkefna-, e.g. verkefnalína and verkefnaáætlun. Keep verkhluti for Project Task.
 - Keep verk only for work in general, including verk í vinnslu (WIP); do not use it as a Project alias in captions, help, errors or search keywords.
 - The AL `Comment = 'is-IS=…'` text is authoritative. Compile, run `tools/Update-IcelandicXlf.ps1`, then `tools/Test-IcelandicXlfInSync.ps1`; keep English source text unchanged for terminology-only corrections.
+
+## Issue #135 object ledger
+
+- Codeunits 70013458 `Projects App Status Subs ori` (event subscriber only) and 70013459 `Projects App Status ori` (read-only setup status computation). Execute grants extend Foundation Read/Full.
+- Tests extend existing codeunit 97191. Foundation floor 28.0.22.0 introduces the public Help Apps event and builder (#1748).

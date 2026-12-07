@@ -15,6 +15,470 @@ codeunit 97191 "Projects Domain Tests ori"
         Assert: Codeunit "Library Assert";
         Library: Codeunit "Projects Test Library ori";
 
+    /// <summary>Issue #135 AC01: OtherAppId_NoAnswer.</summary>
+    [Test]
+    procedure Scenario_AC01_OtherAppId_NoAnswer()
+    var
+        AppStatus: Codeunit "Projects App Status ori";
+        Status: JsonObject;
+    begin
+        // [GIVEN] A different installed app and a previously populated answer.
+        Status.Add('stale', true);
+        // [WHEN/THEN] Projects does not answer or leak stale data.
+        Assert.IsFalse(AppStatus.Compute(CreateGuid(), true, Status), 'Other apps must be ignored');
+        Assert.AreEqual(0, Status.Keys().Count(), 'No status for another app');
+    end;
+
+    /// <summary>Issue #135 AC02: R_Ready.</summary>
+    [Test]
+    procedure Scenario_AC02_R_Ready()
+    var
+        Status: JsonObject;
+    begin
+        // [GIVEN] The isolated Projects setup fixture.
+        SetStatusFixture(true, true, false, true, true);
+        // [WHEN] Discovery computes this app status.
+        Status := ComputeStatus(OwnAppId(), true);
+        // [THEN] The specified readiness or next action is returned.
+        Assert.IsTrue(Status.GetBoolean('ready'), 'Readiness matches setup');
+    end;
+
+    /// <summary>Issue #135 AC03: NoRow_NotReady.</summary>
+    [Test]
+    procedure Scenario_AC03_NoRow_NotReady()
+    var
+        Status: JsonObject;
+    begin
+        // [GIVEN] The isolated Projects setup fixture.
+        RemoveStatusFixture();
+        // [WHEN] Discovery computes this app status.
+        Status := ComputeStatus(OwnAppId(), true);
+        // [THEN] The specified readiness or next action is returned.
+        Assert.IsFalse(Status.GetBoolean('ready'), 'Readiness matches setup');
+    end;
+
+    /// <summary>Issue #135 AC05: Disabled_NotReady.</summary>
+    [Test]
+    procedure Scenario_AC05_Disabled_NotReady()
+    var
+        Status: JsonObject;
+    begin
+        // [GIVEN] The isolated Projects setup fixture.
+        SetStatusFixture(false, true, false, true, true);
+        // [WHEN] Discovery computes this app status.
+        Status := ComputeStatus(OwnAppId(), true);
+        // [THEN] The specified readiness or next action is returned.
+        Assert.IsFalse(Status.GetBoolean('ready'), 'Readiness matches setup');
+    end;
+
+    /// <summary>Issue #135 AC07: NoDomain_NotReady.</summary>
+    [Test]
+    procedure Scenario_AC07_NoDomain_NotReady()
+    var
+        Status: JsonObject;
+    begin
+        // [GIVEN] The isolated Projects setup fixture.
+        SetStatusFixture(true, false, false, true, true);
+        // [WHEN] Discovery computes this app status.
+        Status := ComputeStatus(OwnAppId(), true);
+        // [THEN] The specified readiness or next action is returned.
+        Assert.IsFalse(Status.GetBoolean('ready'), 'Readiness matches setup');
+    end;
+
+    /// <summary>Issue #135 AC09: NoTravel_NotReady.</summary>
+    [Test]
+    procedure Scenario_AC09_NoTravel_NotReady()
+    var
+        Status: JsonObject;
+    begin
+        // [GIVEN] The isolated Projects setup fixture.
+        SetStatusFixture(true, true, true, false, true);
+        // [WHEN] Discovery computes this app status.
+        Status := ComputeStatus(OwnAppId(), true);
+        // [THEN] The specified readiness or next action is returned.
+        Assert.IsFalse(Status.GetBoolean('ready'), 'Readiness matches setup');
+    end;
+
+    /// <summary>Issue #135 AC11: NoMileage_NotReady.</summary>
+    [Test]
+    procedure Scenario_AC11_NoMileage_NotReady()
+    var
+        Status: JsonObject;
+    begin
+        // [GIVEN] The isolated Projects setup fixture.
+        SetStatusFixture(true, true, true, true, false);
+        // [WHEN] Discovery computes this app status.
+        Status := ComputeStatus(OwnAppId(), true);
+        // [THEN] The specified readiness or next action is returned.
+        Assert.IsFalse(Status.GetBoolean('ready'), 'Readiness matches setup');
+    end;
+
+    /// <summary>Issue #135 AC13: F_Ready.</summary>
+    [Test]
+    procedure Scenario_AC13_F_Ready()
+    var
+        Status: JsonObject;
+    begin
+        // [GIVEN] The isolated Projects setup fixture.
+        SetStatusFixture(true, true, true, true, true);
+        // [WHEN] Discovery computes this app status.
+        Status := ComputeStatus(OwnAppId(), true);
+        // [THEN] The specified readiness or next action is returned.
+        Assert.IsTrue(Status.GetBoolean('ready'), 'Readiness matches setup');
+    end;
+
+    /// <summary>Issue #135 AC04: NoRow_PageWizard.</summary>
+    [Test]
+    procedure Scenario_AC04_NoRow_PageWizard()
+    var
+        Status: JsonObject;
+    begin
+        // [GIVEN] The isolated Projects setup fixture.
+        RemoveStatusFixture();
+        // [WHEN] Discovery computes this app status.
+        Status := ComputeStatus(OwnAppId(), true);
+        // [THEN] The specified readiness or next action is returned.
+        Assert.AreEqual(70013482, Status.GetObject('nextStep').GetInteger('pageId'), 'First missing step page');
+    end;
+
+    /// <summary>Issue #135 AC06: Disabled_PageSetup.</summary>
+    [Test]
+    procedure Scenario_AC06_Disabled_PageSetup()
+    var
+        Status: JsonObject;
+    begin
+        // [GIVEN] The isolated Projects setup fixture.
+        SetStatusFixture(false, true, false, true, true);
+        // [WHEN] Discovery computes this app status.
+        Status := ComputeStatus(OwnAppId(), true);
+        // [THEN] The specified readiness or next action is returned.
+        Assert.AreEqual(70013500, Status.GetObject('nextStep').GetInteger('pageId'), 'First missing step page');
+    end;
+
+    /// <summary>Issue #135 AC08: NoDomain_PageWizard.</summary>
+    [Test]
+    procedure Scenario_AC08_NoDomain_PageWizard()
+    var
+        Status: JsonObject;
+    begin
+        // [GIVEN] The isolated Projects setup fixture.
+        SetStatusFixture(true, false, false, true, true);
+        // [WHEN] Discovery computes this app status.
+        Status := ComputeStatus(OwnAppId(), true);
+        // [THEN] The specified readiness or next action is returned.
+        Assert.AreEqual(70013482, Status.GetObject('nextStep').GetInteger('pageId'), 'First missing step page');
+    end;
+
+    /// <summary>Issue #135 AC10: NoTravel_StepOpen.</summary>
+    [Test]
+    procedure Scenario_AC10_NoTravel_StepOpen()
+    var
+        Status: JsonObject;
+    begin
+        // [GIVEN] The isolated Projects setup fixture.
+        SetStatusFixture(true, true, true, false, true);
+        // [WHEN] Discovery computes this app status.
+        Status := ComputeStatus(OwnAppId(), true);
+        // [THEN] The specified readiness or next action is returned.
+        Assert.IsFalse(StatusStep(Status, 'TRAVELWORKTYPE').GetBoolean('completed'), 'Missing field must be an open step');
+    end;
+
+    /// <summary>Issue #135 AC12: NoMileage_StepOpen.</summary>
+    [Test]
+    procedure Scenario_AC12_NoMileage_StepOpen()
+    var
+        Status: JsonObject;
+    begin
+        // [GIVEN] The isolated Projects setup fixture.
+        SetStatusFixture(true, true, true, true, false);
+        // [WHEN] Discovery computes this app status.
+        Status := ComputeStatus(OwnAppId(), true);
+        // [THEN] The specified readiness or next action is returned.
+        Assert.IsFalse(StatusStep(Status, 'MILEAGERESOURCE').GetBoolean('completed'), 'Missing field must be an open step');
+    end;
+
+    /// <summary>Issue #135 AC14: R_StepCodes.</summary>
+    [Test]
+    procedure Scenario_AC14_R_StepCodes()
+    var
+        Status: JsonObject;
+    begin
+        // [GIVEN] The isolated Projects setup fixture.
+        SetStatusFixture(true, true, false, true, true);
+        // [WHEN] Discovery computes this app status.
+        Status := ComputeStatus(OwnAppId(), true);
+        // [THEN] The specified readiness or next action is returned.
+        Assert.AreEqual('SETUP,ENABLED,DOMAINS', StatusCodes(Status), 'Applicable steps in table order');
+    end;
+
+    /// <summary>Issue #135 AC15: F_StepCodes.</summary>
+    [Test]
+    procedure Scenario_AC15_F_StepCodes()
+    var
+        Status: JsonObject;
+    begin
+        // [GIVEN] The isolated Projects setup fixture.
+        SetStatusFixture(true, true, true, true, true);
+        // [WHEN] Discovery computes this app status.
+        Status := ComputeStatus(OwnAppId(), true);
+        // [THEN] The specified readiness or next action is returned.
+        Assert.AreEqual('SETUP,ENABLED,DOMAINS,TRAVELWORKTYPE,MILEAGERESOURCE', StatusCodes(Status), 'Applicable steps in table order');
+    end;
+
+    /// <summary>Issue #135 AC16: NoDetail_NoSteps.</summary>
+    [Test]
+    procedure Scenario_AC16_NoDetail_NoSteps()
+    var
+        Status: JsonObject;
+    begin
+        // [GIVEN] The isolated Projects setup fixture.
+        SetStatusFixture(true, true, false, true, true);
+        // [WHEN] Discovery computes this app status.
+        Status := ComputeStatus(OwnAppId(), false);
+        // [THEN] The specified readiness or next action is returned.
+        Assert.IsFalse(Status.Contains('steps'), 'Overview must omit steps');
+        Assert.IsFalse(Status.Contains('notes'), 'Overview must omit notes');
+    end;
+
+    /// <summary>Issue #135 AC17: R_Starter.</summary>
+    [Test]
+    procedure Scenario_AC17_R_Starter()
+    var
+        Status: JsonObject;
+    begin
+        // [GIVEN] The isolated Projects setup fixture.
+        SetStatusFixture(true, true, false, true, true);
+        // [WHEN] Discovery computes this app status.
+        Status := ComputeStatus(OwnAppId(), true);
+        // [THEN] The specified readiness or next action is returned.
+        Assert.AreEqual('Projects.Project.Create', Status.GetObject('nextStep').GetText('messageType'), 'Project operations starter');
+    end;
+
+    /// <summary>Issue #135 AC18: TS_Starter.</summary>
+    [Test]
+    procedure Scenario_AC18_TS_Starter()
+    var
+        Status: JsonObject;
+    begin
+        // [GIVEN] The isolated Projects setup fixture.
+        SetStatusFixture(true, false, false, true, true);
+        EnableStatusDomain(Enum::"Projects Domain ori"::TimeSheets);
+        // [WHEN] Discovery computes this app status.
+        Status := ComputeStatus(OwnAppId(), true);
+        // [THEN] The specified readiness or next action is returned.
+        Assert.AreEqual('Projects.MyTimeSheet.Get', Status.GetObject('nextStep').GetText('messageType'), 'Time sheets starter');
+    end;
+
+    /// <summary>Issue #135 AC19: Disabled_NoStarter.</summary>
+    [Test]
+    procedure Scenario_AC19_Disabled_NoStarter()
+    var
+        Status: JsonObject;
+    begin
+        // [GIVEN] The isolated Projects setup fixture.
+        SetStatusFixture(false, true, false, true, true);
+        // [WHEN] Discovery computes this app status.
+        Status := ComputeStatus(OwnAppId(), true);
+        // [THEN] The specified readiness or next action is returned.
+        Assert.AreEqual('', Status.GetObject('nextStep').GetText('messageType'), 'Fix setup before calling a type');
+    end;
+
+    /// <summary>Issue #135 AC20: Name1033.</summary>
+    [Test]
+    procedure Scenario_AC20_Name1033()
+    begin
+        SetStatusFixture(false, true, false, true, true);
+        // [WHEN/THEN] Labels follow session language 1033 and language is restored.
+        Assert.AreEqual('Projects is turned on', LocalizedStatusText(1033, 'name'), 'Localized discovery text');
+    end;
+
+    /// <summary>Issue #135 AC21: Next1033.</summary>
+    [Test]
+    procedure Scenario_AC21_Next1033()
+    begin
+        SetStatusFixture(false, true, false, true, true);
+        // [WHEN/THEN] Labels follow session language 1033 and language is restored.
+        Assert.AreEqual('Fix: Projects is turned on', LocalizedStatusText(1033, 'next'), 'Localized discovery text');
+    end;
+
+    /// <summary>Issue #135 AC22: Name1039.</summary>
+    [Test]
+    procedure Scenario_AC22_Name1039()
+    begin
+        SetStatusFixture(false, true, false, true, true);
+        // [WHEN/THEN] Labels follow session language 1039 and language is restored.
+        Assert.AreEqual('Kveikt er á verkefnum', LocalizedStatusText(1039, 'name'), 'Localized discovery text');
+    end;
+
+    /// <summary>Issue #135 AC23: Next1039.</summary>
+    [Test]
+    procedure Scenario_AC23_Next1039()
+    begin
+        SetStatusFixture(false, true, false, true, true);
+        // [WHEN/THEN] Labels follow session language 1039 and language is restored.
+        Assert.AreEqual('Lagfærðu: Kveikt er á verkefnum', LocalizedStatusText(1039, 'next'), 'Localized discovery text');
+    end;
+
+    /// <summary>Issue #135 AC24: ReadRole.</summary>
+    [Test]
+    procedure Scenario_AC24_ReadRole()
+    var
+        Lower: Codeunit "Library - Lower Permissions";
+        Status: JsonObject;
+    begin
+        SetStatusFixture(true, true, false, true, true);
+        // [WHEN] Only the Foundation Read role is active.
+        Lower.PushPermissionSetWithoutDefaults('BIFROST Read ori');
+        Status := ComputeStatus(OwnAppId(), true);
+        // [THEN] Discovery succeeds without extra permissions.
+        Assert.IsTrue(Status.GetBoolean('ready'), 'Read role can discover ready state');
+    end;
+
+    /// <summary>Issue #135 AC43: RemainingDomainStarters.</summary>
+    [Test]
+    procedure Scenario_AC43_RemainingDomainStarters()
+    begin
+        // [GIVEN/WHEN/THEN] Each remaining domain alone chooses its registered starter.
+        AssertStatusStarter(Enum::"Projects Domain ori"::TimeSheetUsage, 'Projects.Usage.List');
+        AssertStatusStarter(Enum::"Projects Domain ori"::FieldService, 'Projects.MyDay.Get');
+        AssertStatusStarter(Enum::"Projects Domain ori"::FollowUpRequests, 'Projects.FollowUp.List');
+        AssertStatusStarter(Enum::"Projects Domain ori"::Reports, 'Projects.Statistics.Get');
+    end;
+
+    /// <summary>Issue #135 AC44: NoDetail_FirstMissing.</summary>
+    [Test]
+    procedure Scenario_AC44_NoDetail_FirstMissing()
+    var
+        Status: JsonObject;
+    begin
+        // [GIVEN] The isolated Projects setup fixture.
+        RemoveStatusFixture();
+        // [WHEN] Discovery computes this app status.
+        Status := ComputeStatus(OwnAppId(), false);
+        // [THEN] The specified readiness or next action is returned.
+        Assert.IsFalse(Status.Contains('steps'), 'Missing setup overview omits steps too');
+        Assert.IsFalse(Status.GetBoolean('ready'), 'Missing setup is not ready');
+        Assert.AreEqual(70013482, Status.GetObject('nextStep').GetInteger('pageId'), 'Setup precedes enabled and domains');
+    end;
+
+    local procedure SetStatusFixture(Enabled: Boolean; ProjectOperations: Boolean; FieldService: Boolean; Travel: Boolean; Mileage: Boolean)
+    var
+        Setup: Record "Projects Setup ori";
+    begin
+        // Runner isolation rolls back all fixture writes, including existing setup.
+        Setup.DeleteAll();
+        Setup.Init();
+        Setup.Enabled := Enabled;
+        Setup."Project Operations" := ProjectOperations;
+        Setup."Time Sheets" := false;
+        Setup."Time Sheet Usage" := false;
+        Setup."Field Service and Van" := FieldService;
+        Setup."Follow-up Requests" := false;
+        Setup."Reports and Statistics" := false;
+        if Travel then
+            Setup."Travel Work Type Code" := 'XTRAVEL';
+        if Mileage then
+            Setup."Mileage Resource No." := 'XMILEAGE';
+        Setup.Insert();
+    end;
+
+    local procedure RemoveStatusFixture()
+    var
+        Setup: Record "Projects Setup ori";
+    begin
+        Setup.DeleteAll();
+    end;
+
+    local procedure EnableStatusDomain(Domain: Enum "Projects Domain ori")
+    var
+        Setup: Record "Projects Setup ori";
+    begin
+        Setup.Get();
+        case Domain of
+            Domain::TimeSheets:
+                Setup."Time Sheets" := true;
+            Domain::TimeSheetUsage:
+                Setup."Time Sheet Usage" := true;
+            Domain::FieldService:
+                Setup."Field Service and Van" := true;
+            Domain::FollowUpRequests:
+                Setup."Follow-up Requests" := true;
+            Domain::Reports:
+                Setup."Reports and Statistics" := true;
+        end;
+        Setup.Modify();
+    end;
+
+    local procedure OwnAppId(): Guid
+    var
+        Info: ModuleInfo;
+    begin
+        NavApp.GetModuleInfo(AppId(), Info);
+        exit(Info.Id());
+    end;
+
+    local procedure AppId(): Guid
+    begin
+        // Product app id, not this test app's current module id.
+        exit('c847bab7-2525-4ff5-93c4-15512b3be1e5');
+    end;
+
+    local procedure ComputeStatus(Id: Guid; Detail: Boolean) Status: JsonObject
+    var
+        AppStatus: Codeunit "Projects App Status ori";
+    begin
+        Assert.IsTrue(AppStatus.Compute(Id, Detail, Status), 'Projects answers its own id');
+    end;
+
+    local procedure StatusStep(Status: JsonObject; Code: Text) Step: JsonObject
+    var
+        Token: JsonToken;
+    begin
+        foreach Token in Status.GetArray('steps') do begin
+            Step := Token.AsObject();
+            if Step.GetText('code') = Code then
+                exit;
+        end;
+        Error('Missing setup step %1', Code);
+    end;
+
+    local procedure StatusCodes(Status: JsonObject) Codes: Text
+    var
+        Token: JsonToken;
+    begin
+        foreach Token in Status.GetArray('steps') do begin
+            if Codes <> '' then
+                Codes += ',';
+            Codes += Token.AsObject().GetText('code');
+        end;
+    end;
+
+    local procedure LocalizedStatusText(LanguageId: Integer; Field: Text) Result: Text
+    var
+        Status: JsonObject;
+        SavedLanguage: Integer;
+    begin
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Status := ComputeStatus(OwnAppId(), true);
+        if Field = 'name' then
+            Result := StatusStep(Status, 'ENABLED').GetText('name')
+        else
+            Result := Status.GetObject('nextStep').GetText('text');
+        GlobalLanguage(SavedLanguage);
+    end;
+
+    local procedure AssertStatusStarter(Domain: Enum "Projects Domain ori"; Expected: Text)
+    var
+        Status: JsonObject;
+    begin
+        SetStatusFixture(true, false, false, true, true);
+        EnableStatusDomain(Domain);
+        Status := ComputeStatus(OwnAppId(), true);
+        Assert.IsTrue(Status.GetBoolean('ready'), 'Single configured domain is ready');
+        Assert.AreEqual(Expected, Status.GetObject('nextStep').GetText('messageType'), 'First enabled domain starter');
+    end;
+
     [Test]
     procedure Issue113_AC3_NewCompany_AllDomainsOff()
     var
