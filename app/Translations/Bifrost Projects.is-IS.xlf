@@ -3957,12 +3957,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Opnaðu uppsetningu verkefna.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method CheckStep - NamedType OpenSetupLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 1044908641 - Method 1860168320 - NamedType 2078768823" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Fix: %1</source>
-          <target>Lagfærðu: %1</target>
-          <note from="Developer" annotates="general" priority="2">%1 = missing step name, is-IS=Lagfærðu: %1</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method CheckStep - NamedType FixLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 1044908641 - Method 600734983 - NamedType 2999628943" size-unit="char" translate="yes" xml:space="preserve">
           <source>Projects Setup exists</source>
           <target>Uppsetning verkefna er til</target>
@@ -3998,6 +3992,36 @@
           <target>Byrjaðu á %1.</target>
           <note from="Developer" annotates="general" priority="2">%1 = message type, is-IS=Byrjaðu á %1.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method Compute - NamedType StartLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1044908641 - Method 600734983 - NamedType 2828557177" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Run the Set up Bifrost Projects guide to create Projects Setup.</source>
+          <target>Keyrðu leiðarvísinn Setja upp Bifröst verkefni til að stofna uppsetningu verkefna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Keyrðu leiðarvísinn Setja upp Bifröst verkefni til að stofna uppsetningu verkefna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method Compute - NamedType CreateSetupActionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1044908641 - Method 600734983 - NamedType 3580115087" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Turn on Projects in Projects Setup.</source>
+          <target>Kveiktu á verkefnum í uppsetningu verkefna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kveiktu á verkefnum í uppsetningu verkefna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method Compute - NamedType EnableActionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1044908641 - Method 600734983 - NamedType 3006508137" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Turn on at least one area in the Set up Bifrost Projects guide.</source>
+          <target>Kveiktu á a.m.k. einu sviði í leiðarvísinum Setja upp Bifröst verkefni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kveiktu á a.m.k. einu sviði í leiðarvísinum Setja upp Bifröst verkefni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method Compute - NamedType DomainsActionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1044908641 - Method 600734983 - NamedType 598143432" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Set the travel work type in Projects Setup.</source>
+          <target>Skráðu vinnutegund ferða í uppsetningu verkefna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skráðu vinnutegund ferða í uppsetningu verkefna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method Compute - NamedType TravelActionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1044908641 - Method 600734983 - NamedType 970939118" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Set the mileage resource in Projects Setup.</source>
+          <target>Skráðu forða fyrir akstur í uppsetningu verkefna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skráðu forða fyrir akstur í uppsetningu verkefna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method Compute - NamedType MileageActionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 981658388 - Method 1561766673 - NamedType 1134148342" size-unit="char" translate="yes" xml:space="preserve">
           <source>List versions with Projects.ProjectArchive.Get.</source>

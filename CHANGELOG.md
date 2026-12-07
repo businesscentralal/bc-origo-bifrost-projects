@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — #137
+
+- `Help.Apps.Get` Projects `nextStep.text` now names the action to take (run the Set up Bifrost Projects guide, turn on Projects, turn on an area, set the travel work type, set the mileage resource) instead of repeating the step name after "Fix:". Five new labels with is-IS translations replace the "Fix: %1" label; `pageId` and `messageType` are unchanged. No new objects. Existing status tests in `ProjectsDomainTestsori` updated for the new wording.
+
 ## [28.1.3.0] — 2026-12-06 — #135
 
 - Report Projects setup readiness, translated setup steps and the first useful message type through Foundation’s `Help.Apps.Get` app status event. Check the setup row, Enabled switch, domain switches, and Field Service travel/mileage defaults with one read and no writes. New codeunits 70013458 `Projects App Status Subs ori` and 70013459 `Projects App Status ori`; Read/Full execute permissions. Foundation dependency raised to 28.0.22.0 in product and tests; regression tests extend 97191.
