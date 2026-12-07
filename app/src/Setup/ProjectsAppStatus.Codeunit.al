@@ -25,6 +25,11 @@ codeunit 70013459 "Projects App Status ori"
         DomainsLbl: Label 'At least one area is turned on', Comment = 'is-IS=Kveikt er á a.m.k. einu sviði';
         TravelLbl: Label 'Travel work type is set', Comment = 'is-IS=Vinnutegund ferða er skráð';
         MileageLbl: Label 'Mileage resource is set', Comment = 'is-IS=Forði fyrir akstur er skráður';
+        SetupNextLbl: Label 'Projects Setup has not been created. Open the Set up Bifrost Projects guide and finish it.', Comment = 'is-IS=Uppsetning verkefna hefur ekki verið stofnuð. Opnaðu leiðarvísinn Setja upp Bifröst verkefni og ljúktu honum.';
+        EnabledNextLbl: Label 'Projects is turned off. Turn on Enabled in Projects Setup.', Comment = 'is-IS=Slökkt er á verkefnum. Kveiktu á Virkt í uppsetningu verkefna.';
+        DomainsNextLbl: Label 'No Projects area is turned on. Turn on at least one area in the Set up Bifrost Projects guide.', Comment = 'is-IS=Ekkert svið verkefna er virkt. Kveiktu á a.m.k. einu sviði í leiðarvísinum Setja upp Bifröst verkefni.';
+        TravelNextLbl: Label 'The travel work type is missing. Set Travel Work Type Code in Projects Setup.', Comment = 'is-IS=Vinnutegund ferðar vantar. Fylltu út Vinnutegund ferðar í uppsetningu verkefna.';
+        MileageNextLbl: Label 'The mileage resource is missing. Set Mileage Resource No. in Projects Setup.', Comment = 'is-IS=Forða fyrir akstur vantar. Fylltu út Akstursforði í uppsetningu verkefna.';
         StartLbl: Label 'Start with %1.', Comment = '%1 = message type, is-IS=Byrjaðu á %1.';
     begin
         Clear(Status);
@@ -35,13 +40,13 @@ codeunit 70013459 "Projects App Status ori"
         if not HasSetup then
             Setup.Init();
         Ready := true;
-        CheckStep('SETUP', SetupLbl, HasSetup, Page::"Projects Setup Wizard ori", Detail, Ready, Steps, NextStep);
-        CheckStep('ENABLED', EnabledLbl, Setup.Enabled, Page::"Projects Setup ori", Detail, Ready, Steps, NextStep);
+        CheckStep('SETUP', SetupLbl, SetupNextLbl, HasSetup, Page::"Projects Setup Wizard ori", Detail, Ready, Steps, NextStep);
+        CheckStep('ENABLED', EnabledLbl, EnabledNextLbl, Setup.Enabled, Page::"Projects Setup ori", Detail, Ready, Steps, NextStep);
         Starter := FirstMessageType(Setup);
-        CheckStep('DOMAINS', DomainsLbl, Starter <> '', Page::"Projects Setup Wizard ori", Detail, Ready, Steps, NextStep);
+        CheckStep('DOMAINS', DomainsLbl, DomainsNextLbl, Starter <> '', Page::"Projects Setup Wizard ori", Detail, Ready, Steps, NextStep);
         if Setup."Field Service and Van" then begin
-            CheckStep('TRAVELWORKTYPE', TravelLbl, Setup."Travel Work Type Code" <> '', Page::"Projects Setup ori", Detail, Ready, Steps, NextStep);
-            CheckStep('MILEAGERESOURCE', MileageLbl, Setup."Mileage Resource No." <> '', Page::"Projects Setup ori", Detail, Ready, Steps, NextStep);
+            CheckStep('TRAVELWORKTYPE', TravelLbl, TravelNextLbl, Setup."Travel Work Type Code" <> '', Page::"Projects Setup ori", Detail, Ready, Steps, NextStep);
+            CheckStep('MILEAGERESOURCE', MileageLbl, MileageNextLbl, Setup."Mileage Resource No." <> '', Page::"Projects Setup ori", Detail, Ready, Steps, NextStep);
         end;
         if Ready then begin
             NextStep.Add('text', StrSubstNo(StartLbl, Starter));
@@ -74,17 +79,16 @@ codeunit 70013459 "Projects App Status ori"
         end;
     end;
 
-    local procedure CheckStep(Code: Text; Name: Text; Completed: Boolean; PageId: Integer; Detail: Boolean; var Ready: Boolean; var Steps: JsonArray; var NextStep: JsonObject)
+    local procedure CheckStep(Code: Text; Name: Text; NextStepText: Text; Completed: Boolean; PageId: Integer; Detail: Boolean; var Ready: Boolean; var Steps: JsonArray; var NextStep: JsonObject)
     var
         Step: JsonObject;
         ActionText: Text;
         OpenWizardLbl: Label 'Open the Set up Bifrost Projects guide.', Comment = 'is-IS=Opnaðu leiðarvísinn Setja upp Bifröst verkefni.';
         OpenSetupLbl: Label 'Open Projects Setup.', Comment = 'is-IS=Opnaðu uppsetningu verkefna.';
-        FixLbl: Label 'Fix: %1', Comment = '%1 = missing step name, is-IS=Lagfærðu: %1';
     begin
         if not Completed then begin
             if Ready then begin
-                NextStep.Add('text', StrSubstNo(FixLbl, Name));
+                NextStep.Add('text', NextStepText);
                 NextStep.Add('messageType', '');
                 NextStep.Add('pageId', PageId);
             end;

@@ -21,6 +21,33 @@ using Microsoft.Projects.Project.Ledger;
 codeunit 97102 "Projects Test Library ori"
 {
     Access = Internal;
+    TableNo = "Message Argument ori";
+
+    trigger OnRun()
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        RequestText: Text;
+        ResponseText: Text;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        // A normal codeunit error boundary permits queue writes and lets callers restore
+        // committed fixtures even when dispatch fails. Do not wrap Dispatcher in TryFunction.
+        Request := Rec.GetRequestJson();
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Dispatcher.EnqueueAndProcess(Rec.Type, Rec.Version, Rec.Subject, 'XPROJECTS138', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+        Rec.SetResponseJson(Response);
+    end;
+
     /// <summary>Initializes only the owned test company's missing project setup.</summary>
     procedure Initialize()
     var
