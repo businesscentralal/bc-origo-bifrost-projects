@@ -14,6 +14,7 @@ using Microsoft.Projects.TimeSheet;
 using Origo.Bifrost;
 using Origo.Bifrost.Projects;
 using System.Security.User;
+using System.Security.AccessControl;
 using System.TestLibraries.Utilities;
 
 /// <summary>Behavior tests for the issue 63 approval and rejection messages.</summary>
@@ -569,15 +570,25 @@ codeunit 97145 "TS Decision Tests"
         Assert.AreEqual(Line.Status::Submitted, Line.Status, 'Failing line stays submitted.');
     end;
 
-    /// <summary>Verifies Scenario AC08 StatusField RestrictedButReadable.</summary>
+    /// <summary>Status stays write-restricted after a table None row reopens generic reads.</summary>
     [Test]
     procedure Scenario_AC08_StatusField_RestrictedButReadable()
     var
         Line: Record "Time Sheet Line";
+        FieldAccesses: TestPage "Field Accesses ori";
     begin
-        // Story #63, AC08 | Time: WorkDate fixture; native approval date uses Today | Risk: None
+        // Story #63 AC08 / #143 AC3 | Time: independent | Risk: public-page field-access override.
+        FieldAccesses.OpenEdit();
+        FieldAccesses.CurrentUserName.SetValue(FieldAccessCallerName());
+        FieldAccesses.New();
+        FieldAccesses."Table No.".SetValue(Database::"Time Sheet Line");
+        FieldAccesses."Field No.".SetValue(0);
+        // None is ordinal 4; the enum is internal to Foundation.
+        FieldAccesses."Restriction Type".SetValue(4);
+        FieldAccesses.Next();
+        FieldAccesses.Close();
         Assert.IsTrue(IsFieldRestricted(Line.FieldNo(Status), 'writeRestricted'), 'Generic status write must be blocked.');
-        Assert.IsFalse(IsFieldRestricted(Line.FieldNo(Status), 'readRestricted'), 'Status reads must remain available.');
+        Assert.IsFalse(IsFieldRestricted(Line.FieldNo(Status), 'readRestricted'), 'The table None row reopens Status reads without opening Status writes.');
         Assert.IsFalse(IsFieldRestricted(Line.FieldNo(Description), 'writeRestricted'), 'Unrelated fields remain writable.');
     end;
 
@@ -842,7 +853,7 @@ codeunit 97145 "TS Decision Tests"
         TempArgument.SetRequestJson(RequestJson);
         RequestJson := TempArgument.GetRequestJson();
         Assert.IsTrue(RequestJson.Get('tableId', Token), 'Stored request must retain the table selector.');
-        Assert.AreEqual(Database::"Time Sheet Line", Token.AsValue().AsInteger(), 'Stored request must target Clockify Setup.');
+        Assert.AreEqual(Database::"Time Sheet Line", Token.AsValue().AsInteger(), 'Stored request must target Time Sheet Line.');
         Assert.IsTrue(RequestJson.Get('fieldNumbers', Token), 'Stored request must retain the field selector.');
         FieldNumbers := Token.AsArray();
         Assert.AreEqual(1, FieldNumbers.Count(), 'Stored request must select exactly one field.');
@@ -867,4 +878,15 @@ codeunit 97145 "TS Decision Tests"
     begin
         LineNos.Add(10000);
     end;
+    local procedure FieldAccessCallerName(): Text
+    var
+        Caller: Record User;
+    begin
+        Caller.Get(UserSecurityId());
+        // The public picker resolves Full Name first, then User Name.
+        if Caller."Full Name" <> '' then
+            exit(Caller."Full Name");
+        exit(Caller."User Name");
+    end;
+
 }
