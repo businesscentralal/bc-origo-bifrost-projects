@@ -3,7 +3,7 @@ namespace Origo.Bifrost.Projects;
 using Microsoft.Projects.TimeSheet;
 using Origo.Bifrost;
 
-/// <summary>Routes generic time sheet header writes to the dedicated creation type; reads remain available.</summary>
+/// <summary>Routes generic time sheet header writes to the dedicated creation type.</summary>
 codeunit 70013577 "TS Create Restrict ori"
 {
     Access = Internal;

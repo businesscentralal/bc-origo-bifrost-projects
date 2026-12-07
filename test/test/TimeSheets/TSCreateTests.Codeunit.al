@@ -304,8 +304,34 @@ codeunit 97144 "TS Create Tests"
     begin
         // Story #61 AC08 | Time: independent | Risk: subscriber wiring.
         Assert.IsTrue(TempArgument.IsTableWriteRestrictedForDataRecords(Database::"Time Sheet Header", false), 'Generic header write must be restricted.');
-        Assert.IsFalse(TempArgument.IsTableReadRestrictedForDataRecords(Database::"Time Sheet Header"), 'Header read remains available.');
+        Assert.IsTrue(TempArgument.IsTableReadRestrictedForDataRecords(Database::"Time Sheet Header"), 'Header generic read is closed by default (#143).');
         Assert.AreEqual('Projects.TimeSheet.Create', TempArgument.GetDedicatedMessageTypeHintForWrite(Database::"Time Sheet Header"), 'Dedicated type hint.');
+    end;
+
+    /// <summary>Issue 143 AC1: all nine time sheet tables are closed to the generic readers by default, and the read hint names the time sheet types.</summary>
+    [Test]
+    procedure Scenario_143_AC1_AllTimeSheetTables_ReadRestrictedWithHint()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        TableNos: List of [Integer];
+        TableNo: Integer;
+    begin
+        // Story #143 AC1/AC2 | Time: independent | Risk: subscriber wiring.
+        TableNos.Add(Database::"Time Sheet Header");
+        TableNos.Add(Database::"Time Sheet Line");
+        TableNos.Add(Database::"Time Sheet Detail");
+        TableNos.Add(Database::"Time Sheet Comment Line");
+        TableNos.Add(Database::"Time Sheet Posting Entry");
+        TableNos.Add(Database::"Time Sheet Header Archive");
+        TableNos.Add(Database::"Time Sheet Line Archive");
+        TableNos.Add(Database::"Time Sheet Detail Archive");
+        TableNos.Add(Database::"Time Sheet Cmt. Line Archive");
+        foreach TableNo in TableNos do begin
+            Assert.IsTrue(TempArgument.IsTableReadRestrictedForDataRecords(TableNo), StrSubstNo('Table %1 must be read restricted.', TableNo));
+            Assert.IsTrue(TempArgument.IsTableWriteRestrictedForDataRecords(TableNo, false), StrSubstNo('Table %1 must stay write restricted.', TableNo));
+            Assert.IsTrue(StrPos(TempArgument.GetDedicatedMessageTypeHintForRead(TableNo), 'Projects.TimeSheet.Get') > 0, StrSubstNo('Table %1 read hint.', TableNo));
+            Assert.IsTrue(StrPos(TempArgument.GetDedicatedMessageTypeHintForRead(TableNo), 'force') = 0, 'The hint never suggests force.');
+        end;
     end;
 
     /// <summary>Native report errors roll the complete multi-resource batch back and return clean JSON.</summary>

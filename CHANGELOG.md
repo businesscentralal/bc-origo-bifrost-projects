@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — #143
+
+- Time sheets are no longer readable through the generic Data types by default; use the time sheet message types, or reopen per user with Field Access. New codeunit 70013467 `TS Read Restrict ori` closes Time Sheet Header, Line, Detail, Comment Line, Posting Entry and the four archive tables through Foundation's `OnAfterIsTableDefaultReadRestrictedForDataRecords` (never sets false) and names `Projects.TimeSheet.Get`, `Projects.MyTimeSheet.Get` and `Projects.TimeSheetApproval.Get` as the read hint. A Bifrost Field Access None row on the table (or on all tables) reopens it for that user. The time sheet message types and internal Projects reads are unchanged. Time sheet Get help (en-US and is-IS) states the closure. Tests extend codeunit 97144 (the 97100-97199 test range is full).
+
 ## Unreleased — #138
 
 - Make all five Projects setup next steps state what is missing and how to fix it in en-US and is-IS. Preserve status conditions, order, page links and ready starters. Add bilingual Help.Apps.Get Dispatcher regression coverage in existing test codeunit 97191, using the existing 97102 test library for the Dispatcher error boundary; no new object IDs.
