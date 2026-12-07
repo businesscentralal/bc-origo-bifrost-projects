@@ -10,10 +10,262 @@ codeunit 97191 "Projects Domain Tests ori"
 {
     Subtype = Test;
     TestPermissions = Disabled;
+    RequiredTestIsolation = Codeunit;
 
     var
         Assert: Codeunit "Library Assert";
         Library: Codeunit "Projects Test Library ori";
+
+    /// <summary>Issue #138 AC01: SETUP next step through the real Dispatcher in 1033.</summary>
+    [Test]
+    procedure Scenario_AC01_I138_DispatcherSetup1033()
+    begin
+        // [GIVEN/WHEN/THEN] The first incomplete rule returns its exact localized action.
+        AssertDispatcherNextStep('SETUP', 1033, 'Projects Setup has not been created. Open the Set up Bifrost Projects guide and finish it.');
+    end;
+
+    /// <summary>Issue #138 AC02: SETUP next step through the real Dispatcher in 1039.</summary>
+    [Test]
+    procedure Scenario_AC02_I138_DispatcherSetup1039()
+    begin
+        // [GIVEN/WHEN/THEN] The first incomplete rule returns its exact localized action.
+        AssertDispatcherNextStep('SETUP', 1039, 'Uppsetning verkefna hefur ekki verið stofnuð. Opnaðu leiðarvísinn Setja upp Bifröst verkefni og ljúktu honum.');
+    end;
+
+    /// <summary>Issue #138 AC03: ENABLED next step through the real Dispatcher in 1033.</summary>
+    [Test]
+    procedure Scenario_AC03_I138_DispatcherEnabled1033()
+    begin
+        // [GIVEN/WHEN/THEN] The first incomplete rule returns its exact localized action.
+        AssertDispatcherNextStep('ENABLED', 1033, 'Projects is turned off. Turn on Enabled in Projects Setup.');
+    end;
+
+    /// <summary>Issue #138 AC04: ENABLED next step through the real Dispatcher in 1039.</summary>
+    [Test]
+    procedure Scenario_AC04_I138_DispatcherEnabled1039()
+    begin
+        // [GIVEN/WHEN/THEN] The first incomplete rule returns its exact localized action.
+        AssertDispatcherNextStep('ENABLED', 1039, 'Slökkt er á verkefnum. Kveiktu á Virkt í uppsetningu verkefna.');
+    end;
+
+    /// <summary>Issue #138 AC05: DOMAINS next step through the real Dispatcher in 1033.</summary>
+    [Test]
+    procedure Scenario_AC05_I138_DispatcherDomains1033()
+    begin
+        // [GIVEN/WHEN/THEN] The first incomplete rule returns its exact localized action.
+        AssertDispatcherNextStep('DOMAINS', 1033, 'No Projects area is turned on. Turn on at least one area in the Set up Bifrost Projects guide.');
+    end;
+
+    /// <summary>Issue #138 AC06: DOMAINS next step through the real Dispatcher in 1039.</summary>
+    [Test]
+    procedure Scenario_AC06_I138_DispatcherDomains1039()
+    begin
+        // [GIVEN/WHEN/THEN] The first incomplete rule returns its exact localized action.
+        AssertDispatcherNextStep('DOMAINS', 1039, 'Ekkert svið verkefna er virkt. Kveiktu á a.m.k. einu sviði í leiðarvísinum Setja upp Bifröst verkefni.');
+    end;
+
+    /// <summary>Issue #138 AC07: TRAVELWORKTYPE next step through the real Dispatcher in 1033.</summary>
+    [Test]
+    procedure Scenario_AC07_I138_DispatcherTravel1033()
+    begin
+        // [GIVEN/WHEN/THEN] The first incomplete rule returns its exact localized action.
+        AssertDispatcherNextStep('TRAVELWORKTYPE', 1033, 'The travel work type is missing. Set Travel Work Type Code in Projects Setup.');
+    end;
+
+    /// <summary>Issue #138 AC08: TRAVELWORKTYPE next step through the real Dispatcher in 1039.</summary>
+    [Test]
+    procedure Scenario_AC08_I138_DispatcherTravel1039()
+    begin
+        // [GIVEN/WHEN/THEN] The first incomplete rule returns its exact localized action.
+        AssertDispatcherNextStep('TRAVELWORKTYPE', 1039, 'Vinnutegund ferðar vantar. Fylltu út Vinnutegund ferðar í uppsetningu verkefna.');
+    end;
+
+    /// <summary>Issue #138 AC09: MILEAGERESOURCE next step through the real Dispatcher in 1033.</summary>
+    [Test]
+    procedure Scenario_AC09_I138_DispatcherMileage1033()
+    begin
+        // [GIVEN/WHEN/THEN] The first incomplete rule returns its exact localized action.
+        AssertDispatcherNextStep('MILEAGERESOURCE', 1033, 'The mileage resource is missing. Set Mileage Resource No. in Projects Setup.');
+    end;
+
+    /// <summary>Issue #138 AC10: MILEAGERESOURCE next step through the real Dispatcher in 1039.</summary>
+    [Test]
+    procedure Scenario_AC10_I138_DispatcherMileage1039()
+    begin
+        // [GIVEN/WHEN/THEN] The first incomplete rule returns its exact localized action.
+        AssertDispatcherNextStep('MILEAGERESOURCE', 1039, 'Forða fyrir akstur vantar. Fylltu út Akstursforði í uppsetningu verkefna.');
+    end;
+
+    /// <summary>Issue #138 AC11: every incomplete rule omits the old fix prefix, including overview.</summary>
+    [Test]
+    procedure Scenario_AC11_I138_NoFixPrefix()
+    begin
+        AssertIncompleteNextSteps(true);
+    end;
+
+    /// <summary>Issue #138 AC12: every incomplete rule has an action distinct from its condition.</summary>
+    [Test]
+    procedure Scenario_AC12_I138_NoConditionEcho()
+    begin
+        AssertIncompleteNextSteps(false);
+    end;
+
+    /// <summary>Issue #138 AC13: ready text retains the localized starter sentence.</summary>
+    [Test]
+    procedure Scenario_AC13_I138_ReadyText()
+    begin
+        SetStatusFixture(true, true, false, true, true);
+        Assert.AreEqual('Start with Projects.Project.Create.', LocalizedStatusText(1033, 'next'), 'Ready starter 1033');
+        Assert.AreEqual('Byrjaðu á Projects.Project.Create.', LocalizedStatusText(1039, 'next'), 'Ready starter 1039');
+    end;
+
+    /// <summary>Issue #138 AC14: ready status retains its first useful type.</summary>
+    [Test]
+    procedure Scenario_AC14_I138_ReadyType()
+    var
+        Status: JsonObject;
+    begin
+        SetStatusFixture(true, true, false, true, true);
+        Status := ComputeStatus(OwnAppId(), true);
+        Assert.AreEqual('Projects.Project.Create', Status.GetObject('nextStep').GetText('messageType'), 'Ready message type');
+    end;
+
+    /// <summary>Issue #138 AC15: ready status retains the zero page id.</summary>
+    [Test]
+    procedure Scenario_AC15_I138_ReadyPage()
+    var
+        Status: JsonObject;
+    begin
+        SetStatusFixture(true, true, false, true, true);
+        Status := ComputeStatus(OwnAppId(), true);
+        Assert.AreEqual(0, Status.GetObject('nextStep').GetInteger('pageId'), 'Ready page id');
+    end;
+
+    local procedure SetIncompleteFixture(Rule: Text)
+    begin
+        case Rule of
+            'SETUP':
+                RemoveStatusFixture();
+            'ENABLED':
+                SetStatusFixture(false, true, false, true, true);
+            'DOMAINS':
+                SetStatusFixture(true, false, false, true, true);
+            'TRAVELWORKTYPE':
+                SetStatusFixture(true, true, true, false, true);
+            'MILEAGERESOURCE':
+                SetStatusFixture(true, true, true, true, false);
+        end;
+    end;
+
+    local procedure AssertDispatcherNextStep(Rule: Text; LanguageId: Integer; Expected: Text)
+    var
+        SavedSetup: Record "Projects Setup ori";
+        Setup: Record "Projects Setup ori";
+        TempArgument: Record "Message Argument ori" temporary;
+        Response: JsonObject;
+        Request: JsonObject;
+        HadSetup: Boolean;
+        Passed: Boolean;
+        SavedLanguage: Integer;
+        Failure: Text;
+    begin
+        // Dispatcher commits before raising isolated app-status subscribers. Restore explicitly,
+        // including failure paths; runner rollback cannot restore committed setup fixtures.
+        HadSetup := SavedSetup.Get();
+        SavedLanguage := GlobalLanguage();
+        SetIncompleteFixture(Rule);
+        Commit();
+        GlobalLanguage(LanguageId);
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := "Message Type ori"::"Help.Apps.Get";
+        TempArgument.Version := "Message Version ori"::"1.0";
+        TempArgument.Subject := 'Bifrost Projects';
+        TempArgument.Insert(true);
+        TempArgument.SetRequestJson(Request);
+        Passed := Library.Run(TempArgument);
+        if Passed then begin
+            Response := TempArgument.GetResponseJson();
+            Passed := TryAssertDispatcherNextStep(Response, Expected, Rule, LanguageId);
+        end;
+        if not Passed then
+            Failure := GetLastErrorText();
+        GlobalLanguage(SavedLanguage);
+        Setup.DeleteAll();
+        if HadSetup then begin
+            Setup := SavedSetup;
+            Setup.Insert();
+        end;
+        // The required codeunit isolation rolls back queue/audit artifacts at runner completion.
+        // Never bypass Foundation's unreported-message guard to delete them manually.
+        Commit();
+        if not Passed then
+            Error('%1', Failure);
+    end;
+
+    [TryFunction]
+    local procedure TryAssertDispatcherNextStep(Response: JsonObject; Expected: Text; Rule: Text; LanguageId: Integer)
+    var
+        Context: Text;
+        Result: JsonObject;
+        ContextLbl: Label '%1 lcid %2', Locked = true;
+    begin
+        Context := StrSubstNo(ContextLbl, Rule, LanguageId);
+        Assert.AreEqual('Success', Response.GetText('status'), Context + ': Dispatcher succeeds');
+        Result := Response.GetObject('result');
+        Assert.AreEqual('app', Result.GetText('statusSource'), Context + ': real app status subscriber');
+        Assert.AreEqual(Expected, Result.GetText('nextStep'), Context + ': actionable next step');
+    end;
+
+    local procedure AssertIncompleteNextSteps(CheckPrefix: Boolean)
+    var
+        Rules: List of [Text];
+        Languages: List of [Integer];
+        Rule: Text;
+        LanguageId: Integer;
+        SavedLanguage: Integer;
+        Passed: Boolean;
+        Failure: Text;
+    begin
+        Rules.Add('SETUP');
+        Rules.Add('ENABLED');
+        Rules.Add('DOMAINS');
+        Rules.Add('TRAVELWORKTYPE');
+        Rules.Add('MILEAGERESOURCE');
+        Languages.Add(1033);
+        Languages.Add(1039);
+        SavedLanguage := GlobalLanguage();
+        foreach LanguageId in Languages do
+            foreach Rule in Rules do begin
+                SetIncompleteFixture(Rule);
+                GlobalLanguage(LanguageId);
+                Passed := TryAssertIncompleteNextStep(Rule, LanguageId, CheckPrefix);
+                if not Passed then
+                    Failure := GetLastErrorText();
+                GlobalLanguage(SavedLanguage);
+                if not Passed then
+                    Error('%1', Failure);
+            end;
+    end;
+
+    [TryFunction]
+    local procedure TryAssertIncompleteNextStep(Rule: Text; LanguageId: Integer; CheckPrefix: Boolean)
+    var
+        Status: JsonObject;
+        NextText: Text;
+        Context: Text;
+        ContextLbl: Label '%1 lcid %2', Locked = true;
+    begin
+        Context := StrSubstNo(ContextLbl, Rule, LanguageId);
+        Status := ComputeStatus(OwnAppId(), true);
+        NextText := Status.GetObject('nextStep').GetText('text');
+        if CheckPrefix then begin
+            Assert.IsFalse(NextText.StartsWith('Fix:') or NextText.StartsWith('Lagfærðu:'), Context + ': no fix prefix');
+            Status := ComputeStatus(OwnAppId(), false);
+            NextText := Status.GetObject('nextStep').GetText('text');
+            Assert.IsFalse(NextText.StartsWith('Fix:') or NextText.StartsWith('Lagfærðu:'), Context + ': overview has no fix prefix');
+        end else
+            Assert.AreNotEqual(StatusStep(Status, Rule).GetText('name'), NextText, Context + ': action differs from condition');
+    end;
 
     /// <summary>Issue #135 AC01: OtherAppId_NoAnswer.</summary>
     [Test]
@@ -298,7 +550,7 @@ codeunit 97191 "Projects Domain Tests ori"
     begin
         SetStatusFixture(false, true, false, true, true);
         // [WHEN/THEN] Labels follow session language 1033 and language is restored.
-        Assert.AreEqual('Fix: Projects is turned on', LocalizedStatusText(1033, 'next'), 'Localized discovery text');
+        Assert.AreEqual('Projects is turned off. Turn on Enabled in Projects Setup.', LocalizedStatusText(1033, 'next'), 'Localized discovery text');
     end;
 
     /// <summary>Issue #135 AC22: Name1039.</summary>
@@ -316,7 +568,7 @@ codeunit 97191 "Projects Domain Tests ori"
     begin
         SetStatusFixture(false, true, false, true, true);
         // [WHEN/THEN] Labels follow session language 1039 and language is restored.
-        Assert.AreEqual('Lagfærðu: Kveikt er á verkefnum', LocalizedStatusText(1039, 'next'), 'Localized discovery text');
+        Assert.AreEqual('Slökkt er á verkefnum. Kveiktu á Virkt í uppsetningu verkefna.', LocalizedStatusText(1039, 'next'), 'Localized discovery text');
     end;
 
     /// <summary>Issue #135 AC24: ReadRole.</summary>
@@ -554,17 +806,17 @@ codeunit 97191 "Projects Domain Tests ori"
     procedure Issue113_AC3_DisabledDomain_RefusesWithTypedErrorAndNextStep()
     begin
         // [GIVEN] Time sheets is off, other domains on.
-        AssertDomainRefusal("Projects Domain ori"::TimeSheets, "Message Type ori"::"Projects.TimeSheet.Get", 'Time sheets');
+        AssertDomainRefusal("Projects Domain ori"::TimeSheets, "Message Type ori"::"Projects.TimeSheet.Get", 'Time sheets', 1033);
     end;
 
     [Test]
     procedure Issue113_AC3_EachDomain_RefusesItsTypes()
     begin
-        AssertDomainRefusal("Projects Domain ori"::ProjectOperations, "Message Type ori"::"Projects.Project.Create", 'Project operations');
-        AssertDomainRefusal("Projects Domain ori"::TimeSheetUsage, "Message Type ori"::"Projects.Usage.Register", 'Time sheet usage');
-        AssertDomainRefusal("Projects Domain ori"::FieldService, "Message Type ori"::"Projects.Visit.Start", 'Field service and van');
-        AssertDomainRefusal("Projects Domain ori"::FollowUpRequests, "Message Type ori"::"Projects.FollowUp.Request", 'Follow-up requests');
-        AssertDomainRefusal("Projects Domain ori"::Reports, "Message Type ori"::"Projects.Statistics.Get", 'Reports and statistics');
+        AssertDomainRefusal("Projects Domain ori"::ProjectOperations, "Message Type ori"::"Projects.Project.Create", 'Project operations', 1033);
+        AssertDomainRefusal("Projects Domain ori"::TimeSheetUsage, "Message Type ori"::"Projects.Usage.Register", 'Time sheet usage', 1033);
+        AssertDomainRefusal("Projects Domain ori"::FieldService, "Message Type ori"::"Projects.Visit.Start", 'Field service and van', 1033);
+        AssertDomainRefusal("Projects Domain ori"::FollowUpRequests, "Message Type ori"::"Projects.FollowUp.Request", 'Follow-up requests', 1033);
+        AssertDomainRefusal("Projects Domain ori"::Reports, "Message Type ori"::"Projects.Statistics.Get", 'Reports and statistics', 1033);
     end;
 
     [Test]
@@ -576,7 +828,7 @@ codeunit 97191 "Projects Domain Tests ori"
         SavedLanguage := GlobalLanguage();
         GlobalLanguage(1039);
         // [THEN] The refusal names the Icelandic domain caption.
-        AssertDomainRefusal("Projects Domain ori"::TimeSheets, "Message Type ori"::"Projects.TimeSheet.Get", 'Tímaskýrslur');
+        AssertDomainRefusal("Projects Domain ori"::TimeSheets, "Message Type ori"::"Projects.TimeSheet.Get", 'Tímaskýrslur', 1039);
         GlobalLanguage(SavedLanguage);
     end;
 
@@ -741,13 +993,14 @@ codeunit 97191 "Projects Domain Tests ori"
         Wizard.Close();
     end;
 
-    local procedure AssertDomainRefusal(Domain: Enum "Projects Domain ori"; MessageType: Enum "Message Type ori"; DomainCaption: Text)
+    local procedure AssertDomainRefusal(Domain: Enum "Projects Domain ori"; MessageType: Enum "Message Type ori"; DomainCaption: Text; LanguageId: Integer)
     var
         Setup: Record "Projects Setup ori";
         TempArgument: Record "Message Argument ori" temporary;
         Impl: Interface "Msg Interface ori";
         Response: JsonObject;
         ResponseText: Text;
+        SavedLanguage: Integer;
     begin
         Library.Initialize();
         Setup.Get();
@@ -758,7 +1011,10 @@ codeunit 97191 "Projects Domain Tests ori"
         TempArgument.Insert(true);
         Impl := MessageType;
         Assert.IsFalse(Impl.IsEnabled(), 'A type of a disabled domain must be hidden');
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
         Impl.ExecuteBifrostTask(TempArgument);
+        GlobalLanguage(SavedLanguage);
         Response := TempArgument.GetResponseJson();
         Response.WriteTo(ResponseText);
         Assert.AreEqual('PreconditionFailed', Response.GetText('code'), 'A disabled domain must refuse with PreconditionFailed');
