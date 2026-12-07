@@ -298,7 +298,7 @@ codeunit 97191 "Projects Domain Tests ori"
     begin
         SetStatusFixture(false, true, false, true, true);
         // [WHEN/THEN] Labels follow session language 1033 and language is restored.
-        Assert.AreEqual('Fix: Projects is turned on', LocalizedStatusText(1033, 'next'), 'Localized discovery text');
+        Assert.AreEqual('Turn on Projects in Projects Setup.', LocalizedStatusText(1033, 'next'), 'Localized discovery text');
     end;
 
     /// <summary>Issue #135 AC22: Name1039.</summary>
@@ -316,7 +316,43 @@ codeunit 97191 "Projects Domain Tests ori"
     begin
         SetStatusFixture(false, true, false, true, true);
         // [WHEN/THEN] Labels follow session language 1039 and language is restored.
-        Assert.AreEqual('Lagfærðu: Kveikt er á verkefnum', LocalizedStatusText(1039, 'next'), 'Localized discovery text');
+        Assert.AreEqual('Kveiktu á verkefnum í uppsetningu verkefna.', LocalizedStatusText(1039, 'next'), 'Localized discovery text');
+    end;
+
+    /// <summary>Issue #137: next step names the action for an open travel work type step.</summary>
+    [Test]
+    procedure Scenario_137_NextStepTravel_1033_1039()
+    var
+        Status: JsonObject;
+        SavedLanguage: Integer;
+    begin
+        SetStatusFixture(true, true, true, false, true);
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        Status := ComputeStatus(OwnAppId(), true);
+        Assert.AreEqual('Set the travel work type in Projects Setup.', Status.GetObject('nextStep').GetText('text'), 'Travel action 1033');
+        GlobalLanguage(1039);
+        Status := ComputeStatus(OwnAppId(), true);
+        GlobalLanguage(SavedLanguage);
+        Assert.AreEqual('Skráðu vinnutegund ferða í uppsetningu verkefna.', Status.GetObject('nextStep').GetText('text'), 'Travel action 1039');
+    end;
+
+    /// <summary>Issue #137: next step names the action for an open mileage resource step.</summary>
+    [Test]
+    procedure Scenario_137_NextStepMileage_1033_1039()
+    var
+        Status: JsonObject;
+        SavedLanguage: Integer;
+    begin
+        SetStatusFixture(true, true, true, true, false);
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        Status := ComputeStatus(OwnAppId(), true);
+        Assert.AreEqual('Set the mileage resource in Projects Setup.', Status.GetObject('nextStep').GetText('text'), 'Mileage action 1033');
+        GlobalLanguage(1039);
+        Status := ComputeStatus(OwnAppId(), true);
+        GlobalLanguage(SavedLanguage);
+        Assert.AreEqual('Skráðu forða fyrir akstur í uppsetningu verkefna.', Status.GetObject('nextStep').GetText('text'), 'Mileage action 1039');
     end;
 
     /// <summary>Issue #135 AC24: ReadRole.</summary>

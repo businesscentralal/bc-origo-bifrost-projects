@@ -26,6 +26,11 @@ codeunit 70013459 "Projects App Status ori"
         TravelLbl: Label 'Travel work type is set', Comment = 'is-IS=Vinnutegund ferða er skráð';
         MileageLbl: Label 'Mileage resource is set', Comment = 'is-IS=Forði fyrir akstur er skráður';
         StartLbl: Label 'Start with %1.', Comment = '%1 = message type, is-IS=Byrjaðu á %1.';
+        CreateSetupActionLbl: Label 'Run the Set up Bifrost Projects guide to create Projects Setup.', Comment = 'is-IS=Keyrðu leiðarvísinn Setja upp Bifröst verkefni til að stofna uppsetningu verkefna.';
+        EnableActionLbl: Label 'Turn on Projects in Projects Setup.', Comment = 'is-IS=Kveiktu á verkefnum í uppsetningu verkefna.';
+        DomainsActionLbl: Label 'Turn on at least one area in the Set up Bifrost Projects guide.', Comment = 'is-IS=Kveiktu á a.m.k. einu sviði í leiðarvísinum Setja upp Bifröst verkefni.';
+        TravelActionLbl: Label 'Set the travel work type in Projects Setup.', Comment = 'is-IS=Skráðu vinnutegund ferða í uppsetningu verkefna.';
+        MileageActionLbl: Label 'Set the mileage resource in Projects Setup.', Comment = 'is-IS=Skráðu forða fyrir akstur í uppsetningu verkefna.';
     begin
         Clear(Status);
         NavApp.GetCurrentModuleInfo(Info);
@@ -35,13 +40,13 @@ codeunit 70013459 "Projects App Status ori"
         if not HasSetup then
             Setup.Init();
         Ready := true;
-        CheckStep('SETUP', SetupLbl, HasSetup, Page::"Projects Setup Wizard ori", Detail, Ready, Steps, NextStep);
-        CheckStep('ENABLED', EnabledLbl, Setup.Enabled, Page::"Projects Setup ori", Detail, Ready, Steps, NextStep);
+        CheckStep('SETUP', SetupLbl, HasSetup, Page::"Projects Setup Wizard ori", CreateSetupActionLbl, Detail, Ready, Steps, NextStep);
+        CheckStep('ENABLED', EnabledLbl, Setup.Enabled, Page::"Projects Setup ori", EnableActionLbl, Detail, Ready, Steps, NextStep);
         Starter := FirstMessageType(Setup);
-        CheckStep('DOMAINS', DomainsLbl, Starter <> '', Page::"Projects Setup Wizard ori", Detail, Ready, Steps, NextStep);
+        CheckStep('DOMAINS', DomainsLbl, Starter <> '', Page::"Projects Setup Wizard ori", DomainsActionLbl, Detail, Ready, Steps, NextStep);
         if Setup."Field Service and Van" then begin
-            CheckStep('TRAVELWORKTYPE', TravelLbl, Setup."Travel Work Type Code" <> '', Page::"Projects Setup ori", Detail, Ready, Steps, NextStep);
-            CheckStep('MILEAGERESOURCE', MileageLbl, Setup."Mileage Resource No." <> '', Page::"Projects Setup ori", Detail, Ready, Steps, NextStep);
+            CheckStep('TRAVELWORKTYPE', TravelLbl, Setup."Travel Work Type Code" <> '', Page::"Projects Setup ori", TravelActionLbl, Detail, Ready, Steps, NextStep);
+            CheckStep('MILEAGERESOURCE', MileageLbl, Setup."Mileage Resource No." <> '', Page::"Projects Setup ori", MileageActionLbl, Detail, Ready, Steps, NextStep);
         end;
         if Ready then begin
             NextStep.Add('text', StrSubstNo(StartLbl, Starter));
@@ -74,17 +79,16 @@ codeunit 70013459 "Projects App Status ori"
         end;
     end;
 
-    local procedure CheckStep(Code: Text; Name: Text; Completed: Boolean; PageId: Integer; Detail: Boolean; var Ready: Boolean; var Steps: JsonArray; var NextStep: JsonObject)
+    local procedure CheckStep(Code: Text; Name: Text; Completed: Boolean; PageId: Integer; NextAction: Text; Detail: Boolean; var Ready: Boolean; var Steps: JsonArray; var NextStep: JsonObject)
     var
         Step: JsonObject;
         ActionText: Text;
         OpenWizardLbl: Label 'Open the Set up Bifrost Projects guide.', Comment = 'is-IS=Opnaðu leiðarvísinn Setja upp Bifröst verkefni.';
         OpenSetupLbl: Label 'Open Projects Setup.', Comment = 'is-IS=Opnaðu uppsetningu verkefna.';
-        FixLbl: Label 'Fix: %1', Comment = '%1 = missing step name, is-IS=Lagfærðu: %1';
     begin
         if not Completed then begin
             if Ready then begin
-                NextStep.Add('text', StrSubstNo(FixLbl, Name));
+                NextStep.Add('text', NextAction);
                 NextStep.Add('messageType', '');
                 NextStep.Add('pageId', PageId);
             end;
