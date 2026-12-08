@@ -115,8 +115,8 @@ codeunit 97191 "Projects Domain Tests ori"
     procedure Scenario_AC13_I138_ReadyText()
     begin
         SetStatusFixture(true, true, false, true, true);
-        Assert.AreEqual('Start with Projects.Project.Create.', LocalizedStatusText(1033, 'next'), 'Ready starter 1033');
-        Assert.AreEqual('Byrjaðu á Projects.Project.Create.', LocalizedStatusText(1039, 'next'), 'Ready starter 1039');
+        Assert.AreEqual('Start with Projects.Usage.Get.', LocalizedStatusText(1033, 'next'), 'Ready starter 1033');
+        Assert.AreEqual('Byrjaðu á Projects.Usage.Get.', LocalizedStatusText(1039, 'next'), 'Ready starter 1039');
     end;
 
     /// <summary>Issue #138 AC14: ready status retains its first useful type.</summary>
@@ -127,7 +127,7 @@ codeunit 97191 "Projects Domain Tests ori"
     begin
         SetStatusFixture(true, true, false, true, true);
         Status := ComputeStatus(OwnAppId(), true);
-        Assert.AreEqual('Projects.Project.Create', Status.GetObject('nextStep').GetText('messageType'), 'Ready message type');
+        Assert.AreEqual('Projects.Usage.Get', Status.GetObject('nextStep').GetText('messageType'), 'Ready message type');
     end;
 
     /// <summary>Issue #138 AC15: ready status retains the zero page id.</summary>
@@ -214,6 +214,219 @@ codeunit 97191 "Projects Domain Tests ori"
         Result := Response.GetObject('result');
         Assert.AreEqual('app', Result.GetText('statusSource'), Context + ': real app status subscriber');
         Assert.AreEqual(Expected, Result.GetText('nextStep'), Context + ': actionable next step');
+    end;
+
+    /// <summary>Issue #139 AC6: not-ready Projects entry through the real Dispatcher in 1033.</summary>
+    [Test]
+    procedure Scenario_AC06_I139_DispatcherNotReady1033()
+    begin
+        AssertDispatcherNotReady(1033, 'Projects is turned off. Turn on Enabled in Projects Setup.', '1 of 6 areas are turned on.');
+    end;
+
+    /// <summary>Issue #139 AC6: not-ready Projects entry through the real Dispatcher in 1039.</summary>
+    [Test]
+    procedure Scenario_AC06_I139_DispatcherNotReady1039()
+    begin
+        AssertDispatcherNotReady(1039, 'Slökkt er á verkefnum. Kveiktu á Virkt í uppsetningu verkefna.', '1 af 6 sviðum eru virk.');
+    end;
+
+    /// <summary>Issue #139 AC6: ready Projects entry with its read action through the real Dispatcher in 1033.</summary>
+    [Test]
+    procedure Scenario_AC06_I139_DispatcherReady1033()
+    begin
+        AssertDispatcherReady(1033, 'Start with Projects.Usage.Get.', '1 of 6 areas are turned on.');
+    end;
+
+    /// <summary>Issue #139 AC6: ready Projects entry with its read action through the real Dispatcher in 1039.</summary>
+    [Test]
+    procedure Scenario_AC06_I139_DispatcherReady1039()
+    begin
+        AssertDispatcherReady(1039, 'Byrjaðu á Projects.Usage.Get.', '1 af 6 sviðum eru virk.');
+    end;
+
+    /// <summary>Issue #139 AC4/AC6: each single enabled domain offers an enabled read type, never one of another domain.</summary>
+    [Test]
+    procedure Scenario_AC04_I139_DispatcherSingleDomainReadStarter()
+    var
+        Result: JsonObject;
+        Gate: Codeunit "Projects Domain Gate ori";
+        Token: JsonToken;
+        Ordinal: Integer;
+        Starter: Text;
+        MessageType: Enum "Message Type ori";
+    begin
+        foreach Ordinal in Enum::"Projects Domain ori".Ordinals() do begin
+            Starter := ExpectedDomainStarter(Enum::"Projects Domain ori".FromInteger(Ordinal));
+            RunDispatcher('ONLY' + Format(Ordinal), 1033, 'Bifrost Projects', Result);
+            Assert.IsTrue(Result.GetBoolean('ready'), Starter + ': ready');
+            Assert.IsTrue(Result.Get('nextMessageType', Token), Starter + ': enabled read type is offered');
+            Assert.AreEqual(Starter, Token.AsValue().AsText(), 'Starter of domain ' + Format(Ordinal));
+            MessageType := Enum::"Message Type ori".FromInteger(Enum::"Message Type ori".Ordinals().Get(Enum::"Message Type ori".Names().IndexOf(Starter)));
+            Assert.AreEqual(Enum::"Projects Domain ori".FromInteger(Ordinal), Gate.DomainOf(MessageType), Starter + ': belongs to the only enabled domain');
+        end;
+    end;
+
+    /// <summary>Issue #139 AC2/AC6: another app's entry is not answered by Projects.</summary>
+    [Test]
+    procedure Scenario_AC02_I139_DispatcherForeignApp()
+    var
+        Result: JsonObject;
+        Notes: JsonArray;
+        Token: JsonToken;
+    begin
+        RunDispatcher('READY', 1033, 'Bifrost Foundation', Result);
+        if Result.Get('nextMessageType', Token) then
+            Assert.AreNotEqual('Projects.Usage.Get', Token.AsValue().AsText(), 'Projects must not answer for Foundation');
+        if Result.Get('setupSteps', Token) then
+            Assert.AreEqual('', StepCodesOf(Token.AsArray()).Replace('SETUP', '').Replace('ENABLED', '').Replace('DOMAINS', ''), 'No Projects steps for another app');
+        if Result.Get('notes', Token) then begin
+            Notes := Token.AsArray();
+            Assert.IsFalse(ArrayHas(Notes, '1 of 6 areas are turned on.'), 'No Projects notes for another app');
+        end;
+    end;
+
+    local procedure ExpectedDomainStarter(Domain: Enum "Projects Domain ori"): Text
+    begin
+        case Domain of
+            Domain::ProjectOperations:
+                exit('Projects.Usage.Get');
+            Domain::TimeSheets:
+                exit('Projects.MyTimeSheet.Get');
+            Domain::TimeSheetUsage:
+                exit('Projects.Usage.List');
+            Domain::FieldService:
+                exit('Projects.MyDay.Get');
+            Domain::FollowUpRequests:
+                exit('Projects.FollowUp.List');
+            Domain::Reports:
+                exit('Projects.Statistics.Get');
+        end;
+    end;
+
+    local procedure AssertDispatcherNotReady(LanguageId: Integer; ExpectedNext: Text; ExpectedNote: Text)
+    var
+        Result: JsonObject;
+        Steps: JsonArray;
+        Notes: JsonArray;
+    begin
+        RunDispatcher('ENABLED', LanguageId, 'Bifrost Projects', Result);
+        Assert.AreEqual('app', Result.GetText('statusSource'), 'statusSource');
+        Assert.IsFalse(Result.GetBoolean('ready'), 'Not ready');
+        Assert.AreEqual(ExpectedNext, Result.GetText('nextStep'), 'First incomplete action');
+        Assert.IsFalse(Result.Contains('nextMessageType'), 'No read action while setup is open');
+        Steps := Result.GetArray('setupSteps');
+        Assert.AreEqual('SETUP,ENABLED,DOMAINS', StepCodesOf(Steps), 'Ordered setup steps');
+        Assert.IsTrue(Steps.GetObject(0).GetBoolean('completed'), 'SETUP completed');
+        Assert.IsFalse(Steps.GetObject(1).GetBoolean('completed'), 'ENABLED open');
+        Assert.IsTrue(Steps.GetObject(2).GetBoolean('completed'), 'DOMAINS completed');
+        Notes := Result.GetArray('notes');
+        Assert.IsTrue(ArrayHas(Notes, ExpectedNote), 'Setup note');
+        Assert.IsTrue(Notes.Count() <= 5, 'At most five notes');
+    end;
+
+    local procedure AssertDispatcherReady(LanguageId: Integer; ExpectedNext: Text; ExpectedNote: Text)
+    var
+        Result: JsonObject;
+        Steps: JsonArray;
+        Notes: JsonArray;
+        Index: Integer;
+    begin
+        RunDispatcher('READY', LanguageId, 'Bifrost Projects', Result);
+        Assert.AreEqual('app', Result.GetText('statusSource'), 'statusSource');
+        Assert.IsTrue(Result.GetBoolean('ready'), 'Ready');
+        Assert.AreEqual(ExpectedNext, Result.GetText('nextStep'), 'Ready action text');
+        Assert.AreEqual('Projects.Usage.Get', Result.GetText('nextMessageType'), 'Ready read action');
+        Steps := Result.GetArray('setupSteps');
+        Assert.AreEqual('SETUP,ENABLED,DOMAINS', StepCodesOf(Steps), 'Ordered setup steps');
+        for Index := 0 to Steps.Count() - 1 do
+            Assert.IsTrue(Steps.GetObject(Index).GetBoolean('completed'), 'Every step completed');
+        Notes := Result.GetArray('notes');
+        Assert.IsTrue(ArrayHas(Notes, ExpectedNote), 'Setup note');
+    end;
+
+    local procedure StepCodesOf(Steps: JsonArray) Codes: Text
+    var
+        Token: JsonToken;
+    begin
+        foreach Token in Steps do begin
+            if Codes <> '' then
+                Codes += ',';
+            Codes += Token.AsObject().GetText('code');
+        end;
+    end;
+
+    local procedure ArrayHas(Values: JsonArray; Expected: Text): Boolean
+    var
+        Token: JsonToken;
+    begin
+        foreach Token in Values do
+            if Token.AsValue().AsText() = Expected then
+                exit(true);
+    end;
+
+    local procedure RunDispatcher(Rule: Text; LanguageId: Integer; Subject: Text; var Result: JsonObject)
+    var
+        SavedSetup: Record "Projects Setup ori";
+        Setup: Record "Projects Setup ori";
+        TempArgument: Record "Message Argument ori" temporary;
+        Request: JsonObject;
+        Response: JsonObject;
+        HadSetup: Boolean;
+        Passed: Boolean;
+        SavedLanguage: Integer;
+        Failure: Text;
+    begin
+        // Same commit/restore contract as AssertDispatcherNextStep.
+        HadSetup := SavedSetup.Get();
+        SavedLanguage := GlobalLanguage();
+        if Rule = 'READY' then
+            SetStatusFixture(true, true, false, true, true)
+        else
+            if Rule.StartsWith('ONLY') then begin
+                SetStatusFixture(true, false, false, true, true);
+                SetOnlyDomain(Rule);
+            end else
+                SetIncompleteFixture(Rule);
+        Commit();
+        GlobalLanguage(LanguageId);
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := "Message Type ori"::"Help.Apps.Get";
+        TempArgument.Version := "Message Version ori"::"1.0";
+        TempArgument.Subject := CopyStr(Subject, 1, MaxStrLen(TempArgument.Subject));
+        TempArgument.Insert(true);
+        TempArgument.SetRequestJson(Request);
+        Passed := Library.Run(TempArgument);
+        if Passed then begin
+            Response := TempArgument.GetResponseJson();
+            Result := Response.GetObject('result').Clone().AsObject();
+        end else
+            Failure := GetLastErrorText();
+        GlobalLanguage(SavedLanguage);
+        Setup.DeleteAll();
+        if HadSetup then begin
+            Setup := SavedSetup;
+            Setup.Insert();
+        end;
+        Commit();
+        if not Passed then
+            Error('%1', Failure);
+    end;
+
+    local procedure SetOnlyDomain(Rule: Text)
+    var
+        Setup: Record "Projects Setup ori";
+        Ordinal: Integer;
+    begin
+        Evaluate(Ordinal, Rule.Substring(5));
+        Setup.Get();
+        Setup."Project Operations" := false;
+        Setup."Time Sheets" := false;
+        Setup."Time Sheet Usage" := false;
+        Setup."Field Service and Van" := false;
+        Setup."Follow-up Requests" := false;
+        Setup."Reports and Statistics" := false;
+        Setup.Modify();
+        EnableStatusDomain(Enum::"Projects Domain ori".FromInteger(Ordinal));
     end;
 
     local procedure AssertIncompleteNextSteps(CheckPrefix: Boolean)
@@ -503,7 +716,7 @@ codeunit 97191 "Projects Domain Tests ori"
         // [WHEN] Discovery computes this app status.
         Status := ComputeStatus(OwnAppId(), true);
         // [THEN] The specified readiness or next action is returned.
-        Assert.AreEqual('Projects.Project.Create', Status.GetObject('nextStep').GetText('messageType'), 'Project operations starter');
+        Assert.AreEqual('Projects.Usage.Get', Status.GetObject('nextStep').GetText('messageType'), 'Project operations starter');
     end;
 
     /// <summary>Issue #135 AC18: TS_Starter.</summary>
@@ -647,6 +860,8 @@ codeunit 97191 "Projects Domain Tests ori"
     begin
         Setup.Get();
         case Domain of
+            Domain::ProjectOperations:
+                Setup."Project Operations" := true;
             Domain::TimeSheets:
                 Setup."Time Sheets" := true;
             Domain::TimeSheetUsage:

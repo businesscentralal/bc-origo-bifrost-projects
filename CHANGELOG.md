@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — #139
+
+- Projects setup status in `Help.Apps.Get` now reads only the setup fields it uses, starts a ready Project Operations company with the read-only `Projects.Usage.Get` instead of `Projects.Project.Create`, and adds localized detail `notes` (areas turned on, rounding, client time tolerance, unplanned tasks; at most five) in en-US and is-IS. Adds Dispatcher tests for not-ready and ready entries, single-domain read starters and another app's entry in both languages. No new message type; Foundation floor 28.0.22.0 unchanged. Release switch (`release_status: release`, `version: 28.0.22`, `branch: main`) is CI-config work after the Foundation release.
+
 ## Unreleased — #138
 
 - Make all five Projects setup next steps state what is missing and how to fix it in en-US and is-IS. Preserve status conditions, order, page links and ready starters. Add bilingual Help.Apps.Get Dispatcher regression coverage in existing test codeunit 97191, using the existing 97102 test library for the Dispatcher error boundary; no new object IDs.

@@ -49,6 +49,10 @@ tabledata, a new assignable role, or native project table privileges.
 `Help.Implementation.Get` describes each version 1.0 operation and its nested schema.
 Descriptions, selection help and keywords support en-US and is-IS.
 
+### Setup status in `Help.Apps.Get`
+
+`Help.Apps.Get` for **Bifrost Projects** reports the setup status from this app (`statusSource: "app"`), without changing company data: `ready`, the ordered `setupSteps` (SETUP, ENABLED, DOMAINS, plus TRAVELWORKTYPE and MILEAGERESOURCE when Field Service and Van is on), the first open step as `nextStep`, and detail `notes` (areas turned on, and rounding, client time tolerance and unplanned tasks when set), in the language of the request. When setup is complete, `nextMessageType` is a read-only type of a turned-on area (`Projects.Usage.Get`, `Projects.MyTimeSheet.Get`, `Projects.Usage.List`, `Projects.MyDay.Get`, `Projects.FollowUp.List` or `Projects.Statistics.Get`). Projects answers only for its own app id; other apps are not affected. (#139)
+
 ## Request fields
 
 All calls require a JSON object in `data`. Project, task and planning-line calls
