@@ -4017,6 +4017,30 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Forða fyrir akstur vantar. Fylltu út Akstursforði í uppsetningu verkefna.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method Compute - NamedType MileageNextLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1044908641 - Method 3126121822 - NamedType 2697594042" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 of %2 areas are turned on.</source>
+          <target>%1 af %2 sviðum eru virk.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = areas turned on, %2 = all areas, is-IS=%1 af %2 sviðum eru virk.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method AddNotes - NamedType AreasLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1044908641 - Method 3126121822 - NamedType 4178136980" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Time is rounded to %1 minutes.</source>
+          <target>Tími er námundaður í %1 mínútur.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = minutes, is-IS=Tími er námundaður í %1 mínútur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method AddNotes - NamedType RoundingLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1044908641 - Method 3126121822 - NamedType 4033430333" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Client times may differ from the server by up to %1 hours.</source>
+          <target>Tímar frá biðlara mega víkja allt að %1 klst. frá miðlara.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = hours, is-IS=Tímar frá biðlara mega víkja allt að %1 klst. frá miðlara.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method AddNotes - NamedType ToleranceLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1044908641 - Method 3126121822 - NamedType 1019374151" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Unplanned tasks are allowed.</source>
+          <target>Óáætluð verkefni eru leyfð.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Óáætluð verkefni eru leyfð.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method AddNotes - NamedType UnplannedLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1044908641 - Method 600734983 - NamedType 213565414" size-unit="char" translate="yes" xml:space="preserve">
           <source>Start with %1.</source>
           <target>Byrjaðu á %1.</target>
