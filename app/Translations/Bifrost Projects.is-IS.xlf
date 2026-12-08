@@ -3945,6 +3945,30 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Notaðu dagsetningabil sem endar á eða eftir fromDate.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Allocation ori - NamedType Text9Lbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1044908641 - Method 3126121822 - NamedType 2697594042" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 of %2 areas are turned on.</source>
+          <target>%1 af %2 sviðum eru virk.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = areas turned on, %2 = all areas, is-IS=%1 af %2 sviðum eru virk.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method AddNotes - NamedType AreasLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1044908641 - Method 3126121822 - NamedType 4178136980" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Time is rounded to %1 minutes.</source>
+          <target>Tími er námundaður í %1 mínútur.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = minutes, is-IS=Tími er námundaður í %1 mínútur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method AddNotes - NamedType RoundingLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1044908641 - Method 3126121822 - NamedType 4033430333" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Client times may differ from the server by up to %1 hours.</source>
+          <target>Tímar frá biðlara mega víkja allt að %1 klst. frá miðlara.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = hours, is-IS=Tímar frá biðlara mega víkja allt að %1 klst. frá miðlara.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method AddNotes - NamedType ToleranceLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1044908641 - Method 3126121822 - NamedType 1019374151" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Unplanned tasks are allowed.</source>
+          <target>Óáætluð verkefni eru leyfð.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Óáætluð verkefni eru leyfð.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method AddNotes - NamedType UnplannedLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1044908641 - Method 1860168320 - NamedType 140406623" size-unit="char" translate="yes" xml:space="preserve">
           <source>Open the Set up Bifrost Projects guide.</source>
           <target>Opnaðu leiðarvísinn Setja upp Bifröst verkefni.</target>
@@ -4017,29 +4041,11 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Forða fyrir akstur vantar. Fylltu út Akstursforði í uppsetningu verkefna.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method Compute - NamedType MileageNextLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 1044908641 - Method 3126121822 - NamedType 2697594042" size-unit="char" translate="yes" xml:space="preserve">
-          <source>%1 of %2 areas are turned on.</source>
-          <target>%1 af %2 sviðum eru virk.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = areas turned on, %2 = all areas, is-IS=%1 af %2 sviðum eru virk.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method AddNotes - NamedType AreasLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1044908641 - Method 3126121822 - NamedType 4178136980" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Time is rounded to %1 minutes.</source>
-          <target>Tími er námundaður í %1 mínútur.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = minutes, is-IS=Tími er námundaður í %1 mínútur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method AddNotes - NamedType RoundingLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1044908641 - Method 3126121822 - NamedType 4033430333" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Client times may differ from the server by up to %1 hours.</source>
-          <target>Tímar frá biðlara mega víkja allt að %1 klst. frá miðlara.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = hours, is-IS=Tímar frá biðlara mega víkja allt að %1 klst. frá miðlara.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method AddNotes - NamedType ToleranceLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1044908641 - Method 3126121822 - NamedType 1019374151" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Unplanned tasks are allowed.</source>
-          <target>Óáætluð verkefni eru leyfð.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Óáætluð verkefni eru leyfð.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method AddNotes - NamedType UnplannedLbl</note>
+        <trans-unit id="Codeunit 1044908641 - Method 600734983 - NamedType 1116889422" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Time sheets are closed by default to generic Data readers. An administrator can reopen reads for a user with a Bifrost Field Access row of type None.</source>
+          <target>Tímaskýrslur eru sjálfgefið lokaðar fyrir almennu Data-lesarana. Kerfisstjóri getur opnað lestur fyrir notanda með línu í Reitaaðgangi Bifröst af gerðinni Engin.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tímaskýrslur eru sjálfgefið lokaðar fyrir almennu Data-lesarana. Kerfisstjóri getur opnað lestur fyrir notanda með línu í Reitaaðgangi Bifröst af gerðinni Engin.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method Compute - NamedType TimeSheetReadLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1044908641 - Method 600734983 - NamedType 213565414" size-unit="char" translate="yes" xml:space="preserve">
           <source>Start with %1.</source>
@@ -7598,6 +7604,12 @@
           <target>verkbókarlínur fyrir samþykktar tímaskýrslufærslur</target>
           <note from="Developer" annotates="general" priority="2">is-IS=verkbókarlínur fyrir samþykktar tímaskýrslufærslur</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Post Confirm ori - Method GetConfirmCount - NamedType LinesTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2858866375 - NamedType 597762109" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Projects.TimeSheet.Get, Projects.MyTimeSheet.Get or Projects.TimeSheetApproval.Get</source>
+          <target>Projects.TimeSheet.Get, Projects.MyTimeSheet.Get eða Projects.TimeSheetApproval.Get</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Projects.TimeSheet.Get, Projects.MyTimeSheet.Get eða Projects.TimeSheetApproval.Get</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Read Restrict ori - NamedType ReadHintLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3428741650 - NamedType 3775528186" size-unit="char" translate="yes" xml:space="preserve">
           <source>Assign PROJ TS APPROVER ori with BIFROST Read ori and read only sheets from your queue.</source>

@@ -339,6 +339,29 @@ codeunit 97144 "TS Create Tests"
         end;
     end;
 
+    /// <summary>Issue #143 AC2: actual generic refusal guidance localizes the conjunction between dedicated reader names.</summary>
+    [Test]
+    procedure Scenario_143_AC2_LocalizedReadHint1033And1039()
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        MessageTypes: List of [Enum "Message Type ori"];
+        MessageType: Enum "Message Type ori";
+    begin
+        // Story #143 AC2 | Time: independent | Risk: locked English hint in an Icelandic refusal.
+        Request.Add('tableId', Database::"Time Sheet Header");
+        MessageTypes.Add("Message Type ori"::"Data.Records.Get");
+        MessageTypes.Add("Message Type ori"::"CSV.Records.Get");
+        MessageTypes.Add("Message Type ori"::"ChangeLog.Records.Delta");
+        foreach MessageType in MessageTypes do begin
+            Response := AssertGenericResponse(MessageType, Request, 1033, 'Error');
+            Assert.IsTrue(Response.GetText('nextStep').Contains('Projects.TimeSheet.Get, Projects.MyTimeSheet.Get or Projects.TimeSheetApproval.Get'), 'English dedicated-reader hint');
+            Response := AssertGenericResponse(MessageType, Request, 1039, 'Error');
+            Assert.IsTrue(Response.GetText('nextStep').Contains('Projects.TimeSheet.Get, Projects.MyTimeSheet.Get eða Projects.TimeSheetApproval.Get'), 'Icelandic dedicated-reader hint');
+            Assert.IsFalse(Response.GetText('nextStep').Contains(' or '), 'No English conjunction in Icelandic guidance');
+        end;
+    end;
+
     /// <summary>Issue 143 AC3/AC5/AC7: actual generic reads and metadata close, then table and all-table None rows reopen reads in both languages.</summary>
     [Test]
     procedure Scenario_143_AC3_AC5_ReadOverrides1033And1039()

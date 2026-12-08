@@ -106,3 +106,7 @@
 
 - Codeunits 70013458 `Projects App Status Subs ori` (event subscriber only) and 70013459 `Projects App Status ori` (read-only setup status computation). Execute grants extend Foundation Read/Full.
 - Tests extend existing codeunit 97191. Foundation floor 28.0.22.0 introduces the public Help Apps event and builder (#1748).
+
+## Issue #143 object ledger
+
+- Codeunit 70013467 `TS Read Restrict ori`: closes the nine time sheet tables to generic readers by default and supplies localized dedicated-reader guidance. Tests extend 97144, 97142 and 97145; setup-help coverage extends 97191.

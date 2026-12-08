@@ -31,6 +31,7 @@ codeunit 70013459 "Projects App Status ori"
         DomainsNextLbl: Label 'No Projects area is turned on. Turn on at least one area in the Set up Bifrost Projects guide.', Comment = 'is-IS=Ekkert svið verkefna er virkt. Kveiktu á a.m.k. einu sviði í leiðarvísinum Setja upp Bifröst verkefni.';
         TravelNextLbl: Label 'The travel work type is missing. Set Travel Work Type Code in Projects Setup.', Comment = 'is-IS=Vinnutegund ferðar vantar. Fylltu út Vinnutegund ferðar í uppsetningu verkefna.';
         MileageNextLbl: Label 'The mileage resource is missing. Set Mileage Resource No. in Projects Setup.', Comment = 'is-IS=Forða fyrir akstur vantar. Fylltu út Akstursforði í uppsetningu verkefna.';
+        TimeSheetReadLbl: Label 'Time sheets are closed by default to generic Data readers. An administrator can reopen reads for a user with a Bifrost Field Access row of type None.', Comment = 'is-IS=Tímaskýrslur eru sjálfgefið lokaðar fyrir almennu Data-lesarana. Kerfisstjóri getur opnað lestur fyrir notanda með línu í Reitaaðgangi Bifröst af gerðinni Engin.';
         StartLbl: Label 'Start with %1.', Comment = '%1 = message type, is-IS=Byrjaðu á %1.';
     begin
         Clear(Status);
@@ -61,6 +62,7 @@ codeunit 70013459 "Projects App Status ori"
             Status.Add('steps', Steps);
             if HasSetup then
                 AddNotes(Setup, Notes);
+            Notes.Add(TimeSheetReadLbl);
             Status.Add('notes', Notes);
         end;
         exit(true);

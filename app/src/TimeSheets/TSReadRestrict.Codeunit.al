@@ -9,7 +9,7 @@ codeunit 70013467 "TS Read Restrict ori"
     Access = Internal;
 
     var
-        ReadHintTok: Label 'Projects.TimeSheet.Get, Projects.MyTimeSheet.Get or Projects.TimeSheetApproval.Get', Locked = true;
+        ReadHintLbl: Label 'Projects.TimeSheet.Get, Projects.MyTimeSheet.Get or Projects.TimeSheetApproval.Get', Comment = 'is-IS=Projects.TimeSheet.Get, Projects.MyTimeSheet.Get eða Projects.TimeSheetApproval.Get';
 
     [EventSubscriber(ObjectType::Table, Database::"Message Argument ori", OnAfterIsTableDefaultReadRestrictedForDataRecords, '', false, false)]
     local procedure OnAfterIsTableDefaultReadRestricted(TableNo: Integer; var IsRestricted: Boolean)
@@ -22,7 +22,7 @@ codeunit 70013467 "TS Read Restrict ori"
     local procedure OnGetDedicatedMessageTypeHintForRead(TableNo: Integer; var Hint: Text)
     begin
         if IsTimeSheetTable(TableNo) then
-            Hint := ReadHintTok;
+            Hint := ReadHintLbl;
     end;
 
     local procedure IsTimeSheetTable(TableNo: Integer): Boolean
