@@ -16,6 +16,7 @@ codeunit 70013459 "Projects App Status ori"
         Setup: Record "Projects Setup ori";
         Info: ModuleInfo;
         Steps: JsonArray;
+        Notes: JsonArray;
         NextStep: JsonObject;
         HasSetup: Boolean;
         Ready: Boolean;
@@ -36,6 +37,7 @@ codeunit 70013459 "Projects App Status ori"
         NavApp.GetCurrentModuleInfo(Info);
         if AppId <> Info.Id() then
             exit(false);
+        Setup.SetLoadFields(Enabled, "Project Operations", "Time Sheets", "Time Sheet Usage", "Field Service and Van", "Follow-up Requests", "Reports and Statistics", "Travel Work Type Code", "Mileage Resource No.", "Rounding Minutes", "Client Time Tolerance Hours", "Allow Unplanned Tasks");
         HasSetup := Setup.Get();
         if not HasSetup then
             Setup.Init();
@@ -55,8 +57,12 @@ codeunit 70013459 "Projects App Status ori"
         end;
         Status.Add('ready', Ready);
         Status.Add('nextStep', NextStep);
-        if Detail then
+        if Detail then begin
             Status.Add('steps', Steps);
+            if HasSetup then
+                AddNotes(Setup, Notes);
+            Status.Add('notes', Notes);
+        end;
         exit(true);
     end;
 
@@ -72,6 +78,9 @@ codeunit 70013459 "Projects App Status ori"
         AppStatus.SetNextStep(NextStep.GetText('text'), NextStep.GetText('messageType'), NextStep.GetInteger('pageId'));
         if not Status.Contains('steps') then
             exit;
+        if Status.Contains('notes') then
+            foreach StepToken in Status.GetArray('notes') do
+                AppStatus.AddNote(StepToken.AsValue().AsText());
         foreach StepToken in Status.GetArray('steps') do begin
             Step := StepToken.AsObject();
             AppStatus.AddStep(Step.GetText('code'), Step.GetText('name'), Step.GetBoolean('completed'));
@@ -108,10 +117,32 @@ codeunit 70013459 "Projects App Status ori"
         Steps.Add(Step);
     end;
 
+    local procedure AddNotes(Setup: Record "Projects Setup ori"; var Notes: JsonArray)
+    var
+        Domain: Enum "Projects Domain ori";
+        Ordinal: Integer;
+        EnabledCount: Integer;
+        AreasLbl: Label '%1 of %2 areas are turned on.', Comment = '%1 = areas turned on, %2 = all areas, is-IS=%1 af %2 sviðum eru virk.';
+        RoundingLbl: Label 'Time is rounded to %1 minutes.', Comment = '%1 = minutes, is-IS=Tími er námundaður í %1 mínútur.';
+        ToleranceLbl: Label 'Client times may differ from the server by up to %1 hours.', Comment = '%1 = hours, is-IS=Tímar frá biðlara mega víkja allt að %1 klst. frá miðlara.';
+        UnplannedLbl: Label 'Unplanned tasks are allowed.', Comment = 'is-IS=Óáætluð verkefni eru leyfð.';
+    begin
+        foreach Ordinal in Domain.Ordinals() do
+            if Setup.GetDomain(Enum::"Projects Domain ori".FromInteger(Ordinal)) then
+                EnabledCount += 1;
+        Notes.Add(StrSubstNo(AreasLbl, EnabledCount, Domain.Ordinals().Count()));
+        if Setup."Rounding Minutes" > 1 then
+            Notes.Add(StrSubstNo(RoundingLbl, Setup."Rounding Minutes"));
+        if Setup."Client Time Tolerance Hours" > 0 then
+            Notes.Add(StrSubstNo(ToleranceLbl, Setup."Client Time Tolerance Hours"));
+        if Setup."Allow Unplanned Tasks" then
+            Notes.Add(UnplannedLbl);
+    end;
+
     local procedure FirstMessageType(Setup: Record "Projects Setup ori"): Text
     begin
         if Setup."Project Operations" then
-            exit('Projects.Project.Create');
+            exit('Projects.Usage.Get');
         if Setup."Time Sheets" then
             exit('Projects.MyTimeSheet.Get');
         if Setup."Time Sheet Usage" then
