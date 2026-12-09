@@ -374,6 +374,7 @@ codeunit 97144 "TS Create Tests"
         Languages: List of [Integer];
         TableNo: Integer;
         LanguageId: Integer;
+        OtherCallerName: Text;
         HeaderViewLbl: Label 'WHERE("No."=CONST(%1))', Locked = true;
     begin
         // Story #143 AC3/AC5/AC7 | Time: independent | Risk: public-page overrides, restored by codeunit isolation.
@@ -404,7 +405,20 @@ codeunit 97144 "TS Create Tests"
             AssertGenericResponse("Message Type ori"::"Help.Fields.Get", Request, LanguageId, 'Error');
         end;
 
-        CreateReadOverride(Database::"Time Sheet Header");
+        // Another caller's overrides (user A) must not reopen reads for this session's caller (user B).
+        OtherCallerName := CreateOtherCaller();
+        CreateReadOverride(OtherCallerName, Database::"Time Sheet Header");
+        CreateReadOverride(OtherCallerName, 0);
+        Assert.IsTrue(ReadOverrideExists(OtherCallerName, Database::"Time Sheet Header"), 'User A has the table None row.');
+        Assert.IsTrue(ReadOverrideExists(OtherCallerName, 0), 'User A has the all-table None row.');
+        foreach LanguageId in Languages do
+            foreach TableNo in TableNos do begin
+                Clear(Request);
+                Request.Add('tableId', TableNo);
+                AssertGenericResponse("Message Type ori"::"Data.Records.Get", Request, LanguageId, 'Error');
+            end;
+
+        CreateReadOverride(FieldAccessCallerName(), Database::"Time Sheet Header");
         foreach LanguageId in Languages do begin
             foreach TableNo in TableNos do begin
                 Clear(Request);
@@ -422,7 +436,7 @@ codeunit 97144 "TS Create Tests"
             Assert.AreEqual(1, Token.AsValue().AsInteger(), 'The reopened reader returns the fixture header.');
         end;
 
-        CreateReadOverride(0);
+        CreateReadOverride(FieldAccessCallerName(), 0);
         foreach LanguageId in Languages do
             foreach TableNo in TableNos do begin
                 Clear(Request);
@@ -432,12 +446,12 @@ codeunit 97144 "TS Create Tests"
         // No Commit: the standard runner rolls both public-page rows back at codeunit completion.
     end;
 
-    local procedure CreateReadOverride(TableNo: Integer)
+    local procedure CreateReadOverride(CallerName: Text; TableNo: Integer)
     var
         FieldAccesses: TestPage "Field Accesses ori";
     begin
         FieldAccesses.OpenEdit();
-        FieldAccesses.CurrentUserName.SetValue(FieldAccessCallerName());
+        FieldAccesses.CurrentUserName.SetValue(CallerName);
         FieldAccesses.Filter.SetFilter("Table No.", Format(TableNo));
         FieldAccesses.Filter.SetFilter("Field No.", '0');
         if not FieldAccesses.First() then begin
@@ -449,6 +463,36 @@ codeunit 97144 "TS Create Tests"
         FieldAccesses."Restriction Type".SetValue(4);
         FieldAccesses.Next();
         FieldAccesses.Close();
+    end;
+
+    local procedure ReadOverrideExists(CallerName: Text; TableNo: Integer): Boolean
+    var
+        FieldAccesses: TestPage "Field Accesses ori";
+        Found: Boolean;
+    begin
+        FieldAccesses.OpenEdit();
+        FieldAccesses.CurrentUserName.SetValue(CallerName);
+        FieldAccesses.Filter.SetFilter("Table No.", Format(TableNo));
+        FieldAccesses.Filter.SetFilter("Field No.", '0');
+        Found := FieldAccesses.First();
+        FieldAccesses.Close();
+        exit(Found);
+    end;
+
+    /// <summary>Enabled fixture user A; rolled back with the codeunit like the other public-page rows.</summary>
+    local procedure CreateOtherCaller(): Text
+    var
+        OtherUser: Record User;
+        Suffix: Text;
+    begin
+        Suffix := CopyStr(DelChr(Format(CreateGuid()), '=', '{}-'), 1, 12);
+        OtherUser.Init();
+        OtherUser."User Security ID" := CreateGuid();
+        OtherUser."User Name" := CopyStr('X143A' + Suffix, 1, MaxStrLen(OtherUser."User Name"));
+        OtherUser."Full Name" := CopyStr('X143 Other Reader ' + Suffix, 1, MaxStrLen(OtherUser."Full Name"));
+        OtherUser.State := OtherUser.State::Enabled;
+        OtherUser.Insert(false);
+        exit(OtherUser."Full Name");
     end;
 
     local procedure AssertGenericResponse(MessageType: Enum "Message Type ori"; Request: JsonObject; LanguageId: Integer; ExpectedStatus: Text) Response: JsonObject
