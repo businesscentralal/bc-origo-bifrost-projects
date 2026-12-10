@@ -44,6 +44,7 @@ try {
     $patchedReady = Get-Content -LiteralPath (Join-Path $temp 'Modules/Wait-AlpacaContainerReady.psm1') -Raw
     Assert ($patchedReady.Contains('Bifrost readiness timeout start') -and $patchedReady.Contains('.AddMinutes(10)') -and $patchedReady.Contains('.AddMinutes(5)')) 'Test initialization did not bound the readiness wait at 10 minutes / 5 minutes without a new line.'
     Assert ($patchedReady.Contains('Invoke-BifrostSkipReplayedReadyLog')) 'Test initialization did not install the reused-container probe.'
+    Assert ($patchedReady.Contains('Bifrost rolling-tail scan')) 'Test initialization did not distinguish a rolling full log tail from an unchanged replay.'
     Assert ($env:_buildMode -eq 'Test') 'Test compilation/dependency mode was changed.'
     Assert ((Get-Content $override -Raw).Contains('$buildMode = ''Default''')) 'Container override was not adapted.'
     $env:BIFROST_EXPECTED_CONTAINER_ID = 'wrong'
@@ -120,6 +121,14 @@ try {
             'noise' { return "EntryType : Information`n" }
             'ready' { return "EntryType : Information`nReady for connections!`n" }
             'full' { return ((1..5000 | ForEach-Object { 'EntryType : Information' }) -join "`n") + "`n" }
+            'rolling' {
+                $shift = ($script:logCalls - 1) * 30
+                $lines = foreach ($i in 0..4999) {
+                    if ($script:logCalls -ge 2 -and $i -eq 4980) { 'Ready for connections!' }
+                    else { 'log-line-{0}' -f ($shift + $i) }
+                }
+                return ($lines -join "`n")
+            }
         }
     }
     $env:_buildMode = 'Test'
@@ -142,6 +151,18 @@ try {
     try { Wait-AlpacaContainerReady -ContainerName 'shared-123' -Token 'token' -SleepSeconds 1 -InitialSleepSeconds 0 } catch { $invalid = $_.Exception.Message }
     Assert ($invalid -like 'Bifrost: container shared-123 readiness wait read no new log line for 0.0005 minutes*') "A replayed full log tail did not fail fast: $invalid"
     Assert ($script:logCalls -gt 0) 'The fallback wait did not read the container log.'
+    # A full tail that keeps advancing is new log. The ready line arrives on poll 2, inside the new slice, not only as the last line.
+    $script:logCalls = 0
+    $script:logMode = 'rolling'
+    $env:_buildMode = 'Default'
+    $env:BIFROST_READY_WAIT_EXPIRED = ''
+    function Get-AlpacaAppInfo { param($Token, $ContainerName) [pscustomobject]@{ Id = 'e1276ba8-3405-4589-ba68-51d725992ef6'; Version = '28.0.2.0' } }
+    . (Get-ReadyWaitRunner 'ready-rolling' 1 0.0005)
+    $rolling = ''
+    try { Wait-AlpacaContainerReady -ContainerName 'shared-123' -Token 'token' -SleepSeconds 0 -InitialSleepSeconds 0 } catch { $rolling = $_.Exception.Message }
+    Assert (-not $rolling) "A ready line that arrived after the log tail was full was skipped: $rolling"
+    Assert ($script:logCalls -eq 2) "The rolling full tail should see the ready line on the second poll (read $($script:logCalls))."
+    Assert (-not $env:BIFROST_READY_WAIT_EXPIRED) 'A moving full tail was recorded as an idle replay.'
     # Edge: Default keeps the log wait even when app-info would succeed, and a ready line still passes.
     $script:logCalls = 0
     $script:logMode = 'ready'
@@ -188,7 +209,7 @@ try {
     Assert ($defaultPatched.Contains('.AddMinutes(20)') -and $defaultPatched.Contains('.AddMinutes(10)')) 'Default initialization did not bound the readiness wait at 20 minutes / 10 minutes without a new line.'
     $saved['GITHUB_REPOSITORY_OWNER'] = $savedOwner
     $saved['GITHUB_REPOSITORY'] = $savedRepo
-    Write-Host 'Shared Alpaca pipeline checks passed: plan validation, mode preservation, physical identity, compatibility guard, republish ordering, missing grant, Default passthrough, reused-container live readiness, and the bounded replayed-log wait.'
+    Write-Host 'Shared Alpaca pipeline checks passed: plan validation, mode preservation, physical identity, compatibility guard, republish ordering, missing grant, Default passthrough, reused-container live readiness, the bounded replayed-log wait, and a rolling full tail.'
 } finally {
     foreach ($name in $saved.Keys) { [Environment]::SetEnvironmentVariable($name,$saved[$name]) }
     $resolved = (Resolve-Path -LiteralPath $temp).Path

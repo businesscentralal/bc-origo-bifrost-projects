@@ -6,6 +6,8 @@
 # appears, and the wait sleeps with no output. A live app-info answer is the service state
 # for that reused container. Any wait that still runs fails closed: 10 minutes on Test
 # (5 with no new log line) and 20 minutes on Default (10 with no new log line).
+# A full tail is a 5,000-line window. The same lines are an idle replay. A window that
+# still moves is new log, including a ready line that arrives after the tail is full.
 $script:BifrostReadyWaitTimeoutMinutes = 10
 $script:BifrostReadyWaitStallMinutes = 5
 
@@ -67,6 +69,7 @@ function Set-BifrostReadyWaitTimeout {
             `$takenLines = 0
             `$content = @()
             `$bifrostReadyStart = [datetime]::UtcNow; `$bifrostReadyProgress = `$bifrostReadyStart; `$bifrostReadyTaken = 0; `$env:BIFROST_READY_WAIT_EXPIRED = '' # Bifrost readiness timeout start
+            `$bifrostPrevLines = @() # Bifrost rolling-tail baseline
             `$bifrostSkipReplayedLog = `$false
             `$bifrostSkipCmd = Get-Command -Name Invoke-BifrostSkipReplayedReadyLog -ErrorAction SilentlyContinue
             if (`$bifrostSkipCmd) { try { `$bifrostSkipReplayedLog = [bool](& `$bifrostSkipCmd -ContainerName `$ContainerName -Token `$Token) } catch { `$bifrostSkipReplayedLog = `$false } }
@@ -85,6 +88,48 @@ while (`$waitForContainer) {
                 if (`$bifrostReadyNow -gt `$bifrostReadyProgress.AddMinutes($stall)) { `$env:BIFROST_READY_WAIT_EXPIRED = "Bifrost: container `$ContainerName readiness wait read no new log line for $stall minutes and never saw 'Ready for connections!' (last tail: `$(@(`$content).Count) lines). The replayed log is not a startup signal. Failing the job instead of waiting."; `$success = `$false; return }
 "@
     Update-BifrostAnchoredScript -Path $readyPath -Marker 'Bifrost readiness timeout poll' -Anchor 'while ($waitForContainer) {' -Replacement $pollReplacement
+    $rollingReplacement = @'
+                # Bifrost rolling-tail scan: tailLines=5000 is a window. The same lines are an idle replay.
+                # A window that still moves is new log. Read the new lines, including a ready line the old count would skip.
+                $bifrostRaw = @($content)
+                $bifrostEnd = $bifrostRaw.Count
+                if ($bifrostEnd -gt 0 -and [string]::IsNullOrEmpty([string]$bifrostRaw[$bifrostEnd - 1])) { $bifrostEnd-- }
+                $bifrostPrevRaw = @($bifrostPrevLines)
+                $bifrostPrevEnd = $bifrostPrevRaw.Count
+                if ($bifrostPrevEnd -gt 0 -and [string]::IsNullOrEmpty([string]$bifrostPrevRaw[$bifrostPrevEnd - 1])) { $bifrostPrevEnd-- }
+                if ($bifrostEnd -ge 5000 -and $bifrostPrevEnd -eq $bifrostEnd) {
+                    $bifrostMoved = $false
+                    for ($bifrostProbe = 0; $bifrostProbe -lt $bifrostEnd; $bifrostProbe += 250) {
+                        if ([string]$bifrostPrevRaw[$bifrostProbe] -ne [string]$bifrostRaw[$bifrostProbe]) { $bifrostMoved = $true; break }
+                    }
+                    if (-not $bifrostMoved -and ([string]$bifrostPrevRaw[$bifrostEnd - 1] -ne [string]$bifrostRaw[$bifrostEnd - 1])) { $bifrostMoved = $true }
+                    if ($bifrostMoved) {
+                        $bifrostDrop = 0
+                        for ($bifrostI = 1; $bifrostI -lt $bifrostEnd; $bifrostI++) {
+                            if ([string]$bifrostPrevRaw[$bifrostI] -ne [string]$bifrostRaw[0]) { continue }
+                            if ([string]$bifrostPrevRaw[$bifrostEnd - 1] -ne [string]$bifrostRaw[$bifrostEnd - 1 - $bifrostI]) { continue }
+                            $bifrostSpan = $bifrostEnd - $bifrostI
+                            $bifrostOk = $true
+                            foreach ($bifrostJ in @(0, [int]($bifrostSpan / 3), [int]((2 * $bifrostSpan) / 3), ($bifrostSpan - 1))) {
+                                if ([string]$bifrostPrevRaw[$bifrostI + $bifrostJ] -ne [string]$bifrostRaw[$bifrostJ]) { $bifrostOk = $false; break }
+                            }
+                            if (-not $bifrostOk) { continue }
+                            $bifrostDrop = $bifrostI
+                            break
+                        }
+                        $takenLines = $(if ($bifrostDrop -ge 1) { $bifrostEnd - $bifrostDrop } else { 0 })
+                        if ($readyRegex) {
+                            for ($bifrostR = 0; $bifrostR -lt $bifrostEnd; $bifrostR++) {
+                                if (([string]$bifrostRaw[$bifrostR] -match $readyRegex) -and ($bifrostR -lt $takenLines)) { $takenLines = $bifrostR; break }
+                            }
+                        }
+                        $bifrostReadyProgress = [datetime]::UtcNow
+                    }
+                }
+                $bifrostPrevLines = $bifrostRaw
+                foreach ($line in ($content | Select-Object -Skip $takenLines -First ($content.Length - 1))) {
+'@
+    Update-BifrostAnchoredScript -Path $readyPath -Marker 'Bifrost rolling-tail scan' -Anchor '                foreach ($line in ($content | Select-Object -Skip $takenLines -First ($content.Length - 1))) {' -Replacement $rollingReplacement
     $endReplacement = @"
 if (`$env:BIFROST_READY_WAIT_EXPIRED) { throw `$env:BIFROST_READY_WAIT_EXPIRED } # Bifrost readiness timeout end
             throw "Errors found during container start"
