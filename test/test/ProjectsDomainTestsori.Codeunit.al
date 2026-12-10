@@ -248,8 +248,8 @@ codeunit 97191 "Projects Domain Tests ori"
     [Test]
     procedure Scenario_AC04_I139_DispatcherSingleDomainReadStarter()
     var
-        Result: JsonObject;
         Gate: Codeunit "Projects Domain Gate ori";
+        Result: JsonObject;
         Token: JsonToken;
         Ordinal: Integer;
         Starter: Text;
@@ -300,6 +300,26 @@ codeunit 97191 "Projects Domain Tests ori"
                 exit('Projects.FollowUp.List');
             Domain::Reports:
                 exit('Projects.Statistics.Get');
+        end;
+    end;
+
+    /// <summary>Issue #143 AC6: setup help explains closed reads and the per-user None override in both languages, even without setup.</summary>
+    [Test]
+    procedure Scenario_143_AC6_SetupReadGuidance1033And1039()
+    var
+        Result: JsonObject;
+        Rules: List of [Text];
+        Rule: Text;
+    begin
+        // Story #143 AC6 | Time: independent | Risk: setup help omitted or untranslated through the Dispatcher.
+        Rules.Add('SETUP');
+        Rules.Add('ENABLED');
+        Rules.Add('READY');
+        foreach Rule in Rules do begin
+            RunDispatcher(Rule, 1033, 'Bifrost Projects', Result);
+            Assert.IsTrue(ArrayHas(Result.GetArray('notes'), 'Time sheets are closed by default to generic Data readers. An administrator can reopen reads for a user with a Bifrost Field Access row of type None.'), Rule + ': English read guidance');
+            RunDispatcher(Rule, 1039, 'Bifrost Projects', Result);
+            Assert.IsTrue(ArrayHas(Result.GetArray('notes'), 'Tímaskýrslur eru sjálfgefið lokaðar fyrir almennu Data-lesarana. Kerfisstjóri getur opnað lestur fyrir notanda með línu í Reitaaðgangi Bifröst af gerðinni Engin.'), Rule + ': Icelandic read guidance');
         end;
     end;
 

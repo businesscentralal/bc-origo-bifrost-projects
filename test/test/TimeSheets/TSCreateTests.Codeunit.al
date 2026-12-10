@@ -10,7 +10,9 @@ using Microsoft.Projects.TimeSheet;
 using Origo.Bifrost;
 using Origo.Bifrost.Projects;
 using System.Security.User;
+using System.Security.AccessControl;
 using System.TestLibraries.Utilities;
+using System.Utilities;
 
 /// <summary>Issue 61: public message implementation, native report, refusal and atomicity regression tests.</summary>
 codeunit 97144 "TS Create Tests"
@@ -296,7 +298,7 @@ codeunit 97144 "TS Create Tests"
         AssertSuccess(Execute(Request, true), 1, 0);
     end;
 
-    /// <summary>Foundation events restrict generic writes while preserving reads.</summary>
+    /// <summary>Foundation events restrict generic writes and default generic reads.</summary>
     [Test]
     procedure Scenario_AC08_GenericHeaderWrite_IsRestricted()
     var
@@ -304,8 +306,219 @@ codeunit 97144 "TS Create Tests"
     begin
         // Story #61 AC08 | Time: independent | Risk: subscriber wiring.
         Assert.IsTrue(TempArgument.IsTableWriteRestrictedForDataRecords(Database::"Time Sheet Header", false), 'Generic header write must be restricted.');
-        Assert.IsFalse(TempArgument.IsTableReadRestrictedForDataRecords(Database::"Time Sheet Header"), 'Header read remains available.');
+        Assert.IsTrue(TempArgument.IsTableReadRestrictedForDataRecords(Database::"Time Sheet Header"), 'Header generic read is closed by default (#143).');
         Assert.AreEqual('Projects.TimeSheet.Create', TempArgument.GetDedicatedMessageTypeHintForWrite(Database::"Time Sheet Header"), 'Dedicated type hint.');
+    end;
+
+    /// <summary>Issue 143 AC1: all nine time sheet tables are closed to the generic readers by default, and the read hint names the time sheet types.</summary>
+    [Test]
+    procedure Scenario_143_AC1_AllTimeSheetTables_ReadRestrictedWithHint()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        TableNos: List of [Integer];
+        TableNo: Integer;
+        ReadRestrictedMsg: Label 'Table %1 must be read restricted.', Locked = true;
+        WriteRestrictedMsg: Label 'Table %1 must stay write restricted.', Locked = true;
+        ReadHintMsg: Label 'Table %1 read hint.', Locked = true;
+    begin
+        // Story #143 AC1/AC2 | Time: independent | Risk: subscriber wiring.
+        TableNos.Add(Database::"Time Sheet Header");
+        TableNos.Add(Database::"Time Sheet Line");
+        TableNos.Add(Database::"Time Sheet Detail");
+        TableNos.Add(Database::"Time Sheet Comment Line");
+        TableNos.Add(Database::"Time Sheet Posting Entry");
+        TableNos.Add(Database::"Time Sheet Header Archive");
+        TableNos.Add(Database::"Time Sheet Line Archive");
+        TableNos.Add(Database::"Time Sheet Detail Archive");
+        TableNos.Add(Database::"Time Sheet Cmt. Line Archive");
+        foreach TableNo in TableNos do begin
+            Assert.IsTrue(TempArgument.IsTableReadRestrictedForDataRecords(TableNo), StrSubstNo(ReadRestrictedMsg, TableNo));
+            Assert.IsTrue(TempArgument.IsTableWriteRestrictedForDataRecords(TableNo, false), StrSubstNo(WriteRestrictedMsg, TableNo));
+            Assert.IsTrue(StrPos(TempArgument.GetDedicatedMessageTypeHintForRead(TableNo), 'Projects.TimeSheet.Get') > 0, StrSubstNo(ReadHintMsg, TableNo));
+            Assert.IsTrue(StrPos(TempArgument.GetDedicatedMessageTypeHintForRead(TableNo), 'force') = 0, 'The hint never suggests force.');
+        end;
+    end;
+
+    /// <summary>Issue #143 AC2: actual generic refusal guidance localizes the conjunction between dedicated reader names.</summary>
+    [Test]
+    procedure Scenario_143_AC2_LocalizedReadHint1033And1039()
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        MessageTypes: List of [Enum "Message Type ori"];
+        MessageType: Enum "Message Type ori";
+    begin
+        // Story #143 AC2 | Time: independent | Risk: locked English hint in an Icelandic refusal.
+        Request.Add('tableId', Database::"Time Sheet Header");
+        MessageTypes.Add("Message Type ori"::"Data.Records.Get");
+        MessageTypes.Add("Message Type ori"::"CSV.Records.Get");
+        MessageTypes.Add("Message Type ori"::"ChangeLog.Records.Delta");
+        foreach MessageType in MessageTypes do begin
+            Response := AssertGenericResponse(MessageType, Request, 1033, 'Error');
+            Assert.IsTrue(Response.GetText('nextStep').Contains('Projects.TimeSheet.Get, Projects.MyTimeSheet.Get or Projects.TimeSheetApproval.Get'), 'English dedicated-reader hint');
+            Response := AssertGenericResponse(MessageType, Request, 1039, 'Error');
+            Assert.IsTrue(Response.GetText('nextStep').Contains('Projects.TimeSheet.Get, Projects.MyTimeSheet.Get eða Projects.TimeSheetApproval.Get'), 'Icelandic dedicated-reader hint');
+            Assert.IsFalse(Response.GetText('nextStep').Contains(' or '), 'No English conjunction in Icelandic guidance');
+        end;
+    end;
+
+    /// <summary>Issue 143 AC3/AC5/AC7: actual generic reads and metadata close, then table and all-table None rows reopen reads in both languages.</summary>
+    [Test]
+    procedure Scenario_143_AC3_AC5_ReadOverrides1033And1039()
+    var
+        Header: Record "Time Sheet Header";
+        Response: JsonObject;
+        Token: JsonToken;
+        Request: JsonObject;
+        TableNos: List of [Integer];
+        Languages: List of [Integer];
+        TableNo: Integer;
+        LanguageId: Integer;
+        OtherCallerName: Text;
+        HeaderViewLbl: Label 'WHERE("No."=CONST(%1))', Locked = true;
+    begin
+        // Story #143 AC3/AC5/AC7 | Time: independent | Risk: public-page overrides, restored by codeunit isolation.
+        // Keep the phases together: the standard runner isolates codeunits, not individual test methods.
+        Header.Init();
+        Header."No." := NewCode();
+        Header.Insert(false);
+        Languages.Add(1033);
+        Languages.Add(1039);
+        TableNos.Add(Database::"Time Sheet Header");
+        TableNos.Add(Database::"Time Sheet Line");
+        TableNos.Add(Database::"Time Sheet Detail");
+        TableNos.Add(Database::"Time Sheet Comment Line");
+        TableNos.Add(Database::"Time Sheet Posting Entry");
+        TableNos.Add(Database::"Time Sheet Header Archive");
+        TableNos.Add(Database::"Time Sheet Line Archive");
+        TableNos.Add(Database::"Time Sheet Detail Archive");
+        TableNos.Add(Database::"Time Sheet Cmt. Line Archive");
+
+        foreach LanguageId in Languages do begin
+            foreach TableNo in TableNos do begin
+                Clear(Request);
+                Request.Add('tableId', TableNo);
+                AssertGenericResponse("Message Type ori"::"Data.Records.Get", Request, LanguageId, 'Error');
+            end;
+            Clear(Request);
+            Request.Add('tableId', Database::"Time Sheet Line");
+            AssertGenericResponse("Message Type ori"::"Help.Fields.Get", Request, LanguageId, 'Error');
+        end;
+
+        // Another caller's overrides (user A) must not reopen reads for this session's caller (user B).
+        OtherCallerName := CreateOtherCaller();
+        CreateReadOverride(OtherCallerName, Database::"Time Sheet Header");
+        CreateReadOverride(OtherCallerName, 0);
+        Assert.IsTrue(ReadOverrideExists(OtherCallerName, Database::"Time Sheet Header"), 'User A has the table None row.');
+        Assert.IsTrue(ReadOverrideExists(OtherCallerName, 0), 'User A has the all-table None row.');
+        foreach LanguageId in Languages do
+            foreach TableNo in TableNos do begin
+                Clear(Request);
+                Request.Add('tableId', TableNo);
+                AssertGenericResponse("Message Type ori"::"Data.Records.Get", Request, LanguageId, 'Error');
+            end;
+
+        CreateReadOverride(FieldAccessCallerName(), Database::"Time Sheet Header");
+        foreach LanguageId in Languages do begin
+            foreach TableNo in TableNos do begin
+                Clear(Request);
+                Request.Add('tableId', TableNo);
+                if TableNo = Database::"Time Sheet Header" then
+                    AssertGenericResponse("Message Type ori"::"Data.Records.Get", Request, LanguageId, 'Success')
+                else
+                    AssertGenericResponse("Message Type ori"::"Data.Records.Get", Request, LanguageId, 'Error');
+            end;
+            Clear(Request);
+            Request.Add('tableId', Database::"Time Sheet Header");
+            Request.Add('tableView', StrSubstNo(HeaderViewLbl, Header."No."));
+            Response := AssertGenericResponse("Message Type ori"::"Data.Records.Get", Request, LanguageId, 'Success');
+            Response.Get('noOfRecords', Token);
+            Assert.AreEqual(1, Token.AsValue().AsInteger(), 'The reopened reader returns the fixture header.');
+        end;
+
+        CreateReadOverride(FieldAccessCallerName(), 0);
+        foreach LanguageId in Languages do
+            foreach TableNo in TableNos do begin
+                Clear(Request);
+                Request.Add('tableId', TableNo);
+                AssertGenericResponse("Message Type ori"::"Data.Records.Get", Request, LanguageId, 'Success');
+            end;
+        // No Commit: the standard runner rolls both public-page rows back at codeunit completion.
+    end;
+
+    local procedure CreateReadOverride(CallerName: Text; TableNo: Integer)
+    var
+        FieldAccesses: TestPage "Field Accesses ori";
+    begin
+        FieldAccesses.OpenEdit();
+        FieldAccesses.CurrentUserName.SetValue(CallerName);
+        FieldAccesses.Filter.SetFilter("Table No.", Format(TableNo));
+        FieldAccesses.Filter.SetFilter("Field No.", '0');
+        if not FieldAccesses.First() then begin
+            FieldAccesses.New();
+            FieldAccesses."Table No.".SetValue(TableNo);
+            FieldAccesses."Field No.".SetValue(0);
+        end;
+        // None is ordinal 4; the enum is internal to Foundation.
+        FieldAccesses."Restriction Type".SetValue(4);
+        FieldAccesses.Next();
+        FieldAccesses.Close();
+    end;
+
+    local procedure ReadOverrideExists(CallerName: Text; TableNo: Integer): Boolean
+    var
+        FieldAccesses: TestPage "Field Accesses ori";
+        Found: Boolean;
+    begin
+        FieldAccesses.OpenEdit();
+        FieldAccesses.CurrentUserName.SetValue(CallerName);
+        FieldAccesses.Filter.SetFilter("Table No.", Format(TableNo));
+        FieldAccesses.Filter.SetFilter("Field No.", '0');
+        Found := FieldAccesses.First();
+        FieldAccesses.Close();
+        exit(Found);
+    end;
+
+    /// <summary>Enabled fixture user A; rolled back with the codeunit like the other public-page rows.</summary>
+    local procedure CreateOtherCaller(): Text
+    var
+        OtherUser: Record User;
+        Suffix: Text;
+    begin
+        Suffix := CopyStr(DelChr(Format(CreateGuid()), '=', '{}-'), 1, 12);
+        OtherUser.Init();
+        OtherUser."User Security ID" := CreateGuid();
+        OtherUser."User Name" := CopyStr('X143A' + Suffix, 1, MaxStrLen(OtherUser."User Name"));
+        OtherUser."Full Name" := CopyStr('X143 Other Reader ' + Suffix, 1, MaxStrLen(OtherUser."Full Name"));
+        OtherUser.State := OtherUser.State::Enabled;
+        OtherUser.Insert(false);
+        exit(OtherUser."Full Name");
+    end;
+
+    local procedure AssertGenericResponse(MessageType: Enum "Message Type ori"; Request: JsonObject; LanguageId: Integer; ExpectedStatus: Text) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        ResponseBlob: Codeunit "Temp Blob";
+        RequestContent: BigText;
+        RequestText: Text;
+        ResponseContentType: Text[100];
+        ResponseStream: InStream;
+        ResponseTime: Duration;
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        Token: JsonToken;
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", '', 'X143READ', 'application/json', RequestContent, EmptyTaskId, LanguageId, MessageId, ResponseBlob, ResponseContentType, ResponseTime, true);
+        ResponseBlob.CreateInStream(ResponseStream, TextEncoding::UTF8);
+        Response.ReadFrom(ResponseStream);
+        Assert.IsTrue(Response.Get('status', Token), 'Generic reader returns a status.');
+        Assert.AreEqual(ExpectedStatus, Token.AsValue().AsText(), Format(Response));
+        if ExpectedStatus = 'Error' then begin
+            Assert.IsTrue(Response.Get('code', Token), 'Closed read returns a structured error code.');
+            Assert.AreEqual('PermissionDenied', Token.AsValue().AsText(), Format(Response));
+        end;
     end;
 
     /// <summary>Native report errors roll the complete multi-resource batch back and return clean JSON.</summary>
@@ -497,4 +710,15 @@ codeunit 97144 "TS Create Tests"
         Header.SetRange("Resource No.", ResourceNo);
         Assert.IsTrue(Header.IsEmpty(), 'Refusal must not leave sheets.');
     end;
+    local procedure FieldAccessCallerName(): Text
+    var
+        Caller: Record User;
+    begin
+        Caller.Get(UserSecurityId());
+        // The public picker resolves Full Name first, then User Name.
+        if Caller."Full Name" <> '' then
+            exit(Caller."Full Name");
+        exit(Caller."User Name");
+    end;
+
 }

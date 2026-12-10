@@ -3945,6 +3945,30 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Notaðu dagsetningabil sem endar á eða eftir fromDate.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Allocation ori - NamedType Text9Lbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1044908641 - Method 3126121822 - NamedType 2697594042" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 of %2 areas are turned on.</source>
+          <target>%1 af %2 sviðum eru virk.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = areas turned on, %2 = all areas, is-IS=%1 af %2 sviðum eru virk.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method AddNotes - NamedType AreasLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1044908641 - Method 3126121822 - NamedType 4178136980" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Time is rounded to %1 minutes.</source>
+          <target>Tími er námundaður í %1 mínútur.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = minutes, is-IS=Tími er námundaður í %1 mínútur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method AddNotes - NamedType RoundingLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1044908641 - Method 3126121822 - NamedType 4033430333" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Client times may differ from the server by up to %1 hours.</source>
+          <target>Tímar frá biðlara mega víkja allt að %1 klst. frá miðlara.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = hours, is-IS=Tímar frá biðlara mega víkja allt að %1 klst. frá miðlara.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method AddNotes - NamedType ToleranceLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1044908641 - Method 3126121822 - NamedType 1019374151" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Unplanned tasks are allowed.</source>
+          <target>Óáætluð verkefni eru leyfð.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Óáætluð verkefni eru leyfð.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method AddNotes - NamedType UnplannedLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1044908641 - Method 1860168320 - NamedType 140406623" size-unit="char" translate="yes" xml:space="preserve">
           <source>Open the Set up Bifrost Projects guide.</source>
           <target>Opnaðu leiðarvísinn Setja upp Bifröst verkefni.</target>
@@ -4017,29 +4041,11 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Forða fyrir akstur vantar. Fylltu út Akstursforði í uppsetningu verkefna.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method Compute - NamedType MileageNextLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 1044908641 - Method 3126121822 - NamedType 2697594042" size-unit="char" translate="yes" xml:space="preserve">
-          <source>%1 of %2 areas are turned on.</source>
-          <target>%1 af %2 sviðum eru virk.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = areas turned on, %2 = all areas, is-IS=%1 af %2 sviðum eru virk.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method AddNotes - NamedType AreasLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1044908641 - Method 3126121822 - NamedType 4178136980" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Time is rounded to %1 minutes.</source>
-          <target>Tími er námundaður í %1 mínútur.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = minutes, is-IS=Tími er námundaður í %1 mínútur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method AddNotes - NamedType RoundingLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1044908641 - Method 3126121822 - NamedType 4033430333" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Client times may differ from the server by up to %1 hours.</source>
-          <target>Tímar frá biðlara mega víkja allt að %1 klst. frá miðlara.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = hours, is-IS=Tímar frá biðlara mega víkja allt að %1 klst. frá miðlara.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method AddNotes - NamedType ToleranceLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1044908641 - Method 3126121822 - NamedType 1019374151" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Unplanned tasks are allowed.</source>
-          <target>Óáætluð verkefni eru leyfð.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Óáætluð verkefni eru leyfð.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method AddNotes - NamedType UnplannedLbl</note>
+        <trans-unit id="Codeunit 1044908641 - Method 600734983 - NamedType 1116889422" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Time sheets are closed by default to generic Data readers. An administrator can reopen reads for a user with a Bifrost Field Access row of type None.</source>
+          <target>Tímaskýrslur eru sjálfgefið lokaðar fyrir almennu Data-lesarana. Kerfisstjóri getur opnað lestur fyrir notanda með línu í Reitaaðgangi Bifröst af gerðinni Engin.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tímaskýrslur eru sjálfgefið lokaðar fyrir almennu Data-lesarana. Kerfisstjóri getur opnað lestur fyrir notanda með línu í Reitaaðgangi Bifröst af gerðinni Engin.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects App Status ori - Method Compute - NamedType TimeSheetReadLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1044908641 - Method 600734983 - NamedType 213565414" size-unit="char" translate="yes" xml:space="preserve">
           <source>Start with %1.</source>
@@ -5260,9 +5266,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Approval Get Impl ori - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3673355566 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Approver only. A named sheet outside the queue is refused with no data. Item and resource usage lines are not part of this version.</source>
-          <target>Aðeins samþykkjandi. Nefndri skýrslu utan biðraðar er hafnað án gagna. Notkunarlínur vara og forða eru ekki hluti af þessari útgáfu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins samþykkjandi. Nefndri skýrslu utan biðraðar er hafnað án gagna. Notkunarlínur vara og forða eru ekki hluti af þessari útgáfu.</note>
+          <source>Approver only. A named sheet outside the queue is refused with no data. Item and resource usage lines are not part of this version. Time sheets are closed to the generic Data readers (Data.Records.Get, CSV, Change Log) by default; an administrator reopens a table for a user with a Bifrost Field Access row of type None.</source>
+          <target>Aðeins samþykkjandi. Nefndri skýrslu utan biðraðar er hafnað án gagna. Notkunarlínur vara og forða eru ekki hluti af þessari útgáfu. Tímaskýrslur eru sjálfgefið lokaðar fyrir almennu Data-lesarana (Data.Records.Get, CSV, breytingaskrá); kerfisstjóri opnar töflu fyrir notanda með línu í Reitaaðgangi Bifröst af gerðinni Engin.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins samþykkjandi. Nefndri skýrslu utan biðraðar er hafnað án gagna. Notkunarlínur vara og forða eru ekki hluti af þessari útgáfu. Tímaskýrslur eru sjálfgefið lokaðar fyrir almennu Data-lesarana (Data.Records.Get, CSV, breytingaskrá); kerfisstjóri opnar töflu fyrir notanda með línu í Reitaaðgangi Bifröst af gerðinni Engin.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Approval Get Impl ori - NamedType NotesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3673355566 - NamedType 3593894611" size-unit="char" translate="yes" xml:space="preserve">
@@ -7168,9 +7174,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS My Sheet Get Impl ori - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4093916634 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller identity is the session user; no user is read from the request. Item and resource usage lines are not part of this version.</source>
-          <target>Kallandi er notandi lotunnar; enginn notandi er lesinn úr beiðninni. Notkunarlínur vara og forða eru ekki hluti af þessari útgáfu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandi er notandi lotunnar; enginn notandi er lesinn úr beiðninni. Notkunarlínur vara og forða eru ekki hluti af þessari útgáfu.</note>
+          <source>The caller identity is the session user; no user is read from the request. Item and resource usage lines are not part of this version. Time sheets are closed to the generic Data readers (Data.Records.Get, CSV, Change Log) by default; an administrator reopens a table for a user with a Bifrost Field Access row of type None.</source>
+          <target>Kallandi er notandi lotunnar; enginn notandi er lesinn úr beiðninni. Notkunarlínur vara og forða eru ekki hluti af þessari útgáfu. Tímaskýrslur eru sjálfgefið lokaðar fyrir almennu Data-lesarana (Data.Records.Get, CSV, breytingaskrá); kerfisstjóri opnar töflu fyrir notanda með línu í Reitaaðgangi Bifröst af gerðinni Engin.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallandi er notandi lotunnar; enginn notandi er lesinn úr beiðninni. Notkunarlínur vara og forða eru ekki hluti af þessari útgáfu. Tímaskýrslur eru sjálfgefið lokaðar fyrir almennu Data-lesarana (Data.Records.Get, CSV, breytingaskrá); kerfisstjóri opnar töflu fyrir notanda með línu í Reitaaðgangi Bifröst af gerðinni Engin.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS My Sheet Get Impl ori - NamedType NotesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4093916634 - NamedType 3593894611" size-unit="char" translate="yes" xml:space="preserve">
@@ -7598,6 +7604,12 @@
           <target>verkbókarlínur fyrir samþykktar tímaskýrslufærslur</target>
           <note from="Developer" annotates="general" priority="2">is-IS=verkbókarlínur fyrir samþykktar tímaskýrslufærslur</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Post Confirm ori - Method GetConfirmCount - NamedType LinesTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2858866375 - NamedType 597762109" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Projects.TimeSheet.Get, Projects.MyTimeSheet.Get or Projects.TimeSheetApproval.Get</source>
+          <target>Projects.TimeSheet.Get, Projects.MyTimeSheet.Get eða Projects.TimeSheetApproval.Get</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Projects.TimeSheet.Get, Projects.MyTimeSheet.Get eða Projects.TimeSheetApproval.Get</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Read Restrict ori - NamedType ReadHintLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3428741650 - NamedType 3775528186" size-unit="char" translate="yes" xml:space="preserve">
           <source>Assign PROJ TS APPROVER ori with BIFROST Read ori and read only sheets from your queue.</source>
@@ -8686,9 +8698,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Sheet Get Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3915644710 - Method 2340569551 - NamedType 3593894611" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Reads only sheets whose nonblank owner or approver is the authenticated caller. Select by timeSheetNo or resourceNo with date; omit both selectors for a paged list. List date filters select overlapping sheet periods and never trim daily hours. No matching authorized sheets is a successful empty list; an unmapped caller is refused. No records are changed.</source>
-          <target>Les aðeins skýrslur þar sem eigandi eða samþykkjandi er ekki auður og er auðkenndur kallandi. Veldu með timeSheetNo eða resourceNo með date; slepptu báðum valviðföngum fyrir síðuskiptan lista. Dagsetningarsíur lista velja tímabil sem skarast og skerða aldrei daglegar stundir. Engar samsvarandi skýrslur með heimild skila tómun lista; kallanda án tengingar er hafnað. Engum færslum er breytt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Les aðeins skýrslur þar sem eigandi eða samþykkjandi er ekki auður og er auðkenndur kallandi. Veldu með timeSheetNo eða resourceNo með date; slepptu báðum valviðföngum fyrir síðuskiptan lista. Dagsetningarsíur lista velja tímabil sem skarast og skerða aldrei daglegar stundir. Engar samsvarandi skýrslur með heimild skila tómun lista; kallanda án tengingar er hafnað. Engum færslum er breytt.</note>
+          <source>Reads only sheets whose nonblank owner or approver is the authenticated caller. Select by timeSheetNo or resourceNo with date; omit both selectors for a paged list. List date filters select overlapping sheet periods and never trim daily hours. No matching authorized sheets is a successful empty list; an unmapped caller is refused. No records are changed. Time sheets are closed to the generic Data readers (Data.Records.Get, CSV, Change Log) by default; an administrator reopens a table for a user with a Bifrost Field Access row of type None.</source>
+          <target>Les aðeins skýrslur þar sem eigandi eða samþykkjandi er ekki auður og er auðkenndur kallandi. Veldu með timeSheetNo eða resourceNo með date; slepptu báðum valviðföngum fyrir síðuskiptan lista. Dagsetningarsíur lista velja tímabil sem skarast og skerða aldrei daglegar stundir. Engar samsvarandi skýrslur með heimild skila tómun lista; kallanda án tengingar er hafnað. Engum færslum er breytt. Tímaskýrslur eru sjálfgefið lokaðar fyrir almennu Data-lesarana (Data.Records.Get, CSV, breytingaskrá); kerfisstjóri opnar töflu fyrir notanda með línu í Reitaaðgangi Bifröst af gerðinni Engin.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Les aðeins skýrslur þar sem eigandi eða samþykkjandi er ekki auður og er auðkenndur kallandi. Veldu með timeSheetNo eða resourceNo með date; slepptu báðum valviðföngum fyrir síðuskiptan lista. Dagsetningarsíur lista velja tímabil sem skarast og skerða aldrei daglegar stundir. Engar samsvarandi skýrslur með heimild skila tómun lista; kallanda án tengingar er hafnað. Engum færslum er breytt. Tímaskýrslur eru sjálfgefið lokaðar fyrir almennu Data-lesarana (Data.Records.Get, CSV, breytingaskrá); kerfisstjóri opnar töflu fyrir notanda með línu í Reitaaðgangi Bifröst af gerðinni Engin.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Sheet Get Impl ori - Method GetOverview - NamedType OverviewLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3915644710 - Method 3615801952 - NamedType 3219801116" size-unit="char" translate="yes" xml:space="preserve">

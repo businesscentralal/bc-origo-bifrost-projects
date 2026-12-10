@@ -3,6 +3,11 @@
 ## Unreleased — #139
 
 - Projects setup status in `Help.Apps.Get` now reads only the setup fields it uses, starts a ready Project Operations company with the read-only `Projects.Usage.Get` instead of `Projects.Project.Create`, and adds localized detail `notes` (areas turned on, rounding, client time tolerance, unplanned tasks; at most five) in en-US and is-IS. Adds Dispatcher tests for not-ready and ready entries, single-domain read starters and another app's entry in both languages. No new message type; Foundation floor 28.0.22.0 unchanged. Release switch (`release_status: release`, `version: 28.0.22`, `branch: main`) is CI-config work after the Foundation release.
+## Unreleased — #143
+
+- Require Bifrost Foundation 28.0.23.0 in product and test manifests so generic-read refusals include the dedicated time sheet reader guidance supplied by core #1796.
+
+- Time sheets are no longer readable through the generic Data types by default; use the time sheet message types, or reopen per user with Field Access. New codeunit 70013467 `TS Read Restrict ori` closes Time Sheet Header, Line, Detail, Comment Line, Posting Entry and the four archive tables through Foundation's `OnAfterIsTableDefaultReadRestrictedForDataRecords` (never sets false) and names `Projects.TimeSheet.Get`, `Projects.MyTimeSheet.Get` and `Projects.TimeSheetApproval.Get` as the read hint. A Bifrost Field Access None row on the table (or on all tables) reopens it for that user. The time sheet message types and internal Projects reads are unchanged. Time sheet Get help (en-US and is-IS) states the closure. Tests extend codeunit 97144 (the 97100-97199 test range is full).
 
 ## Unreleased — #138
 

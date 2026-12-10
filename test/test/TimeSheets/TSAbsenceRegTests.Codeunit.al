@@ -295,7 +295,7 @@ codeunit 97142 "TS Absence Reg Tests"
         Assert.AreEqual(4, EmployeeAbsence.Quantity, 'Posted absence quantity.');
     end;
 
-    /// <summary>Generic writes cannot bypass time-sheet validation; reads stay available.</summary>
+    /// <summary>Generic writes cannot bypass time-sheet validation; generic reads are closed by default.</summary>
     [Test]
     procedure Scenario_AC07_GenericTimeSheetWrites_Restricted()
     var
@@ -306,7 +306,7 @@ codeunit 97142 "TS Absence Reg Tests"
         Assert.IsTrue(TempArgument.IsTableWriteRestrictedForDataRecords(Database::"Time Sheet Header", false), 'Header writes must use dedicated messages.');
         Assert.IsTrue(TempArgument.IsTableWriteRestrictedForDataRecords(Database::"Time Sheet Line", false), 'Line writes must use dedicated messages.');
         Assert.IsTrue(TempArgument.IsTableWriteRestrictedForDataRecords(Database::"Time Sheet Detail", false), 'Detail writes must use dedicated messages.');
-        Assert.IsFalse(TempArgument.IsTableReadRestrictedForDataRecords(Database::"Time Sheet Line"), 'Line reads remain available.');
+        Assert.IsTrue(TempArgument.IsTableReadRestrictedForDataRecords(Database::"Time Sheet Line"), 'Line generic reads are closed by default (#143).');
         TableNumbers.Add(Database::"Time Sheet Line");
         TableNumbers.Add(Database::"Time Sheet Detail");
         foreach TableNo in TableNumbers do begin
