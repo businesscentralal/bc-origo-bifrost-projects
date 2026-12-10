@@ -121,6 +121,12 @@ try {
             'noise' { return "EntryType : Information`n" }
             'ready' { return "EntryType : Information`nReady for connections!`n" }
             'full' { return ((1..5000 | ForEach-Object { 'EntryType : Information' }) -join "`n") + "`n" }
+            'repeat' {
+                $lines = foreach ($i in 0..4999) {
+                    if ($script:logCalls -ge 2 -and $i -eq 4998) { 'Ready for connections!' } else { 'EntryType : Information' }
+                }
+                return ($lines -join "`n") + "`n"
+            }
             'rolling' {
                 $shift = ($script:logCalls - 1) * 30
                 $lines = foreach ($i in 0..4999) {
@@ -163,6 +169,15 @@ try {
     Assert (-not $rolling) "A ready line that arrived after the log tail was full was skipped: $rolling"
     Assert ($script:logCalls -eq 2) "The rolling full tail should see the ready line on the second poll (read $($script:logCalls))."
     Assert (-not $env:BIFROST_READY_WAIT_EXPIRED) 'A moving full tail was recorded as an idle replay.'
+    # A repeated-line tail that gains a ready line away from every sampled index (4998) is still new log.
+    $script:logCalls = 0
+    $script:logMode = 'repeat'
+    $env:BIFROST_READY_WAIT_EXPIRED = ''
+    . (Get-ReadyWaitRunner 'ready-repeat-tail' 1 0.0005)
+    $repeatTail = ''
+    try { Wait-AlpacaContainerReady -ContainerName 'shared-123' -Token 'token' -SleepSeconds 0 -InitialSleepSeconds 0 } catch { $repeatTail = $_.Exception.Message }
+    Assert (-not $repeatTail) "A ready line at index 4998 of a repeated-line tail was missed: $repeatTail"
+    Assert ($script:logCalls -eq 2) "The repeated tail should see the ready line on poll 2 (read $($script:logCalls))."
     # Edge: Default keeps the log wait even when app-info would succeed, and a ready line still passes.
     $script:logCalls = 0
     $script:logMode = 'ready'

@@ -99,7 +99,7 @@ while (`$waitForContainer) {
                 if ($bifrostPrevEnd -gt 0 -and [string]::IsNullOrEmpty([string]$bifrostPrevRaw[$bifrostPrevEnd - 1])) { $bifrostPrevEnd-- }
                 if ($bifrostEnd -ge 5000 -and $bifrostPrevEnd -eq $bifrostEnd) {
                     $bifrostMoved = $false
-                    for ($bifrostProbe = 0; $bifrostProbe -lt $bifrostEnd; $bifrostProbe += 250) {
+                    for ($bifrostProbe = 0; $bifrostProbe -lt $bifrostEnd; $bifrostProbe++) {
                         if ([string]$bifrostPrevRaw[$bifrostProbe] -ne [string]$bifrostRaw[$bifrostProbe]) { $bifrostMoved = $true; break }
                     }
                     if (-not $bifrostMoved -and ([string]$bifrostPrevRaw[$bifrostEnd - 1] -ne [string]$bifrostRaw[$bifrostEnd - 1])) { $bifrostMoved = $true }
