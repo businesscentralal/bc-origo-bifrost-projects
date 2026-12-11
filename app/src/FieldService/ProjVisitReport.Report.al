@@ -10,6 +10,8 @@ report 70013460 "Proj. Visit Report ori"
     Caption = 'Visit Report', Comment = 'is-IS=Heimsóknarskýrsla';
     DefaultRenderingLayout = VisitWord;
     WordMergeDataItem = Visit;
+    // Run right after a visit is saved: read the primary database, a read-only replica could lag the commit.
+    DataAccessIntent = ReadWrite;
     UsageCategory = None;
     ApplicationArea = All;
     dataset

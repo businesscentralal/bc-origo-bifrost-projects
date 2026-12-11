@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — #150
+
+- Report 70013460 `Proj. Visit Report ori` now declares `DataAccessIntent = ReadWrite`, so the visit report printed right after a visit is saved always reads the primary database and never a lagging read-only replica. Adds one test in codeunit 97127 asserting `IsReadOnly()` is false. No layout, dataset, ID or permission change; the app has no API page or API query. Read-replica review options 2-5 are not done (Gunnar 11.12.2026).
+
 ## Unreleased — #148
 
 - CI tooling: the Alpaca v2.11 container wait no longer hangs when Test reconnects to the container Default already started (port of iceland#394, Refs iceland#393). A live app-info answer skips the replayed log, which does not contain `Ready for connections!`. Otherwise Test fails after 10 minutes (5 with no new log line) and Default after 20 minutes (10 with no new log line), with a clear message. A full 5,000-line tail that still advances is new log, so a `Ready for connections!` line that arrives after the tail is full is still read; an unchanged replay still fails on the stall. Patched fixture `tools/fixtures/alpaca-v2.11/Wait-AlpacaContainerReady.psm1` registered in `.AL-Go/settings.json`. No AL, no new object IDs.
