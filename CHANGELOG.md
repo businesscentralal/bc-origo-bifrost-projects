@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — #148
+
+- CI tooling: the Alpaca v2.11 container wait no longer hangs when Test reconnects to the container Default already started (port of iceland#394, Refs iceland#393). A live app-info answer skips the replayed log, which does not contain `Ready for connections!`. Otherwise Test fails after 10 minutes (5 with no new log line) and Default after 20 minutes (10 with no new log line), with a clear message. A full 5,000-line tail that still advances is new log, so a `Ready for connections!` line that arrives after the tail is full is still read; an unchanged replay still fails on the stall. Patched fixture `tools/fixtures/alpaca-v2.11/Wait-AlpacaContainerReady.psm1` registered in `.AL-Go/settings.json`. No AL, no new object IDs.
+
 ## Unreleased — #139
 
 - Projects setup status in `Help.Apps.Get` now reads only the setup fields it uses, starts a ready Project Operations company with the read-only `Projects.Usage.Get` instead of `Projects.Project.Create`, and adds localized detail `notes` (areas turned on, rounding, client time tolerance, unplanned tasks; at most five) in en-US and is-IS. Adds Dispatcher tests for not-ready and ready entries, single-domain read starters and another app's entry in both languages. No new message type; Foundation floor 28.0.22.0 unchanged. Release switch (`release_status: release`, `version: 28.0.22`, `branch: main`) is CI-config work after the Foundation release.
