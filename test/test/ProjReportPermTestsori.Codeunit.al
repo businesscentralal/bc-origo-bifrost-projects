@@ -31,4 +31,14 @@ codeunit 97127 "Proj. Report Perm Tests ori"
         Assert.AreEqual('PermissionDenied', Response.GetText('code'), 'No report rendering before permission refusal');
         Assert.IsTrue(Response.GetText('nextStep').Contains('BIFROST Read ori'), 'Names the permission set');
     end;
+
+    /// <summary>The visit report reads the primary database: a replica could lag the commit of the visit just saved.</summary>
+    [Test]
+    procedure VisitReport_ReadsPrimaryDatabase()
+    var
+        VisitReport: Report "Proj. Visit Report ori";
+        Assert: Codeunit "Library Assert";
+    begin
+        Assert.IsFalse(VisitReport.IsReadOnly(), 'DataAccessIntent must be ReadWrite');
+    end;
 }
