@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — #152
+
+- CI: sync the Runtime Package workflow from core #1832 so matrix BC majors below the released app’s application major are skipped with a step-summary line. The runtime packager helper is unchanged. No AL changes or new object IDs.
+
 ## Unreleased — #150
 
 - Report 70013460 `Proj. Visit Report ori` now declares `DataAccessIntent = ReadWrite`, so the visit report printed right after a visit is saved always reads the primary database and never a lagging read-only replica. Adds one test in codeunit 97127 asserting `IsReadOnly()` is false. No layout, dataset, ID or permission change; the app has no API page or API query. Read-replica review options 2-5 are not done (Gunnar 11.12.2026).
