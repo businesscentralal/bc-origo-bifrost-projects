@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — #163
+
+- Tests only, no new object IDs: `Projects Test Library ori` (97102) gains `LocalizedText(EnglishText, IcelandicText)`, which returns the Icelandic text when `GlobalLanguage()` is 1039. 115 language-sensitive expectations across 22 test codeunits (97101, 97120-97126, 97139-97149, 97151, 97154, 97160, 97163, 97186, 97188, 97194) now use it, so the suite passes at 1033 and under an is-IS client culture. English literals, error codes, parameters and no-write assertions are unchanged. Two helper tests in 97191. No change under `app/`.
+
 ## Unreleased — #150
 
 - Report 70013460 `Proj. Visit Report ori` now declares `DataAccessIntent = ReadWrite`, so the visit report printed right after a visit is saved always reads the primary database and never a lagging read-only replica. Adds one test in codeunit 97127 asserting `IsReadOnly()` is false. No layout, dataset, ID or permission change; the app has no API page or API query. Read-replica review options 2-5 are not done (Gunnar 11.12.2026).

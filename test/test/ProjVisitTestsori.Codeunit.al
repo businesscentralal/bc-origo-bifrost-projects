@@ -19,6 +19,7 @@ codeunit 97186 "Proj. Visit Tests ori"
     TestPermissions = Disabled;
 
     var
+        Library: Codeunit "Projects Test Library ori";
         Assert: Codeunit "Library Assert";
         OtherOwnerTok: Label 'X83OTHER', Locked = true;
         LastProject: Code[20];
@@ -139,7 +140,7 @@ codeunit 97186 "Proj. Visit Tests ori"
         Day := Today();
         Prepare(ResourceNo, SheetNo, ProjectNo, TaskNo, Day, false, 1, false);
         Response := Run("Message Type ori"::"Projects.Visit.Start", StartJson(ProjectNo, TaskNo, 'work', Clock(Day, 080000T), false, ''));
-        AssertRefusal(Response, 'PreconditionFailed', 'taskNo', 'Allow Unplanned Tasks');
+        AssertRefusal(Response, 'PreconditionFailed', 'taskNo', Library.LocalizedText('Allow Unplanned Tasks', 'Leyfa óáætlaða verkþætti'));
         Setup.Get();
         Setup."Allow Unplanned Tasks" := true;
         Setup.Modify(true);
@@ -191,17 +192,17 @@ codeunit 97186 "Proj. Visit Tests ori"
         Day := Today();
         Prepare(ResourceNo, SheetNo, ProjectNo, TaskNo, Day, true, 1, false);
         Response := Run("Message Type ori"::"Projects.Visit.Start", StartJson('', TaskNo, 'work', Clock(Day, 080000T), false, ''));
-        AssertRefusal(Response, 'MissingParameter', 'projectNo', 'missing key');
+        AssertRefusal(Response, 'MissingParameter', 'projectNo', Library.LocalizedText('missing key', 'lykilinn sem vantar'));
         Response := Run("Message Type ori"::"Projects.Visit.Start", StartJson(ProjectNo, TaskNo, 'fly', Clock(Day, 080000T), false, ''));
-        AssertRefusal(Response, 'InvalidParameterFormat', 'kind', 'documented type');
+        AssertRefusal(Response, 'InvalidParameterFormat', 'kind', Library.LocalizedText('documented type', 'skráðri tegund'));
         Response := Run("Message Type ori"::"Projects.Visit.Start", StartJson(ProjectNo, TaskNo, 'work', 'yesterday', false, ''));
-        AssertRefusal(Response, 'InvalidParameterFormat', 'at', 'documented type');
+        AssertRefusal(Response, 'InvalidParameterFormat', 'at', Library.LocalizedText('documented type', 'skráðri tegund'));
         Response := Run("Message Type ori"::"Projects.Visit.Start", StartJson(ProjectNo, 'MISSING', 'work', Clock(Day, 080000T), false, ''));
-        AssertRefusal(Response, 'RecordNotFound', 'taskNo', 'exists');
+        AssertRefusal(Response, 'RecordNotFound', 'taskNo', Library.LocalizedText('exists', 'er til'));
         Response := Run("Message Type ori"::"Projects.Visit.Start", UnknownStart(ProjectNo, TaskNo));
-        AssertRefusal(Response, 'UnknownParameter', 'extra', 'unknown key');
+        AssertRefusal(Response, 'UnknownParameter', 'extra', Library.LocalizedText('unknown key', 'óþekkta lykilinn'));
         Response := Run("Message Type ori"::"Projects.Visit.Stop", StopJson(0, Clock(Day, 090000T)));
-        AssertRefusal(Response, 'RecordNotFound', 'visitId', 'exists');
+        AssertRefusal(Response, 'RecordNotFound', 'visitId', Library.LocalizedText('exists', 'er til'));
         Visit.SetRange("Resource No.", ResourceNo);
         Assert.AreEqual(0, Visit.Count(), 'Refusals write no visit.');
 
@@ -210,16 +211,16 @@ codeunit 97186 "Proj. Visit Tests ori"
         Response := Run("Message Type ori"::"Projects.Visit.Start", StartJson(ProjectNo, TaskNo, 'work', Clock(Day, 110000T), false, ''));
         AssertRefusal(Response, 'PreconditionFailed', 'autoStop', 'Projects.Visit.Stop');
         Response := Run("Message Type ori"::"Projects.Visit.Stop", StopJson(VisitId, Clock(Day, 090000T)));
-        AssertRefusal(Response, 'PreconditionFailed', 'at', 'after the start');
+        AssertRefusal(Response, 'PreconditionFailed', 'at', Library.LocalizedText('after the start', 'á eða eftir upphafi'));
         Response := Run("Message Type ori"::"Projects.Visit.Start", StartJson(ProjectNo, TaskNo, 'work', Clock(Day - 3, 080000T), false, ''));
-        AssertRefusal(Response, 'PreconditionFailed', 'at', 'client time tolerance');
+        AssertRefusal(Response, 'PreconditionFailed', 'at', Library.LocalizedText('client time tolerance', 'vikmarka biðlaratíma'));
         Job.Get(ProjectNo);
         LibraryJob.CreateJobTask(Job, JobTask);
         OtherTask := JobTask."Job Task No.";
         Response := Run("Message Type ori"::"Projects.Visit.Complete", CompleteJson(VisitId, ProjectNo, OtherTask, 0, '', ''));
-        AssertRefusal(Response, 'ConflictingIdentifiers', 'visitId', 'omit the project');
+        AssertRefusal(Response, 'ConflictingIdentifiers', 'visitId', Library.LocalizedText('omit the project', 'slepptu verkefni'));
         Response := Run("Message Type ori"::"Projects.Visit.Complete", CompleteJson(VisitId, ProjectNo, TaskNo, -5, '', ''));
-        AssertRefusal(Response, 'InvalidParameterFormat', 'mileageKm', 'documented type');
+        AssertRefusal(Response, 'InvalidParameterFormat', 'mileageKm', Library.LocalizedText('documented type', 'skráðri tegund'));
         Visit.Get(VisitId);
         Assert.AreEqual(Visit.Status::Running, Visit.Status, 'A refused complete leaves the visit running.');
         Assert.AreEqual(Before, Visit.Count(), 'A refused call adds no visit.');
@@ -256,7 +257,7 @@ codeunit 97186 "Proj. Visit Tests ori"
         Line.Status := Line.Status::Submitted;
         Line.Insert(false);
         Response := Run("Message Type ori"::"Projects.Visit.Start", StartJson(ProjectNo, TaskNo, 'work', Clock(Day, 080000T), false, ''));
-        AssertRefusal(Response, 'PreconditionFailed', 'taskNo', 'open or rejected');
+        AssertRefusal(Response, 'PreconditionFailed', 'taskNo', Library.LocalizedText('open or rejected', 'opna eða hafnaða'));
         Visit.Init();
         Visit."Resource No." := 'X83OTHER';
         Visit."Project No." := ProjectNo;
@@ -267,7 +268,7 @@ codeunit 97186 "Proj. Visit Tests ori"
         Visit.Insert(true);
         ForeignId := Visit."Entry No.";
         Response := Run("Message Type ori"::"Projects.Visit.Stop", StopJson(ForeignId, Clock(Day, 120000T)));
-        AssertRefusal(Response, 'PermissionDenied', 'visitId', 'your own resource');
+        AssertRefusal(Response, 'PermissionDenied', 'visitId', Library.LocalizedText('your own resource', 'þínum eigin forða'));
         Visit.Get(ForeignId);
         Assert.AreEqual(Visit.Status::Running, Visit.Status, 'Another technician''s visit is unchanged.');
     end;

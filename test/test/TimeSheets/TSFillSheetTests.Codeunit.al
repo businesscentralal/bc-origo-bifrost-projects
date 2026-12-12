@@ -18,6 +18,7 @@ codeunit 97146 "TS Fill Sheet Tests"
     TestPermissions = Disabled;
 
     var
+        Library: Codeunit "Projects Test Library ori";
         Assert: Codeunit "Library Assert";
 
     /// <summary>Checks every public CopyFromPrevious help chapter in language 1033 for internal transaction details.</summary>
@@ -69,7 +70,7 @@ codeunit 97146 "TS Fill Sheet Tests"
     begin
         // Story #64, AC01/AC02/AC03/AC04/AC06 | Time: WorkDate defines fixture weeks | Risk: None
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious", Request);
-        AssertRefusal(TempArgument, 'MissingParameter', 'timeSheetNo', 'Send the missing key.');
+        AssertRefusal(TempArgument, 'MissingParameter', 'timeSheetNo', Library.LocalizedText('Send the missing key.', 'Sendu lykilinn sem vantar.'));
     end;
 
 
@@ -86,7 +87,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         SheetNo := CreateSheet(CreateResource(true), WorkDate(), 'OTHER');
         Request.Add('timeSheetNo', SheetNo);
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious", Request);
-        AssertRefusal(TempArgument, 'PermissionDenied', 'timeSheetNo', 'Ask the owner.');
+        AssertRefusal(TempArgument, 'PermissionDenied', 'timeSheetNo', Library.LocalizedText('Ask the owner.', 'Biddu eigandann.'));
         Line.SetRange("Time Sheet No.", SheetNo);
         Assert.IsTrue(Line.IsEmpty(), 'A refused copy must not add lines.');
     end;
@@ -105,7 +106,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         SheetNo := CreateSheet(CreateResource(true), WorkDate(), UserId());
         Request.Add('timeSheetNo', SheetNo);
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious", Request);
-        AssertRefusal(TempArgument, 'PreconditionFailed', 'timeSheetNo', 'Add lines by hand.');
+        AssertRefusal(TempArgument, 'PreconditionFailed', 'timeSheetNo', Library.LocalizedText('Add lines by hand.', 'Bættu við línum handvirkt.'));
         Line.SetRange("Time Sheet No.", SheetNo);
         Assert.IsTrue(Line.IsEmpty(), 'A missing previous sheet must not add lines.');
     end;
@@ -179,7 +180,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         SheetNo := CreateSheet(CreateResource(true), WorkDate(), 'OTHER');
         Request.Add('timeSheetNo', SheetNo);
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
-        AssertRefusal(TempArgument, 'PermissionDenied', 'timeSheetNo', 'Ask the owner.');
+        AssertRefusal(TempArgument, 'PermissionDenied', 'timeSheetNo', Library.LocalizedText('Ask the owner.', 'Biddu eigandann.'));
         Line.SetRange("Time Sheet No.", SheetNo);
         Assert.IsTrue(Line.IsEmpty(), 'A refused planning call must not add lines.');
     end;
@@ -443,7 +444,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // [WHEN] The second native copy fails validation.
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious", Request);
         // [THEN] The response is clean and the first insert was also rolled back.
-        AssertRefusal(TempArgument, 'BusinessCentralError', '', 'Check the time sheet and source lines in Business Central, then retry.');
+        AssertRefusal(TempArgument, 'BusinessCentralError', '', Library.LocalizedText('Check the time sheet and source lines in Business Central, then retry.', 'Athugaðu tímaskýrsluna og upprunalínurnar í Business Central og reyndu aftur.'));
         Line.SetRange("Time Sheet No.", CurrentNo);
         Assert.IsTrue(Line.IsEmpty(), 'A late failure must roll back every added line.');
         Assert.IsFalse(Context.IsCopyDestination(CurrentNo), 'Failure must clear session copy state.');
@@ -515,7 +516,7 @@ codeunit 97146 "TS Fill Sheet Tests"
             // [WHEN/THEN] Discovery and direct execution both refuse the write.
             Assert.IsFalse(Impl.IsEnabled(), 'Read role must not enable a write.');
             Execute(TempArgument, MessageType, Request);
-            AssertRefusal(TempArgument, 'PermissionDenied', '', 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.');
+            AssertRefusal(TempArgument, 'PermissionDenied', '', Library.LocalizedText('Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', 'Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.'));
         end;
     end;
 
@@ -568,7 +569,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         Commit();
         Impl := TempArgument.Type;
         Impl.ExecuteBifrostTask(TempArgument);
-        AssertRefusal(TempArgument, 'PreconditionFailed', 'omitCommit', 'Run this action outside an uncommitted batch.');
+        AssertRefusal(TempArgument, 'PreconditionFailed', 'omitCommit', Library.LocalizedText('Run this action outside an uncommitted batch.', 'Keyrðu þessa aðgerð utan óstaðfestrar lotu.'));
         Line.SetRange("Time Sheet No.", SheetNo);
         Assert.IsTrue(Line.IsEmpty(), 'Refusal must not write lines.');
     end;
@@ -599,7 +600,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{}');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious", Request);
-        AssertRefusal(TempArgument, 'MissingParameter', 'timeSheetNo', 'Send the missing key.');
+        AssertRefusal(TempArgument, 'MissingParameter', 'timeSheetNo', Library.LocalizedText('Send the missing key.', 'Sendu lykilinn sem vantar.'));
     end;
 
     /// <summary>Verifies the issue64 acceptance scenario named by this test.</summary>
@@ -613,7 +614,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetNo":7}');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious", Request);
-        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', 'Send the key with the documented type.');
+        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
 
     /// <summary>Verifies the issue64 acceptance scenario named by this test.</summary>
@@ -627,7 +628,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetNo":null}');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious", Request);
-        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', 'Send the key with the documented type.');
+        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
 
     /// <summary>Verifies the issue64 acceptance scenario named by this test.</summary>
@@ -641,7 +642,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetNo":{}}');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious", Request);
-        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', 'Send the key with the documented type.');
+        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
 
     /// <summary>Verifies the issue64 acceptance scenario named by this test.</summary>
@@ -655,7 +656,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetNo":"NO-SUCH-64","unknown":true}');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious", Request);
-        AssertRefusal(TempArgument, 'UnknownParameter', 'unknown', 'Remove the unknown key.');
+        AssertRefusal(TempArgument, 'UnknownParameter', 'unknown', Library.LocalizedText('Remove the unknown key.', 'Fjarlægðu óþekkta lykilinn.'));
     end;
 
     /// <summary>Verifies the issue64 acceptance scenario named by this test.</summary>
@@ -669,7 +670,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetNo":"NO-SUCH-64"}');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious", Request);
-        AssertRefusal(TempArgument, 'RecordNotFound', 'timeSheetNo', 'Use an identifier that exists.');
+        AssertRefusal(TempArgument, 'RecordNotFound', 'timeSheetNo', Library.LocalizedText('Use an identifier that exists.', 'Notaðu auðkenni sem er til.'));
     end;
 
     /// <summary>Verifies the issue64 acceptance scenario named by this test.</summary>
@@ -683,7 +684,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetNo":"NO-SUCH-64","timeSheetId":"00000000-0000-0000-0000-000000000000"}');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious", Request);
-        AssertRefusal(TempArgument, 'ConflictingIdentifiers', 'timeSheetNo', 'Send only one identifier for the time sheet.');
+        AssertRefusal(TempArgument, 'ConflictingIdentifiers', 'timeSheetNo', Library.LocalizedText('Send only one identifier for the time sheet.', 'Sendu aðeins eitt auðkenni fyrir tímaskýrsluna.'));
     end;
 
     /// <summary>Verifies the issue64 acceptance scenario named by this test.</summary>
@@ -697,7 +698,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetId":"not-a-guid"}');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious", Request);
-        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetId', 'Send the key with the documented type.');
+        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetId', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
 
     /// <summary>Verifies the issue64 acceptance scenario named by this test.</summary>
@@ -711,7 +712,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetNo":"123456789012345678901"}');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious", Request);
-        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', 'Send the key with the documented type.');
+        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
 
     /// <summary>Verifies the issue64 acceptance scenario named by this test.</summary>
@@ -725,7 +726,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{}');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
-        AssertRefusal(TempArgument, 'MissingParameter', 'timeSheetNo', 'Send the missing key.');
+        AssertRefusal(TempArgument, 'MissingParameter', 'timeSheetNo', Library.LocalizedText('Send the missing key.', 'Sendu lykilinn sem vantar.'));
     end;
 
     /// <summary>Verifies the issue64 acceptance scenario named by this test.</summary>
@@ -739,7 +740,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetNo":7}');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
-        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', 'Send the key with the documented type.');
+        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
 
     /// <summary>Verifies the issue64 acceptance scenario named by this test.</summary>
@@ -753,7 +754,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetNo":null}');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
-        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', 'Send the key with the documented type.');
+        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
 
     /// <summary>Verifies the issue64 acceptance scenario named by this test.</summary>
@@ -767,7 +768,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetNo":{}}');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
-        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', 'Send the key with the documented type.');
+        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
 
     /// <summary>Verifies the issue64 acceptance scenario named by this test.</summary>
@@ -781,7 +782,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetNo":"NO-SUCH-64","unknown":true}');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
-        AssertRefusal(TempArgument, 'UnknownParameter', 'unknown', 'Remove the unknown key.');
+        AssertRefusal(TempArgument, 'UnknownParameter', 'unknown', Library.LocalizedText('Remove the unknown key.', 'Fjarlægðu óþekkta lykilinn.'));
     end;
 
     /// <summary>Verifies the issue64 acceptance scenario named by this test.</summary>
@@ -795,7 +796,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetNo":"NO-SUCH-64"}');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
-        AssertRefusal(TempArgument, 'RecordNotFound', 'timeSheetNo', 'Use an identifier that exists.');
+        AssertRefusal(TempArgument, 'RecordNotFound', 'timeSheetNo', Library.LocalizedText('Use an identifier that exists.', 'Notaðu auðkenni sem er til.'));
     end;
 
     /// <summary>Verifies the issue64 acceptance scenario named by this test.</summary>
@@ -809,7 +810,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetNo":"NO-SUCH-64","timeSheetId":"00000000-0000-0000-0000-000000000000"}');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
-        AssertRefusal(TempArgument, 'ConflictingIdentifiers', 'timeSheetNo', 'Send only one identifier for the time sheet.');
+        AssertRefusal(TempArgument, 'ConflictingIdentifiers', 'timeSheetNo', Library.LocalizedText('Send only one identifier for the time sheet.', 'Sendu aðeins eitt auðkenni fyrir tímaskýrsluna.'));
     end;
 
     /// <summary>Verifies the issue64 acceptance scenario named by this test.</summary>
@@ -823,7 +824,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetId":"not-a-guid"}');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
-        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetId', 'Send the key with the documented type.');
+        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetId', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
 
     /// <summary>Verifies the issue64 acceptance scenario named by this test.</summary>
@@ -837,7 +838,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetNo":"123456789012345678901"}');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
-        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', 'Send the key with the documented type.');
+        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
     /// <summary>Creates isolated, uniquely named fixtures for shipping MCP/UI verification in an owned test company.</summary>
     /// <param name="OwnerUserId">The authenticated verification user's existing BC user name.</param>

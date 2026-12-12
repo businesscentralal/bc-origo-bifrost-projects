@@ -24,6 +24,7 @@ codeunit 97154 "TS Usage Perm Tests"
     TestPermissions = Disabled;
 
     var
+        Library: Codeunit "Projects Test Library ori";
         GrantTok: Label '%1 %2 %3', Locked = true, Comment = '%1 = object type, %2 = object ID, %3 = granted levels';
         OperationAvailableMsg: Label 'Operation %1 must be available.', Locked = true, Comment = '%1 = usage operation number';
         UsageNextStepTxt: Label 'Assign BIFROST Read ori and PROJ FIELD TECH ori for your own usage, or BIFROST Full ori and PROJ USAGE ori for back-office actions.', Locked = true;
@@ -107,7 +108,7 @@ codeunit 97154 "TS Usage Perm Tests"
         Response.Get('code', Token);
         Assert.AreEqual('PermissionDenied', Token.AsValue().AsText(), 'Refusal code.');
         Response.Get('nextStep', Token);
-        Assert.IsTrue(Token.AsValue().AsText().Contains('journal permissions'), 'Names the journal permissions.');
+        Assert.IsTrue(Token.AsValue().AsText().Contains(Library.LocalizedText('journal permissions', 'færslubókarheimildunum')), 'Names the journal permissions.');
         Usage.Get(Usage."Entry No.");
         Assert.AreEqual(Usage.Status::Approved, Usage.Status, 'Nothing changed.');
     end;
@@ -212,7 +213,7 @@ codeunit 97154 "TS Usage Perm Tests"
             Response.Get('code', Token);
             Assert.AreEqual('PermissionDenied', Token.AsValue().AsText(), 'Refusal must be the explicit permission gate.');
             Response.Get('nextStep', Token);
-            Assert.IsTrue(Token.AsValue().AsText().Contains('journal permissions'), 'Actionable next step.');
+            Assert.IsTrue(Token.AsValue().AsText().Contains(Library.LocalizedText('journal permissions', 'færslubókarheimildunum')), 'Actionable next step.');
             Assert.AreEqual(Usage.Status::Approved, Usage.Status, 'Unchanged.');
             JournalLine.SetRange("Journal Template Name", JobTemplate.Name);
             JournalLine.SetRange("Journal Batch Name", Batch.Name);
@@ -295,7 +296,7 @@ codeunit 97154 "TS Usage Perm Tests"
         Response.Get('code', Token);
         Assert.AreEqual('PermissionDenied', Token.AsValue().AsText(), 'Refusal code.');
         Assert.IsTrue(Response.Get('nextStep', Token), 'English next step: ' + TempArgument.GetResponseText());
-        Assert.AreEqual(UsageNextStepTxt, Token.AsValue().AsText(), 'English next step names both sets.');
+        Assert.AreEqual(Library.LocalizedText(UsageNextStepTxt, UsageNextStepIsTxt), Token.AsValue().AsText(), 'English next step names both sets.');
         PreviousLanguage := GlobalLanguage();
         GlobalLanguage(1039);
         TempIcelandicArgument.ID := CreateGuid();

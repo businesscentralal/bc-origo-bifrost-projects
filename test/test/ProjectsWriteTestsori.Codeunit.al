@@ -158,7 +158,7 @@ codeunit 97101 "Projects Write Tests ori"
         // Story #119 | Time: no date dependency | Risk: None
         Assert.IsTrue(CreateImpl.GetDescription().Contains('billToCustomerNo'), 'Description must name billToCustomerNo');
         Assert.IsTrue(CreateImpl.GetNotes(Notes), 'Notes expected');
-        Assert.IsTrue(Notes.Contains('optional') and Notes.Contains('invoiced'), 'Notes must say optional at creation and needed before invoicing');
+        Assert.IsTrue(Notes.Contains(Library.LocalizedText('optional', 'valfrjálst')) and Notes.Contains(Library.LocalizedText('invoiced', 'reikningsfæra')), 'Notes must say optional at creation and needed before invoicing');
         Assert.IsTrue(CreateImpl.GetExamples(Examples), 'Example expected');
         Assert.IsTrue(Format(Examples).Contains('billToCustomerNo'), 'Example must include billToCustomerNo');
     end;

@@ -253,7 +253,7 @@ codeunit 97104 "Projects Copy Tests ori"
     [ConfirmHandler]
     procedure DimensionConfirmHandler(Question: Text[1024]; var Reply: Boolean)
     begin
-        Assert.IsTrue(StrPos(LowerCase(Question), 'dimension') > 0, 'Only the native owned-dimension update confirmation is expected');
+        Assert.IsTrue((StrPos(LowerCase(Question), 'dimension') > 0) or (StrPos(LowerCase(Question), 'vídd') > 0), 'Only the native owned-dimension update confirmation is expected');
         Reply := true;
     end;
 

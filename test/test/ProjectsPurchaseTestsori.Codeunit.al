@@ -96,7 +96,7 @@ codeunit 97124 "Projects Purchase Tests ori"
         Project.Modify(true);
         Response := Execute(Request);
         Assert.AreEqual('PreconditionFailed', Response.GetText('code'), 'Blocked project');
-        Assert.AreEqual('Change the status with Projects.Project.SetStatus.', Response.GetText('nextStep'), 'Actionable status next step');
+        Assert.AreEqual(Library.LocalizedText('Change the status with Projects.Project.SetStatus.', 'Breyttu stöðunni með Projects.Project.SetStatus.'), Response.GetText('nextStep'), 'Actionable status next step');
         PurchaseLine.GetBySystemId(PurchaseLine.SystemId);
         Assert.AreEqual('', PurchaseLine."Job No.", 'Refusal writes nothing');
     end;
@@ -114,7 +114,7 @@ codeunit 97124 "Projects Purchase Tests ori"
         PurchaseLine.Modify(false);
         Response := Execute(Request);
         Assert.AreEqual('PreconditionFailed', Response.GetText('code'), 'Received line');
-        Assert.AreEqual('Link before receiving; correct posted lines with a credit memo.', Response.GetText('nextStep'), 'Actionable posted-line next step');
+        Assert.AreEqual(Library.LocalizedText('Link before receiving; correct posted lines with a credit memo.', 'Tengdu fyrir móttöku; leiðréttu bókaðar línur með kreditreikningi.'), Response.GetText('nextStep'), 'Actionable posted-line next step');
         PurchaseLine.GetBySystemId(PurchaseLine.SystemId);
         Assert.AreEqual('', PurchaseLine."Job No.", 'Refusal preserves native line');
     end;

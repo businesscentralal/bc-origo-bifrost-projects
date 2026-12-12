@@ -141,6 +141,34 @@ codeunit 97191 "Projects Domain Tests ori"
         Assert.AreEqual(0, Status.GetObject('nextStep').GetInteger('pageId'), 'Ready page id');
     end;
 
+    /// <summary>#163 AC01: LocalizedText returns the Icelandic argument in language 1039.</summary>
+    [Test]
+    procedure Scenario_AC01_LocalizedText_1039_ReturnsIcelandic()
+    var
+        SavedLanguage: Integer;
+        Result: Text;
+    begin
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1039);
+        Result := Library.LocalizedText('English', 'Íslenska');
+        GlobalLanguage(SavedLanguage);
+        Assert.AreEqual('Íslenska', Result, 'Icelandic argument in 1039');
+    end;
+
+    /// <summary>#163 AC02: LocalizedText returns the English argument in language 1033.</summary>
+    [Test]
+    procedure Scenario_AC02_LocalizedText_1033_ReturnsEnglish()
+    var
+        SavedLanguage: Integer;
+        Result: Text;
+    begin
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        Result := Library.LocalizedText('English', 'Íslenska');
+        GlobalLanguage(SavedLanguage);
+        Assert.AreEqual('English', Result, 'English argument in 1033');
+    end;
+
     local procedure SetIncompleteFixture(Rule: Text)
     begin
         case Rule of

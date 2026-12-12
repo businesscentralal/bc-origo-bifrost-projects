@@ -13,6 +13,7 @@ codeunit 97149 "TS Pending Approval Tests"
     TestPermissions = Disabled;
 
     var
+        Library: Codeunit "Projects Test Library ori";
         Assert: Codeunit "Library Assert";
         IsInitialized: Boolean;
 
@@ -154,7 +155,7 @@ codeunit 97149 "TS Pending Approval Tests"
     [Test]
     procedure Scenario_AC03_ReversedDates_RefusesWithoutWrites()
     begin
-        AssertRefusal('{"from":"2026-11-04","to":"2026-11-02"}', 'InvalidParameter', 'Use from <= to.');
+        AssertRefusal('{"from":"2026-11-04","to":"2026-11-02"}', 'InvalidParameter', Library.LocalizedText('Use from <= to.', 'Notaðu from <= to.'));
     end;
 
     /// <summary>Verifies Scenario AC04 MissingTo RefusesWithoutWrites.</summary>

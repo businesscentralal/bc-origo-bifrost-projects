@@ -12,6 +12,7 @@ using Microsoft.Projects.Resources.Resource;
 using Microsoft.Projects.Resources.Setup;
 using Microsoft.Projects.TimeSheet;
 using Origo.Bifrost;
+using Origo.Bifrost.Projects.Test;
 using Origo.Bifrost.Projects;
 using System.Security.User;
 using System.TestLibraries.Utilities;
@@ -23,6 +24,7 @@ codeunit 97148 "TS Native Sheet Tests"
     TestPermissions = Disabled;
 
     var
+        Library: Codeunit "Projects Test Library ori";
         Assert: Codeunit "Library Assert";
 
     [Test]
@@ -32,7 +34,7 @@ codeunit 97148 "TS Native Sheet Tests"
         Request: JsonObject;
     begin
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Submit", Request);
-        AssertRefusal(TempArgument, 'MissingParameter', 'timeSheetNo', 'Send the missing key.');
+        AssertRefusal(TempArgument, 'MissingParameter', 'timeSheetNo', Library.LocalizedText('Send the missing key.', 'Sendu lykilinn sem vantar.'));
     end;
 
     [Test]
@@ -44,7 +46,7 @@ codeunit 97148 "TS Native Sheet Tests"
         Request.Add('timeSheetNo', 'TS');
         Request.Add('extra', 'x');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Submit", Request);
-        AssertRefusal(TempArgument, 'UnknownParameter', 'extra', 'Remove the unknown key.');
+        AssertRefusal(TempArgument, 'UnknownParameter', 'extra', Library.LocalizedText('Remove the unknown key.', 'Fjarlægðu óþekkta lykilinn.'));
     end;
 
     [Test]
@@ -59,9 +61,9 @@ codeunit 97148 "TS Native Sheet Tests"
         CreateLine(SheetNo, 10000, 'Open');
         Request.Add('timeSheetNo', SheetNo);
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Submit", Request);
-        AssertRefusal(TempArgument, 'PermissionDenied', 'timeSheetNo', 'Only the owner can submit; ask the owner.');
+        AssertRefusal(TempArgument, 'PermissionDenied', 'timeSheetNo', Library.LocalizedText('Only the owner can submit; ask the owner.', 'Aðeins eigandinn getur sent inn. Biddu eigandann.'));
         Line.Get(SheetNo, 10000);
-        Assert.AreEqual('Open', Format(Line.Status), 'A refused submit must leave the line open.');
+        Assert.AreEqual(Line.Status::Open, Line.Status, 'A refused submit must leave the line open.');
     end;
 
     [Test]
@@ -74,7 +76,7 @@ codeunit 97148 "TS Native Sheet Tests"
         SheetNo := CreateSheet(CreateResource(true), WorkDate(), UserId());
         Request.Add('timeSheetNo', SheetNo);
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Submit", Request);
-        AssertRefusal(TempArgument, 'PreconditionFailed', 'lineNos', 'Add lines first.');
+        AssertRefusal(TempArgument, 'PreconditionFailed', 'lineNos', Library.LocalizedText('Add lines first.', 'Bættu við línum fyrst.'));
     end;
 
     [Test]
@@ -93,7 +95,7 @@ codeunit 97148 "TS Native Sheet Tests"
         Response := TempArgument.GetResponseJson();
         Assert.AreEqual('Success', ReadText(Response, 'status'), 'Submit should succeed.');
         Line.Get(SheetNo, 10000);
-        Assert.AreEqual('Submitted', Format(Line.Status), 'The open line should be submitted.');
+        Assert.AreEqual(Line.Status::Submitted, Line.Status, 'The open line should be submitted.');
 
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Submit", Request);
         Response := TempArgument.GetResponseJson();
@@ -117,9 +119,9 @@ codeunit 97148 "TS Native Sheet Tests"
         Line.Modify(false);
         Request.Add('timeSheetNo', SheetNo);
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Submit", Request);
-        AssertRefusal(TempArgument, 'InvalidLine', 'lineNos', 'Fix the line and submit again.');
+        AssertRefusal(TempArgument, 'InvalidLine', 'lineNos', Library.LocalizedText('Fix the line and submit again.', 'Lagfærðu línuna og sendu aftur inn.'));
         Line.Get(SheetNo, 10000);
-        Assert.AreEqual('Open', Format(Line.Status), 'A failed submit must roll the line back.');
+        Assert.AreEqual(Line.Status::Open, Line.Status, 'A failed submit must roll the line back.');
     end;
 
     [Test]
@@ -179,7 +181,7 @@ codeunit 97148 "TS Native Sheet Tests"
         CreateLine(SheetNo, 10000, 'Approved');
         Request.Add('timeSheetNo', SheetNo);
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Submit", Request);
-        AssertRefusal(TempArgument, 'PreconditionFailed', 'lineNos', 'Add lines first.');
+        AssertRefusal(TempArgument, 'PreconditionFailed', 'lineNos', Library.LocalizedText('Add lines first.', 'Bættu við línum fyrst.'));
     end;
 
     [Test]
@@ -201,7 +203,7 @@ codeunit 97148 "TS Native Sheet Tests"
         // [WHEN] Standard BC Submit rejects the second line.
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Submit", Request);
         // [THEN] The first submission is rolled back with the second, not partially committed.
-        AssertRefusal(TempArgument, 'InvalidLine', 'lineNos', 'Fix the line and submit again.');
+        AssertRefusal(TempArgument, 'InvalidLine', 'lineNos', Library.LocalizedText('Fix the line and submit again.', 'Lagfærðu línuna og sendu aftur inn.'));
         Line.Get(SheetNo, 10000);
         Assert.AreEqual(Line.Status::Open, Line.Status, 'Earlier valid line must roll back.');
         Line.Get(SheetNo, 20000);
@@ -216,7 +218,7 @@ codeunit 97148 "TS Native Sheet Tests"
     begin
         Request.Add('timeSheetNo', 42);
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Submit", Request);
-        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', 'Send the key with the documented type.');
+        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
 
     [Test]
@@ -229,7 +231,7 @@ codeunit 97148 "TS Native Sheet Tests"
         Request.Add('resourceNo', 'X60');
         Request.Add('date', '2026-11-02');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Submit", Request);
-        AssertRefusal(TempArgument, 'ConflictingIdentifiers', 'timeSheetNo', 'Send only one identifier for the time sheet.');
+        AssertRefusal(TempArgument, 'ConflictingIdentifiers', 'timeSheetNo', Library.LocalizedText('Send only one identifier for the time sheet.', 'Sendu aðeins eitt auðkenni fyrir tímaskýrsluna.'));
     end;
 
     [Test]
@@ -240,7 +242,7 @@ codeunit 97148 "TS Native Sheet Tests"
     begin
         Request.Add('timeSheetNo', CopyStr(Format(CreateGuid(), 0, 4), 1, 20));
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Submit", Request);
-        AssertRefusal(TempArgument, 'RecordNotFound', 'timeSheetNo', 'Use an identifier that exists.');
+        AssertRefusal(TempArgument, 'RecordNotFound', 'timeSheetNo', Library.LocalizedText('Use an identifier that exists.', 'Notaðu auðkenni sem er til.'));
     end;
 
     [Test]
@@ -275,7 +277,7 @@ codeunit 97148 "TS Native Sheet Tests"
         Request.Add('timeSheetNo', SheetNo);
         Request.Add('lineNos', LineNos);
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Submit", Request);
-        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'lineNos', 'Send the key with the documented type.');
+        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'lineNos', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
 
     [Test]
@@ -297,7 +299,7 @@ codeunit 97148 "TS Native Sheet Tests"
         Request.Add('timeSheetNo', SheetNo);
         TempArgument.SetRequestJson(Request);
         Impl.ExecuteBifrostTask(TempArgument);
-        AssertRefusal(TempArgument, 'PreconditionFailed', '', 'Submit outside an uncommitted batch.');
+        AssertRefusal(TempArgument, 'PreconditionFailed', '', Library.LocalizedText('Submit outside an uncommitted batch.', 'Sendu inn utan óstaðfestrar lotu.'));
         Line.Get(SheetNo, 10000);
         Assert.AreEqual(Line.Status::Open, Line.Status, 'Refused batch writes no line.');
     end;
@@ -386,7 +388,7 @@ codeunit 97148 "TS Native Sheet Tests"
         // [WHEN] Submit follows the native BC operation rather than assigning Status directly.
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Submit", Request);
         // [THEN] The native refusal is clean and the line stays open.
-        AssertRefusal(TempArgument, 'InvalidLine', 'lineNos', 'Fix the line and submit again.');
+        AssertRefusal(TempArgument, 'InvalidLine', 'lineNos', Library.LocalizedText('Fix the line and submit again.', 'Lagfærðu línuna og sendu aftur inn.'));
         Line.Get(SheetNo, 10000);
         Assert.AreEqual(Line.Status::Open, Line.Status, 'Standard empty-line policy must be preserved.');
     end;

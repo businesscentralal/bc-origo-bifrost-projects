@@ -48,6 +48,14 @@ codeunit 97102 "Projects Test Library ori"
         Rec.SetResponseJson(Response);
     end;
 
+    /// <summary>Returns the Icelandic text when the session language is 1039, otherwise the English text (#163).</summary>
+    procedure LocalizedText(EnglishText: Text; IcelandicText: Text): Text
+    begin
+        if GlobalLanguage() = 1039 then
+            exit(IcelandicText);
+        exit(EnglishText);
+    end;
+
     /// <summary>Initializes only the owned test company's missing project setup.</summary>
     procedure Initialize()
     var

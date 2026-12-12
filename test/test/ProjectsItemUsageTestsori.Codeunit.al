@@ -93,7 +93,7 @@ codeunit 97125 "Projects Item Usage Tests ori"
         Project.Modify(true);
         Response := ValidateRequest(Request);
         Assert.AreEqual('PreconditionFailed', Response.GetText('code'), 'Blocked project refusal');
-        Assert.AreEqual('Change the status with Projects.Project.SetStatus.', Response.GetText('nextStep'), 'Exact status remedy');
+        Assert.AreEqual(Library.LocalizedText('Change the status with Projects.Project.SetStatus.', 'Breyttu stöðunni með Projects.Project.SetStatus.'), Response.GetText('nextStep'), 'Exact status remedy');
         Ledger.SetRange("Job No.", Project."No.");
         Assert.IsTrue(Ledger.IsEmpty(), 'No owned project ledger entries');
     end;

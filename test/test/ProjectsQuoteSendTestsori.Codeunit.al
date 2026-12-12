@@ -114,7 +114,7 @@ codeunit 97140 "Projects Quote Send Tests ori"
         Request.Add('projectNo', Project."No.");
         Request.Add('documentSendingProfile', Profile.Code);
         Response := Send(Request);
-        AssertRefusal(Response, 'PreconditionFailed', 'projectNo', 'Set the project status to Quote');
+        AssertRefusal(Response, 'PreconditionFailed', 'projectNo', Library.LocalizedText('Set the project status to Quote', 'Stilltu stöðu verkefnisins á Tilboð'));
         Assert.AreEqual('Open', Response.GetText('received'), 'received names the current status by its English name');
         Assert.AreEqual('Quote', Response.GetText('expected'), 'expected is Quote');
     end;
@@ -169,7 +169,7 @@ codeunit 97140 "Projects Quote Send Tests ori"
         Assert.IsTrue(Response.Get('errors', Errors), 'errors[] lists each problem');
         Assert.AreEqual(2, Errors.AsArray().Count(), 'Two problems');
         Assert.IsTrue(Format(Response).Contains('documentSendingProfile'), 'The profile key is named');
-        Assert.IsTrue(Format(Response).Contains('never cut'), 'The nextStep says a longer code is never cut');
+        Assert.IsTrue(Format(Response).Contains(Library.LocalizedText('never cut', 'aldrei styttur')), 'The nextStep says a longer code is never cut');
     end;
 
     [Test]
@@ -180,7 +180,7 @@ codeunit 97140 "Projects Quote Send Tests ori"
         // Story #15, AC04 invalid input | Time: no date dependency | Risk: None
         Library.Initialize();
         Request.Add('projectNo', 'XNOPROJECT15');
-        AssertRefusal(Send(Request), 'RecordNotFound', 'projectNo', 'existing project');
+        AssertRefusal(Send(Request), 'RecordNotFound', 'projectNo', Library.LocalizedText('existing project', 'númer verkefnis sem er til'));
     end;
 
     [Test]
@@ -193,7 +193,7 @@ codeunit 97140 "Projects Quote Send Tests ori"
         CreateQuoteProject(Project);
         Request.Add('projectNo', Project."No.");
         Request.Add('documentSendingProfile', 'XNOPROFILE15');
-        AssertRefusal(Send(Request), 'RecordNotFound', 'documentSendingProfile', 'existing Document Sending Profile');
+        AssertRefusal(Send(Request), 'RecordNotFound', 'documentSendingProfile', Library.LocalizedText('existing Document Sending Profile', 'kóði forstillingar skjalasendingar sem er til'));
     end;
 
     [Test]
@@ -210,7 +210,7 @@ codeunit 97140 "Projects Quote Send Tests ori"
         Profile.Modify(false);
         Request.Add('projectNo', Project."No.");
         Request.Add('documentSendingProfile', Profile.Code);
-        AssertRefusal(Send(Request), 'PreconditionFailed', 'documentSendingProfile', 'no Disk channel');
+        AssertRefusal(Send(Request), 'PreconditionFailed', 'documentSendingProfile', Library.LocalizedText('no Disk channel', 'enga Disk-rás'));
     end;
 
     [Test]
@@ -250,7 +250,7 @@ codeunit 97140 "Projects Quote Send Tests ori"
         QueuedCount := EmailOutbox.Count();
         Request.Add('projectNo', Project."No.");
         Request.Add('documentSendingProfile', Profile.Code);
-        AssertRefusal(Send(Request), 'PreconditionFailed', 'email', 'customer e-mail address');
+        AssertRefusal(Send(Request), 'PreconditionFailed', 'email', Library.LocalizedText('customer e-mail address', 'tölvupóstfang viðskiptamanns'));
         Assert.AreEqual(SentCount, SentEmail.Count(), 'No e-mail was sent');
         Assert.AreEqual(QueuedCount, EmailOutbox.Count(), 'No e-mail was queued');
     end;
