@@ -27,7 +27,7 @@ codeunit 97126 "Projects Report Tests ori"
         Request.Add('format', 'json');
         Response := ValidateRequest(Request);
         Assert.AreEqual('InvalidParameter', Response.GetText('code'), 'Unknown report');
-        Assert.AreEqual('Use one of the values listed in the help.', Response.GetText('nextStep'), 'Exact next step');
+        Assert.AreEqual(Library.LocalizedText('Use one of the values listed in the help.', 'Notaðu eitt gildanna sem talin eru upp í hjálpinni.'), Response.GetText('nextStep'), 'Exact next step');
     end;
 
     /// <summary>Missing Required Filter: Refuses Before Report Run.</summary>
@@ -42,7 +42,7 @@ codeunit 97126 "Projects Report Tests ori"
         Response := ValidateRequest(Request);
         Assert.AreEqual('MissingParameter', Response.GetText('code'), 'Project required');
         Assert.AreEqual('projectNo', Response.GetText('parameter'), 'Named missing project filter');
-        Assert.AreEqual('Pass the filter named in the refusal.', Response.GetText('nextStep'), 'Exact next step');
+        Assert.AreEqual(Library.LocalizedText('Pass the filter named in the refusal.', 'Sendu síuna sem nefnd er í synjuninni.'), Response.GetText('nextStep'), 'Exact next step');
         Request.Replace('report', 'register');
         Response := ValidateRequest(Request);
         Assert.AreEqual('registerNo', Response.GetText('parameter'), 'Register needs explicit register number');
@@ -579,11 +579,11 @@ codeunit 97126 "Projects Report Tests ori"
     [ConfirmHandler]
     procedure DeclineOwnedDimensionUpdates(Question: Text[1024]; var Reply: Boolean)
     begin
-        if Question.Contains('Allowed Values Filter') then
-            Assert.IsTrue(Question.Contains('dimension value X'), 'Only an owned dimension value is involved: ' + Question)
+        if Question.Contains('Allowed Values Filter') or Question.Contains('Sía fyrir leyfileg gildi') then
+            Assert.IsTrue(Question.Contains('dimension value X') or Question.Contains('víddargildin X'), 'Only an owned dimension value is involved: ' + Question)
         else begin
-            Assert.IsTrue(Question.Contains('You have changed a dimension.'), 'Unexpected native confirmation: ' + Question);
-            Assert.IsTrue(Question.Contains('Do you want to update the lines?'), 'Unexpected native confirmation: ' + Question);
+            Assert.IsTrue(Question.Contains('You have changed a dimension.') or Question.Contains('Vídd hefur verið breytt'), 'Unexpected native confirmation: ' + Question);
+            Assert.IsTrue(Question.Contains('Do you want to update the lines?') or Question.Contains('uppfæra línurnar'), 'Unexpected native confirmation: ' + Question);
         end;
         Reply := false;
     end;

@@ -12,6 +12,7 @@ codeunit 97139 "TS Absence Reg Perm Tests"
     TestPermissions = Restrictive;
 
     var
+        Library: Codeunit "Projects Test Library ori";
         Assert: Codeunit "Library Assert";
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
 
@@ -44,6 +45,6 @@ codeunit 97139 "TS Absence Reg Perm Tests"
         TempArgument.GetResponseJson().Get('code', Token);
         Assert.AreEqual('PermissionDenied', Token.AsValue().AsText(), 'Refusal code.');
         TempArgument.GetResponseJson().Get('nextStep', Token);
-        Assert.AreEqual('Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', Token.AsValue().AsText(), 'Refusal next step.');
+        Assert.AreEqual(Library.LocalizedText('Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', 'Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.'), Token.AsValue().AsText(), 'Refusal next step.');
     end;
 }

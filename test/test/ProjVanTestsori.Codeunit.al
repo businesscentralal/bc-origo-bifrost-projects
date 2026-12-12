@@ -27,6 +27,7 @@ codeunit 97188 "Proj. Van Tests ori"
     TestPermissions = Disabled;
 
     var
+        Library: Codeunit "Projects Test Library ori";
         Assert: Codeunit "Library Assert";
         LibraryInventory: Codeunit "Library - Inventory";
         LibraryWarehouse: Codeunit "Library - Warehouse";
@@ -303,35 +304,35 @@ codeunit 97188 "Proj. Van Tests ori"
         // MissingParameter
         Request.Add('projectNo', ProjectNo);
         Request.Add('taskNo', TaskNo);
-        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Request), 'MissingParameter', 'items', 'key');
+        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Request), 'MissingParameter', 'items', Library.LocalizedText('key', 'lykilinn sem vantar'));
         // UnknownParameter
         Request := Register(ProjectNo, TaskNo, ItemJson(ItemNo, '', 1), '');
         Request.Add('bogus', 1);
-        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Request), 'UnknownParameter', 'bogus', 'unknown');
+        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Request), 'UnknownParameter', 'bogus', Library.LocalizedText('unknown', 'óþekkta'));
         // InvalidParameterFormat: quantity <= 0 and serial quantity > 1
-        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Register(ProjectNo, TaskNo, ItemJson(ItemNo, '', 0), '')), 'InvalidParameterFormat', 'quantity', 'documented');
+        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Register(ProjectNo, TaskNo, ItemJson(ItemNo, '', 0), '')), 'InvalidParameterFormat', 'quantity', Library.LocalizedText('documented', 'skráð'));
         Entry := ItemJson(ItemNo, '', 2);
         Entry.Add('serialNo', 'SN1');
-        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Register(ProjectNo, TaskNo, Entry, '')), 'InvalidParameterFormat', 'quantity', 'serial');
+        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Register(ProjectNo, TaskNo, Entry, '')), 'InvalidParameterFormat', 'quantity', Library.LocalizedText('serial', 'raðnúmer'));
         // RecordNotFound: item, task, bin
-        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Register(ProjectNo, TaskNo, ItemJson('NOSUCH84', '', 1), '')), 'RecordNotFound', 'itemNo', 'exists');
-        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Register(ProjectNo, 'NOTASK', ItemJson(ItemNo, '', 1), '')), 'RecordNotFound', 'taskNo', 'exists');
+        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Register(ProjectNo, TaskNo, ItemJson('NOSUCH84', '', 1), '')), 'RecordNotFound', 'itemNo', Library.LocalizedText('exists', 'sem er til'));
+        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Register(ProjectNo, 'NOTASK', ItemJson(ItemNo, '', 1), '')), 'RecordNotFound', 'taskNo', Library.LocalizedText('exists', 'sem er til'));
         Entry := ItemJson(ItemNo, '', 1);
         Entry.Add('binCode', 'NOBIN84');
-        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Register(ProjectNo, TaskNo, Entry, '')), 'RecordNotFound', 'binCode', 'exists');
+        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Register(ProjectNo, TaskNo, Entry, '')), 'RecordNotFound', 'binCode', Library.LocalizedText('exists', 'sem er til'));
         // ConflictingIdentifiers
         Entry := ItemJson(ItemNo, '', 1);
         Entry.Add('reference', Reference."Reference No.");
-        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Register(ProjectNo, TaskNo, Entry, '')), 'ConflictingIdentifiers', 'reference', 'same item');
+        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Register(ProjectNo, TaskNo, Entry, '')), 'ConflictingIdentifiers', 'reference', Library.LocalizedText('same item', 'sömu vöru'));
         // PreconditionFailed: blocked, tracked without lot
-        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Register(ProjectNo, TaskNo, ItemJson(BlockedNo, '', 1), '')), 'PreconditionFailed', 'itemNo', 'blocked');
+        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Register(ProjectNo, TaskNo, ItemJson(BlockedNo, '', 1), '')), 'PreconditionFailed', 'itemNo', Library.LocalizedText('blocked', 'lokuð'));
         AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Register(ProjectNo, TaskNo, ItemJson(TrackedNo, '', 1), '')), 'PreconditionFailed', 'lotNo', 'lotNo');
         // PreconditionFailed: Submitted sheet line, then no van location
         SubmitTaskLine(SheetNo, ProjectNo, TaskNo);
-        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Register(ProjectNo, TaskNo, ItemJson(ItemNo, '', 1), '')), 'PreconditionFailed', 'taskNo', 'open');
+        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Register(ProjectNo, TaskNo, ItemJson(ItemNo, '', 1), '')), 'PreconditionFailed', 'taskNo', Library.LocalizedText('open', 'opin'));
         Setup.SetRange("Van Location Code", Van);
         Setup.DeleteAll();
-        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Register(ProjectNo, TaskNo, ItemJson(ItemNo, '', 1), '')), 'PreconditionFailed', '', 'van location');
+        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Register(ProjectNo, TaskNo, ItemJson(ItemNo, '', 1), '')), 'PreconditionFailed', '', Library.LocalizedText('van location', 'bílstaðsetningu'));
         Usage.SetRange("Time Sheet No.", SheetNo);
         Assert.AreEqual(0, Usage.Count(), 'Refusals write nothing.');
     end;
@@ -356,7 +357,7 @@ codeunit 97188 "Proj. Van Tests ori"
         Entry := ItemJson(ItemNo, '', 1);
         Entry.Add('unitOfMeasure', ItemUoM.Code);
         Entry.Add('serialNo', 'SN84BOX');
-        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Register(ProjectNo, TaskNo, Entry, '')), 'InvalidParameterFormat', 'quantity', 'serial');
+        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Register(ProjectNo, TaskNo, Entry, '')), 'InvalidParameterFormat', 'quantity', Library.LocalizedText('serial', 'raðnúmer'));
         Usage.SetRange("Time Sheet No.", SheetNo);
         Assert.AreEqual(0, Usage.Count(), 'The refused box writes nothing.');
         Clear(Entry);

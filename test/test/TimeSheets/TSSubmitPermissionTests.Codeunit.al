@@ -1,6 +1,7 @@
 namespace Origo.Bifrost.Projects;
 
 using Origo.Bifrost;
+using Origo.Bifrost.Projects.Test;
 using System.TestLibraries.Utilities;
 
 /// <summary>Submit is hidden and refused for a read-only caller before any write.</summary>
@@ -12,6 +13,7 @@ codeunit 97151 "TS Submit Permission Tests"
     [Test]
     procedure Scenario_AC07_ReadOnly_DisabledAndDenied()
     var
+        Library: Codeunit "Projects Test Library ori";
         TempArgument: Record "Message Argument ori" temporary;
         LowerPermissions: Codeunit "Library - Lower Permissions";
         Assert: Codeunit "Library Assert";
@@ -30,11 +32,12 @@ codeunit 97151 "TS Submit Permission Tests"
         Response := TempArgument.GetResponseJson();
         // [THEN] The refusal identifies the permission set, before resolving any input.
         Assert.AreEqual('PermissionDenied', Response.GetText('code'), 'Read role must be denied.');
-        Assert.AreEqual('Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', Response.GetText('nextStep'), 'Name the assignable feature set.');
+        Assert.AreEqual(Library.LocalizedText('Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', 'Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.'), Response.GetText('nextStep'), 'Name the assignable feature set.');
     end;
     [Test]
     procedure Scenario_AC07_NoDetailWrite_DisabledAndDenied()
     var
+        Library: Codeunit "Projects Test Library ori";
         TempArgument: Record "Message Argument ori" temporary;
         LowerPermissions: Codeunit "Library - Lower Permissions";
         Assert: Codeunit "Library Assert";
@@ -53,6 +56,6 @@ codeunit 97151 "TS Submit Permission Tests"
         Response := TempArgument.GetResponseJson();
         // [THEN] The refusal is PermissionDenied, never InvalidLine after a partial write.
         Assert.AreEqual('PermissionDenied', Response.GetText('code'), 'Native detail write permission must be checked.');
-        Assert.AreEqual('Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', Response.GetText('nextStep'), 'Name the permission set.');
+        Assert.AreEqual(Library.LocalizedText('Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', 'Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.'), Response.GetText('nextStep'), 'Name the permission set.');
     end;
 }

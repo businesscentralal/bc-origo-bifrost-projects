@@ -80,7 +80,7 @@ codeunit 97122 "Projects Archive Tests ori"
         Setup.Modify(true);
         Response := Execute(Request, true);
         Assert.AreEqual('PreconditionFailed', Response.GetText('code'), 'Native archiving switch required');
-        Assert.AreEqual('Turn on Archive Projects in Jobs Setup.', Response.GetText('nextStep'), 'Actionable setup next step');
+        Assert.AreEqual(Library.LocalizedText('Turn on Archive Projects in Jobs Setup.', 'Kveiktu á vistun verkefnaútgáfa í uppsetningu verkefna.'), Response.GetText('nextStep'), 'Actionable setup next step');
         Archive.SetRange("No.", Request.GetText('projectNo'));
         Assert.IsTrue(Archive.IsEmpty(), 'No version created on refusal');
     end;
@@ -98,7 +98,7 @@ codeunit 97122 "Projects Archive Tests ori"
         Request.Add('versionNo', 99);
         Response := Execute(Request, false);
         Assert.AreEqual('RecordNotFound', Response.GetText('code'), 'Missing version is not an empty success');
-        Assert.AreEqual('List versions with Projects.ProjectArchive.Get.', Response.GetText('nextStep'), 'Version discovery next step');
+        Assert.AreEqual(Library.LocalizedText('List versions with Projects.ProjectArchive.Get.', 'Sýndu útgáfur með Projects.ProjectArchive.Get.'), Response.GetText('nextStep'), 'Version discovery next step');
         Request.Replace('projectNo', NewNumber());
         Response := Execute(Request, false);
         Assert.AreEqual('RecordNotFound', Response.GetText('code'), 'Missing archive project');

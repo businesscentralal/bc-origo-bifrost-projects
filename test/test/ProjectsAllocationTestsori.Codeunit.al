@@ -78,7 +78,7 @@ codeunit 97120 "Projects Allocation Tests ori"
         Library.Initialize();
         Response := Execute(NewRequest(NewResource(), 'fortnight', '2026-01-01', '2026-01-31'));
         Assert.AreEqual('InvalidParameter', Response.GetText('code'), 'Unknown period enum');
-        Assert.AreEqual('Use day, week, month, quarter or year.', Response.GetText('nextStep'), 'Exact nextStep');
+        Assert.AreEqual(Library.LocalizedText('Use day, week, month, quarter or year.', 'Notaðu day, week, month, quarter eða year.'), Response.GetText('nextStep'), 'Exact nextStep');
     end;
 
     /// <summary>Period Limit: Accepts53 Rejects54.</summary>
@@ -95,7 +95,7 @@ codeunit 97120 "Projects Allocation Tests ori"
         Request.Replace('toDate', '2026-02-23');
         Response := Execute(Request);
         Assert.AreEqual('LimitExceeded', Response.GetText('code'), '54 periods refused');
-        Assert.AreEqual('Narrow the date range.', Response.GetText('nextStep'), 'Actionable range refusal');
+        Assert.AreEqual(Library.LocalizedText('Narrow the date range.', 'Þrengdu dagsetningabilið.'), Response.GetText('nextStep'), 'Actionable range refusal');
         Assert.IsFalse(Response.Contains('rows'), 'No partial rows on refusal');
     end;
 

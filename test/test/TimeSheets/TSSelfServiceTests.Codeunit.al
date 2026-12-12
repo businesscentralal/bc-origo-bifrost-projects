@@ -26,6 +26,7 @@ codeunit 97160 "TS Self Service Tests"
     TestPermissions = Disabled;
 
     var
+        Library: Codeunit "Projects Test Library ori";
         Assert: Codeunit "Library Assert";
         OtherEmployeeTok: Label 'XEMPA38', Locked = true;
         SecondEmployeeTok: Label 'XEMPB38', Locked = true;
@@ -553,7 +554,7 @@ codeunit 97160 "TS Self Service Tests"
         // [WHEN/THEN] Self-approval is refused and nothing changes
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetApproval.Approve", Request);
         AssertCode(TempArgument, 'PermissionDenied', 'timeSheetNo');
-        Assert.AreEqual('Ask another approver to decide on your own time sheet.', ReadText(TempArgument.GetResponseJson(), 'nextStep'), 'Self-approval next step.');
+        Assert.AreEqual(Library.LocalizedText('Ask another approver to decide on your own time sheet.', 'Biddu annan samþykkjanda að taka ákvörðun um eigin tímaskýrslu.'), ReadText(TempArgument.GetResponseJson(), 'nextStep'), 'Self-approval next step.');
         Line.Get(OwnNo, 10000);
         Assert.AreEqual(Line.Status::Submitted, Line.Status, 'A refused self-approval must leave the line submitted.');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetApproval.Reject", Request);

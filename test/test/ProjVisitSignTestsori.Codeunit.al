@@ -12,6 +12,7 @@ codeunit 97194 "Proj. Visit Sign Tests ori"
     Subtype = Test;
     TestPermissions = Disabled;
     var
+        Library: Codeunit "Projects Test Library ori";
         Assert: Codeunit "Library Assert";
         Fixture: Codeunit "Proj. Visit Sign Fixture ori";
 
@@ -258,10 +259,10 @@ codeunit 97194 "Proj. Visit Sign Tests ori"
             end;
         Response := Run("Message Type ori"::"Projects.Visit.Stop", Request);
         Refusal(Response, 'PreconditionFailed');
-        Assert.IsTrue(TextOf(Response, 'nextStep').Contains('unlock'), 'Stop refuses because signed visit is locked: ' + Format(Response));
+        Assert.IsTrue(TextOf(Response, 'nextStep').Contains(Library.LocalizedText('unlock', 'aflæsa')), 'Stop refuses because signed visit is locked: ' + Format(Response));
         Response := Run("Message Type ori"::"Projects.Visit.Complete", Request);
         Refusal(Response, 'PreconditionFailed');
-        Assert.IsTrue(TextOf(Response, 'nextStep').Contains('unlock'), 'Complete refuses because signed visit is locked.');
+        Assert.IsTrue(TextOf(Response, 'nextStep').Contains(Library.LocalizedText('unlock', 'aflæsa')), 'Complete refuses because signed visit is locked.');
         for i := 1 to OtherNos.Count() do
             if Resource.Get(OtherNos.Get(i)) then begin
                 Resource."Time Sheet Owner User ID" := CopyStr(OtherOwners.Get(i), 1, MaxStrLen(Resource."Time Sheet Owner User ID"));
@@ -456,7 +457,7 @@ codeunit 97194 "Proj. Visit Sign Tests ori"
         Request.Add('quantity', 1);
         Response := Run("Message Type ori"::"Projects.Usage.Register", Request);
         Refusal(Response, 'PreconditionFailed');
-        Assert.IsTrue(TextOf(Response, 'nextStep').Contains('unlock'), 'Usage names the signed-visit lock.');
+        Assert.IsTrue(TextOf(Response, 'nextStep').Contains(Library.LocalizedText('unlock', 'aflæsa')), 'Usage names the signed-visit lock.');
         Assert.AreEqual(CountBefore, Usage.Count(), 'No new usage.');
     end;
 

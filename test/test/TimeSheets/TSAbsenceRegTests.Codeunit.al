@@ -23,6 +23,7 @@ codeunit 97142 "TS Absence Reg Tests"
     TestPermissions = Disabled;
 
     var
+        Library: Codeunit "Projects Test Library ori";
         Assert: Codeunit "Library Assert";
 
     [Test]
@@ -35,7 +36,7 @@ codeunit 97142 "TS Absence Reg Tests"
         SheetNo := CreateSheet(CreateResource(true), WorkDate(), UserId());
         Request.Add('timeSheetNo', SheetNo);
         Execute(TempArgument, "Message Type ori"::"Projects.Absence.Register", Request);
-        AssertRefusal(TempArgument, 'MissingParameter', 'causeOfAbsenceCode', 'Send the missing key.');
+        AssertRefusal(TempArgument, 'MissingParameter', 'causeOfAbsenceCode', Library.LocalizedText('Send the missing key.', 'Sendu lykilinn sem vantar.'));
     end;
 
     [Test]
@@ -50,7 +51,7 @@ codeunit 97142 "TS Absence Reg Tests"
         Request.Add('timeSheetNo', SheetNo);
         Request.Add('causeOfAbsenceCode', 'NO-SUCH');
         Execute(TempArgument, "Message Type ori"::"Projects.Absence.Register", Request);
-        AssertRefusal(TempArgument, 'RecordNotFound', 'causeOfAbsenceCode', 'Use a code from Causes of Absence.');
+        AssertRefusal(TempArgument, 'RecordNotFound', 'causeOfAbsenceCode', Library.LocalizedText('Use a code from Causes of Absence.', 'Notaðu kóða úr fjarvistarástæðum.'));
         Line.SetRange("Time Sheet No.", SheetNo);
         Assert.IsTrue(Line.IsEmpty(), 'An unknown cause must not add a line.');
     end;
@@ -70,7 +71,7 @@ codeunit 97142 "TS Absence Reg Tests"
         Request.Add('causeOfAbsenceCode', CreateCause());
         AddHour(Request, HourDate, 4);
         Execute(TempArgument, "Message Type ori"::"Projects.Absence.Register", Request);
-        AssertRefusal(TempArgument, 'PreconditionFailed', 'resourceNo', 'Link the resource to an employee in BC.');
+        AssertRefusal(TempArgument, 'PreconditionFailed', 'resourceNo', Library.LocalizedText('Link the resource to an employee in BC.', 'Tengdu forðann við starfsmann í BC.'));
         Line.SetRange("Time Sheet No.", SheetNo);
         Assert.IsTrue(Line.IsEmpty(), 'A resource without an employee must not get an absence line.');
     end;
@@ -139,7 +140,7 @@ codeunit 97142 "TS Absence Reg Tests"
         Response := TempArgument.GetResponseJson();
         Assert.AreEqual('Success', ReadText(Response, 'status'), 'Weekend hours should still be accepted.');
         Assert.IsTrue(ReadText(Response, 'warnings').Contains('InvalidParameter'), 'Weekend hours should warn.');
-        Assert.IsTrue(ReadText(Response, 'warnings').Contains('Confirm the date or move the hours to a working day.'), 'The warning should name the next step.');
+        Assert.IsTrue(ReadText(Response, 'warnings').Contains(Library.LocalizedText('Confirm the date or move the hours to a working day.', 'Staðfestu dagsetninguna eða færðu klukkustundirnar á vinnudag.')), 'The warning should name the next step.');
         Line.SetRange("Time Sheet No.", SheetNo);
         Line.SetRange(Type, Line.Type::Absence);
         Assert.IsFalse(Line.IsEmpty(), 'The weekend warning must still store the absence line.');
@@ -168,7 +169,7 @@ codeunit 97142 "TS Absence Reg Tests"
         Request.Add('timeSheetNo', CreateSheet(CreateResource(true), WorkDate(), UserId()));
         Request.Add('causeOfAbsenceCode', 5);
         Execute(TempArgument, "Message Type ori"::"Projects.Absence.Register", Request);
-        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'causeOfAbsenceCode', 'Send the key with the documented type.');
+        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'causeOfAbsenceCode', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
 
     [Test]
@@ -340,7 +341,7 @@ codeunit 97142 "TS Absence Reg Tests"
         Request.Add('causeOfAbsenceCode', CreateCause());
         AddHour(Request, WorkDate() + 7, 4);
         Execute(TempArgument, "Message Type ori"::"Projects.Absence.Register", Request);
-        AssertRefusal(TempArgument, 'InvalidLine', 'hours', 'Send each date once and keep every date inside the time sheet period.');
+        AssertRefusal(TempArgument, 'InvalidLine', 'hours', Library.LocalizedText('Send each date once and keep every date inside the time sheet period.', 'Sendu hverja dagsetningu einu sinni og haltu öllum dagsetningum innan tímabils tímaskýrslunnar.'));
         Line.SetRange("Time Sheet No.", SheetNo);
         Assert.IsTrue(Line.IsEmpty(), 'No partial line may survive the refusal.');
     end;
@@ -367,7 +368,7 @@ codeunit 97142 "TS Absence Reg Tests"
         AddHour(Request, HourDate, 4);
         AddHour(Request, HourDate, 2);
         Execute(TempArgument, "Message Type ori"::"Projects.Absence.Register", Request);
-        AssertRefusal(TempArgument, 'InvalidLine', 'hours', 'Send each date once and keep every date inside the time sheet period.');
+        AssertRefusal(TempArgument, 'InvalidLine', 'hours', Library.LocalizedText('Send each date once and keep every date inside the time sheet period.', 'Sendu hverja dagsetningu einu sinni og haltu öllum dagsetningum innan tímabils tímaskýrslunnar.'));
         Line.SetRange("Time Sheet No.", SheetNo);
         Assert.IsTrue(Line.IsEmpty(), 'Duplicate hour dates must not leave a partial line.');
     end;

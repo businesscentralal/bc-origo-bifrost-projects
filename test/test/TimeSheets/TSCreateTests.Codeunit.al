@@ -21,6 +21,7 @@ codeunit 97144 "TS Create Tests"
     TestPermissions = Disabled;
 
     var
+        Library: Codeunit "Projects Test Library ori";
         Assert: Codeunit "Library Assert";
 
     /// <summary>Defaults create one sheet with native owner and approver fields.</summary>
@@ -132,7 +133,7 @@ codeunit 97144 "TS Create Tests"
         ResourceNo := CreateResource(true);
         Request := RequestFor(ResourceNo);
         Request.Replace('startingDate', '2030-01-08');
-        AssertRefusal(Execute(Request, true), 'PreconditionFailed', 'Use the first weekday named in the refusal.');
+        AssertRefusal(Execute(Request, true), 'PreconditionFailed', Library.LocalizedText('Use the first weekday named in the refusal.', 'Notaðu fyrsta vikudaginn sem höfnunin nefnir.'));
         AssertNoSheet(ResourceNo);
     end;
 
@@ -151,7 +152,7 @@ codeunit 97144 "TS Create Tests"
         Resources.Add('X-MISSING-61');
         Request.Add('startingDate', '2030-01-07');
         Request.Add('resourceNos', Resources);
-        AssertRefusal(Execute(Request, true), 'RecordNotFound', 'Turn on Use Time Sheet on the resource.');
+        AssertRefusal(Execute(Request, true), 'RecordNotFound', Library.LocalizedText('Turn on Use Time Sheet on the resource.', 'Kveiktu á Notaðu tímaskýrslu á forðanum.'));
         AssertNoSheet(ResourceNo);
     end;
 
@@ -164,7 +165,7 @@ codeunit 97144 "TS Create Tests"
         // Story #61 AC03 | Time: fixed Monday | Risk: None.
         Initialize();
         ResourceNo := CreateResource(false);
-        AssertRefusal(Execute(RequestFor(ResourceNo), true), 'RecordNotFound', 'Turn on Use Time Sheet on the resource.');
+        AssertRefusal(Execute(RequestFor(ResourceNo), true), 'RecordNotFound', Library.LocalizedText('Turn on Use Time Sheet on the resource.', 'Kveiktu á Notaðu tímaskýrslu á forðanum.'));
         AssertNoSheet(ResourceNo);
     end;
 
@@ -177,7 +178,7 @@ codeunit 97144 "TS Create Tests"
         // Story #61 AC03 | Time: fixed Monday | Risk: historical SetFilter injection.
         Initialize();
         ResourceNo := CreateResource(true);
-        AssertRefusal(Execute(RequestFor('*'), true), 'RecordNotFound', 'Turn on Use Time Sheet on the resource.');
+        AssertRefusal(Execute(RequestFor('*'), true), 'RecordNotFound', Library.LocalizedText('Turn on Use Time Sheet on the resource.', 'Kveiktu á Notaðu tímaskýrslu á forðanum.'));
         AssertNoSheet(ResourceNo);
     end;
 
@@ -193,7 +194,7 @@ codeunit 97144 "TS Create Tests"
         ResourceNo := CreateResource(true);
         Request := RequestFor(ResourceNo);
         Request.Add('numberOfPeriods', 53);
-        AssertRefusal(Execute(Request, true), 'LimitExceeded', 'Split the call.');
+        AssertRefusal(Execute(Request, true), 'LimitExceeded', Library.LocalizedText('Split the call.', 'Skiptu kallinu.'));
         AssertNoSheet(ResourceNo);
         Request.Replace('numberOfPeriods', 52);
         AssertSuccess(Execute(Request, true), 52, 0);
@@ -208,7 +209,7 @@ codeunit 97144 "TS Create Tests"
         // Story #61 AC04 | Time: fixed Monday | Risk: integer conversion overflow.
         Initialize();
         Request.ReadFrom('{"startingDate":"2030-01-07","resourceNo":"X","numberOfPeriods":2147483648}');
-        AssertRefusal(Execute(Request, true), 'LimitExceeded', 'Split the call.');
+        AssertRefusal(Execute(Request, true), 'LimitExceeded', Library.LocalizedText('Split the call.', 'Skiptu kallinu.'));
     end;
 
     /// <summary>Common refusal contract includes actionable next steps.</summary>
@@ -220,17 +221,17 @@ codeunit 97144 "TS Create Tests"
     begin
         // Story #61 AC05 | Time: fixed Monday | Risk: None.
         Initialize();
-        AssertRefusal(Execute(Request, true), 'MissingParameter', 'Send the missing key.');
+        AssertRefusal(Execute(Request, true), 'MissingParameter', Library.LocalizedText('Send the missing key.', 'Sendu lykilinn sem vantar.'));
         ResourceNo := CreateResource(true);
         Request := RequestFor(ResourceNo);
         Request.Replace('startingDate', 123);
-        AssertRefusal(Execute(Request, true), 'InvalidParameterFormat', 'Send the key with the documented type.');
+        AssertRefusal(Execute(Request, true), 'InvalidParameterFormat', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
         Request := RequestFor(ResourceNo);
         Request.Add('unknown', true);
-        AssertRefusal(Execute(Request, true), 'UnknownParameter', 'Remove the unknown key.');
+        AssertRefusal(Execute(Request, true), 'UnknownParameter', Library.LocalizedText('Remove the unknown key.', 'Fjarlægðu óþekkta lykilinn.'));
         Request := RequestFor(ResourceNo);
         Request.Add('resourceGroup', 'XGROUP');
-        AssertRefusal(Execute(Request, true), 'ConflictingIdentifiers', 'Send only one of resourceNo, resourceNos or resourceGroup.');
+        AssertRefusal(Execute(Request, true), 'ConflictingIdentifiers', Library.LocalizedText('Send only one of resourceNo, resourceNos or resourceGroup.', 'Sendu aðeins eitt af resourceNo, resourceNos eða resourceGroup.'));
         AssertNoSheet(ResourceNo);
     end;
 
@@ -246,14 +247,14 @@ codeunit 97144 "TS Create Tests"
         ResourceNo := CreateResource(true);
         Request := RequestFor(ResourceNo);
         Request.Add('createLinesFromPlanning', 'true');
-        AssertRefusal(Execute(Request, true), 'InvalidParameterFormat', 'Send the key with the documented type.');
+        AssertRefusal(Execute(Request, true), 'InvalidParameterFormat', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
         Request := RequestFor(ResourceNo);
         Request.Add('numberOfPeriods', 1.5);
-        AssertRefusal(Execute(Request, true), 'InvalidParameterFormat', 'Send the key with the documented type.');
+        AssertRefusal(Execute(Request, true), 'InvalidParameterFormat', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
         Request.Replace('numberOfPeriods', 0);
-        AssertRefusal(Execute(Request, true), 'InvalidParameter', 'Send a number from 1 to 52.');
+        AssertRefusal(Execute(Request, true), 'InvalidParameter', Library.LocalizedText('Send a number from 1 to 52.', 'Sendu tölu frá 1 til 52.'));
         Request := RequestFor('');
-        AssertRefusal(Execute(Request, true), 'InvalidParameterFormat', 'Send the key with the documented type.');
+        AssertRefusal(Execute(Request, true), 'InvalidParameterFormat', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
         AssertNoSheet(ResourceNo);
     end;
 
@@ -544,7 +545,7 @@ codeunit 97144 "TS Create Tests"
         Request.Add('startingDate', '2030-01-07');
         Request.Add('resourceNos', Resources);
         Commit();
-        AssertRefusal(Execute(Request, false), 'BusinessCentralError', 'Check the resource owners, approvers, numbering and open accounting periods, then retry.');
+        AssertRefusal(Execute(Request, false), 'BusinessCentralError', Library.LocalizedText('Check the resource owners, approvers, numbering and open accounting periods, then retry.', 'Athugaðu eigendur forða, samþykktaraðila, númeraröð og opin reikningstímabil og reyndu aftur.'));
         AssertNoSheet(FirstResource);
         AssertNoSheet(SecondResource);
         Resource.Get(FirstResource);

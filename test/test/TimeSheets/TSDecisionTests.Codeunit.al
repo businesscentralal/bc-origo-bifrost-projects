@@ -24,6 +24,7 @@ codeunit 97145 "TS Decision Tests"
     TestPermissions = Disabled;
 
     var
+        Library: Codeunit "Projects Test Library ori";
         Assert: Codeunit "Library Assert";
 
     /// <summary>Issue 89: Approve help hides internal parameters at locale 1033.</summary>
@@ -72,7 +73,7 @@ codeunit 97145 "TS Decision Tests"
         CreateLine(SheetNo, 10000, 'Submitted');
         Request.Add('timeSheetNo', SheetNo);
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Approve", Request);
-        AssertRefusal(TempArgument, 'PermissionDenied', 'timeSheetNo', 'Only the approver named on the time sheet can approve.');
+        AssertRefusal(TempArgument, 'PermissionDenied', 'timeSheetNo', Library.LocalizedText('Only the approver named on the time sheet can approve.', 'Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur samþykkt.'));
         Line.Get(SheetNo, 10000);
         Assert.AreEqual(Line.Status::Submitted, Line.Status, 'A refused approval must leave the line submitted.');
     end;
@@ -93,7 +94,7 @@ codeunit 97145 "TS Decision Tests"
         Request.Add('timeSheetNo', SheetNo);
         Request.Add('lineNos', Lines);
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Approve", Request);
-        AssertRefusal(TempArgument, 'InvalidLine', 'lineNos', 'Submit it first with Projects.TimeSheet.Submit.');
+        AssertRefusal(TempArgument, 'InvalidLine', 'lineNos', Library.LocalizedText('Submit it first with Projects.TimeSheet.Submit.', 'Sendu hana fyrst inn með Projects.TimeSheet.Submit.'));
     end;
 
     [Test]
@@ -156,7 +157,7 @@ codeunit 97145 "TS Decision Tests"
     begin
         // Story #63, AC05 | Time: WorkDate fixture; native approval date uses Today | Risk: None
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Approve", Request);
-        AssertRefusal(TempArgument, 'MissingParameter', 'timeSheetNo', 'Send the missing key.');
+        AssertRefusal(TempArgument, 'MissingParameter', 'timeSheetNo', Library.LocalizedText('Send the missing key.', 'Sendu lykilinn sem vantar.'));
     end;
 
     /// <summary>Verifies Scenario AC05 Approve WrongIdentifierType Refused.</summary>
@@ -169,7 +170,7 @@ codeunit 97145 "TS Decision Tests"
         // Story #63, AC05 | Time: WorkDate fixture; native approval date uses Today | Risk: None
         Request.Add('timeSheetNo', 23);
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Approve", Request);
-        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', 'Send the key with the documented type.');
+        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
 
     /// <summary>Verifies Scenario AC05 Approve OverlongIdentifier Refused.</summary>
@@ -182,7 +183,7 @@ codeunit 97145 "TS Decision Tests"
         // Story #63, AC05 | Time: WorkDate fixture; native approval date uses Today | Risk: None
         Request.Add('timeSheetNo', PadStr('X', 21, 'X'));
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Approve", Request);
-        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', 'Send the key with the documented type.');
+        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
 
     /// <summary>Verifies Scenario AC05 Approve UnknownKey Refused.</summary>
@@ -195,7 +196,7 @@ codeunit 97145 "TS Decision Tests"
         // Story #63, AC05 | Time: WorkDate fixture; native approval date uses Today | Risk: None
         Request.Add('unexpected', true);
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Approve", Request);
-        AssertRefusal(TempArgument, 'UnknownParameter', 'unexpected', 'Remove the unknown key.');
+        AssertRefusal(TempArgument, 'UnknownParameter', 'unexpected', Library.LocalizedText('Remove the unknown key.', 'Fjarlægðu óþekkta lykilinn.'));
     end;
 
     /// <summary>Verifies Scenario AC05 Approve UnknownSheet Refused.</summary>
@@ -208,7 +209,7 @@ codeunit 97145 "TS Decision Tests"
         // Story #63, AC05 | Time: WorkDate fixture; native approval date uses Today | Risk: None
         Request.Add('timeSheetNo', 'X63-MISSING');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Approve", Request);
-        AssertRefusal(TempArgument, 'RecordNotFound', 'timeSheetNo', 'Use an identifier that exists.');
+        AssertRefusal(TempArgument, 'RecordNotFound', 'timeSheetNo', Library.LocalizedText('Use an identifier that exists.', 'Notaðu auðkenni sem er til.'));
         AssertMissingSheetCaption(TempArgument);
     end;
 
@@ -223,7 +224,7 @@ codeunit 97145 "TS Decision Tests"
         Request.Add('timeSheetNo', 'X63-MISSING');
         Request.Add('timeSheetId', Format(CreateGuid(), 0, 4));
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Approve", Request);
-        AssertRefusal(TempArgument, 'ConflictingIdentifiers', 'timeSheetNo', 'Send only one identifier for the time sheet.');
+        AssertRefusal(TempArgument, 'ConflictingIdentifiers', 'timeSheetNo', Library.LocalizedText('Send only one identifier for the time sheet.', 'Sendu aðeins eitt auðkenni fyrir tímaskýrsluna.'));
     end;
 
     /// <summary>Verifies Scenario AC07 Approve ReadRole Denied.</summary>
@@ -244,7 +245,7 @@ codeunit 97145 "TS Decision Tests"
         Assert.IsFalse(Impl.IsEnabled(), 'Read role must not enable this write.');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Approve", Request);
         // [THEN] No sheet access or write occurs.
-        AssertRefusal(TempArgument, 'PermissionDenied', '', 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.');
+        AssertRefusal(TempArgument, 'PermissionDenied', '', Library.LocalizedText('Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', 'Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.'));
     end;
 
     /// <summary>Verifies Scenario AC14 Approve EmptySelection WritesNothing.</summary>
@@ -284,7 +285,7 @@ codeunit 97145 "TS Decision Tests"
         Request.Add('timeSheetNo', SheetNo);
         Request.Add('lineNos', LineNos);
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Approve", Request);
-        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'lineNos', 'Send the key with the documented type.');
+        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'lineNos', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
 
     /// <summary>Verifies Scenario AC04 Approve MixedInvalidLines WritesNothing.</summary>
@@ -305,7 +306,7 @@ codeunit 97145 "TS Decision Tests"
         Request.Add('timeSheetNo', SheetNo);
         Request.Add('lineNos', LineNos);
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Approve", Request);
-        AssertRefusal(TempArgument, 'InvalidLine', 'lineNos', 'Submit it first with Projects.TimeSheet.Submit.');
+        AssertRefusal(TempArgument, 'InvalidLine', 'lineNos', Library.LocalizedText('Submit it first with Projects.TimeSheet.Submit.', 'Sendu hana fyrst inn með Projects.TimeSheet.Submit.'));
         Line.Get(SheetNo, 10000);
         Assert.AreEqual(Line.Status::Submitted, Line.Status, 'Validation must be atomic.');
     end;
@@ -336,7 +337,7 @@ codeunit 97145 "TS Decision Tests"
     begin
         // Story #63, AC05 | Time: WorkDate fixture; native approval date uses Today | Risk: None
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Reject", Request);
-        AssertRefusal(TempArgument, 'MissingParameter', 'timeSheetNo', 'Send the missing key.');
+        AssertRefusal(TempArgument, 'MissingParameter', 'timeSheetNo', Library.LocalizedText('Send the missing key.', 'Sendu lykilinn sem vantar.'));
     end;
 
     /// <summary>Verifies Scenario AC05 Reject WrongIdentifierType Refused.</summary>
@@ -349,7 +350,7 @@ codeunit 97145 "TS Decision Tests"
         // Story #63, AC05 | Time: WorkDate fixture; native approval date uses Today | Risk: None
         Request.Add('timeSheetNo', 23);
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Reject", Request);
-        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', 'Send the key with the documented type.');
+        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
 
     /// <summary>Verifies Scenario AC05 Reject OverlongIdentifier Refused.</summary>
@@ -362,7 +363,7 @@ codeunit 97145 "TS Decision Tests"
         // Story #63, AC05 | Time: WorkDate fixture; native approval date uses Today | Risk: None
         Request.Add('timeSheetNo', PadStr('X', 21, 'X'));
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Reject", Request);
-        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', 'Send the key with the documented type.');
+        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
 
     /// <summary>Verifies Scenario AC05 Reject UnknownKey Refused.</summary>
@@ -375,7 +376,7 @@ codeunit 97145 "TS Decision Tests"
         // Story #63, AC05 | Time: WorkDate fixture; native approval date uses Today | Risk: None
         Request.Add('unexpected', true);
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Reject", Request);
-        AssertRefusal(TempArgument, 'UnknownParameter', 'unexpected', 'Remove the unknown key.');
+        AssertRefusal(TempArgument, 'UnknownParameter', 'unexpected', Library.LocalizedText('Remove the unknown key.', 'Fjarlægðu óþekkta lykilinn.'));
     end;
 
     /// <summary>Verifies Scenario AC05 Reject UnknownSheet Refused.</summary>
@@ -388,7 +389,7 @@ codeunit 97145 "TS Decision Tests"
         // Story #63, AC05 | Time: WorkDate fixture; native approval date uses Today | Risk: None
         Request.Add('timeSheetNo', 'X63-MISSING');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Reject", Request);
-        AssertRefusal(TempArgument, 'RecordNotFound', 'timeSheetNo', 'Use an identifier that exists.');
+        AssertRefusal(TempArgument, 'RecordNotFound', 'timeSheetNo', Library.LocalizedText('Use an identifier that exists.', 'Notaðu auðkenni sem er til.'));
         AssertMissingSheetCaption(TempArgument);
     end;
 
@@ -403,7 +404,7 @@ codeunit 97145 "TS Decision Tests"
         Request.Add('timeSheetNo', 'X63-MISSING');
         Request.Add('timeSheetId', Format(CreateGuid(), 0, 4));
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Reject", Request);
-        AssertRefusal(TempArgument, 'ConflictingIdentifiers', 'timeSheetNo', 'Send only one identifier for the time sheet.');
+        AssertRefusal(TempArgument, 'ConflictingIdentifiers', 'timeSheetNo', Library.LocalizedText('Send only one identifier for the time sheet.', 'Sendu aðeins eitt auðkenni fyrir tímaskýrsluna.'));
     end;
 
     /// <summary>Verifies Scenario AC07 Reject ReadRole Denied.</summary>
@@ -424,7 +425,7 @@ codeunit 97145 "TS Decision Tests"
         Assert.IsFalse(Impl.IsEnabled(), 'Read role must not enable this write.');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Reject", Request);
         // [THEN] No sheet access or write occurs.
-        AssertRefusal(TempArgument, 'PermissionDenied', '', 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.');
+        AssertRefusal(TempArgument, 'PermissionDenied', '', Library.LocalizedText('Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', 'Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.'));
     end;
 
     /// <summary>Verifies Scenario AC14 Reject EmptySelection WritesNothing.</summary>
@@ -464,7 +465,7 @@ codeunit 97145 "TS Decision Tests"
         Request.Add('timeSheetNo', SheetNo);
         Request.Add('lineNos', LineNos);
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Reject", Request);
-        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'lineNos', 'Send the key with the documented type.');
+        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'lineNos', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
 
     /// <summary>Verifies Scenario AC04 Reject MixedInvalidLines WritesNothing.</summary>
@@ -485,7 +486,7 @@ codeunit 97145 "TS Decision Tests"
         Request.Add('timeSheetNo', SheetNo);
         Request.Add('lineNos', LineNos);
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Reject", Request);
-        AssertRefusal(TempArgument, 'InvalidLine', 'lineNos', 'Submit it first with Projects.TimeSheet.Submit.');
+        AssertRefusal(TempArgument, 'InvalidLine', 'lineNos', Library.LocalizedText('Submit it first with Projects.TimeSheet.Submit.', 'Sendu hana fyrst inn með Projects.TimeSheet.Submit.'));
         Line.Get(SheetNo, 10000);
         Assert.AreEqual(Line.Status::Submitted, Line.Status, 'Validation must be atomic.');
     end;
@@ -517,7 +518,7 @@ codeunit 97145 "TS Decision Tests"
         // Story #63, AC02 | Time: WorkDate fixture; native approval date uses Today | Risk: None
         Request.Add('comment', PadStr('X', 81, 'X'));
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Reject", Request);
-        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'comment', 'Send the key with the documented type.');
+        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'comment', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
 
     /// <summary>Verifies Scenario AC01 Approve SystemId SelectsOnlySubmitted.</summary>
@@ -720,8 +721,9 @@ codeunit 97145 "TS Decision Tests"
     var
         Header: Record "Time Sheet Header";
         ExpectedMsg: Label 'The identifier does not match a record in %1.', Locked = true, Comment = '%1 = table caption';
+        ExpectedIsMsg: Label 'Auðkennið passar ekki við færslu í %1.', Locked = true, Comment = '%1 = table caption';
     begin
-        Assert.AreEqual(StrSubstNo(ExpectedMsg, Header.TableCaption()),
+        Assert.AreEqual(Library.LocalizedText(StrSubstNo(ExpectedMsg, Header.TableCaption()), StrSubstNo(ExpectedIsMsg, Header.TableCaption())),
             ReadText(TempArgument.GetResponseJson(), 'error'), 'Record refusal uses the native table caption.');
     end;
 

@@ -19,6 +19,7 @@ codeunit 97163 "TS Line Set Tests"
     TestPermissions = Disabled;
 
     var
+        Library: Codeunit "Projects Test Library ori";
         Assert: Codeunit "Library Assert";
         LineSetTok: Label 'Projects.TimeSheetLine.Set', Locked = true;
 
@@ -147,7 +148,7 @@ codeunit 97163 "TS Line Set Tests"
         LineJson.Add('type', 'resource');
         LineJson.Add('itemNo', 'X');
         Execute(TempArgument, Request, SheetNo, LineJson);
-        AssertRefusal(TempArgument, 'UnknownParameter', 'lines[0].itemNo', 'Remove the unknown key.');
+        AssertRefusal(TempArgument, 'UnknownParameter', 'lines[0].itemNo', Library.LocalizedText('Remove the unknown key.', 'Fjarlægðu óþekkta lykilinn.'));
         Line.SetRange("Time Sheet No.", SheetNo);
         Assert.IsTrue(Line.IsEmpty(), 'A refused call writes nothing.');
     end;
@@ -164,11 +165,11 @@ codeunit 97163 "TS Line Set Tests"
         SheetNo := CreateSheet(CreateResource(true), WorkDate(), UserId());
         LineJson.Add('description', 'No type');
         Execute(TempArgument, Request, SheetNo, LineJson);
-        AssertRefusal(TempArgument, 'MissingParameter', 'lines[0].type', 'Send the missing key.');
+        AssertRefusal(TempArgument, 'MissingParameter', 'lines[0].type', Library.LocalizedText('Send the missing key.', 'Sendu lykilinn sem vantar.'));
         Clear(Request);
         LineJson.Add('type', 'item');
         Execute(TempArgument, Request, SheetNo, LineJson);
-        AssertRefusal(TempArgument, 'InvalidParameter', 'lines[0].type', 'Use project, resource, absence or service.');
+        AssertRefusal(TempArgument, 'InvalidParameter', 'lines[0].type', Library.LocalizedText('Use project, resource, absence or service.', 'Notaðu project, resource, absence eða service.'));
     end;
 
     /// <summary>AC04 invalid input: a project key on a resource line and hours outside the sheet are refused.</summary>
@@ -184,13 +185,13 @@ codeunit 97163 "TS Line Set Tests"
         LineJson.Add('type', 'resource');
         LineJson.Add('projectNo', 'P1');
         Execute(TempArgument, Request, SheetNo, LineJson);
-        AssertRefusal(TempArgument, 'InvalidParameter', 'lines[0].projectNo', 'Send only the keys that belong to the line type.');
+        AssertRefusal(TempArgument, 'InvalidParameter', 'lines[0].projectNo', Library.LocalizedText('Send only the keys that belong to the line type.', 'Sendu aðeins lyklana sem eiga við tegund línunnar.'));
         Clear(Request);
         Clear(LineJson);
         LineJson.Add('type', 'resource');
         AddHour(LineJson, WorkDate() + 7, 2);
         Execute(TempArgument, Request, SheetNo, LineJson);
-        AssertRefusal(TempArgument, 'InvalidLine', 'lines[0].hours', 'Send each date once, keep every date inside the time sheet period and use zero or more hours.');
+        AssertRefusal(TempArgument, 'InvalidLine', 'lines[0].hours', Library.LocalizedText('Send each date once, keep every date inside the time sheet period and use zero or more hours.', 'Sendu hverja dagsetningu einu sinni, haltu öllum dagsetningum innan tímabils tímaskýrslunnar og notaðu núll eða fleiri klukkustundir.'));
     end;
 
     /// <summary>AC04 edge case: a Business Central refusal on the second line rolls back the first.</summary>
@@ -225,7 +226,7 @@ codeunit 97163 "TS Line Set Tests"
         // [WHEN] Both lines are sent in one call.
         ExecuteRequest(TempArgument, Request);
         // [THEN] The call is refused and neither line is stored.
-        AssertRefusal(TempArgument, 'BusinessCentralError', 'lines', 'Fix the line and send the call again.');
+        AssertRefusal(TempArgument, 'BusinessCentralError', 'lines', Library.LocalizedText('Fix the line and send the call again.', 'Lagfærðu línuna og sendu kallið aftur.'));
         Line.SetRange("Time Sheet No.", SheetNo);
         Assert.IsTrue(Line.IsEmpty(), 'No partial write may survive the refusal.');
     end;
@@ -250,13 +251,13 @@ codeunit 97163 "TS Line Set Tests"
         Request.Add('timeSheetNo', SheetNo);
         Request.Add('lines', Lines);
         ExecuteRequest(TempArgument, Request);
-        AssertRefusal(TempArgument, 'ConflictingIdentifiers', 'lines[1].lineNo', 'Send each lineNo once.');
+        AssertRefusal(TempArgument, 'ConflictingIdentifiers', 'lines[1].lineNo', Library.LocalizedText('Send each lineNo once.', 'Sendu hvert lineNo einu sinni.'));
         Clear(Request);
         Clear(LineJson);
         LineJson.Add('lineNo', LineNo);
         LineJson.Add('type', 'absence');
         Execute(TempArgument, Request, SheetNo, LineJson);
-        AssertRefusal(TempArgument, 'PreconditionFailed', 'lines[0].type', 'Keep the line type, or add a new line with the other type.');
+        AssertRefusal(TempArgument, 'PreconditionFailed', 'lines[0].type', Library.LocalizedText('Keep the line type, or add a new line with the other type.', 'Haltu tegund línunnar eða bættu við nýrri línu með hinni tegundinni.'));
     end;
 
     /// <summary>AC01 absence: a new absence line needs a resource linked to an employee.</summary>
@@ -281,7 +282,7 @@ codeunit 97163 "TS Line Set Tests"
         LineJson.Add('causeOfAbsenceCode', CauseCode);
         AddHour(LineJson, WorkDate(), 8);
         Execute(TempArgument, Request, SheetNo, LineJson);
-        AssertRefusal(TempArgument, 'PreconditionFailed', 'lines[0].type', 'Link the resource to an employee in BC.');
+        AssertRefusal(TempArgument, 'PreconditionFailed', 'lines[0].type', Library.LocalizedText('Link the resource to an employee in BC.', 'Tengdu forðann við starfsmann í BC.'));
         LinkEmployee(ResourceNo);
         Clear(Request);
         Execute(TempArgument, Request, SheetNo, LineJson);
@@ -353,7 +354,7 @@ codeunit 97163 "TS Line Set Tests"
         AddHour(LineJson, WorkDate(), 1);
         Execute(TempArgument, Request, SheetNo, LineJson);
         // [THEN] PreconditionFailed with the reopen next step; the hours stay.
-        AssertRefusal(TempArgument, 'PreconditionFailed', 'lines[0].lineNo', 'Reopen the line with Projects.TimeSheet.Reopen, then send the change again.');
+        AssertRefusal(TempArgument, 'PreconditionFailed', 'lines[0].lineNo', Library.LocalizedText('Reopen the line with Projects.TimeSheet.Reopen, then send the change again.', 'Opnaðu línuna aftur með Projects.TimeSheet.Reopen og sendu svo breytinguna aftur.'));
         Line.Get(SheetNo, LineNo);
         Line.CalcFields("Total Quantity");
         Assert.AreEqual(5, Line."Total Quantity", 'A refused change keeps the hours.');
