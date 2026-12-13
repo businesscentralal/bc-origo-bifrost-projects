@@ -2,7 +2,7 @@
 
 ## Unreleased — #165
 
-- Tests only, no new object IDs: `Scenario_143_AC3_AC5_ReadOverrides1033And1039` (97144) no longer inserts an enabled user on tenants at their licence user cap; it reuses another enabled user of the tenant as the other caller and creates the fixture user only when there is none.
+- Tests only, no new object IDs: `Scenario_143_AC3_AC5_ReadOverrides1033And1039` (97144) no longer inserts an enabled user on tenants at their licence user cap; it reuses another enabled user of the tenant as the other caller and creates the fixture user only when there is none. Caller selection also accepts blank Full Names through the User Name fallback and rejects collisions across effective picker names. Temporary-user regression fixtures consume no licensed users.
 
 ## Unreleased — #163
 

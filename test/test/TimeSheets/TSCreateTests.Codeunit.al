@@ -480,6 +480,78 @@ codeunit 97144 "TS Create Tests"
         exit(Found);
     end;
 
+    /// <summary>Issue 165: username-only enabled users are reusable without inserting a licensed tenant user.</summary>
+    [Test]
+    procedure Scenario_165_UsernameOnlyCallerIsReused()
+    var
+        TempUsers: Record User temporary;
+        OtherUser: Record User;
+        ExpectedId: Guid;
+    begin
+        AddCallerFixture(TempUsers, CreateGuid(), 'X165A', '');
+        ExpectedId := TempUsers."User Security ID";
+        AddCallerFixture(TempUsers, UserSecurityId(), 'X165CURRENT', '');
+        Assert.IsTrue(FindOtherCallerInUsers(TempUsers, OtherUser), 'Reuse a username-only enabled caller at the user cap.');
+        Assert.AreEqual('', OtherUser."Full Name", 'The selected caller has no full name.');
+        Assert.AreEqual(ExpectedId, OtherUser."User Security ID", 'Reuse the existing other identity.');
+        Assert.AreEqual(OtherUser."User Name", CallerNameOf(OtherUser), 'The picker uses the username fallback.');
+        TempUsers.Reset();
+        Assert.AreEqual(2, TempUsers.Count(), 'Selection creates no users.');
+    end;
+
+    /// <summary>Issue 165: effective names must be unique across full names and username fallbacks.</summary>
+    [Test]
+    procedure Scenario_165_CollidingPickerNamesAreRejected()
+    var
+        TempUsers: Record User temporary;
+        OtherUser: Record User;
+    begin
+        AddCallerFixture(TempUsers, CreateGuid(), 'X165SHARED', '');
+        AddCallerFixture(TempUsers, CreateGuid(), 'X165OTHER', 'X165SHARED');
+        Assert.IsFalse(FindOtherCallerInUsers(TempUsers, OtherUser), 'A full name colliding with a username is ambiguous.');
+    end;
+
+    /// <summary>Issue 165: a populated full name takes precedence over the username for uniqueness.</summary>
+    [Test]
+    procedure Scenario_165_FullNameTakesPrecedence()
+    var
+        TempUsers: Record User temporary;
+        OtherUser: Record User;
+    begin
+        AddCallerFixture(TempUsers, CreateGuid(), 'X165SHARED', 'X165FULL');
+        AddCallerFixture(TempUsers, UserSecurityId(), 'X165CURRENT', 'X165SHARED');
+        Assert.IsTrue(FindOtherCallerInUsers(TempUsers, OtherUser), 'A hidden username does not collide with a picker full name.');
+        Assert.AreEqual('X165FULL', CallerNameOf(OtherUser), 'The picker prefers the full name.');
+    end;
+
+    /// <summary>Issue 165: disabled, external, current and unnamed users cannot serve as the other caller.</summary>
+    [Test]
+    procedure Scenario_165_IneligibleCallersAreRejected()
+    var
+        TempUsers: Record User temporary;
+        OtherUser: Record User;
+    begin
+        AddCallerFixture(TempUsers, UserSecurityId(), 'X165CURRENT', '');
+        AddCallerFixture(TempUsers, CreateGuid(), 'X165DISABLED', '');
+        TempUsers.State := TempUsers.State::Disabled;
+        TempUsers.Modify(false);
+        AddCallerFixture(TempUsers, CreateGuid(), 'X165EXTERNAL', '');
+        TempUsers."License Type" := TempUsers."License Type"::"External User";
+        TempUsers.Modify(false);
+        AddCallerFixture(TempUsers, CreateGuid(), '', '');
+        Assert.IsFalse(FindOtherCallerInUsers(TempUsers, OtherUser), 'No eligible named other caller exists.');
+    end;
+
+    local procedure AddCallerFixture(var TempUsers: Record User temporary; SecurityId: Guid; UserName: Code[50]; FullName: Text[80])
+    begin
+        TempUsers.Init();
+        TempUsers."User Security ID" := SecurityId;
+        TempUsers."User Name" := UserName;
+        TempUsers."Full Name" := FullName;
+        TempUsers.State := TempUsers.State::Enabled;
+        TempUsers.Insert(false);
+    end;
+
     /// <summary>Enabled fixture user A; rolled back with the codeunit like the other public-page rows.</summary>
     local procedure CreateOtherCaller(): Text
     var
@@ -502,22 +574,47 @@ codeunit 97144 "TS Create Tests"
 
     local procedure FindExistingOtherCaller(var OtherUser: Record User): Boolean
     var
-        Candidate: Record User;
-        SameName: Record User;
+        User: Record User;
+        TempUsers: Record User temporary;
     begin
-        Candidate.SetFilter("User Security ID", '<>%1', UserSecurityId());
-        Candidate.SetRange(State, Candidate.State::Enabled);
-        Candidate.SetFilter("License Type", '<>%1', Candidate."License Type"::"External User");
-        if Candidate.FindSet() then
+        User.SetRange(State, User.State::Enabled);
+        if User.FindSet() then
             repeat
-                if Candidate."Full Name" <> '' then begin
-                    SameName.SetRange("Full Name", Candidate."Full Name");
-                    if SameName.Count() = 1 then begin
-                        OtherUser := Candidate;
+                TempUsers := User;
+                TempUsers.Insert(false);
+            until User.Next() = 0;
+        exit(FindOtherCallerInUsers(TempUsers, OtherUser));
+    end;
+
+    local procedure FindOtherCallerInUsers(var TempUsers: Record User temporary; var OtherUser: Record User): Boolean
+    var
+        TempSameName: Record User temporary;
+        CallerName: Text;
+        Matches: Integer;
+    begin
+        TempSameName.Copy(TempUsers, true);
+        TempSameName.Reset();
+        TempSameName.SetRange(State, TempSameName.State::Enabled);
+        TempUsers.SetFilter("User Security ID", '<>%1', UserSecurityId());
+        TempUsers.SetRange(State, TempUsers.State::Enabled);
+        TempUsers.SetFilter("License Type", '<>%1', TempUsers."License Type"::"External User");
+        if TempUsers.FindSet() then
+            repeat
+                CallerName := CallerNameOf(TempUsers);
+                if CallerName <> '' then begin
+                    // The picker includes both full names and user-name fallbacks, including the current user.
+                    TempSameName.SetRange("User Name");
+                    TempSameName.SetRange("Full Name", CallerName);
+                    Matches := TempSameName.Count();
+                    TempSameName.SetRange("Full Name", '');
+                    TempSameName.SetRange("User Name", CallerName);
+                    Matches += TempSameName.Count();
+                    if Matches = 1 then begin
+                        OtherUser := TempUsers;
                         exit(true);
                     end;
                 end;
-            until Candidate.Next() = 0;
+            until TempUsers.Next() = 0;
         exit(false);
     end;
 
