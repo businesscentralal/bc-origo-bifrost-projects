@@ -486,6 +486,10 @@ codeunit 97144 "TS Create Tests"
         OtherUser: Record User;
         Suffix: Text;
     begin
+        // A tenant at its licence user cap refuses new enabled users, and the picker only resolves enabled users:
+        // reuse another enabled user of the tenant first and create a fixture user only when there is none.
+        if FindExistingOtherCaller(OtherUser) then
+            exit(CallerNameOf(OtherUser));
         Suffix := CopyStr(DelChr(Format(CreateGuid()), '=', '{}-'), 1, 12);
         OtherUser.Init();
         OtherUser."User Security ID" := CreateGuid();
@@ -493,7 +497,36 @@ codeunit 97144 "TS Create Tests"
         OtherUser."Full Name" := CopyStr('X143 Other Reader ' + Suffix, 1, MaxStrLen(OtherUser."Full Name"));
         OtherUser.State := OtherUser.State::Enabled;
         OtherUser.Insert(false);
-        exit(OtherUser."Full Name");
+        exit(CallerNameOf(OtherUser));
+    end;
+
+    local procedure FindExistingOtherCaller(var OtherUser: Record User): Boolean
+    var
+        Candidate: Record User;
+        SameName: Record User;
+    begin
+        Candidate.SetFilter("User Security ID", '<>%1', UserSecurityId());
+        Candidate.SetRange(State, Candidate.State::Enabled);
+        Candidate.SetFilter("License Type", '<>%1', Candidate."License Type"::"External User");
+        if Candidate.FindSet() then
+            repeat
+                if Candidate."Full Name" <> '' then begin
+                    SameName.SetRange("Full Name", Candidate."Full Name");
+                    if SameName.Count() = 1 then begin
+                        OtherUser := Candidate;
+                        exit(true);
+                    end;
+                end;
+            until Candidate.Next() = 0;
+        exit(false);
+    end;
+
+    local procedure CallerNameOf(User: Record User): Text
+    begin
+        // The public picker resolves Full Name first, then User Name.
+        if User."Full Name" <> '' then
+            exit(User."Full Name");
+        exit(User."User Name");
     end;
 
     local procedure AssertGenericResponse(MessageType: Enum "Message Type ori"; Request: JsonObject; LanguageId: Integer; ExpectedStatus: Text) Response: JsonObject
