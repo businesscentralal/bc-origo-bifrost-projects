@@ -1,55 +1,65 @@
 # Changelog
 
-## Unreleased — #165
+## Unreleased
+
+## [28.1.3] — 2026-12-14
+
+Released 14.12.2026 (package 28.1.3.70, tag 28.1.3), submitted to AppSource. Entries by PR:
+
+### #165
 
 - Tests only, no new object IDs: `Scenario_143_AC3_AC5_ReadOverrides1033And1039` (97144) no longer inserts an enabled user on tenants at their licence user cap; it reuses another enabled user of the tenant as the other caller and creates the fixture user only when there is none. Caller selection also accepts blank Full Names through the User Name fallback and rejects collisions across effective picker names. Temporary-user regression fixtures consume no licensed users.
 
-## Unreleased — #163
+### #163
 
 - Tests only, no new object IDs: `Projects Test Library ori` (97102) gains `LocalizedText(EnglishText, IcelandicText)`, which returns the Icelandic text when `GlobalLanguage()` is 1039. 115 language-sensitive expectations across 22 test codeunits (97101, 97120-97126, 97139-97149, 97151, 97154, 97160, 97163, 97186, 97188, 97194) now use it, so the suite passes at 1033 and under an is-IS client culture. English literals, error codes, parameters and no-write assertions are unchanged. Two helper tests in 97191. No change under `app/`.
-## Unreleased — #152
+
+### #152
 
 - CI: sync the Runtime Package workflow from core #1832 so matrix BC majors below the released app’s application major are skipped with a step-summary line. The runtime packager helper is unchanged. No AL changes or new object IDs.
 
-## Unreleased — #150
+### #150
 
 - Report 70013460 `Proj. Visit Report ori` now declares `DataAccessIntent = ReadWrite`, so the visit report printed right after a visit is saved always reads the primary database and never a lagging read-only replica. Adds one test in codeunit 97127 asserting `IsReadOnly()` is false. No layout, dataset, ID or permission change; the app has no API page or API query. Read-replica review options 2-5 are not done (Gunnar 11.12.2026).
 
-## Unreleased — #148
+### #148
 
 - CI tooling: the Alpaca v2.11 container wait no longer hangs when Test reconnects to the container Default already started (port of iceland#394, Refs iceland#393). A live app-info answer skips the replayed log, which does not contain `Ready for connections!`. Otherwise Test fails after 10 minutes (5 with no new log line) and Default after 20 minutes (10 with no new log line), with a clear message. A full 5,000-line tail that still advances is new log, so a `Ready for connections!` line that arrives after the tail is full is still read; an unchanged replay still fails on the stall. Patched fixture `tools/fixtures/alpaca-v2.11/Wait-AlpacaContainerReady.psm1` registered in `.AL-Go/settings.json`. No AL, no new object IDs.
 
-## Unreleased — #139
+### #139
 
 - Projects setup status in `Help.Apps.Get` now reads only the setup fields it uses, starts a ready Project Operations company with the read-only `Projects.Usage.Get` instead of `Projects.Project.Create`, and adds localized detail `notes` (areas turned on, rounding, client time tolerance, unplanned tasks; at most five) in en-US and is-IS. Adds Dispatcher tests for not-ready and ready entries, single-domain read starters and another app's entry in both languages. No new message type; Foundation floor 28.0.22.0 unchanged. Release switch (`release_status: release`, `version: 28.0.22`, `branch: main`) is CI-config work after the Foundation release.
-## Unreleased — #143
+
+### #143
 
 - Require Bifrost Foundation 28.0.23.0 in product and test manifests so generic-read refusals include the dedicated time sheet reader guidance supplied by core #1796.
 
 - Time sheets are no longer readable through the generic Data types by default; use the time sheet message types, or reopen per user with Field Access. New codeunit 70013467 `TS Read Restrict ori` closes Time Sheet Header, Line, Detail, Comment Line, Posting Entry and the four archive tables through Foundation's `OnAfterIsTableDefaultReadRestrictedForDataRecords` (never sets false) and names `Projects.TimeSheet.Get`, `Projects.MyTimeSheet.Get` and `Projects.TimeSheetApproval.Get` as the read hint. A Bifrost Field Access None row on the table (or on all tables) reopens it for that user. The time sheet message types and internal Projects reads are unchanged. Time sheet Get help (en-US and is-IS) states the closure. Tests extend codeunit 97144 (the 97100-97199 test range is full).
 
-## Unreleased — #138
+### #138
 
 - Make all five Projects setup next steps state what is missing and how to fix it in en-US and is-IS. Preserve status conditions, order, page links and ready starters. Add bilingual Help.Apps.Get Dispatcher regression coverage in existing test codeunit 97191, using the existing 97102 test library for the Dispatcher error boundary; no new object IDs.
 
-## [28.1.3.0] — 2026-12-06 — #135
+### #135
 
 - Report Projects setup readiness, translated setup steps and the first useful message type through Foundation’s `Help.Apps.Get` app status event. Check the setup row, Enabled switch, domain switches, and Field Service travel/mileage defaults with one read and no writes. New codeunits 70013458 `Projects App Status Subs ori` and 70013459 `Projects App Status ori`; Read/Full execute permissions. Foundation dependency raised to 28.0.22.0 in product and tests; regression tests extend 97191.
 
-## Unreleased — #127
+### #127
 
 - `Projects.Visit.Start/Stop/Complete/SignOff`, `Projects.VisitItem.Register`, `Projects.VisitReport.Get` and `Projects.FollowUp.Request` accept an optional `resourceNo` (a resource whose Time Sheet Owner User ID is the caller). Omitted with one owned resource uses it; omitted with several returns ConflictingIdentifiers on `resourceNo` listing the owned resources; a foreign resource returns PermissionDenied and an unknown one RecordNotFound, all before any write. SignOff and VisitReport.Get resolve the resource before the visit lookup; a visitId on another resource than `resourceNo` is a conflict. FollowUp.Request validates the selection before the clientRequestId replay (another owned resource on replay is a conflict). `FollowUp.Convert` (manager assignment) and `FollowUp.Reject` are unchanged. No new objects. New tests in 97186, 97187, 97188, 97189, 97194 and 97198; Icelandic labels for the new parameter and refusal texts.
 
-## Unreleased — #128
+### #128
 
 - Reconcile shared self-service Help with the 100-line aliases, zero-total deletion effect and PreconditionFailed refusal for submitted, approved, posted or partially posted lines. Synchronize EN/is-IS contracts and add Help regression coverage.
 
 - `Projects.MyTimeSheetLine.Set`: optional boolean Chargeable on new/existing own lines, returned in results; 100-line limit; additive project/resource, projectTaskNo and hours[].quantity aliases. Submitted, Approved and posted edits return PreconditionFailed. An explicit hours edit leaving an eligible existing line with zero total deletes it and its day details, returning deleted=true. Existing Self permissions suffice.
 - Four EN/is-IS Help contracts direct callers to native project comments before writing time. No Project/Project Task fields or new product objects. New test codeunit 97132 `Proj. Own Line 128 Tests ori`; existing 97160 status expectation updated. Icelandic XLF synchronized. Pre-existing analyzer warnings corrected by ordering variables and making test setup field assignments explicit; one test file renamed to match its object.
-## Unreleased — #130
+
+### #130
 
 - Align is-IS Resource and Project/Job terminology with Business Central: Forði and Verkefni, with matching inflections in time-sheet help, errors, discovery keywords and test fixtures. Preserve general work, WIP and Project Task terminology. English text is unchanged; Icelandic AL comments and XLF stay synchronized. Add the translation glossary and localized regression coverage in existing test codeunit 97199. No new object IDs. Reorder local declarations without behavioral changes to clear nine existing CodeCop AA0021 warnings during validation; use explicit domain fixture assignments and the matching test filename to clear six pre-existing test analyzer warnings without changing test behavior.
-## Unreleased — #129
+
+### #129
 
 - Help for `Projects.MyTimeSheet.Get/Create/Submit`, `Projects.MyTimeSheetLine.Set` and `Projects.TimeSheetApproval.Get/Approve/Reject`: every error code has its own `when` and `fix`, `required` matches the code (`timeSheetNo` and `lines` on MyTimeSheetLine.Set, `startingDate` on MyTimeSheet.Create), `related` names real alternatives with `useInsteadWhen`, and each type documents `effect.changes`, `permissionSet`, `preconditions` and `target`. The `Data.Records.Set` refusal for Time Sheet Line and Detail now also names `Projects.MyTimeSheetLine.Set` and `Projects.MyTimeSheet.Submit`. All texts in en-US and is-IS.
 - New object: codeunit 70013485 `TS Self Help ori`. Test codeunit 97118 `TS Self Help Tests`.
@@ -128,7 +138,6 @@
 - `Projects.PlanningLine.CreatePurchaseOrder`: rollback-only preview and confirmed native purchase creation for uncovered project item demand, vendor overrides and native task/planning-line links. Preserve existing caller order-planning lines; consume only scratch created by this call (Gunnar 20 November approval).
 - Codeunits 70013421–70013424, enum value 70013420; tests 97171–97172. English help, translated discovery/refusals, Full-role execution grants only; no UI change.
 
-
 ### Added
 - #78: `Projects.Task.Indent` runs Indent Project Tasks without dialogs, returning each task's indentation, totaling and changed flag plus task/changed counts. A native structural error rolls back all changes; retries are idempotent. Requires Full and native task write rights; no posting gate or new Create flags. New codeunit and enum value 70013406; tests 97114/97115 and test-only permission set 97115. English chapters and Icelandic discovery/refusals are synchronized.
 ## Unreleased — issue #82
@@ -141,7 +150,6 @@
 
 - Add `Projects.PlanningLine.ShiftDates`: shift planning/currency dates by invariant formula or fixed date, filter tasks/line types/date windows, and return every changed date (including native document-date changes). Refuse transferred/invoiced lines atomically. Plain write without expectedCount per the 20 November ruling.
 - Added codeunits 70013417/70013418, enum value 70013533, and test codeunits 97114/97115; Icelandic discovery and refusals, English help.
-
 
 ## [28.1.0.0] - 2026-11-14 (Unreleased)
 
@@ -201,7 +209,6 @@
 
 - Permissions (AS0110/AA0050 fix, Architect 18.11.2026): the 27 Base Application tabledata grants and the `Create Time Sheets` report grant move out of permission set extension 70013580 `Projects TimeSheet Full ori` into the new assignable permission set 70013589 `PROJ TS ADMIN` (caption "Projects Time Sheet Admin", is-IS "Stjórnun tímaskýrslna verkefna"), at the same direct levels. The extension keeps only X on this app's 29 time-sheet codeunits, so the app compiles without warnings. The time-sheet message types now need `BIFROST Full ori` together with `PROJ TS ADMIN`; their refusal next step, preconditions, Submit notes and `effect.permissionSet` name both sets in 1033 and 1039. `Projects.PendingApproval.Get` no longer names the Timesheets permission set: it asks for `PROJ TS ADMIN` together with `BIFROST Read ori` or `BIFROST Full ori`. The ID 70013589 is the next free one after the #38 role sets 70013586..70013588; 70013400..70013499 holds the #52 usage objects. Tests: five new #65 scenarios in 97147 and one in 97150 (Read + PROJ TS ADMIN enables Pending Approval); the #54 gate test runs under both sets. No grant level is widened.
 - Permissions for the #52 usage types (same AS0110/AA0050 fix, Architect 18.11.2026, PR #66 comment 6980138913): the 16 Base Application tabledata grants move out of permission set extensions 70013400 `Projects Usage Full ori` (Item, Resource, item/resource/project journals and ledger entries) and 70013401 `Projects Usage Read ori` (Time Sheet Header/Line) into the new assignable permission set 70013402 `PROJ USAGE` (caption "Projects Usage Registration", is-IS "Skráning notkunar verkefna"), at the same levels. Both extensions keep only this app's objects, so no Projects permission set extension grants Base App data and the app builds with 0 warnings. The usage refusal next step names `BIFROST Full ori` and `PROJ USAGE` (`BIFROST Read ori` and `PROJ USAGE` for List) in 1033 and 1039; README and docs/projects.md say the same. Tests: four new #65 scenarios in 97154 (set contents and levels, Foundation roles hold none of the moved grants, Full alone refused with the bilingual hint, Full + PROJ USAGE enables all seven types); the Read-role test assigns `PROJ USAGE`. The three test warnings (AA0237/AA0021 in 97153/97154) are fixed. The is-IS XLF now also carries three `TS Usage Mgt ori` labels (BlockedMsg, NotFoundMsg, TooLongMsg) that lacked a unit on main.
-
 
 ### Added (2026-11-17, #53)
 
