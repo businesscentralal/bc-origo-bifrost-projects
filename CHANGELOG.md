@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — #169
+
+- Show **Projects Setup** under **Setup** in the Bifröst menu bar (**Uppsetning → Uppsetning verkefna** in Icelandic), retaining the existing Related action, destination and permissions. Add `ProjectsSetup_Promoted` to page extension 70013504 `Bifrost Projects Setup ori`; no new object IDs. Raise the product and test Foundation dependency to 28.0.26.0, which provides the Setup group.
+
 ## Unreleased
 
 ## [28.1.3] — 2026-12-14
