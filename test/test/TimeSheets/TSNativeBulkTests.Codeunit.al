@@ -1139,30 +1139,14 @@ codeunit 97147 "TS Native Bulk Tests"
         Assert.AreEqual(0, Line.Count(), 'The next transferred batch also posts without renumbering.');
     end;
 
-    local procedure DbgPlanning(JobJournalLine: Record "Job Journal Line")
-    var
-        P: Record "Job Planning Line";
-        Txt: Text;
-    begin
-        P.SetRange("Job No.", JobJournalLine."Job No.");
-        if P.FindSet() then
-            repeat
-                Txt += StrSubstNo('[%1|%2|%3|%4|%5] ', P."Job Task No.", P."Line No.", P.Type, P."No.", P."Usage Link");
-            until P.Next() = 0;
-        if not P.Get(JobJournalLine."Job No.", JobJournalLine."Job Task No.", PlanningLink172) then
-            Error('DBGP jjl=%1/%2 link=%3 planning=%4', JobJournalLine."Job No.", JobJournalLine."Job Task No.", PlanningLink172, Txt);
-    end;
-
     [EventSubscriber(ObjectType::Report, Report::"Suggest Job Jnl. Lines", OnAfterTransferTimeSheetDetailToJobJnlLine, '', false, false)]
     local procedure ExtensionField172(var JobJournalLine: Record "Job Journal Line"; JobJournalTemplate: Record "Job Journal Template"; var TempTimeSheetLine: Record "Time Sheet Line" temporary; TimeSheetDetail: Record "Time Sheet Detail"; JobJournalBatch: Record "Job Journal Batch"; var LineNo: Integer)
     begin
         JobJournalLine.Description := 'EXTENSION172';
         if Discount172 <> 0 then
             JobJournalLine.Validate("Line Discount %", Discount172);
-        if PlanningLink172 <> 0 then begin
-            DbgPlanning(JobJournalLine);
+        if PlanningLink172 <> 0 then
             JobJournalLine.Validate("Job Planning Line No.", PlanningLink172);
-        end;
     end;
 
     [Test]
