@@ -16,6 +16,18 @@ codeunit 70013486 "TS Journal Subscribers ori"
     Access = Internal;
     EventSubscriberInstance = Manual;
 
+    [EventSubscriber(ObjectType::Report, Report::"Suggest Job Jnl. Lines", OnBeforeInsertTempTimeSheetLine, '', false, false)]
+    local procedure ScopeSuggestionBuffer(JobJournalLine: Record "Job Journal Line"; TimeSheetHeader: Record "Time Sheet Header"; var TempTimeSheetLine: Record "Time Sheet Line" temporary; var SkipLine: Boolean)
+    begin
+        // BC 28 exposes this buffer event. Filter its later iteration before any journal validation.
+        // Do not use SkipLine: the report retains that flag between source lines.
+        TempTimeSheetLine.SetRange("Time Sheet No.", JobJournalLine."Time Sheet No.");
+        TempTimeSheetLine.SetRange("Line No.", JobJournalLine."Time Sheet Line No.");
+        // The report peeks at this temporary date before processing details. Our call selects one day.
+        // The persistent header stays unchanged; final numbering still uses each journal posting date.
+        TempTimeSheetLine."Time Sheet Starting Date" := JobJournalLine."Time Sheet Date";
+    end;
+
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"Gen. Jnl.-Post Preview", OnRunPreview, '', false, false)]
     local procedure RunPreview(var Result: Boolean; Subscriber: Variant; RecVar: Variant)
     begin

@@ -1237,6 +1237,120 @@ codeunit 97147 "TS Native Bulk Tests"
     end;
 
     [Test]
+    procedure Scenario_AC05_172_ExcludedSameSourceInvalidLines()
+    var
+        Header: Record "Time Sheet Header";
+        Selected: Record "Time Sheet Line";
+        ForeignLine: Record "Time Sheet Line";
+        Detail: Record "Time Sheet Detail";
+        WorkType: Record "Work Type";
+        Waiting: Record "Job Journal Line";
+        Request: JsonObject;
+        OtherBatch: JsonObject;
+        Preview: JsonObject;
+        Transfer: JsonObject;
+        OtherSheet: Code[20];
+        Before: Text;
+    begin
+        // Story #172 AC05 | Time: same resource/project/task/day | Risk: None
+        Fixture172(Request, true, 1);
+        Header.Get(Request.GetText('timeSheetNo'));
+        Selected.Get(Header."No.", 10000);
+        WorkType.Init();
+        WorkType.Code := CopyStr(DelChr(Format(CreateGuid(), 0, 4), '=', '{}-'), 1, MaxStrLen(WorkType.Code));
+        WorkType.Insert();
+        // Both an excluded sheet and an excluded line of the selected sheet have a deleted work type.
+        OtherSheet := CreateSheet(Header."Resource No.", Header."Starting Date", UserId());
+        ForeignLine := Selected;
+        ForeignLine."Time Sheet No." := OtherSheet;
+        ForeignLine."Work Type Code" := WorkType.Code;
+        ForeignLine.Insert();
+        Detail.Get(Header."No.", 10000, WorkDate());
+        Detail."Time Sheet No." := OtherSheet;
+        Detail.CopyFromTimeSheetLine(ForeignLine);
+        Detail.Insert();
+        ForeignLine."Time Sheet No." := Header."No.";
+        ForeignLine."Line No." := 20000;
+        ForeignLine.Insert();
+        Detail."Time Sheet No." := Header."No.";
+        Detail."Time Sheet Line No." := 20000;
+        Detail.CopyFromTimeSheetLine(ForeignLine);
+        Detail.Insert();
+        WorkType.Delete();
+        // The invalid line in the selected sheet is already queued elsewhere and must be skipped.
+        CreateNativeJournal(OtherBatch);
+        Waiting.Init();
+        Waiting."Journal Template Name" := CopyStr(OtherBatch.GetText('journalTemplate'), 1, MaxStrLen(Waiting."Journal Template Name"));
+        Waiting."Journal Batch Name" := CopyStr(OtherBatch.GetText('journalBatch'), 1, MaxStrLen(Waiting."Journal Batch Name"));
+        Waiting."Line No." := 10000;
+        Waiting."Time Sheet No." := Header."No.";
+        Waiting."Time Sheet Line No." := 20000;
+        Waiting."Time Sheet Date" := WorkDate();
+        Waiting.Insert();
+        Before := Snapshot172();
+        Preview := Call172(Request, true);
+        Assert.AreEqual('Success', Preview.GetText('status'), 'Excluded invalid sheet never reaches validation: ' + Format(Preview));
+        Assert.AreEqual(1, Preview.GetInteger('created'), 'Only selected sheet is previewed.');
+        Assert.AreEqual(1, Preview.GetArray('skipped').Count(), 'Invalid queued day is skipped before report validation.');
+        Assert.AreEqual(Before, Snapshot172(), 'Preview leaves no changes.');
+        Transfer := Call172(Request, false);
+        Assert.AreEqual('Success', Transfer.GetText('status'), 'Excluded invalid sheet does not stop transfer: ' + Format(Transfer));
+        Assert.AreEqual(Format(Preview.GetArray('lines')), Format(Transfer.GetArray('lines')), 'Selection and numbering agree.');
+    end;
+
+    [Test]
+    procedure Scenario_AC16_172_FirstSeriesStartsInsideWeek()
+    begin
+        // Story #172 AC16 | Time: first valid series date is Thursday | Risk: None
+        FirstSeriesInsideWeek172('Standard');
+        FirstSeriesInsideWeek172('ByDate');
+        FirstSeriesInsideWeek172('Single');
+    end;
+
+    local procedure FirstSeriesInsideWeek172(Method: Text)
+    var
+        Setup: Record "Jobs Setup";
+        Batch: Record "Job Journal Batch";
+        Series: Record "No. Series Line";
+        Journal: Record "Job Journal Line";
+        PostBatch: Codeunit "Job Jnl.-Post Batch";
+        Request: JsonObject;
+        Preview: JsonObject;
+        Transfer: JsonObject;
+        OriginalDate: Date;
+        Before: Text;
+    begin
+        OriginalDate := WorkDate();
+        WorkDate(DMY2Date(27, 1, 2028));
+        Fixture172(Request, true, 3);
+        Setup.Get();
+        Setup."Document No. Is Job No." := false;
+        Setup.Modify();
+        Batch.Get(Request.GetText('journalTemplate'), Request.GetText('journalBatch'));
+        Series.SetRange("Series Code", Batch."No. Series");
+        Series.FindFirst();
+        Series."Starting Date" := WorkDate();
+        Series.Modify();
+        Request.Add('documentNoMethod', Method);
+        Before := Snapshot172();
+        Preview := Call172(Request, true);
+        Assert.AreEqual('Success', Preview.GetText('status'), 'First series is valid on the selected posting date: ' + Format(Preview));
+        Assert.AreEqual(Before, Snapshot172(), 'Preview rolls back the batch and posting effects.');
+        Transfer := Call172(Request, false);
+        Assert.AreEqual('Success', Transfer.GetText('status'), 'Midweek series transfer succeeds: ' + Format(Transfer));
+        Assert.AreEqual(3, Transfer.GetInteger('created'), 'All selected days are transferred.');
+        Assert.AreEqual(Format(Preview.GetArray('lines')), Format(Transfer.GetArray('lines')), 'Both paths assign the same numbers.');
+        Series.FindFirst();
+        Assert.AreEqual('', Series."Last No. Used", 'Neither operation consumes the series.');
+        Journal.SetRange("Journal Template Name", Batch."Journal Template Name");
+        Journal.SetRange("Journal Batch Name", Batch.Name);
+        Journal.FindFirst();
+        PostBatch.Run(Journal);
+        Assert.AreEqual(0, Journal.Count(), 'Standard posting accepts the transferred numbers.');
+        WorkDate(OriginalDate);
+    end;
+
+    [Test]
     procedure Scenario_AC11_172_PostRoleAndReadCanTransferAndPreview()
     var
         Journal: Record "Job Journal Line";

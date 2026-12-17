@@ -254,7 +254,6 @@ codeunit 70013477 "TS Journal Suggest ori"
         Header: Record "Time Sheet Header";
         SuggestLines: Report "Suggest Job Jnl. Lines";
         Context: Codeunit "TS Journal Context ori";
-        FirstNewLineNo: Integer;
     begin
         JournalLine."Journal Template Name" := Batch."Journal Template Name";
         JournalLine."Journal Batch Name" := Batch.Name;
@@ -262,13 +261,11 @@ codeunit 70013477 "TS Journal Suggest ori"
         JournalLine."Time Sheet Line No." := Detail."Time Sheet Line No.";
         JournalLine."Time Sheet Date" := Detail.Date;
         Context.SetSource(JournalLine);
-        FirstNewLineNo := LastLineNo(Batch) + 1;
         // Constrain the standard report to the requested source so an unrelated invalid sheet cannot stop it or be blamed for it.
         Header.Get(Detail."Time Sheet No.");
         SuggestLines.InitParameters(JournalLine, ExactFilter(Header."Resource No."), ExactFilter(Detail."Job No."), ExactFilter(Detail."Job Task No."), Detail.Date, Detail.Date);
         SuggestLines.UseRequestPage(false);
         SuggestLines.RunModal();
-        RemoveForeignLines(Batch, FirstNewLineNo, Detail);
         JournalLine.SetRange("Journal Template Name", Batch."Journal Template Name");
         JournalLine.SetRange("Journal Batch Name", Batch.Name);
         JournalLine.SetRange("Time Sheet No.", Detail."Time Sheet No.");
@@ -279,35 +276,10 @@ codeunit 70013477 "TS Journal Suggest ori"
         exit(JournalLine);
     end;
 
-    local procedure ExactFilter(Value: Text): Text
+    local procedure ExactFilter(Value: Text[20]) Filter: Code[1024]
     begin
         // Quote the value so filter operators in a code are matched literally.
-        exit('''' + Value.Replace('''', '''''') + '''');
-    end;
-
-    local procedure LastLineNo(Batch: Record "Job Journal Batch"): Integer
-    var
-        Existing: Record "Job Journal Line";
-    begin
-        Existing.SetRange("Journal Template Name", Batch."Journal Template Name");
-        Existing.SetRange("Journal Batch Name", Batch.Name);
-        if Existing.FindLast() then
-            exit(Existing."Line No.");
-    end;
-
-    // The standard report suggests every approved sheet in the date range; keep only the requested sheet line and day.
-    local procedure RemoveForeignLines(Batch: Record "Job Journal Batch"; FirstNewLineNo: Integer; Detail: Record "Time Sheet Detail")
-    var
-        Created: Record "Job Journal Line";
-    begin
-        Created.SetRange("Journal Template Name", Batch."Journal Template Name");
-        Created.SetRange("Journal Batch Name", Batch.Name);
-        Created.SetFilter("Line No.", '>=%1', FirstNewLineNo);
-        if Created.FindSet() then
-            repeat
-                if (Created."Time Sheet No." <> Detail."Time Sheet No.") or (Created."Time Sheet Line No." <> Detail."Time Sheet Line No.") or (Created."Time Sheet Date" <> Detail.Date) then
-                    Created.Delete(false);
-            until Created.Next() = 0;
+        Filter := CopyStr('''' + Value.Replace('''', '''''') + '''', 1, MaxStrLen(Filter));
     end;
 
     local procedure ApplyLineType(var Line: Record "Job Journal Line"; var Warnings: JsonArray)
