@@ -16,19 +16,6 @@ codeunit 70013486 "TS Journal Subscribers ori"
     Access = Internal;
     EventSubscriberInstance = Manual;
 
-    [EventSubscriber(ObjectType::Report, Report::"Suggest Job Jnl. Lines", OnBeforeInsertTempTimeSheetLine, '', false, false)]
-    local procedure FilterTimeSheetLine(JobJournalLine: Record "Job Journal Line"; TimeSheetHeader: Record "Time Sheet Header"; var TempTimeSheetLine: Record "Time Sheet Line" temporary; var SkipLine: Boolean)
-    var
-        Context: Codeunit "TS Journal Context ori";
-        Source: JsonObject;
-    begin
-        Source := Context.GetSource();
-        if TimeSheetHeader."No." <> Source.GetText('timeSheetNo') then
-            SkipLine := true;
-        if TempTimeSheetLine."Line No." <> Source.GetInteger('timeSheetLineNo') then
-            SkipLine := true;
-    end;
-
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"Gen. Jnl.-Post Preview", OnRunPreview, '', false, false)]
     local procedure RunPreview(var Result: Boolean; Subscriber: Variant; RecVar: Variant)
     begin
