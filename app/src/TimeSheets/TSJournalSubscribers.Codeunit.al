@@ -16,24 +16,17 @@ codeunit 70013486 "TS Journal Subscribers ori"
     Access = Internal;
     EventSubscriberInstance = Manual;
 
-    [EventSubscriber(ObjectType::Report, Report::"Suggest Job Jnl. Lines", OnFillTimeSheetLineBufferOnAfterFilterTimeSheetHeader, '', false, false)]
-    local procedure FilterHeader(var TimeSheetHeader: Record "Time Sheet Header")
+    [EventSubscriber(ObjectType::Report, Report::"Suggest Job Jnl. Lines", OnBeforeInsertTempTimeSheetLine, '', false, false)]
+    local procedure FilterTimeSheetLine(JobJournalLine: Record "Job Journal Line"; TimeSheetHeader: Record "Time Sheet Header"; var TempTimeSheetLine: Record "Time Sheet Line" temporary; var SkipLine: Boolean)
     var
         Context: Codeunit "TS Journal Context ori";
         Source: JsonObject;
     begin
         Source := Context.GetSource();
-        TimeSheetHeader.SetRange("No.", Source.GetText('timeSheetNo'));
-    end;
-
-    [EventSubscriber(ObjectType::Report, Report::"Suggest Job Jnl. Lines", OnFillTimeSheetLineBufferOnAfterFilterTimeSheetLine, '', false, false)]
-    local procedure FilterLine(TimeSheetHeader: Record "Time Sheet Header"; var TimeSheetLine: Record "Time Sheet Line")
-    var
-        Context: Codeunit "TS Journal Context ori";
-        Source: JsonObject;
-    begin
-        Source := Context.GetSource();
-        TimeSheetLine.SetRange("Line No.", Source.GetInteger('timeSheetLineNo'));
+        if TimeSheetHeader."No." <> Source.GetText('timeSheetNo') then
+            SkipLine := true;
+        if TempTimeSheetLine."Line No." <> Source.GetInteger('timeSheetLineNo') then
+            SkipLine := true;
     end;
 
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"Gen. Jnl.-Post Preview", OnRunPreview, '', false, false)]
