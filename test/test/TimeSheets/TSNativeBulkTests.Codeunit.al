@@ -1359,7 +1359,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Planning.Validate("Line Type", Planning."Line Type"::"Both Budget and Billable");
         Planning.Validate("Usage Link", true);
         Planning.Modify(true);
-        Subscriber.SetPlanningLink172(Planning."Line No.", Request.GetText('timeSheetNo'));
+        Subscriber.SetPlanningLink172(Planning."Line No.", CopyStr(Request.GetText('timeSheetNo'), 1, 20));
         BindSubscription(Subscriber);
         Result := Call172(Request, true);
         Transfer := Call172(Request, false);
