@@ -23,10 +23,8 @@ codeunit 70013486 "TS Journal Subscribers ori"
         Source: JsonObject;
     begin
         Source := Context.GetSource();
-        if TimeSheetHeader."No." <> Source.GetText('timeSheetNo') then
-            SkipLine := true;
-        if TempTimeSheetLine."Line No." <> Source.GetInteger('timeSheetLineNo') then
-            SkipLine := true;
+        if (TimeSheetHeader."No." <> Source.GetText('timeSheetNo')) or (TempTimeSheetLine."Line No." <> Source.GetInteger('timeSheetLineNo')) then
+            Error('DBG hdr=%1 src=%2 tmpNo=%3 tmpLine=%4 srcLine=%5 jjlNo=%6 jjlLine=%7', TimeSheetHeader."No.", Source.GetText('timeSheetNo'), TempTimeSheetLine."Time Sheet No.", TempTimeSheetLine."Line No.", Source.GetInteger('timeSheetLineNo'), JobJournalLine."Time Sheet No.", JobJournalLine."Time Sheet Line No.");
     end;
 
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"Gen. Jnl.-Post Preview", OnRunPreview, '', false, false)]
