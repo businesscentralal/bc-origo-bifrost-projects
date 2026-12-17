@@ -268,9 +268,24 @@ codeunit 70013477 "TS Journal Suggest ori"
         JournalLine.SetRange("Time Sheet No.", Detail."Time Sheet No.");
         JournalLine.SetRange("Time Sheet Line No.", Detail."Time Sheet Line No.");
         JournalLine.SetRange("Time Sheet Date", Detail.Date);
-        JournalLine.FindLast();
+        if not JournalLine.FindLast() then
+            DbgDump(Batch, Detail);
         Context.SetSource(JournalLine);
         exit(JournalLine);
+    end;
+
+    local procedure DbgDump(Batch: Record "Job Journal Batch"; Detail: Record "Time Sheet Detail")
+    var
+        Any: Record "Job Journal Line";
+        Txt: Text;
+    begin
+        Any.SetRange("Journal Template Name", Batch."Journal Template Name");
+        Any.SetRange("Journal Batch Name", Batch.Name);
+        if Any.FindSet() then
+            repeat
+                Txt += StrSubstNo('[%1|%2|%3|%4|%5] ', Any."Line No.", Any."Time Sheet No.", Any."Time Sheet Line No.", Any."Time Sheet Date", Any."Posting Date");
+            until Any.Next() = 0;
+        Error('DBG want=%1/%2/%3 lines=%4', Detail."Time Sheet No.", Detail."Time Sheet Line No.", Detail.Date, Txt);
     end;
 
     local procedure ApplyLineType(var Line: Record "Job Journal Line"; var Warnings: JsonArray)
