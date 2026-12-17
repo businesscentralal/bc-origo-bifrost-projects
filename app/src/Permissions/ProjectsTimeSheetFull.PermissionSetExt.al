@@ -6,6 +6,15 @@ using Origo.Bifrost;
 permissionsetextension 70013580 "Projects TimeSheet Full ori" extends "BIFROST Full ori"
 {
     Permissions =
+        codeunit "TS Journal Contract ori" = X,
+        codeunit "TS Journal Mgt ori" = X,
+        codeunit "TS Journal Suggest ori" = X,
+        codeunit "TS Journal Context ori" = X,
+        codeunit "TS Journal Runner ori" = X,
+        codeunit "TS Journal Subscribers ori" = X,
+        codeunit "TS Preview Post Impl ori" = X,
+        codeunit "TS Transfer Journal Impl ori" = X,
+
         codeunit "TS Absence Mgt ori" = X,
         codeunit "TS Absence Contract ori" = X,
         codeunit "TS Absence Context ori" = X,

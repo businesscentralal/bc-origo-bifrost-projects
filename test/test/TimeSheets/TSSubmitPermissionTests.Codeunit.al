@@ -13,8 +13,8 @@ codeunit 97151 "TS Submit Permission Tests"
     [Test]
     procedure Scenario_AC07_ReadOnly_DisabledAndDenied()
     var
-        Library: Codeunit "Projects Test Library ori";
         TempArgument: Record "Message Argument ori" temporary;
+        Library: Codeunit "Projects Test Library ori";
         LowerPermissions: Codeunit "Library - Lower Permissions";
         Assert: Codeunit "Library Assert";
         Impl: Codeunit "TS Sheet Submit Impl ori";
@@ -37,8 +37,8 @@ codeunit 97151 "TS Submit Permission Tests"
     [Test]
     procedure Scenario_AC07_NoDetailWrite_DisabledAndDenied()
     var
-        Library: Codeunit "Projects Test Library ori";
         TempArgument: Record "Message Argument ori" temporary;
+        Library: Codeunit "Projects Test Library ori";
         LowerPermissions: Codeunit "Library - Lower Permissions";
         Assert: Codeunit "Library Assert";
         Impl: Codeunit "TS Sheet Submit Impl ori";

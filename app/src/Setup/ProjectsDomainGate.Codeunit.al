@@ -42,6 +42,8 @@ codeunit 70013481 "Projects Domain Gate ori"
             "Message Type ori"::"Projects.TimeSheet.Submit",
             "Message Type ori"::"Projects.TimeSheet.Create",
             "Message Type ori"::"Projects.TimeSheet.Reopen",
+            "Message Type ori"::"Projects.TimeSheet.PreviewPost",
+            "Message Type ori"::"Projects.TimeSheet.TransferToJournal",
             "Message Type ori"::"Projects.TimeSheet.Post",
             "Message Type ori"::"Projects.TimeSheet.Archive",
             "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious",

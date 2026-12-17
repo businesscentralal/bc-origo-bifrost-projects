@@ -230,6 +230,8 @@ codeunit 97160 "TS Self Service Tests"
         Line.Type := Line.Type::Job;
         Line."Job No." := Job."No.";
         Line."Job Task No." := JobTask."Job Task No.";
+        // This role test posts a billable line; the existing Post path requires chargeable hours.
+        Line.Chargeable := true;
         Line.Modify(false);
         Detail.Get(SheetNo, 10000, WorkDate());
         Detail.CopyFromTimeSheetLine(Line);
@@ -242,7 +244,7 @@ codeunit 97160 "TS Self Service Tests"
         // The BC posting engine reads master data (customer, posting groups, prices); D365 READ adds read only, so every write right still comes from PROJ TS POST ori.
         RunAsRoles('PROJ TS POST ori', 'D365 READ', TempArgument, "Message Type ori"::"Projects.TimeSheet.Post", PostRequest, IsEnabled);
         Assert.IsTrue(IsEnabled, 'Post must be discoverable for Post + Read.');
-        Assert.AreEqual('Success', ReadText(TempArgument.GetResponseJson(), 'status'), 'Post as Post + Read: ' + FullResponse(TempArgument) + ' ' + GetLastErrorText());
+        Assert.AreEqual('Success', ReadText(TempArgument.GetResponseJson(), 'status'), 'Post as Post + Read: ' + GetLastErrorText() + ' ' + FullResponse(TempArgument));
         LedgerEntry.SetRange("Job No.", Job."No.");
         Assert.IsTrue(LedgerEntry.FindFirst(), 'A project ledger entry is posted.');
         Assert.AreEqual(2, LedgerEntry.Quantity, 'Posted quantity matches the approved hours.');

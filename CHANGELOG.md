@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### #172
+
+- Add approved-time-sheet posting preview and transfer to the project journal. Both use the standard suggestion report, exact shared filters and cross-batch duplicate checks. Preview rolls back suggestions and standard whole-batch posting; transfer appends without posting. Chargeable unlinked lines are Billable; linked planning lines retain the standard line type. Standard, ByDate and Single document numbering follows the batch series without consuming it or renumbering existing lines.
+- New codeunits: 70013468–70013469, 70013477–70013479 and 70013486–70013488. New message enum values: 70013487–70013488. Table extension 70013489 adds the cross-batch time-sheet source index. Extend existing test codeunit 97147; no new test IDs. Existing application version and Foundation floor are unchanged.
+
 ## [28.1.3] — 2026-12-14
 
 Released 14.12.2026 (package 28.1.3.70, tag 28.1.3), submitted to AppSource. Entries by PR:

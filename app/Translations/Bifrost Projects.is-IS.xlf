@@ -6477,6 +6477,126 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Tímaskýrsluheimildir breyttust. Reyndu aftur með nauðsynlegri heimildasamstæðu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Fill Runner ori - NamedType PermissionErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 941417072 - NamedType 1666454473" size-unit="char" translate="yes" xml:space="preserve">
+          <source>startingDate must be on or before endingDate.</source>
+          <target>startingDate verður að vera á eða fyrir endingDate.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=startingDate verður að vera á eða fyrir endingDate.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Mgt ori - NamedType DatesTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 941417072 - NamedType 163613640" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Use an existing identifier for the named parameter.</source>
+          <target>Notaðu fyrirliggjandi auðkenni fyrir tilgreint viðfang.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu fyrirliggjandi auðkenni fyrir tilgreint viðfang.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Mgt ori - NamedType IdentifierNextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 941417072 - NamedType 2359500509" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The parameter does not identify an existing record.</source>
+          <target>Viðfangið auðkennir ekki fyrirliggjandi færslu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Viðfangið auðkennir ekki fyrirliggjandi færslu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Mgt ori - NamedType IdentifierTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 941417072 - NamedType 2799922619" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Review the named parameter and send its documented type and value.</source>
+          <target>Farðu yfir tilgreint viðfang og sendu skráða gerð þess og gildi.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Farðu yfir tilgreint viðfang og sendu skráða gerð þess og gildi.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Mgt ori - NamedType InvalidTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 941417072 - NamedType 3984602121" size-unit="char" translate="yes" xml:space="preserve">
+          <source>documentNoMethod must be Standard, ByDate or Single.</source>
+          <target>documentNoMethod verður að vera Standard, ByDate eða Single.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=documentNoMethod verður að vera Standard, ByDate eða Single.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Mgt ori - NamedType MethodTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 941417072 - NamedType 1738233936" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assign PROJ TS POST ori together with BIFROST Read ori.</source>
+          <target>Úthlutaðu PROJ TS POST ori ásamt BIFROST Read ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu PROJ TS POST ori ásamt BIFROST Read ori.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Mgt ori - NamedType PermissionNextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 941417072 - NamedType 2091803237" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller needs project journal and time sheet rights.</source>
+          <target>Kallandinn þarf heimildir fyrir verkbók og tímaskýrslur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn þarf heimildir fyrir verkbók og tímaskýrslur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Mgt ori - NamedType PermissionTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 941417072 - NamedType 2180078188" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Review the identified time sheet day or journal batch and correct its setup, then retry.</source>
+          <target>Farðu yfir tilgreindan tímaskýrsludag eða verkbók, leiðréttu uppsetninguna og reyndu aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Farðu yfir tilgreindan tímaskýrsludag eða verkbók, leiðréttu uppsetninguna og reyndu aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Mgt ori - NamedType RetryTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 941417072 - NamedType 678194701" size-unit="char" translate="yes" xml:space="preserve">
+          <source>ByDate and Single require a number series on the journal batch.</source>
+          <target>ByDate og Single krefjast númeraraðar á verkbókinni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=ByDate og Single krefjast númeraraðar á verkbókinni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Mgt ori - NamedType SeriesTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 941417072 - NamedType 1808847724" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove the unknown parameter.</source>
+          <target>Fjarlægðu óþekkta viðfangið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu óþekkta viðfangið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Mgt ori - NamedType UnknownTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1628562426 - NamedType 3922790315" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Posting creates another billable planning line for work that already has a billable planning line.</source>
+          <target>Bókun stofnar aðra reikningshæfa áætlunarlínu fyrir vinnu sem þegar á reikningshæfa áætlunarlínu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bókun stofnar aðra reikningshæfa áætlunarlínu fyrir vinnu sem þegar á reikningshæfa áætlunarlínu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Suggest ori - NamedType BillableTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1628562426 - NamedType 1794918807" size-unit="char" translate="yes" xml:space="preserve">
+          <source>These lines need a document number before posting.</source>
+          <target>Þessar línur þurfa fylgiskjalsnúmer áður en bókað er.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þessar línur þurfa fylgiskjalsnúmer áður en bókað er.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Suggest ori - NamedType BlankDocumentTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1628562426 - NamedType 1377788994" size-unit="char" translate="yes" xml:space="preserve">
+          <source>expectedCount is %1, but this call creates %2 journal lines. Review the selection and retry with the returned count.</source>
+          <target>expectedCount er %1 en þetta kall stofnar %2 verkbókarlínur. Farðu yfir valið og reyndu aftur með fjöldanum sem skilað var.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = requested count, %2 = actual count|is-IS=expectedCount er %1 en þetta kall stofnar %2 verkbókarlínur. Farðu yfir valið og reyndu aftur með fjöldanum sem skilað var.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Suggest ori - NamedType CountErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1628562426 - NamedType 3700457721" size-unit="char" translate="yes" xml:space="preserve">
+          <source>This time sheet day already has a project journal line waiting to post.</source>
+          <target>Þessi tímaskýrsludagur á þegar línu í verkbók sem bíður bókunar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þessi tímaskýrsludagur á þegar línu í verkbók sem bíður bókunar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Suggest ori - NamedType DuplicateTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1628562426 - NamedType 4071128895" size-unit="char" translate="yes" xml:space="preserve">
+          <source>No approved, unposted project hours match the selection.</source>
+          <target>Engar samþykktar og óbókaðar verkefnisstundir passa við valið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Engar samþykktar og óbókaðar verkefnisstundir passa við valið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Suggest ori - NamedType EmptyTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1628562426 - NamedType 805529803" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The planning-line link and standard line type are retained; posting uses the linked planning line.</source>
+          <target>Tengingu við áætlunarlínu og staðlaðri línugerð er haldið; bókun notar tengdu áætlunarlínuna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tengingu við áætlunarlínu og staðlaðri línugerð er haldið; bókun notar tengdu áætlunarlínuna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Suggest ori - NamedType LinkedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1628562426 - NamedType 286868212" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Batch %1/%2, journal line %3 has document number %4; posting expects %5. Post or correct the existing lines, or choose another batch.</source>
+          <target>Bókin %1/%2, verkbókarlína %3 hefur fylgiskjalsnúmer %4; bókun væntir %5. Bókaðu eða leiðréttu fyrirliggjandi línur eða veldu aðra bók.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = template, %2 = batch, %3 = journal line, %4 = actual number, %5 = expected number|is-IS=Bókin %1/%2, verkbókarlína %3 hefur fylgiskjalsnúmer %4; bókun væntir %5. Bókaðu eða leiðréttu fyrirliggjandi línur eða veldu aðra bók.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Suggest ori - NamedType NumberConflictErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1628562426 - NamedType 3576454767" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Review the project journal lines and post the batch in Business Central.</source>
+          <target>Farðu yfir verkbókarlínurnar og bókaðu bókina í Business Central.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Farðu yfir verkbókarlínurnar og bókaðu bókina í Business Central.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Suggest ori - NamedType ReviewNextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1628562426 - NamedType 2789471856" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Run Projects.TimeSheet.TransferToJournal with the same filters, then review and post the batch in Business Central.</source>
+          <target>Keyrðu Projects.TimeSheet.TransferToJournal með sömu síum og farðu síðan yfir og bókaðu bókina í Business Central.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Keyrðu Projects.TimeSheet.TransferToJournal með sömu síum og farðu síðan yfir og bókaðu bókina í Business Central.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Suggest ori - NamedType TransferNextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1628562426 - NamedType 1057351687" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Selected time sheets also have approved usage lines. Use Projects.Usage.Transfer for those lines.</source>
+          <target>Valdar tímaskýrslur hafa einnig samþykktar notkunarlínur. Notaðu Projects.Usage.Transfer fyrir þær línur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Valdar tímaskýrslur hafa einnig samþykktar notkunarlínur. Notaðu Projects.Usage.Transfer fyrir þær línur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Suggest ori - NamedType UsageTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2981673811 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Copies lines from the previous time sheet.</source>
           <target>Afritar línur úr fyrri tímaskýrslu.</target>
@@ -7604,6 +7724,24 @@
           <target>verkbókarlínur fyrir samþykktar tímaskýrslufærslur</target>
           <note from="Developer" annotates="general" priority="2">is-IS=verkbókarlínur fyrir samþykktar tímaskýrslufærslur</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Post Confirm ori - Method GetConfirmCount - NamedType LinesTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1169214011 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Previews approved time sheet posting without leaving changes.</source>
+          <target>Forskoðar bókun samþykktra tímaskýrslna án varanlegra breytinga.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Forskoðar bókun samþykktra tímaskýrslna án varanlegra breytinga.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Preview Post Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1169214011 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
+          <source>time sheet, post, timesheets</source>
+          <target>tímaskýrsla, bókun, tímaskýrslur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=tímaskýrsla, bókun, tímaskýrslur</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Preview Post Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1169214011 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Projects.TimeSheet.PreviewPost: Previews approved time sheet posting without leaving changes.</source>
+          <target>Projects.TimeSheet.PreviewPost: Forskoðar bókun samþykktra tímaskýrslna án varanlegra breytinga.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Projects.TimeSheet.PreviewPost: Forskoðar bókun samþykktra tímaskýrslna án varanlegra breytinga.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Preview Post Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2858866375 - NamedType 597762109" size-unit="char" translate="yes" xml:space="preserve">
           <source>Projects.TimeSheet.Get, Projects.MyTimeSheet.Get or Projects.TimeSheetApproval.Get</source>
@@ -8834,6 +8972,24 @@
           <target>Projects.TimeSheet.Submit: Sendir inn opnar tímaskýrslulínur til samþykktar.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Projects.TimeSheet.Submit: Sendir inn opnar tímaskýrslulínur til samþykktar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Sheet Submit Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3925809659 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Transfers approved time sheet hours to the project journal without posting.</source>
+          <target>Flytur samþykktar tímaskýrslustundir í verkbók án bókunar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Flytur samþykktar tímaskýrslustundir í verkbók án bókunar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Transfer Journal Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3925809659 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
+          <source>time sheet, transfer, journal</source>
+          <target>tímaskýrsla, flytur, verkbók</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=tímaskýrsla, flytur, verkbók</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Transfer Journal Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3925809659 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Projects.TimeSheet.TransferToJournal: Transfers approved time sheet hours to the project journal without posting.</source>
+          <target>Projects.TimeSheet.TransferToJournal: Flytur samþykktar tímaskýrslustundir í verkbók án bókunar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Projects.TimeSheet.TransferToJournal: Flytur samþykktar tímaskýrslustundir í verkbók án bókunar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Transfer Journal Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4254845603 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Approves submitted usage lines of a time sheet.</source>

@@ -1,8 +1,16 @@
 namespace Origo.Bifrost.Projects;
 
+using Microsoft.Assembly.Document;
 using Microsoft.Finance.Dimension;
 using Microsoft.Finance.GeneralLedger.Setup;
+using Microsoft.Finance.Currency;
+using Microsoft.Finance.GeneralLedger.Account;
 using Microsoft.Foundation.NoSeries;
+using Microsoft.Foundation.UOM;
+using Microsoft.Pricing.Calculation;
+using Microsoft.Pricing.PriceList;
+using Microsoft.Projects.Project.Pricing;
+using Microsoft.Manufacturing.Setup;
 using Microsoft.Projects.Project.Job;
 using Microsoft.Projects.Project.Ledger;
 using Microsoft.Projects.Project.Planning;
@@ -12,6 +20,10 @@ using Microsoft.Projects.Resources.Ledger;
 using Microsoft.Projects.Resources.Resource;
 using Microsoft.Projects.Resources.Setup;
 using Microsoft.Projects.TimeSheet;
+using Microsoft.Purchases.Setup;
+using Microsoft.Sales.Customer;
+using Microsoft.Sales.Setup;
+using Microsoft.Utilities;
 using System.Security.User;
 
 /// <summary>
@@ -24,6 +36,41 @@ permissionset 70013588 "PROJ TS POST ori"
     Assignable = true;
     Caption = 'Projects Time Sheet Post', Comment = 'is-IS=Verkefni - bókun tímaskýrslna';
     Permissions =
+        report "Suggest Job Jnl. Lines" = X,
+        tabledata "Manufacturing Setup" = R,
+        tabledata Customer = R,
+        tabledata "Assemble-to-Order Link" = R,
+        tabledata "Sales & Receivables Setup" = R,
+        tabledata "Purchases & Payables Setup" = R,
+        tabledata "Default Dimension" = R,
+        tabledata "Default Dimension Priority" = R,
+        tabledata "Job Task Dimension" = R,
+        tabledata Dimension = R,
+        tabledata "Dimension Value" = R,
+        tabledata "Dimension Combination" = R,
+        tabledata "Dimension Value Combination" = R,
+        tabledata "Unit of Measure" = R,
+        tabledata "Resource Unit of Measure" = R,
+        tabledata "Resource Group" = R,
+        tabledata "Work Type" = R,
+        tabledata "Job Posting Group" = R,
+        tabledata "Job Resource Price" = R,
+        tabledata "Price Calculation Setup" = R,
+        tabledata "Price List Header" = R,
+        tabledata "Price List Line" = R,
+        tabledata "General Posting Setup" = R,
+        tabledata "G/L Account" = R,
+        tabledata Currency = R,
+        tabledata "Currency Exchange Rate" = R,
+        codeunit "TS Journal Contract ori" = X,
+        codeunit "TS Journal Mgt ori" = X,
+        codeunit "TS Journal Suggest ori" = X,
+        codeunit "TS Journal Context ori" = X,
+        codeunit "TS Journal Runner ori" = X,
+        codeunit "TS Journal Subscribers ori" = X,
+        codeunit "TS Preview Post Impl ori" = X,
+        codeunit "TS Transfer Journal Impl ori" = X,
+
         codeunit "TS Native Mgt ori" = X,
         codeunit "TS Native Context ori" = X,
         codeunit "TS Native Runner ori" = X,
@@ -60,6 +107,6 @@ permissionset 70013588 "PROJ TS POST ori"
         tabledata "No. Series Line" = RIMD,
         tabledata "Job Entry No." = rim,
         tabledata "Job Usage Link" = RI,
-        tabledata "Dimension Set Entry" = ri,
+        tabledata "Dimension Set Entry" = Ri,
         tabledata "Dimension Set Tree Node" = rim;
 }
