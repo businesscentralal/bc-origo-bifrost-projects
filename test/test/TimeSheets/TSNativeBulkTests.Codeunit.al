@@ -39,6 +39,7 @@ codeunit 97147 "TS Native Bulk Tests"
     var
         Assert: Codeunit "Library Assert";
         PlanningLink172: Integer;
+        PlanningSheet172: Code[20];
         Discount172: Decimal;
         GrantTok: Label '%1 %2 %3', Locked = true, Comment = '%1 = object type, %2 = object ID, %3 = granted levels';
         MovedTablesTok: Label '%1|%2|%3|%4|%5|%6|%7|%8|%9|%10|%11|%12', Locked = true, Comment = '%1..%12 = table IDs';
@@ -1145,7 +1146,8 @@ codeunit 97147 "TS Native Bulk Tests"
         JobJournalLine.Description := 'EXTENSION172';
         if Discount172 <> 0 then
             JobJournalLine.Validate("Line Discount %", Discount172);
-        if PlanningLink172 <> 0 then
+        // The standard report walks every approved sheet in range; only the sheet under test owns the planning line.
+        if (PlanningLink172 <> 0) and (TimeSheetDetail."Time Sheet No." = PlanningSheet172) then
             JobJournalLine.Validate("Job Planning Line No.", PlanningLink172);
     end;
 
@@ -1332,7 +1334,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Planning.Validate("Line Type", Planning."Line Type"::"Both Budget and Billable");
         Planning.Validate("Usage Link", true);
         Planning.Modify(true);
-        Subscriber.SetPlanningLink172(Planning."Line No.");
+        Subscriber.SetPlanningLink172(Planning."Line No.", Request.GetText('timeSheetNo'));
         BindSubscription(Subscriber);
         Result := Call172(Request, true);
         Transfer := Call172(Request, false);
@@ -1395,9 +1397,10 @@ codeunit 97147 "TS Native Bulk Tests"
     end;
 
     /// <summary>Configures the scoped report subscriber for the retained planning-link acceptance test.</summary>
-    procedure SetPlanningLink172(LineNo: Integer)
+    procedure SetPlanningLink172(LineNo: Integer; SheetNo: Code[20])
     begin
         PlanningLink172 := LineNo;
+        PlanningSheet172 := SheetNo;
     end;
 
     [Test]
