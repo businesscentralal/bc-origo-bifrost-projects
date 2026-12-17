@@ -251,6 +251,7 @@ codeunit 70013477 "TS Journal Suggest ori"
     local procedure SuggestDay(Batch: Record "Job Journal Batch"; Detail: Record "Time Sheet Detail"): Record "Job Journal Line"
     var
         JournalLine: Record "Job Journal Line";
+        Header: Record "Time Sheet Header";
         SuggestLines: Report "Suggest Job Jnl. Lines";
         Context: Codeunit "TS Journal Context ori";
         FirstNewLineNo: Integer;
@@ -262,7 +263,9 @@ codeunit 70013477 "TS Journal Suggest ori"
         JournalLine."Time Sheet Date" := Detail.Date;
         Context.SetSource(JournalLine);
         FirstNewLineNo := LastLineNo(Batch) + 1;
-        SuggestLines.InitParameters(JournalLine, '', '', '', Detail.Date, Detail.Date);
+        // Constrain the standard report to the requested source so an unrelated invalid sheet cannot stop it or be blamed for it.
+        Header.Get(Detail."Time Sheet No.");
+        SuggestLines.InitParameters(JournalLine, ExactFilter(Header."Resource No."), ExactFilter(Detail."Job No."), ExactFilter(Detail."Job Task No."), Detail.Date, Detail.Date);
         SuggestLines.UseRequestPage(false);
         SuggestLines.RunModal();
         RemoveForeignLines(Batch, FirstNewLineNo, Detail);
@@ -274,6 +277,12 @@ codeunit 70013477 "TS Journal Suggest ori"
         JournalLine.FindLast();
         Context.SetSource(JournalLine);
         exit(JournalLine);
+    end;
+
+    local procedure ExactFilter(Value: Text): Text
+    begin
+        // Quote the value so filter operators in a code are matched literally.
+        exit('''' + Value.Replace('''', '''''') + '''');
     end;
 
     local procedure LastLineNo(Batch: Record "Job Journal Batch"): Integer

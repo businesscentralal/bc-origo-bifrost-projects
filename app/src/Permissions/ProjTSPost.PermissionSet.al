@@ -100,6 +100,7 @@ permissionset 70013588 "PROJ TS POST ori"
         tabledata "Jobs Setup" = R,
         tabledata "Job Ledger Entry" = RIMD,
         tabledata "Job Planning Line" = RIMD,
+        tabledata "Job Planning Line Invoice" = R,
         tabledata "Job Register" = RIMD,
         tabledata "Res. Ledger Entry" = RIMD,
         tabledata "Resource Register" = RIMD,

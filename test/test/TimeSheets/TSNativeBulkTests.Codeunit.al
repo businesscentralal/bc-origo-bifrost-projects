@@ -1212,6 +1212,31 @@ codeunit 97147 "TS Native Bulk Tests"
     end;
 
     [Test]
+    procedure Scenario_AC05_172_UnrelatedInvalidSourceDoesNotStopSelection()
+    var
+        Header: Record "Time Sheet Header";
+        Resource: Record Resource;
+        Foreign: JsonObject;
+        Request: JsonObject;
+        Result: JsonObject;
+        Transfer: JsonObject;
+    begin
+        // Story #172 AC05 (round-3 source-error ruling) | Time: controlled WorkDate fixture | Risk: None
+        Fixture172(Foreign, true, 1);
+        Header.Get(Foreign.GetText('timeSheetNo'));
+        Resource.Get(Header."Resource No.");
+        Resource.Blocked := true;
+        Resource.Modify();
+        Fixture172(Request, true, 1);
+        Result := Call172(Request, true);
+        Assert.AreEqual('Success', Result.GetText('status'), 'Excluded invalid source does not stop preview: ' + Format(Result));
+        Transfer := Call172(Request, false);
+        Assert.AreEqual('Success', Transfer.GetText('status'), 'Excluded invalid source does not stop transfer: ' + Format(Transfer));
+        Resource.Blocked := false;
+        Resource.Modify();
+    end;
+
+    [Test]
     procedure Scenario_AC11_172_PostRoleAndReadCanTransferAndPreview()
     var
         Journal: Record "Job Journal Line";
