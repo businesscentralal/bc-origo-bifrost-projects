@@ -418,6 +418,7 @@ codeunit 70013535 "Projects Report ori"
 
     local procedure ShapeRegister(Node: XmlNode; var Row: JsonObject)
     var
+        LedgerEntry: Record "Job Ledger Entry";
         EntryNo: Integer;
         RegisterNo: Integer;
         PostingDate: Date;
@@ -435,8 +436,13 @@ codeunit 70013535 "Projects Report ori"
             Evaluate(PostingDate, ColumnText(Node, 'Job_Ledger_Entry__Posting_Date_'));
         Row.Add('postingDate', Format(PostingDate, 0, 9));
         Row.Add('documentNo', ColumnText(Node, 'Job_Ledger_Entry__Document_No__'));
-        Row.Add('entryType', ColumnText(Node, 'Job_Ledger_Entry__Entry_Type_'));
-        Row.Add('type', ColumnText(Node, 'Job_Ledger_Entry_Type'));
+        if LedgerEntry.Get(EntryNo) then begin
+            Row.Add('entryType', LedgerEntry."Entry Type".Names().Get(LedgerEntry."Entry Type".Ordinals().IndexOf(LedgerEntry."Entry Type".AsInteger())));
+            Row.Add('type', LedgerEntry.Type.Names().Get(LedgerEntry.Type.Ordinals().IndexOf(LedgerEntry.Type.AsInteger())));
+        end else begin
+            Row.Add('entryType', ColumnText(Node, 'Job_Ledger_Entry__Entry_Type_'));
+            Row.Add('type', ColumnText(Node, 'Job_Ledger_Entry_Type'));
+        end;
         Row.Add('no', ColumnText(Node, 'Job_Ledger_Entry__No__'));
         Row.Add('quantity', ColumnDecimal(Node, 'Job_Ledger_Entry_Quantity'));
         Row.Add('unitOfMeasureCode', ColumnText(Node, 'Job_Ledger_Entry__Unit_of_Measure_Code_'));

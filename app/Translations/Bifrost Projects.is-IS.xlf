@@ -2709,6 +2709,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verkhluti, áætlunarlína, stofna, nýja verkhluta</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Task Create Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3190137808 - Method 2827960723 - NamedType 2592357323" size-unit="char" translate="yes" xml:space="preserve">
+          <source>End-Total %1 has no matching Begin-Total before it. Add a Begin-Total task before it or change the task type.</source>
+          <target>Til-tölu %1 vantar samsvarandi Frá-tölu á undan sér. Bættu Frá-tölu verkhluta fyrir framan hana eða breyttu tegund verkhlutans.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = task number. is-IS=Til-tölu %1 vantar samsvarandi Frá-tölu á undan sér. Bættu Frá-tölu verkhluta fyrir framan hana eða breyttu tegund verkhlutans.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Task Indent Impl ori - Method CheckTotalStructure - NamedType MissingBeginLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3190137808 - Method 2827960723 - NamedType 2396243555" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Begin-Total %1 has no matching End-Total after it. Add an End-Total task after it or change the task type.</source>
+          <target>Frá-tölu %1 vantar samsvarandi Til-tölu á eftir sér. Bættu Til-tölu verkhluta fyrir aftan hana eða breyttu tegund verkhlutans.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = task number. is-IS=Frá-tölu %1 vantar samsvarandi Til-tölu á eftir sér. Bættu Til-tölu verkhluta fyrir aftan hana eða breyttu tegund verkhlutans.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Task Indent Impl ori - Method CheckTotalStructure - NamedType MissingEndLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3190137808 - Method 1561766673 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send a JSON object containing projectNo.</source>
           <target>Sendu JSON-hlut sem inniheldur projectNo.</target>
@@ -4372,9 +4384,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Purchase ori - NamedType ConflictLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3099530515 - NamedType 4275805096" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Use budget, billable or both.</source>
-          <target>Notaðu budget, billable eða both.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu budget, billable eða both.</note>
+          <source>Use budget, billable or both, or the enum names Budget, Billable or Both Budget and Billable (case-insensitive).</source>
+          <target>Notaðu budget, billable eða both, eða enum-heitin Budget, Billable eða Both Budget and Billable (há- og lágstafir skipta ekki máli).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu budget, billable eða both, eða enum-heitin Budget, Billable eða Both Budget and Billable (há- og lágstafir skipta ekki máli).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Purchase ori - NamedType LineTypeLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3099530515 - NamedType 1128910002" size-unit="char" translate="yes" xml:space="preserve">
@@ -4456,9 +4468,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Purchase ori - Method Parameters - NamedType PlanningLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3099530515 - Method 684242166 - NamedType 4233059270" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Optional budget, billable or both; omitted preserves the native default or current value.</source>
-          <target>Valfrjálst budget, billable eða both; ef því er sleppt helst innbyggt sjálfgefið eða núverandi gildi.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Valfrjálst budget, billable eða both; ef því er sleppt helst innbyggt sjálfgefið eða núverandi gildi.</note>
+          <source>Optional. Short forms: budget, billable, both. Enum names: Budget, Billable, Both Budget and Billable (case-insensitive). Omitted preserves the native default or current value.</source>
+          <target>Valfrjálst. Stuttar myndir: budget, billable, both. Enum-heiti: Budget, Billable, Both Budget and Billable (há- og lágstafir skipta ekki máli). Ef því er sleppt helst innbyggt sjálfgefið eða núverandi gildi.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Valfrjálst. Stuttar myndir: budget, billable, both. Enum-heiti: Budget, Billable, Both Budget and Billable (há- og lágstafir skipta ekki máli). Ef því er sleppt helst innbyggt sjálfgefið eða núverandi gildi.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Purchase ori - Method Parameters - NamedType LinkTypeLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2098550208 - NamedType 650235816" size-unit="char" translate="yes" xml:space="preserve">
@@ -4718,6 +4730,48 @@
           <target>Farðu yfir útleið HTTP, aðgang notenda og verkefnasviðin sem þetta fyrirtæki notar.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Farðu yfir útleið HTTP, aðgang notenda og verkefnasviðin sem þetta fyrirtæki notar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Wizard Mgt ori - Method Register - NamedType DescriptionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4253862177 - Method 856371883 - NamedType 2547689768" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Project %1 already exists, so the copy was not made.</source>
+          <target>Verkefni %1 er þegar til og því var afritið ekki gert.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = target project number. is-IS=Verkefni %1 er þegar til og því var afritið ekki gert.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method CheckPreconditions - NamedType TargetExistsErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4253862177 - Method 856371883 - NamedType 2917884560" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Choose a new targetProjectNo that does not exist and retry.</source>
+          <target>Veldu nýtt targetProjectNo sem er ekki til og reyndu aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veldu nýtt targetProjectNo sem er ekki til og reyndu aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method CheckPreconditions - NamedType TargetExistsNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4253862177 - Method 856371883 - NamedType 3539299145" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Project %1 has time sheet lines that are not posted, so its status was not changed.</source>
+          <target>Verkefni %1 hefur tímaskýrslulínur sem eru ekki bókaðar og því var staðan ekki breytt.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = project number. is-IS=Verkefni %1 hefur tímaskýrslulínur sem eru ekki bókaðar og því var staðan ekki breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method CheckPreconditions - NamedType TimeSheetErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4253862177 - Method 856371883 - NamedType 3738451265" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Post or delete these time sheet lines (time sheet no. / line no.): %1. Then set status to Completed again.</source>
+          <target>Bókaðu eða eyddu þessum tímaskýrslulínum (tímaskýrslunr. / línunr.): %1. Settu síðan stöðuna aftur á Completed.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = list of time sheet no. / line no. is-IS=Bókaðu eða eyddu þessum tímaskýrslulínum (tímaskýrslunr. / línunr.): %1. Settu síðan stöðuna aftur á Completed.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method CheckPreconditions - NamedType TimeSheetNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4253862177 - Method 856371883 - NamedType 1818613969" size-unit="char" translate="yes" xml:space="preserve">
+          <source> and more</source>
+          <target>og fleiri</target>
+          <note from="Developer" annotates="general" priority="2">is-IS= og fleiri</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method CheckPreconditions - NamedType MoreLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4253862177 - Method 856371883 - NamedType 1849646080" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Project %1 has no WIP method, so WIP was not calculated.</source>
+          <target>Verkefni %1 hefur enga WIP-aðferð og því var verk í vinnslu ekki reiknað.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = project number. is-IS=Verkefni %1 hefur enga WIP-aðferð og því var verk í vinnslu ekki reiknað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method CheckPreconditions - NamedType WIPMethodErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4253862177 - Method 856371883 - NamedType 1609610376" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Set the WIP Method on the project (Projects.WIPMethod.Get lists them) and retry.</source>
+          <target>Settu WIP-aðferð á verkefnið (Projects.WIPMethod.Get listar þær) og reyndu aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Settu WIP-aðferð á verkefnið (Projects.WIPMethod.Get listar þær) og reyndu aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method CheckPreconditions - NamedType WIPMethodNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4253862177 - Method 1797619284 - NamedType 2239992694" size-unit="char" translate="yes" xml:space="preserve">
           <source>The first task number must not exceed the last task number.</source>

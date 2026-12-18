@@ -18,7 +18,7 @@ codeunit 70013532 "Projects Purchase ori"
         SelectorLbl: Label 'Pass systemId or documentType, documentNo and lineNo.', Comment = 'is-IS=Sendu systemId eða documentType, documentNo og lineNo.';
         ConflictLbl: Label 'Use identifiers for the same purchase line.', Comment = 'is-IS=Notaðu auðkenni fyrir sömu innkaupalínu.';
         TypeLbl: Label 'Use Quote, Order, Invoice, Credit Memo, Blanket Order or Return Order.', Comment = 'is-IS=Notaðu Quote, Order, Invoice, Credit Memo, Blanket Order eða Return Order.';
-        LineTypeLbl: Label 'Use budget, billable or both.', Comment = 'is-IS=Notaðu budget, billable eða both.';
+        LineTypeLbl: Label 'Use budget, billable or both, or the enum names Budget, Billable or Both Budget and Billable (case-insensitive).', Comment = 'is-IS=Notaðu budget, billable eða both, eða enum-heitin Budget, Billable eða Both Budget and Billable (há- og lágstafir skipta ekki máli).';
 
     /// <summary>Declares exact purchase selectors and project-link fields.</summary>
     procedure Parameters() Result: JsonArray
@@ -31,7 +31,7 @@ codeunit 70013532 "Projects Purchase ori"
         DocumentLbl: Label 'Exact unposted purchase document number.', Comment = 'is-IS=Nákvæmt númer óbókaðs innkaupaskjals.';
         LineLbl: Label 'Positive purchase line number; required with document selectors.', Comment = 'is-IS=Jákvætt innkaupalínunúmer; nauðsynlegt með skjalalyklum.';
         PlanningLbl: Label 'Optional existing project planning line number; zero clears the link.', Comment = 'is-IS=Valfrjálst númer núverandi verkefnisáætlunarlínu; núll hreinsar tenginguna.';
-        LinkTypeLbl: Label 'Optional budget, billable or both; omitted preserves the native default or current value.', Comment = 'is-IS=Valfrjálst budget, billable eða both; ef því er sleppt helst innbyggt sjálfgefið eða núverandi gildi.';
+        LinkTypeLbl: Label 'Optional. Short forms: budget, billable, both. Enum names: Budget, Billable, Both Budget and Billable (case-insensitive). Omitted preserves the native default or current value.', Comment = 'is-IS=Valfrjálst. Stuttar myndir: budget, billable, both. Enum-heiti: Budget, Billable, Both Budget and Billable (há- og lágstafir skipta ekki máli). Ef því er sleppt helst innbyggt sjálfgefið eða núverandi gildi.';
     begin
         Result.Add(Input.Parameter('projectNo', 'string', true, ProjectLbl, 20));
         Result.Add(Input.Parameter('taskNo', 'string', true, TaskLbl, 20));
@@ -97,7 +97,7 @@ codeunit 70013532 "Projects Purchase ori"
                 exit(Input.Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, 'documentType', TypeLbl));
         end;
         if Request.Contains('lineType') then
-            if not (Request.GetText('lineType') in ['budget', 'billable', 'both']) then
+            if not IsLineType(Request.GetText('lineType')) then
                 exit(Input.Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, 'lineType', LineTypeLbl));
         exit(true);
     end;
@@ -221,10 +221,18 @@ codeunit 70013532 "Projects Purchase ori"
 
     local procedure LineType(LineTypeName: Text): Enum "Job Line Type"
     begin
-        case LineTypeName of
-            'budget': exit("Job Line Type"::Budget);
-            'billable': exit("Job Line Type"::Billable);
-            'both': exit("Job Line Type"::"Both Budget and Billable");
+        case LowerCase(LineTypeName) of
+            'budget':
+                exit("Job Line Type"::Budget);
+            'billable':
+                exit("Job Line Type"::Billable);
+            'both', 'both budget and billable':
+                exit("Job Line Type"::"Both Budget and Billable");
         end;
+    end;
+
+    local procedure IsLineType(LineTypeName: Text): Boolean
+    begin
+        exit(LowerCase(LineTypeName) in ['budget', 'billable', 'both', 'both budget and billable']);
     end;
 }

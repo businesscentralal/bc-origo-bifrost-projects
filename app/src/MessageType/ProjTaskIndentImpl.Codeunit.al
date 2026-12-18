@@ -206,6 +206,31 @@ codeunit 70013419 "Proj. Task Indent Impl ori" implements "Msg Interface ori", "
         Request := Argument.GetRequestJson();
     end;
 
+    local procedure CheckTotalStructure(ProjectNo: Code[20])
+    var
+        Task: Record "Job Task";
+        Open: List of [Code[20]];
+        MissingBeginLbl: Label 'End-Total %1 has no matching Begin-Total before it. Add a Begin-Total task before it or change the task type.', Comment = '%1 = task number. is-IS=Til-tölu %1 vantar samsvarandi Frá-tölu á undan sér. Bættu Frá-tölu verkhluta fyrir framan hana eða breyttu tegund verkhlutans.';
+        MissingEndLbl: Label 'Begin-Total %1 has no matching End-Total after it. Add an End-Total task after it or change the task type.', Comment = '%1 = task number. is-IS=Frá-tölu %1 vantar samsvarandi Til-tölu á eftir sér. Bættu Til-tölu verkhluta fyrir aftan hana eða breyttu tegund verkhlutans.';
+    begin
+        Task.SetRange("Job No.", ProjectNo);
+        if Task.FindSet() then
+            repeat
+                case Task."Job Task Type" of
+                    Task."Job Task Type"::"Begin-Total":
+                        Open.Add(Task."Job Task No.");
+                    Task."Job Task Type"::"End-Total":
+                        begin
+                            if Open.Count() = 0 then
+                                Error(MissingBeginLbl, Task."Job Task No.");
+                            Open.RemoveAt(Open.Count());
+                        end;
+                end;
+            until Task.Next() = 0;
+        if Open.Count() > 0 then
+            Error(MissingEndLbl, Open.Get(Open.Count()));
+    end;
+
     /// <summary>Runs the native action and compares each result to its pre-action snapshot.</summary>
     procedure RunNative(var Argument: Record "Message Argument ori")
     var
@@ -239,6 +264,7 @@ codeunit 70013419 "Proj. Task Indent Impl ori" implements "Msg Interface ori", "
                 TempBeforeTask := Task;
                 TempBeforeTask.Insert(false);
             until Task.Next() = 0;
+        CheckTotalStructure(ProjectNo);
         Indent.Indent(ProjectNo, true);
         TaskTypes := Task."Job Task Type".Names();
         TaskOrdinals := Task."Job Task Type".Ordinals();

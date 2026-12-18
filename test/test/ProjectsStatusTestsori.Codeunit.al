@@ -5,6 +5,7 @@ using Origo.Bifrost.Projects;
 using Microsoft.Projects.Project.Job;
 using Microsoft.Projects.Project.Planning;
 using Microsoft.Projects.Project.Setup;
+using Microsoft.Projects.TimeSheet;
 using Microsoft.Sales.Customer;
 using System.TestLibraries.Utilities;
 
@@ -66,6 +67,36 @@ codeunit 97105 "Projects Status Tests ori"
         Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.SetStatus", ChangeRequest), 'Success');
         Project.Get(Request.GetText('projectNo'));
         Assert.AreEqual(Project.Blocked::" ", Project.Blocked, 'None must unblock');
+    end;
+
+    [Test]
+    procedure Scenario_PRJ20_CompleteWithUnpostedTimeSheetLine_RefusesBeforeChange()
+    var
+        Project: Record Job;
+        TimeSheetLine: Record "Time Sheet Line";
+        Request: JsonObject;
+        ChangeRequest: JsonObject;
+        Response: JsonObject;
+    begin
+        Request := Library.NewProjectRequest();
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.Create", Request), 'Success');
+        TimeSheetLine.Init();
+        TimeSheetLine."Time Sheet No." := 'TSX182';
+        TimeSheetLine."Line No." := 10000;
+        TimeSheetLine.Type := TimeSheetLine.Type::Job;
+        TimeSheetLine."Job No." := CopyStr(Request.GetText('projectNo'), 1, MaxStrLen(TimeSheetLine."Job No."));
+        TimeSheetLine.Posted := false;
+        TimeSheetLine.Insert(false);
+        ChangeRequest.Add('projectNo', Request.GetText('projectNo'));
+        ChangeRequest.Add('status', 'Completed');
+        Response := Library.ExecuteNative("Message Type ori"::"Projects.Project.SetStatus", ChangeRequest);
+        TimeSheetLine.Delete(false);
+        Library.AssertStatus(Response, 'Error');
+        Assert.AreEqual('PreconditionFailed', Response.GetText('code'), 'Open time sheet lines refuse completion');
+        Assert.AreEqual('status', Response.GetText('parameter'), 'Names the status parameter');
+        Assert.IsTrue(Response.GetText('nextStep').Contains('TSX182 / 10000'), 'Next step names time sheet no. and line no.');
+        Project.Get(Request.GetText('projectNo'));
+        Assert.AreNotEqual(Project.Status::Completed, Project.Status, 'Status unchanged');
     end;
 
     [Test]

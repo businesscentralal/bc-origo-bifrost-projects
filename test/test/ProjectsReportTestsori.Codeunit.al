@@ -191,6 +191,38 @@ codeunit 97126 "Projects Report Tests ori"
         Assert.AreEqual(-15.25, Row.GetDecimal('totalCostLCY'), 'Native signed cost');
     end;
 
+    /// <summary>G8: register entryType and type are English enum names in every language.</summary>
+    [Test]
+    procedure RegisterDataset_EnumValuesAreEnglishInIcelandic()
+    var
+        LedgerEntry: Record "Job Ledger Entry";
+        Adapter: Codeunit "Projects Report ori";
+        Rows: JsonArray;
+        Token: JsonToken;
+        Row: JsonObject;
+        EntryNo: Integer;
+        SavedLanguage: Integer;
+    begin
+        if LedgerEntry.FindLast() then
+            EntryNo := LedgerEntry."Entry No." + 1000
+        else
+            EntryNo := 1000;
+        LedgerEntry.Init();
+        LedgerEntry."Entry No." := EntryNo;
+        LedgerEntry."Entry Type" := LedgerEntry."Entry Type"::Usage;
+        LedgerEntry.Type := LedgerEntry.Type::Item;
+        LedgerEntry.Insert(false);
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1039);
+        Rows := Adapter.ShapeDataset('register', Dataset('<Column name="Job_Ledger_Entry__Entry_No__">' + Format(EntryNo, 0, 9) + '</Column><Column name="Job_Register__No__">7</Column><Column name="Job_Ledger_Entry__Entry_Type_">Notkun</Column><Column name="Job_Ledger_Entry_Type">Vara</Column>'));
+        GlobalLanguage(SavedLanguage);
+        LedgerEntry.Delete(false);
+        Rows.Get(0, Token);
+        Row := Token.AsObject();
+        Assert.AreEqual('Usage', Row.GetText('entryType'), 'English entry type');
+        Assert.AreEqual('Item', Row.GetText('type'), 'English type');
+    end;
+
     /// <summary>A register with several ledger entries of mixed types yields one row per entry (#110).</summary>
     [Test]
     procedure RegisterDataset_NestedEntries_ReturnsEveryEntry()
