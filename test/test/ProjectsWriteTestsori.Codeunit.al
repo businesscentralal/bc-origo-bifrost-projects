@@ -229,7 +229,7 @@ codeunit 97101 "Projects Write Tests ori"
         Library.AssertStatus(Response, 'Error');
         Assert.AreEqual('MultipleErrors', Response.GetText('code'), 'Several missing identifiers and bad quantity must be collected');
         Errors := Response.GetArray('errors');
-        Assert.AreEqual(4, Errors.Count(), 'projectNo, taskNo, lineNo and quantity errors must all be present');
+        Assert.AreEqual(3, Errors.Count(), 'projectNo, taskNo and quantity errors must all be present; standalone Create no longer requires lineNo');
     end;
 
     [Test]
