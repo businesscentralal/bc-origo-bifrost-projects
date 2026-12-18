@@ -3201,6 +3201,30 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Dagurinn sem stundunum var bætt við.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType DayRespLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 4129493450 - NamedType 2126316087" size-unit="char" translate="yes" xml:space="preserve">
+          <source>True when discard ended the visit and no time was recorded.</source>
+          <target>Satt þegar discard lauk heimsókninni og enginn tími var skráður.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Satt þegar discard lauk heimsókninni og enginn tími var skráður.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType DiscardedRespLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4129493450 - NamedType 588331644" size-unit="char" translate="yes" xml:space="preserve">
+          <source>When true, end the running visit without writing hours. Use it when the visit cannot be stopped, for example when the travel work type was removed from Projects Setup. Only true or false.</source>
+          <target>Þegar satt, ljúka heimsókninni sem er í gangi án þess að skrá stundir. Notaðu það þegar ekki er hægt að stöðva heimsóknina, til dæmis þegar vinnutegund ferðar var fjarlægð úr uppsetningu verkefna. Aðeins true eða false.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þegar satt, ljúka heimsókninni sem er í gangi án þess að skrá stundir. Notaðu það þegar ekki er hægt að stöðva heimsóknina, til dæmis þegar vinnutegund ferðar var fjarlægð úr uppsetningu verkefna. Aðeins true eða false.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType DiscardLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4129493450 - NamedType 3613232521" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Set the travel work type in Projects Setup, or end the visit without hours with Projects.Visit.Stop and discard true.</source>
+          <target>Settu vinnutegund ferðar í uppsetningu verkefna, eða ljúktu heimsókninni án stunda með Projects.Visit.Stop og discard true.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Settu vinnutegund ferðar í uppsetningu verkefna, eða ljúktu heimsókninni án stunda með Projects.Visit.Stop og discard true.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType DiscardNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4129493450 - NamedType 3599390808" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The visit was ended on %1. No time was recorded.</source>
+          <target>Heimsókninni var lokið þann %1. Enginn tími var skráður.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = date; is-IS=Heimsókninni var lokið þann %1. Enginn tími var skráður.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType DiscardSummaryLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 4129493450 - NamedType 4063910082" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send the key with the documented type and range.</source>
           <target>Sendu lykilinn með skráðri tegund og bili.</target>
@@ -3423,6 +3447,12 @@
           <note from="Developer" annotates="general" priority="2">%1 = hours; %2 = date; is-IS=%1 stundir skrifaðar þann %2.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType StopSummaryLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 4129493450 - NamedType 510906148" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A running visit cannot be stopped with hours.</source>
+          <target>Ekki er hægt að stöðva heimsókn sem er í gangi með stundum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekki er hægt að stöðva heimsókn sem er í gangi með stundum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType StuckLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 4129493450 - NamedType 1499760790" size-unit="char" translate="yes" xml:space="preserve">
           <source>A short sentence about what was written.</source>
           <target>Stutt setning um það sem var skrifað.</target>
@@ -3440,6 +3470,12 @@
           <target>Skiptu heimsókninni svo dagurinn haldist í 24 stundum eða minna.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Skiptu heimsókninni svo dagurinn haldist í 24 stundum eða minna.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType TooManyHoursNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4129493450 - NamedType 3793054384" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A travel visit needs a travel work type that exists in Projects Setup. A refused start creates no visit.</source>
+          <target>Ferð þarf vinnutegund ferðar sem er til í uppsetningu verkefna. Hafnað upphaf stofnar enga heimsókn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ferð þarf vinnutegund ferðar sem er til í uppsetningu verkefna. Hafnað upphaf stofnar enga heimsókn.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType TravelRefusedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4129493450 - NamedType 3585534894" size-unit="char" translate="yes" xml:space="preserve">
           <source>Set the travel work type in Projects Setup.</source>
@@ -3724,9 +3760,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Stop Impl ori - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1686093320 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Zero hours after rounding keeps the visit and does not create a day. The same clientRequestId returns the first result. Nothing is deleted or submitted.</source>
-          <target>Ef vinnustundir eru núll eftir námundun er heimsókninni haldið en enginn dagur stofnaður. Sama clientRequestId skilar fyrstu niðurstöðunni. Engu er eytt eða skilað inn.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Ef vinnustundir eru núll eftir námundun er heimsókninni haldið en enginn dagur stofnaður. Sama clientRequestId skilar fyrstu niðurstöðunni. Engu er eytt eða skilað inn.</note>
+          <source>Zero hours after rounding keeps the visit and does not create a day. discard true ends the running visit and records no time: no time sheet line is written and the response says discarded true. The same clientRequestId returns the first result. Nothing is deleted or submitted.</source>
+          <target>Ef vinnustundir eru núll eftir námundun er heimsókninni haldið en enginn dagur stofnaður. discard true lýkur heimsókninni sem er í gangi og skráir engan tíma: engin lína tímaskýrslu er skrifuð og svarið segir discarded true. Sama clientRequestId skilar fyrstu niðurstöðunni. Engu er eytt eða skilað inn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ef vinnustundir eru núll eftir námundun er heimsókninni haldið en enginn dagur stofnaður. discard true lýkur heimsókninni sem er í gangi og skráir engan tíma: engin lína tímaskýrslu er skrifuð og svarið segir discarded true. Sama clientRequestId skilar fyrstu niðurstöðunni. Engu er eytt eða skilað inn.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Stop Impl ori - NamedType NotesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1686093320 - NamedType 3593894611" size-unit="char" translate="yes" xml:space="preserve">

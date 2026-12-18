@@ -12,6 +12,12 @@
 - `Projects.WIP.Calculate`: a project without a WIP method is refused (PreconditionFailed, parameter `projectNo`, next step names Projects.WIPMethod.Get) (PRJ-23).
 - `Projects.Report.Get` `register` (G8): `entryType` and `type` are English enum names (`Usage`, `Item`) in every language.
 - Help chapters stay English only (Gunnar 16.10.2026); runtime refusals and next steps are translated in the is-IS XLF.
+### #180
+
+- `Projects.Visit.Stop` takes an optional boolean `discard` (default false; only JSON true or false, anything else is InvalidParameterFormat on `discard`). With `discard: true` the owner ends a running visit, travel or work, without writing hours: the same caller, resource, visitId and `at` checks run, but no travel setup, time sheet, line or 24-hour check, and no time sheet line is written. The visit is stored as Stopped with `Hours Written` 0 and no time sheet reference; the response carries `discarded: true`, `hours: 0` and a summary that no time was recorded. `clientRequestId` replays it like any other Stop. Without `discard` Stop is unchanged.
+- A running travel visit that cannot be stopped because the travel work type is missing (Stop, Start `autoStop`, Complete) is refused with a nextStep that names `discard`; a new travel Start without a valid travel work type keeps the setup nextStep and creates no visit (AC1, now covered by tests).
+- Start/Stop/Complete Errors list both cases. No new object IDs; is-IS XLF updated. Tests extend 97186.
+
 ### #181
 
 - **Behaviour change (Gunnar, 18.12.2026: "G3: Follow BC everywhere"):** every Projects approve/reject type now checks only that the caller is the approver named on the time sheet (Approver User ID), as Business Central does. `Projects.TimeSheetApproval.Approve/Reject` and `Projects.Usage.Approve/Reject` no longer refuse the sheet owner; `Projects.TimeSheetApproval.Get` lists a sheet the caller owns when the caller is also its approver. `Projects.TimeSheet.Approve/Reject` already behaved this way. A caller who is not the named approver is still refused with PermissionDenied.
