@@ -14,7 +14,7 @@ using System.Security.User;
 
 /// <summary>
 /// Convenience bundle for time-sheet approvers who work their queue through Bifrost (#38, Architect ruling C, 18.11.2026).
-/// Direct tabledata. Role separation for approval is the sheet's approver identity, checked in code; the set carries no posting data.
+/// Direct tabledata. Segregation of duties for approval comes from the resource's approver setup in Business Central (Approver User ID), checked in code; the set carries no posting data.
 /// Assign together with BIFROST Read ori.
 /// </summary>
 permissionset 70013587 "PROJ TS APPROVER ori"

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### #181
+
+- **Behaviour change (Gunnar, 18.12.2026: "G3: Follow BC everywhere"):** every Projects approve/reject type now checks only that the caller is the approver named on the time sheet (Approver User ID), as Business Central does. `Projects.TimeSheetApproval.Approve/Reject` and `Projects.Usage.Approve/Reject` no longer refuse the sheet owner; `Projects.TimeSheetApproval.Get` lists a sheet the caller owns when the caller is also its approver. `Projects.TimeSheet.Approve/Reject` already behaved this way. A caller who is not the named approver is still refused with PermissionDenied.
+- Help (en-US source, is-IS translation) on the six types drops "never the owner / never your own sheet" and says that segregation of duties comes from the resource's approver setup in Business Central. The two self-approval refusal texts and their contract entries are removed. No new object IDs. Tests: owner = approver succeeds and non-approver is refused on each type (extends 97145, 97160 TSSelfService and TSUsage tests).
 ### #183
 
 - `Projects.WIP.Post` (released, version 1) is extended without a breaking change: identity, `expectedCount` (the one project, always 1) and the success fields `status`, `projectNo`, `entries`, `glEntries` stay. New optional `reverseOnly` (default false, as the Post WIP to G/L batch job); true uses the `Projects.WIP.Reverse` eligibility. New answer fields `reverseOnly`, `eligibleCount`, `glEntryCount`, `accounts` (account totals), `registers` (G/L registers and entry ranges of this call) and `registerNo` (only when exactly one register).
