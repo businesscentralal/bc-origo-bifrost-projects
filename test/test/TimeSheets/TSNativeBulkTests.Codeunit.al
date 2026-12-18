@@ -840,7 +840,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Discount172 := Value;
     end;
 
-    procedure Fixture172(var Request: JsonObject; Chargeable: Boolean; Days: Integer)
+    local procedure Fixture172(var Request: JsonObject; Chargeable: Boolean; Days: Integer)
     var
         Project: Record Job;
         Resource: Record Resource;
@@ -903,7 +903,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Request.Add('timeSheetNo', SheetNo);
     end;
 
-    procedure Call172(Request: JsonObject; Preview: Boolean): JsonObject
+    local procedure Call172(Request: JsonObject; Preview: Boolean): JsonObject
     var
         TempArgument: Record "Message Argument ori" temporary;
     begin
@@ -1619,9 +1619,10 @@ codeunit 97147 "TS Native Bulk Tests"
                     Project.Get(SourceProject);
                     Project.Delete(true);
                 end;
-                if (Batch."No. Series" <> '') and Series.Get(Batch."No. Series") then begin
+                if Batch."No. Series" <> '' then begin
                     SeriesLine.SetRange("Series Code", Batch."No. Series");
                     SeriesLine.DeleteAll(true);
+                    Series.Get(Batch."No. Series");
                     Batch.Delete(true);
                     Series.Delete(true);
                 end else
@@ -2744,7 +2745,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Detail.Insert(true);
     end;
 
-    procedure CreateNativeJournal(var Request: JsonObject)
+    local procedure CreateNativeJournal(var Request: JsonObject)
     var
         Batch: Record "Job Journal Batch";
         JournalTemplateRecord: Record "Job Journal Template";
