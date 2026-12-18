@@ -18,7 +18,9 @@ codeunit 70013514 "Projects Write ori"
         Input: Codeunit "Projects Input ori";
         Gate: Codeunit "Projects Gate ori";
         CreateCopy: Codeunit "Proj. Create Copy ori";
+        WIP: Codeunit "Projects WIP ori";
         Request: JsonObject;
+        EligibleCount: Integer;
         InvalidErr: Label 'Projects data must be a JSON object.', Comment = 'is-IS=Verkefnisgögn verða að vera JSON-hlutur.';
         MissingChangeErr: Label 'Send status or blocked to change the project state.', Comment = 'is-IS=Sendu status eða blocked til að breyta stöðu verkefnis.';
         SummaryErr: Label 'Correct the invalid Projects parameters.', Comment = 'is-IS=Leiðréttu ógild viðföng verkefnis.';
@@ -61,6 +63,15 @@ codeunit 70013514 "Projects Write ori"
             exit;
         if not CheckNestedPermissions(Argument, Request) then
             exit;
+        if (Kind = 'WIP') and (Operation in ['Post', 'PreviewPost']) then begin
+            // #183: an empty eligible set is refused before any posting transaction starts.
+            if not WIP.ValidatePost(Argument, EligibleCount) then
+                exit;
+            if Operation = 'PreviewPost' then begin
+                ExecutePreview(Argument);
+                exit;
+            end;
+        end;
         if Argument."Omit Commit" then begin
             Codeunit.Run(Codeunit::"Projects Write Process ori", Argument);
             exit;
@@ -139,6 +150,24 @@ codeunit 70013514 "Projects Write ori"
         end;
         if not Codeunit.Run(Codeunit::"Projects Write Process ori", Argument) then
             Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NativeErr, GetLastErrorText()), '', '', '', 'Projects.WIP.Get');
+    end;
+
+    local procedure ExecutePreview(var Argument: Record "Message Argument ori")
+    var
+        Preview: Codeunit "Proj. WIP Preview Run ori";
+        Response: JsonObject;
+        ErrorText: Text;
+    begin
+        // The runner always ends in an error, so the platform rolls back every simulated write.
+        Preview.Reset();
+        ClearLastError();
+        if Codeunit.Run(Codeunit::"Proj. WIP Preview Run ori", Argument) then;
+        ErrorText := GetLastErrorText();
+        if Preview.TakeResponse(Response) then begin
+            Argument.SetResponseJson(Response);
+            exit;
+        end;
+        Argument.RespondWithError("Bifrost Error Code ori"::BusinessCentralError, ErrorText, 'projectNo', '', '', 'Projects.WIP.Get');
     end;
 
     [TryFunction]

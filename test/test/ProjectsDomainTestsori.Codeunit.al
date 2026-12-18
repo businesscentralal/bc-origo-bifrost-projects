@@ -1110,7 +1110,7 @@ codeunit 97191 "Projects Domain Tests ori"
         for Index := 1 to Names.Count() do
             if Names.Get(Index).StartsWith('Projects.') and (Ordinals.Get(Index) in [70013400 .. 70013599]) then
                 Counts[DomainGate.DomainOf(Enum::"Message Type ori".FromInteger(Ordinals.Get(Index))).AsInteger() + 1] += 1;
-        Assert.AreEqual(27, Counts[1], 'Project operations');
+        Assert.AreEqual(28, Counts[1], 'Project operations');
         Assert.AreEqual(22, Counts[2], 'Time sheets');
         Assert.AreEqual(7, Counts[3], 'Time sheet usage');
         Assert.AreEqual(9, Counts[4], 'Field service and van');
