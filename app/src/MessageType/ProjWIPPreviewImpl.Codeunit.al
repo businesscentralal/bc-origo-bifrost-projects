@@ -26,7 +26,7 @@ codeunit 70013490 "Proj. WIP Preview Impl ori" implements "Msg Interface ori", "
     /// <summary>Describes this operation in the session language.</summary>
     procedure GetDescription(): Text[250]
     var
-        DescriptionLbl: Label 'Previews posting of calculated project WIP to the general ledger without leaving changes.', Comment = 'is-IS=Forskoðar bókun reiknaðra verka í vinnslu í fjárhag án varanlegra breytinga.';
+        DescriptionLbl: Label 'Previews posting of calculated project WIP to the general ledger without leaving changes.', Comment = 'is-IS=Forskoðar bókun fyrir verk í vinnslu í fjárhag án varanlegra breytinga.';
     begin
         exit(DescriptionLbl);
     end;

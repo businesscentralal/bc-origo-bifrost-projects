@@ -3833,8 +3833,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2248412283 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Previews posting of calculated project WIP to the general ledger without leaving changes.</source>
-          <target>Forskoðar bókun reiknaðra verka í vinnslu í fjárhag án varanlegra breytinga.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Forskoðar bókun reiknaðra verka í vinnslu í fjárhag án varanlegra breytinga.</note>
+          <target>Forskoðar bókun fyrir verk í vinnslu í fjárhag án varanlegra breytinga.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Forskoðar bókun fyrir verk í vinnslu í fjárhag án varanlegra breytinga.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. WIP Preview Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2248412283 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
