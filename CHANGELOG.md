@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### #184
+
+- `Projects.Report.Get` with `format: pdf` renders in the caller's language and Format Region for all four reports (actualToBudget, analysis, wipToGL, register): captions follow the message language (Foundation's resolved `lcid`), dates and numbers follow the user's Format Region in User Settings, else the culture of that language (1039 gives is-IS: 15.12.2026, 5.580,00). Language and region are set on the report instance, so the service session is never changed and nothing needs restoring, also when rendering fails. JSON output is unchanged (the dataset renders exactly as before). No new object IDs or public format; the response help text for `pdfBase64` is extended (is-IS in the XLF). Tests extend 97126.
 ### #180
 
 - `Projects.Visit.Stop` takes an optional boolean `discard` (default false; only JSON true or false, anything else is InvalidParameterFormat on `discard`). With `discard: true` the owner ends a running visit, travel or work, without writing hours: the same caller, resource, visitId and `at` checks run, but no travel setup, time sheet, line or 24-hour check, and no time sheet line is written. The visit is stored as Stopped with `Hours Written` 0 and no time sheet reference; the response carries `discarded: true`, `hours: 0` and a summary that no time was recorded. `clientRequestId` replays it like any other Stop. Without `discard` Stop is unchanged.
