@@ -2524,9 +2524,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Report Impl ori - Method GetResponse - NamedType RowsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3987711189 - Method 4268477247 - NamedType 535108804" size-unit="char" translate="yes" xml:space="preserve">
-          <source>For pdf: the native standard-layout PDF encoded as base64, with contentType application/pdf.</source>
-          <target>Fyrir pdf: PDF með innbyggðu staðlaðri útliti, kóðað sem base64, með contentType application/pdf.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fyrir pdf: PDF með innbyggðu staðlaðri útliti, kóðað sem base64, með contentType application/pdf.</note>
+          <source>For pdf: the native standard-layout PDF encoded as base64, with contentType application/pdf. Captions follow the message language; dates and numbers follow the user's Format Region, else the culture of that language. JSON rows are culture-invariant.</source>
+          <target>Fyrir pdf: PDF með innbyggðu staðlaðri útliti, kóðað sem base64, með contentType application/pdf. Yfirskriftir fylgja tungumáli skeytisins; dagsetningar og tölur fylgja sniðsvæði notandans, annars menningu þess tungumáls. JSON-raðir eru óháðar menningu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fyrir pdf: PDF með innbyggðu staðlaðri útliti, kóðað sem base64, með contentType application/pdf. Yfirskriftir fylgja tungumáli skeytisins; dagsetningar og tölur fylgja sniðsvæði notandans, annars menningu þess tungumáls. JSON-raðir eru óháðar menningu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Report Impl ori - Method GetResponse - NamedType PdfLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 524408830 - Method 3571782927 - NamedType 2229569886" size-unit="char" translate="yes" xml:space="preserve">

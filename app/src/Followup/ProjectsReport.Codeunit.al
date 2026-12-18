@@ -11,6 +11,8 @@ using Microsoft.Projects.Project.Reports;
 using Microsoft.Projects.Project.Setup;
 using Microsoft.Projects.Project.WIP;
 using Origo.Bifrost;
+using System.Environment.Configuration;
+using System.Globalization;
 using System.Text;
 using System.Utilities;
 
@@ -247,7 +249,7 @@ codeunit 70013535 "Projects Report ori"
         Input: InStream;
     begin
         TempBlob.CreateOutStream(Output);
-        Report.SaveAs(ReportId(Request.GetText('report')), RequestXml(Request), ReportFormat::Pdf, Output);
+        SaveAsInCallerRegion(ReportId(Request.GetText('report')), RequestXml(Request), ReportFormat::Pdf, GlobalLanguage(), CallerFormatRegion(GlobalLanguage(), UserLocaleId()), Output);
         if not TempBlob.HasValue() then begin
             // A standard report can omit every page for an empty native dataset.
             // Only that verified empty case may return a blank PDF document.
@@ -257,6 +259,64 @@ codeunit 70013535 "Projects Report ori"
         end;
         TempBlob.CreateInStream(Input);
         exit(Base64.ToBase64(Input));
+    end;
+
+    /// <summary>Renders in the given report language and Format Region. The settings belong to the report instance, so the session language and region are never changed.</summary>
+    procedure SaveAsInCallerRegion(ReportNo: Integer; ParametersXml: Text; Format: ReportFormat; ReportLanguage: Integer; FormatRegion: Text[80]; var Output: OutStream)
+    var
+        ActualToBudget: Report "Job Actual To Budget";
+        Analysis: Report "Job Analysis";
+        WipToGL: Report "Job WIP To G/L";
+        Register: Report "Job Register";
+    begin
+        case ReportNo of
+            Report::"Job Actual To Budget":
+                begin
+                    ActualToBudget.Language := ReportLanguage;
+                    ActualToBudget.FormatRegion := FormatRegion;
+                    ActualToBudget.SaveAs(ParametersXml, Format, Output);
+                end;
+            Report::"Job Analysis":
+                begin
+                    Analysis.Language := ReportLanguage;
+                    Analysis.FormatRegion := FormatRegion;
+                    Analysis.SaveAs(ParametersXml, Format, Output);
+                end;
+            Report::"Job WIP To G/L":
+                begin
+                    WipToGL.Language := ReportLanguage;
+                    WipToGL.FormatRegion := FormatRegion;
+                    WipToGL.SaveAs(ParametersXml, Format, Output);
+                end;
+            Report::"Job Register":
+                begin
+                    Register.Language := ReportLanguage;
+                    Register.FormatRegion := FormatRegion;
+                    Register.SaveAs(ParametersXml, Format, Output);
+                end;
+            else
+                Report.SaveAs(ReportNo, ParametersXml, Format, Output);
+        end;
+    end;
+
+    /// <summary>The explicit Format Region (Locale ID) of the executing user, 0 when unset.</summary>
+    procedure UserLocaleId(): Integer
+    var
+        TempUserSettings: Record "User Settings" temporary;
+        UserSettings: Codeunit "User Settings";
+    begin
+        UserSettings.GetUserSettings(UserSecurityId(), TempUserSettings);
+        exit(TempUserSettings."Locale ID");
+    end;
+
+    /// <summary>The explicit Format Region when set, else the culture of the report language.</summary>
+    procedure CallerFormatRegion(ReportLanguage: Integer; ExplicitLocaleId: Integer): Text[80]
+    var
+        Language: Codeunit Language;
+    begin
+        if ExplicitLocaleId <> 0 then
+            exit(CopyStr(Language.GetCultureName(ExplicitLocaleId), 1, 80));
+        exit(CopyStr(Language.GetCultureName(ReportLanguage), 1, 80));
     end;
 
     /// <summary>Renders shaped rows from the same native dataset used by the PDF report.</summary>
