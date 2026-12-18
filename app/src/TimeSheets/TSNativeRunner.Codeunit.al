@@ -166,8 +166,6 @@ codeunit 70013567 "TS Native Runner ori"
         case Context.GetOperation() of
             8:
                 Response.Add('reopenedLines', TimeSheetMgt.ReopenTimeSheets(Context.GetStartDate()));
-            9:
-                Response.Add('postedLines', TimeSheetMgt.PostApprovedTimeSheets(Context.GetJournalTemplate(), Context.GetJournalBatch()));
             10:
                 Response.Add('archived', TimeSheetMgt.ArchivePostedTimeSheets());
         end;

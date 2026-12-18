@@ -15,6 +15,7 @@ codeunit 70013478 "TS Journal Context ori"
         Entries: JsonArray;
         Source: JsonObject;
         Preview: Boolean;
+        PostMode: Boolean;
         ExistingLastLineNo: Integer;
 
     /// <summary>Starts an isolated operation, clearing every prior request and result.</summary>
@@ -29,6 +30,18 @@ codeunit 70013478 "TS Journal Context ori"
     procedure GetRequest(): JsonObject
     begin
         exit(Request);
+    end;
+
+    /// <summary>Marks the one-call Post: only the new selected lines are posted, one line at a time (#173).</summary>
+    procedure SetPostMode()
+    begin
+        PostMode := true;
+    end;
+
+    /// <summary>Identifies the one-call Post.</summary>
+    procedure IsPostMode(): Boolean
+    begin
+        exit(PostMode);
     end;
 
     /// <summary>Identifies the rollback-only operation.</summary>

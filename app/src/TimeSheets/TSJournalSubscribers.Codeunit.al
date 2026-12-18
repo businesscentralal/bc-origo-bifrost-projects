@@ -56,7 +56,8 @@ codeunit 70013486 "TS Journal Subscribers ori"
         Context: Codeunit "TS Journal Context ori";
     begin
         // Simulate continuing with standard unlinked usage; no planning line is invented.
-        if Context.IsPreview() then
+        // One-call Post (#173) has no user to ask and continues the same way its preview did.
+        if Context.IsPreview() or Context.IsPostMode() then
             Confirmed := true;
     end;
 

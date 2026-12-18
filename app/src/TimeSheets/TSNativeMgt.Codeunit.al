@@ -575,8 +575,11 @@ codeunit 70013566 "TS Native Mgt ori"
     var
         Batch: Record "Job Journal Batch";
         JournalTemplateRecord: Record "Job Journal Template";
-        Context: Codeunit "TS Native Context ori";
+        Parts: Codeunit "TS Contract Parts ori";
+        JournalMgt: Codeunit "TS Journal Mgt ori";
         Allowed: List of [Text];
+        Parameters: JsonArray;
+        Parameter: JsonToken;
         BatchToken: JsonToken;
         JournalBatch: Code[10];
         JournalTemplate: Code[10];
@@ -588,10 +591,11 @@ codeunit 70013566 "TS Native Mgt ori"
             exit;
         end;
         RequestJson := Argument.GetRequestJson();
-        Allowed.Add('journalTemplate');
-        Allowed.Add('journalBatch');
+        // The filters, documentNoMethod, expectedCount and archive of the shared #172 selection (#173).
         // Foundation validates confirmation before dispatching irreversible operations.
-        Allowed.Add('expectedCount');
+        Parts.AddPostParameters(Parameters);
+        foreach Parameter in Parameters do
+            Allowed.Add(Parameter.AsObject().GetText('name'));
         if not AllowOnly(Argument, RequestJson, Allowed) then
             exit;
         if RequestJson.Get('journalTemplate', TemplateToken) then begin
@@ -634,8 +638,7 @@ codeunit 70013566 "TS Native Mgt ori"
             Fail(Argument, "Bifrost Error Code ori"::RecordNotFound, JournalIdentifierMsg, 'journalBatch', IdentifierNextTxt);
             exit;
         end;
-        Context.SetPost(JournalTemplate, JournalBatch);
-        RunBulkAndRespond(Argument);
+        JournalMgt.ExecutePost(Argument);
     end;
 
     /// <summary>Archives posted time sheets under the native name.</summary>
