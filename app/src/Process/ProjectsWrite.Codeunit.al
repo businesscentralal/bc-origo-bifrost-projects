@@ -343,7 +343,11 @@ codeunit 70013514 "Projects Write ori"
     local procedure NextPlanningLineNo(ProjectNo: Code[20]; TaskNo: Code[20]): Integer
     var
         PlanningLine: Record "Job Planning Line";
+        Task: Record "Job Task";
     begin
+        // Serialize allocation even when there is no planning line to lock yet.
+        Task.ReadIsolation := IsolationLevel::UpdLock;
+        Task.Get(ProjectNo, TaskNo);
         PlanningLine.ReadIsolation := IsolationLevel::UpdLock;
         PlanningLine.SetRange("Job No.", ProjectNo);
         PlanningLine.SetRange("Job Task No.", TaskNo);

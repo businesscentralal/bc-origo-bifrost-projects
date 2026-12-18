@@ -319,6 +319,39 @@ codeunit 97158 "Proj. Create Copy Tests ori"
     end;
 
     [Test]
+    procedure Story177_CreateBehaviourInIcelandic()
+    var
+        PreviousLanguage: Integer;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1039);
+        Story177_AC1_NoLineNo_EmptyTask_Assigns10000();
+        Story177_AC2_NoLineNo_AfterGap_AssignsHighestPlus10000();
+        Story177_AC3_ExplicitLineNo_Unchanged_DuplicateRefused();
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    [Test]
+    procedure Story177_InvalidExplicitLineNoDoesNotAllocate()
+    var
+        PlanningLine: Record "Job Planning Line";
+        Plan: JsonObject;
+        NullValue: JsonValue;
+    begin
+        Plan := Library.NewPlanningRequest('Resource');
+        Plan.Replace('lineNo', 0);
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.PlanningLine.Create", Plan), 'Error');
+        Plan.Replace('lineNo', -1);
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.PlanningLine.Create", Plan), 'Error');
+        NullValue.SetValueToNull();
+        Plan.Replace('lineNo', NullValue);
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.PlanningLine.Create", Plan), 'Error');
+        PlanningLine.SetRange("Job No.", Plan.GetText('projectNo'));
+        PlanningLine.SetRange("Job Task No.", Plan.GetText('taskNo'));
+        Assert.IsTrue(PlanningLine.IsEmpty(), 'Invalid explicit values must not allocate or insert');
+    end;
+
+    [Test]
     procedure Story177_NestedPlanningLines_StillNeedLineNo_ExplicitWorks()
     var
         Plan: JsonObject;
@@ -340,6 +373,12 @@ codeunit 97158 "Proj. Create Copy Tests ori"
         Assert.IsFalse(Response.Contains('lineNo'), 'Parent response shape unchanged');
         Plan.Replace('taskNo', 'X300');
         Assert.AreEqual(20000, GetFirstLineNo(Plan.GetText('projectNo'), 'X300'), 'Nested explicit line written');
+        Task.Replace('taskNo', 'X400');
+        Line.Remove('lineNo');
+        Clear(Lines);
+        Lines.Add(Line);
+        Task.Replace('planningLines', Lines);
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Task.Create", Task), 'Error');
     end;
 
     local procedure IsLineNoRequired(Parameters: JsonArray): Boolean

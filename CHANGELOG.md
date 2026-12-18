@@ -5,7 +5,7 @@
 ### #177
 
 - `Projects.PlanningLine.Create`: `lineNo` is optional. Left out, the line gets the highest existing number in the task + 10000 (10000 when the task has none), read under an update lock in the same transaction as the insert; the response returns the number used. An explicit `lineNo` behaves as before and a duplicate is still refused. `lineNo` stays required for update, delete and nested `planningLines[]`.
-- No new object IDs; no catalogue or refusal text changed, so no XLF change. Tests extend 97158.
+- Allocation also locks the parent task, including when it has no lines yet. No new object IDs; no catalogue or refusal text changed, so no XLF change. Tests extend 97158 with both languages, invalid explicit values and nested-number regressions.
 
 ### #173
 
