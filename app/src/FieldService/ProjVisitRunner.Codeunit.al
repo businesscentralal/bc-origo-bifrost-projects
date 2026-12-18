@@ -94,8 +94,42 @@ codeunit 70013440 "Proj. Visit Runner ori"
     var
         Response: JsonObject;
     begin
-        Response := FinishRunning(ReadInteger('visitId'), ReadDateTime('at'), ReadDecimal('hours'), ReadCode('sheetNo', 20), ReadText('note'), true);
+        if ReadBoolean('discard') then
+            Response := DiscardRunning(ReadInteger('visitId'), ReadDateTime('at'), ReadText('note'))
+        else
+            Response := FinishRunning(ReadInteger('visitId'), ReadDateTime('at'), ReadDecimal('hours'), ReadCode('sheetNo', 20), ReadText('note'), true);
         ResultText := JsonText(Response);
+    end;
+
+    /// <summary>projects#180: ends a running visit without hours. No time sheet line is written; the empty line reference is the record.</summary>
+    local procedure DiscardRunning(VisitId: Integer; StoppedAt: DateTime; Note: Text) Response: JsonObject
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Texts: Codeunit "Proj. Visit Contract ori";
+    begin
+        Visit.ReadIsolation := IsolationLevel::UpdLock;
+        Visit.Get(VisitId);
+        if Visit.Status <> Visit.Status::Running then
+            Error(NotRunningErr);
+        Visit."Stopped At" := StoppedAt;
+        Visit."Hours Written" := 0;
+        Visit."Time Sheet No." := '';
+        Visit."Time Sheet Line No." := 0;
+        if Note <> '' then
+            Visit.Note := CopyStr(Note, 1, MaxStrLen(Visit.Note));
+        Visit.Status := Visit.Status::Stopped;
+        Response.Add('status', 'Success');
+        Response.Add('visitId', Visit."Entry No.");
+        Response.Add('discarded', true);
+        Response.Add('hours', 0);
+        Response.Add('timeSheetNo', '');
+        Response.Add('timeSheetLineNo', 0);
+        Response.Add('day', Format(Visit.Date, 0, 9));
+        Response.Add('summary', Texts.DiscardSummary(Visit.Date));
+        Response.Add('nextSteps', StopSteps());
+        Visit."Client Request Id" := CopyStr(ReadText('clientRequestId'), 1, MaxStrLen(Visit."Client Request Id"));
+        Visit.StoreRequest(ReadText('clientRequestId'), JsonText(Response));
+        Visit.Modify(true);
     end;
 
     local procedure CompleteVisit()
