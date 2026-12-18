@@ -5,6 +5,10 @@
 ### #184
 
 - `Projects.Report.Get` with `format: pdf` renders in the caller's language and Format Region for all four reports (actualToBudget, analysis, wipToGL, register): captions follow the message language (Foundation's resolved `lcid`), dates and numbers follow the user's Format Region in User Settings, else the culture of that language (1039 gives is-IS: 15.12.2026, 5.580,00). Language and region are set on the report instance, so the service session is never changed and nothing needs restoring, also when rendering fails. JSON output is unchanged (culture-invariant). No new object IDs or public format; the response help text for `pdfBase64` is extended (is-IS in the XLF). Tests extend 97126.
+### #181
+
+- **Behaviour change (Gunnar, 18.12.2026: "G3: Follow BC everywhere"):** every Projects approve/reject type now checks only that the caller is the approver named on the time sheet (Approver User ID), as Business Central does. `Projects.TimeSheetApproval.Approve/Reject` and `Projects.Usage.Approve/Reject` no longer refuse the sheet owner; `Projects.TimeSheetApproval.Get` lists a sheet the caller owns when the caller is also its approver. `Projects.TimeSheet.Approve/Reject` already behaved this way. A caller who is not the named approver is still refused with PermissionDenied.
+- Help (en-US source, is-IS translation) on the six types drops "never the owner / never your own sheet" and says that segregation of duties comes from the resource's approver setup in Business Central. The two self-approval refusal texts and their contract entries are removed. No new object IDs. Tests: owner = approver succeeds and non-approver is refused on each type (extends 97145, 97160 TSSelfService and TSUsage tests).
 
 ### #177
 

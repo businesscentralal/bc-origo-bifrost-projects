@@ -210,6 +210,58 @@ codeunit 97153 "TS Usage Tests"
     end;
 
     [Test]
+    procedure Reject_ByNonApprover_Refused()
+    var
+        Usage: Record "TS Usage Line ori";
+        SheetNo: Code[20];
+        EntryNo: Integer;
+        Request: JsonObject;
+    begin
+        // [SCENARIO] #181: the owner who is not the named approver cannot reject.
+        SheetNo := NewSheet(true);
+        EntryNo := NewUsage(SheetNo, 'Item', NewItem(), Usage.Status::Submitted);
+        Request.Add('timeSheetNo', SheetNo);
+        AssertRefusal(Run("Message Type ori"::"Projects.Usage.Reject", Request), 'PermissionDenied', 'timeSheetNo');
+        Usage.Get(EntryNo);
+        Assert.AreEqual(Usage.Status::Submitted, Usage.Status, 'Unchanged.');
+    end;
+
+    [Test]
+    procedure Approve_OwnerIsApprover_Succeeds()
+    var
+        Usage: Record "TS Usage Line ori";
+        SheetNo: Code[20];
+        EntryNo: Integer;
+        Request: JsonObject;
+    begin
+        // [SCENARIO] #181: segregation of duties follows the approver setup; owner = approver may approve.
+        SheetNo := NewSelfApprovedSheet();
+        EntryNo := NewUsage(SheetNo, 'Item', NewItem(), Usage.Status::Submitted);
+        Request.Add('timeSheetNo', SheetNo);
+        Assert.AreEqual('Success', Text(Run("Message Type ori"::"Projects.Usage.Approve", Request), 'status'), 'Owner as approver approves.');
+        Usage.Get(EntryNo);
+        Assert.AreEqual(Usage.Status::Approved, Usage.Status, 'Approved.');
+    end;
+
+    [Test]
+    procedure Reject_OwnerIsApprover_Succeeds()
+    var
+        Usage: Record "TS Usage Line ori";
+        SheetNo: Code[20];
+        EntryNo: Integer;
+        Request: JsonObject;
+    begin
+        // [SCENARIO] #181: owner = approver may reject.
+        SheetNo := NewSelfApprovedSheet();
+        EntryNo := NewUsage(SheetNo, 'Item', NewItem(), Usage.Status::Submitted);
+        Request.Add('timeSheetNo', SheetNo);
+        Request.Add('comment', 'Wrong quantity');
+        Assert.AreEqual('Success', Text(Run("Message Type ori"::"Projects.Usage.Reject", Request), 'status'), 'Owner as approver rejects.');
+        Usage.Get(EntryNo);
+        Assert.AreEqual(Usage.Status::Rejected, Usage.Status, 'Rejected.');
+    end;
+
+    [Test]
     procedure Approve_OpenLine_Refused()
     var
         Usage: Record "TS Usage Line ori";
@@ -926,6 +978,18 @@ codeunit 97153 "TS Usage Tests"
         Line.Type := Line.Type::Resource;
         Line.Insert(false);
         exit(Header."No.");
+    end;
+
+    local procedure NewSelfApprovedSheet(): Code[20]
+    var
+        Header: Record "Time Sheet Header";
+        SheetNo: Code[20];
+    begin
+        SheetNo := NewSheet(true);
+        Header.Get(SheetNo);
+        Header."Approver User ID" := Header."Owner User ID";
+        Header.Modify(false);
+        exit(SheetNo);
     end;
 
     local procedure SetLineJob(SheetNo: Code[20]; JobNo: Code[20]; TaskNo: Code[20])
