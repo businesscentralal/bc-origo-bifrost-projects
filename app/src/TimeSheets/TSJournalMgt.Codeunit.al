@@ -62,8 +62,8 @@ codeunit 70013469 "TS Journal Mgt ori"
 
     local procedure Run(var Argument: Record "Message Argument ori"; Preview: Boolean; PostMode: Boolean)
     var
-        NativeMgt: Codeunit "TS Native Mgt ori";
         JournalLine: Record "Job Journal Line";
+        NativeMgt: Codeunit "TS Native Mgt ori";
         Context: Codeunit "TS Journal Context ori";
         Subscriptions: Codeunit "TS Journal Subscribers ori";
         PreviewPosting: Codeunit "Gen. Jnl.-Post Preview";
@@ -133,9 +133,9 @@ codeunit 70013469 "TS Journal Mgt ori"
 
     local procedure Validate(var Argument: Record "Message Argument ori"; var Request: JsonObject; Preview: Boolean; PostMode: Boolean): Boolean
     var
-        PostParts: Codeunit "TS Contract Parts ori";
         Batch: Record "Job Journal Batch";
         JournalTemplateRecord: Record "Job Journal Template";
+        PostParts: Codeunit "TS Contract Parts ori";
         Parts: Codeunit "TS Journal Contract ori";
         Input: Codeunit "Projects Input ori";
         Parameters: JsonArray;

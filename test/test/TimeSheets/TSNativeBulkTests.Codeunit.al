@@ -1776,19 +1776,36 @@ codeunit 97147 "TS Native Bulk Tests"
         Fields: JsonToken;
         Entry: JsonToken;
         MethodCount: Integer;
+        PreviousLanguage: Integer;
+        LanguageIndex: Integer;
         FieldNames: Text;
+        ExpectedNumberingText: Text;
+        HasParameters: Boolean;
     begin
-        // [GIVEN] The published Post contract.
+        // [GIVEN] The published Post contract in each supported language.
         Contract := "Message Type ori"::"Projects.TimeSheet.Post";
-        Assert.IsTrue(Contract.GetParameters(Parameters), 'Post declares parameters.');
-        // [THEN] documentNoMethod is declared once and does not say the series is never saved.
-        foreach Entry in Parameters do
-            if Entry.AsObject().GetText('name') = 'documentNoMethod' then begin
-                MethodCount += 1;
-                Assert.IsFalse(Entry.AsObject().GetText('description').Contains('never saved'), 'Post saves the number series.');
-                Assert.IsTrue(Entry.AsObject().GetText('description').Contains('records every posted number'), 'Post states that it records the numbers.');
+        PreviousLanguage := GlobalLanguage();
+        for LanguageIndex := 1 to 2 do begin
+            Clear(Parameters);
+            MethodCount := 0;
+            if LanguageIndex = 1 then begin
+                GlobalLanguage(1033);
+                ExpectedNumberingText := 'Post records every posted number in the batch number series.';
+            end else begin
+                GlobalLanguage(1039);
+                ExpectedNumberingText := 'Post skráir hvert bókað númer í númeraröð bókarinnar.';
             end;
-        Assert.AreEqual(1, MethodCount, 'documentNoMethod is declared once.');
+            HasParameters := Contract.GetParameters(Parameters);
+            GlobalLanguage(PreviousLanguage);
+            Assert.IsTrue(HasParameters, 'Post declares parameters.');
+            // [THEN] documentNoMethod is declared once and states that Post saves each number.
+            foreach Entry in Parameters do
+                if Entry.AsObject().GetText('name') = 'documentNoMethod' then begin
+                    MethodCount += 1;
+                    Assert.IsTrue(Entry.AsObject().GetText('description').Contains(ExpectedNumberingText), 'Post states that it records the numbers in the requested language.');
+                end;
+            Assert.AreEqual(1, MethodCount, 'documentNoMethod is declared once.');
+        end;
         // [THEN] The response lists every returned field.
         Assert.IsTrue(Contract.GetResponse(Response), 'Post declares a response.');
         Response.Get('fields', Fields);
@@ -3207,17 +3224,19 @@ codeunit 97147 "TS Native Bulk Tests"
     procedure Scenario_AC10_173_UnpostedAbsenceAndOverlappingReasons()
     var
         Line: Record "Time Sheet Line";
+        Header: Record "Time Sheet Header";
         Request: JsonObject;
         Ended: JsonObject;
         Response: JsonObject;
         Entry: JsonToken;
-        Header: Record "Time Sheet Header";
+        TimeSheetNo: Code[20];
         SavedWorkDate: Date;
     begin
         // Story #173 AC10/AC11 | Time: current and ended period | Risk: wrong or missing reasons
         // [GIVEN] Sheet A has an approved, unposted absence line; its period is ended.
         Fixture172(Ended, true, 1);
-        CreateLine(Ended.GetText('timeSheetNo'), 20000, 'Approved');
+        TimeSheetNo := CopyStr(Ended.GetText('timeSheetNo'), 1, MaxStrLen(TimeSheetNo));
+        CreateLine(TimeSheetNo, 20000, 'Approved');
         Line.Get(Ended.GetText('timeSheetNo'), 20000);
         Line.Type := Line.Type::Absence;
         Line.Modify(false);
@@ -3233,7 +3252,8 @@ codeunit 97147 "TS Native Bulk Tests"
         Assert.AreEqual(1, Response.GetInteger('postedLines'), 'The posting stands.');
         // [GIVEN] Sheet B has an open line in the current period: every reason, in order.
         Fixture172(Request, true, 1);
-        CreateLine(Request.GetText('timeSheetNo'), 20000, 'Open');
+        TimeSheetNo := CopyStr(Request.GetText('timeSheetNo'), 1, MaxStrLen(TimeSheetNo));
+        CreateLine(TimeSheetNo, 20000, 'Open');
         Request.Add('archive', true);
         Response := Call173(Request);
         Response.GetArray('notArchivedTimeSheets').Get(0, Entry);
