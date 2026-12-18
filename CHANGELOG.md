@@ -12,6 +12,10 @@
 - `Projects.WIP.Calculate`: a project without a WIP method is refused (PreconditionFailed, parameter `projectNo`, next step names Projects.WIPMethod.Get) (PRJ-23).
 - `Projects.Report.Get` `register` (G8): `entryType` and `type` are English enum names (`Usage`, `Item`) in every language.
 - Help chapters stay English only (Gunnar 16.10.2026); runtime refusals and next steps are translated in the is-IS XLF.
+### #181
+
+- **Behaviour change (Gunnar, 18.12.2026: "G3: Follow BC everywhere"):** every Projects approve/reject type now checks only that the caller is the approver named on the time sheet (Approver User ID), as Business Central does. `Projects.TimeSheetApproval.Approve/Reject` and `Projects.Usage.Approve/Reject` no longer refuse the sheet owner; `Projects.TimeSheetApproval.Get` lists a sheet the caller owns when the caller is also its approver. `Projects.TimeSheet.Approve/Reject` already behaved this way. A caller who is not the named approver is still refused with PermissionDenied.
+- Help (en-US source, is-IS translation) on the six types drops "never the owner / never your own sheet" and says that segregation of duties comes from the resource's approver setup in Business Central. The two self-approval refusal texts and their contract entries are removed. No new object IDs. Tests: owner = approver succeeds and non-approver is refused on each type (extends 97145, 97160 TSSelfService and TSUsage tests).
 
 ### #177
 

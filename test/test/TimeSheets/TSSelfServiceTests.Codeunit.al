@@ -507,7 +507,7 @@ codeunit 97160 "TS Self Service Tests"
         OtherQueueNo: Code[20];
         OwnNo: Code[20];
     begin
-        // [GIVEN] Two employees and one approver: a sheet in the caller's queue, a sheet for another approver, and the caller's own sheet
+        // [GIVEN] Two employees and one approver: a sheet in the caller's queue, a sheet for another approver, and the caller's own sheet (owner = approver)
         StartDate := UniqueWeek();
         QueueNo := CreateSheet(CreateResource(OtherEmployeeTok, UserId()), StartDate, OtherEmployeeTok, UserId());
         CreateLine(QueueNo, 10000, 'Submitted');
@@ -525,7 +525,7 @@ codeunit 97160 "TS Self Service Tests"
         ResponseText := ReadText(TempArgument.GetResponseJson(), 'timeSheets');
         Assert.IsTrue(ResponseText.Contains(QueueNo), 'The queued sheet must be listed.');
         Assert.IsFalse(ResponseText.Contains(OtherQueueNo), 'Another approver''s sheet must not be listed.');
-        Assert.IsFalse(ResponseText.Contains(OwnNo), 'The caller''s own sheet is never in the approval queue.');
+        Assert.IsTrue(ResponseText.Contains(OwnNo), 'The caller''s own sheet is in the queue when the caller is also its approver (#181).');
         Assert.IsFalse(ResponseText.Contains('"lineNo":20000'), 'Open lines are not in the queue.');
     end;
 
@@ -542,27 +542,72 @@ codeunit 97160 "TS Self Service Tests"
     end;
 
     [Test]
-    procedure AC02_Approve_OwnSheet_Refused_WritesNothing()
+    procedure Story181_Approve_OwnerIsApprover_Succeeds()
     var
         TempArgument: Record "Message Argument ori" temporary;
         Line: Record "Time Sheet Line";
         Request: JsonObject;
         OwnNo: Code[20];
     begin
-        // [GIVEN] The caller is both owner and approver
+        // [GIVEN] The caller is both owner and named approver (BC approver setup)
         OwnNo := CreateSheet(CreateResource(UserId(), UserId()), UniqueWeek(), UserId(), UserId());
         CreateLine(OwnNo, 10000, 'Submitted');
         Request.Add('timeSheetNo', OwnNo);
-        // [WHEN/THEN] Self-approval is refused and nothing changes
+        // [WHEN/THEN] Approval follows BC: it succeeds
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetApproval.Approve", Request);
-        AssertCode(TempArgument, 'PermissionDenied', 'timeSheetNo');
-        Assert.AreEqual(Library.LocalizedText('Ask another approver to decide on your own time sheet.', 'Biddu annan samþykkjanda að taka ákvörðun um eigin tímaskýrslu.'), ReadText(TempArgument.GetResponseJson(), 'nextStep'), 'Self-approval next step.');
+        Assert.AreEqual('Success', ReadText(TempArgument.GetResponseJson(), 'status'), 'Owner = approver approves: ' + FullResponse(TempArgument));
         Line.Get(OwnNo, 10000);
-        Assert.AreEqual(Line.Status::Submitted, Line.Status, 'A refused self-approval must leave the line submitted.');
+        Assert.AreEqual(Line.Status::Approved, Line.Status, 'The line is approved.');
+    end;
+
+    [Test]
+    procedure Story181_Reject_OwnerIsApprover_Succeeds()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Line: Record "Time Sheet Line";
+        Request: JsonObject;
+        OwnNo: Code[20];
+    begin
+        OwnNo := CreateSheet(CreateResource(UserId(), UserId()), UniqueWeek(), UserId(), UserId());
+        CreateLine(OwnNo, 10000, 'Submitted');
+        Request.Add('timeSheetNo', OwnNo);
+        Request.Add('comment', 'Please split the job.');
+        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetApproval.Reject", Request);
+        Assert.AreEqual('Success', ReadText(TempArgument.GetResponseJson(), 'status'), 'Owner = approver rejects: ' + FullResponse(TempArgument));
+        Line.Get(OwnNo, 10000);
+        Assert.AreEqual(Line.Status::Rejected, Line.Status, 'The line is rejected.');
+    end;
+
+    [Test]
+    procedure Story181_ApprovalGet_OwnerIsApprover_SheetInQueue()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Request: JsonObject;
+        OwnNo: Code[20];
+    begin
+        OwnNo := CreateSheet(CreateResource(UserId(), UserId()), UniqueWeek(), UserId(), UserId());
+        CreateLine(OwnNo, 10000, 'Submitted');
+        Request.Add('timeSheetNo', OwnNo);
+        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetApproval.Get", Request);
+        Assert.AreEqual('Success', ReadText(TempArgument.GetResponseJson(), 'status'), 'The own sheet is in the approver queue: ' + FullResponse(TempArgument));
+    end;
+
+    [Test]
+    procedure Story181_Reject_OtherApproversSheet_Refused()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Line: Record "Time Sheet Line";
+        Request: JsonObject;
+        SheetNo: Code[20];
+    begin
+        CreateResource(OtherEmployeeTok, UserId());
+        SheetNo := CreateSheet(CreateResource(SecondEmployeeTok, OtherApproverTok), UniqueWeek(), SecondEmployeeTok, OtherApproverTok);
+        CreateLine(SheetNo, 10000, 'Submitted');
+        Request.Add('timeSheetNo', SheetNo);
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetApproval.Reject", Request);
         AssertCode(TempArgument, 'PermissionDenied', 'timeSheetNo');
-        Line.Get(OwnNo, 10000);
-        Assert.AreEqual(Line.Status::Submitted, Line.Status, 'A refused self-rejection must leave the line submitted.');
+        Line.Get(SheetNo, 10000);
+        Assert.AreEqual(Line.Status::Submitted, Line.Status, 'A refused rejection must leave the line submitted.');
     end;
 
     [Test]

@@ -5272,15 +5272,15 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Approval Approve Impl ori - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1363777645 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Approver only, checked here and again by the native writer. Approving absence lines also posts their absence entries. Role separation is the sheet's approver identity, not the assigned permission set.</source>
-          <target>Aðeins samþykkjandi, athugað hér og aftur í innbyggða skrifaranum. Samþykki fjarvistarlína bókar einnig fjarvistarfærslur. Aðskilnaður hlutverka byggist á samþykkjanda skýrslunnar, ekki á úthlutuðu heimildasetti.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins samþykkjandi, athugað hér og aftur í innbyggða skrifaranum. Samþykki fjarvistarlína bókar einnig fjarvistarfærslur. Aðskilnaður hlutverka byggist á samþykkjanda skýrslunnar, ekki á úthlutuðu heimildasetti.</note>
+          <source>Approver only, checked here and again by the native writer. Approving absence lines also posts their absence entries. Segregation of duties comes from the resource's approver setup in Business Central.</source>
+          <target>Aðeins samþykkjandi, athugað hér og aftur í innbyggða skrifaranum. Samþykki fjarvistarlína bókar einnig fjarvistarfærslur. Aðskilnaður starfa kemur frá uppsetningu samþykkjanda á forðanum í Business Central.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins samþykkjandi, athugað hér og aftur í innbyggða skrifaranum. Samþykki fjarvistarlína bókar einnig fjarvistarfærslur. Aðskilnaður starfa kemur frá uppsetningu samþykkjanda á forðanum í Business Central.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Approval Approve Impl ori - NamedType NotesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1363777645 - NamedType 3593894611" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The approver named on the sheet approves submitted lines, per line or for the whole sheet. The caller can never approve their own sheet. Each successful call commits; a failure rolls back every selected line.</source>
-          <target>Samþykkjandi sem er nefndur á skýrslunni samþykkir innsendar línur, eina og eina eða alla skýrsluna. Kallandi getur aldrei samþykkt eigin skýrslu. Hvert heppnað kall staðfestir; mistök afturkalla allar valdar línur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Samþykkjandi sem er nefndur á skýrslunni samþykkir innsendar línur, eina og eina eða alla skýrsluna. Kallandi getur aldrei samþykkt eigin skýrslu. Hvert heppnað kall staðfestir; mistök afturkalla allar valdar línur.</note>
+          <source>The approver named on the sheet approves submitted lines, per line or for the whole sheet. The approver may be the sheet owner when the resource setup says so, as in Business Central. Each successful call commits; a failure rolls back every selected line.</source>
+          <target>Samþykkjandi sem er nefndur á skýrslunni samþykkir innsendar línur, eina og eina eða alla skýrsluna. Samþykkjandi má vera eigandi skýrslunnar ef uppsetning forðans segir það, eins og í Business Central. Hvert heppnað kall staðfestir; mistök afturkalla allar valdar línur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Samþykkjandi sem er nefndur á skýrslunni samþykkir innsendar línur, eina og eina eða alla skýrsluna. Samþykkjandi má vera eigandi skýrslunnar ef uppsetning forðans segir það, eins og í Business Central. Hvert heppnað kall staðfestir; mistök afturkalla allar valdar línur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Approval Approve Impl ori - NamedType OverviewLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1363777645 - NamedType 52036183" size-unit="char" translate="yes" xml:space="preserve">
@@ -5320,15 +5320,15 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Approval Get Impl ori - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3673355566 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Approver only. A named sheet outside the queue is refused with no data. Item and resource usage lines are not part of this version. Time sheets are closed to the generic Data readers (Data.Records.Get, CSV, Change Log) by default; an administrator reopens a table for a user with a Bifrost Field Access row of type None.</source>
-          <target>Aðeins samþykkjandi. Nefndri skýrslu utan biðraðar er hafnað án gagna. Notkunarlínur vara og forða eru ekki hluti af þessari útgáfu. Tímaskýrslur eru sjálfgefið lokaðar fyrir almennu Data-lesarana (Data.Records.Get, CSV, breytingaskrá); kerfisstjóri opnar töflu fyrir notanda með línu í Reitaaðgangi Bifröst af gerðinni Engin.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins samþykkjandi. Nefndri skýrslu utan biðraðar er hafnað án gagna. Notkunarlínur vara og forða eru ekki hluti af þessari útgáfu. Tímaskýrslur eru sjálfgefið lokaðar fyrir almennu Data-lesarana (Data.Records.Get, CSV, breytingaskrá); kerfisstjóri opnar töflu fyrir notanda með línu í Reitaaðgangi Bifröst af gerðinni Engin.</note>
+          <source>Approver only. A named sheet outside the queue is refused with no data. Segregation of duties comes from the resource's approver setup in Business Central. Item and resource usage lines are not part of this version. Time sheets are closed to the generic Data readers (Data.Records.Get, CSV, Change Log) by default; an administrator reopens a table for a user with a Bifrost Field Access row of type None.</source>
+          <target>Aðeins samþykkjandi. Nefndri skýrslu utan biðraðar er hafnað án gagna. Aðskilnaður starfa kemur frá uppsetningu samþykkjanda á forðanum í Business Central. Notkunarlínur vara og forða eru ekki hluti af þessari útgáfu. Tímaskýrslur eru sjálfgefið lokaðar fyrir almennu Data-lesarana (Data.Records.Get, CSV, breytingaskrá); kerfisstjóri opnar töflu fyrir notanda með línu í Reitaaðgangi Bifröst af gerðinni Engin.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins samþykkjandi. Nefndri skýrslu utan biðraðar er hafnað án gagna. Aðskilnaður starfa kemur frá uppsetningu samþykkjanda á forðanum í Business Central. Notkunarlínur vara og forða eru ekki hluti af þessari útgáfu. Tímaskýrslur eru sjálfgefið lokaðar fyrir almennu Data-lesarana (Data.Records.Get, CSV, breytingaskrá); kerfisstjóri opnar töflu fyrir notanda með línu í Reitaaðgangi Bifröst af gerðinni Engin.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Approval Get Impl ori - NamedType NotesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3673355566 - NamedType 3593894611" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Returns only sheets whose Approver User ID is the authenticated caller and that hold submitted lines. The caller's own sheets are never in the queue. A caller who approves no resource or sheet is refused. No writes occur.</source>
-          <target>Skilar aðeins skýrslum þar sem Approver User ID er auðkenndur kallandi og sem hafa innsendar línur. Eigin skýrslur kallanda eru aldrei í biðröðinni. Kallanda sem samþykkir engan forða eða skýrslu er hafnað. Engin skrif fara fram.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Skilar aðeins skýrslum þar sem Approver User ID er auðkenndur kallandi og sem hafa innsendar línur. Eigin skýrslur kallanda eru aldrei í biðröðinni. Kallanda sem samþykkir engan forða eða skýrslu er hafnað. Engin skrif fara fram.</note>
+          <source>Returns only sheets whose Approver User ID is the authenticated caller and that hold submitted lines. A sheet the caller owns is in the queue when the caller is also its approver. A caller who approves no resource or sheet is refused. No writes occur.</source>
+          <target>Skilar aðeins skýrslum þar sem Approver User ID er auðkenndur kallandi og sem hafa innsendar línur. Skýrsla sem kallandi á er í biðröðinni ef kallandi er einnig samþykkjandi hennar. Kallanda sem samþykkir engan forða eða skýrslu er hafnað. Engin skrif fara fram.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skilar aðeins skýrslum þar sem Approver User ID er auðkenndur kallandi og sem hafa innsendar línur. Skýrsla sem kallandi á er í biðröðinni ef kallandi er einnig samþykkjandi hennar. Kallanda sem samþykkir engan forða eða skýrslu er hafnað. Engin skrif fara fram.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Approval Get Impl ori - NamedType OverviewLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3673355566 - NamedType 52036183" size-unit="char" translate="yes" xml:space="preserve">
@@ -5386,15 +5386,15 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Approval Reject Impl ori - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 210161005 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Approver only, checked here and again by the native writer. Every selected line must be Submitted. Role separation is the sheet's approver identity, not the assigned permission set.</source>
-          <target>Aðeins samþykkjandi, athugað hér og aftur í innbyggða skrifaranum. Allar valdar línur verða að vera innsendar. Aðskilnaður hlutverka byggist á samþykkjanda skýrslunnar, ekki á úthlutuðu heimildasetti.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins samþykkjandi, athugað hér og aftur í innbyggða skrifaranum. Allar valdar línur verða að vera innsendar. Aðskilnaður hlutverka byggist á samþykkjanda skýrslunnar, ekki á úthlutuðu heimildasetti.</note>
+          <source>Approver only, checked here and again by the native writer. Every selected line must be Submitted. Segregation of duties comes from the resource's approver setup in Business Central.</source>
+          <target>Aðeins samþykkjandi, athugað hér og aftur í innbyggða skrifaranum. Allar valdar línur verða að vera innsendar. Aðskilnaður starfa kemur frá uppsetningu samþykkjanda á forðanum í Business Central.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins samþykkjandi, athugað hér og aftur í innbyggða skrifaranum. Allar valdar línur verða að vera innsendar. Aðskilnaður starfa kemur frá uppsetningu samþykkjanda á forðanum í Business Central.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Approval Reject Impl ori - NamedType NotesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 210161005 - NamedType 3593894611" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The approver named on the sheet rejects submitted lines with a reason; the employee can then edit and submit again. The caller can never reject their own sheet. Each successful call commits; a failure rolls back every selected line.</source>
-          <target>Samþykkjandi sem er nefndur á skýrslunni hafnar innsendum línum með ástæðu; starfsmaðurinn getur þá lagfært og sent inn aftur. Kallandi getur aldrei hafnað eigin skýrslu. Hvert heppnað kall staðfestir; mistök afturkalla allar valdar línur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Samþykkjandi sem er nefndur á skýrslunni hafnar innsendum línum með ástæðu; starfsmaðurinn getur þá lagfært og sent inn aftur. Kallandi getur aldrei hafnað eigin skýrslu. Hvert heppnað kall staðfestir; mistök afturkalla allar valdar línur.</note>
+          <source>The approver named on the sheet rejects submitted lines with a reason; the employee can then edit and submit again. The approver may be the sheet owner when the resource setup says so, as in Business Central. Each successful call commits; a failure rolls back every selected line.</source>
+          <target>Samþykkjandi sem er nefndur á skýrslunni hafnar innsendum línum með ástæðu; starfsmaðurinn getur þá lagfært og sent inn aftur. Samþykkjandi má vera eigandi skýrslunnar ef uppsetning forðans segir það, eins og í Business Central. Hvert heppnað kall staðfestir; mistök afturkalla allar valdar línur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Samþykkjandi sem er nefndur á skýrslunni hafnar innsendum línum með ástæðu; starfsmaðurinn getur þá lagfært og sent inn aftur. Samþykkjandi má vera eigandi skýrslunnar ef uppsetning forðans segir það, eins og í Business Central. Hvert heppnað kall staðfestir; mistök afturkalla allar valdar línur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Approval Reject Impl ori - NamedType OverviewLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 210161005 - NamedType 52036183" size-unit="char" translate="yes" xml:space="preserve">
@@ -5656,9 +5656,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType NotFoundTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 2024792173" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Manager approval and rejection of submitted time sheet lines. Only the sheet approver may act. Unknown keys are refused.</source>
-          <target>Samþykki stjórnanda og höfnun innsendra tímaskýrslulína. Aðeins samþykktaraðili skýrslunnar má framkvæma aðgerðina. Óþekktum lyklum er hafnað.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Samþykki stjórnanda og höfnun innsendra tímaskýrslulína. Aðeins samþykktaraðili skýrslunnar má framkvæma aðgerðina. Óþekktum lyklum er hafnað.</note>
+          <source>Manager approval and rejection of submitted time sheet lines. Only the sheet approver may act; the owner may act when the resource setup makes them the approver, as in Business Central. Segregation of duties comes from the resource's approver setup in Business Central. Unknown keys are refused.</source>
+          <target>Samþykki stjórnanda og höfnun innsendra tímaskýrslulína. Aðeins samþykktaraðili skýrslunnar má framkvæma aðgerðina; eigandinn má það ef uppsetning forðans gerir hann að samþykkjanda, eins og í Business Central. Aðskilnaður starfa kemur frá uppsetningu samþykkjanda á forðanum í Business Central. Óþekktum lyklum er hafnað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Samþykki stjórnanda og höfnun innsendra tímaskýrslulína. Aðeins samþykktaraðili skýrslunnar má framkvæma aðgerðina; eigandinn má það ef uppsetning forðans gerir hann að samþykkjanda, eins og í Business Central. Aðskilnaður starfa kemur frá uppsetningu samþykkjanda á forðanum í Business Central. Óþekktum lyklum er hafnað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType OverviewTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 2434548005" size-unit="char" translate="yes" xml:space="preserve">
@@ -8337,18 +8337,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu Business Central villuna í skilaboðunum og reyndu aftur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType RuntimeFixLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2339124514" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask another approver to decide on your own time sheet.</source>
-          <target>Biddu annan samþykkjanda að taka ákvörðun um eigin tímaskýrslu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu annan samþykkjanda að taka ákvörðun um eigin tímaskýrslu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SelfApproveFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 2217913607" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller is both owner and approver of the time sheet.</source>
-          <target>Kallandinn er bæði eigandi og samþykkjandi tímaskýrslunnar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn er bæði eigandi og samþykkjandi tímaskýrslunnar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType SelfApproveWhenLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 3428741650 - NamedType 977312758" size-unit="char" translate="yes" xml:space="preserve">
           <source>Resources Setup has Time Sheet Nos. and startingDate is on the Time Sheet First Weekday.</source>
           <target>Resources Setup hefur Time Sheet Nos. og startingDate er á Time Sheet First Weekday.</target>
@@ -8636,18 +8624,6 @@
           <target>Leiðréttu Business Central villuna og reyndu aftur.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu Business Central villuna og reyndu aftur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Service Mgt ori - NamedType RetryNextTxt</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1044233224 - NamedType 1606647030" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller cannot approve or reject their own time sheet.</source>
-          <target>Kallandi getur ekki samþykkt eða hafnað eigin tímaskýrslu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandi getur ekki samþykkt eða hafnað eigin tímaskýrslu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Service Mgt ori - NamedType SelfApproveMsg</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1044233224 - NamedType 848451808" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask another approver to decide on your own time sheet.</source>
-          <target>Biddu annan samþykkjanda að taka ákvörðun um eigin tímaskýrslu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu annan samþykkjanda að taka ákvörðun um eigin tímaskýrslu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Service Mgt ori - NamedType SelfApproveNextTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1044233224 - NamedType 84989322" size-unit="char" translate="yes" xml:space="preserve">
           <source>Time sheets are not set up: Resources Setup has no Time Sheet Nos.</source>
@@ -9124,9 +9100,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Usage Approve Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4254845603 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Only the approver named on the time sheet can approve, never the owner of the sheet. Only Submitted lines can be approved.</source>
-          <target>Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur samþykkt, aldrei eigandi skýrslunnar. Aðeins innsendar línur er hægt að samþykkja.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur samþykkt, aldrei eigandi skýrslunnar. Aðeins innsendar línur er hægt að samþykkja.</note>
+          <source>Only the approver named on the time sheet can approve, as in Business Central. Segregation of duties comes from the resource's approver setup in Business Central. Only Submitted lines can be approved.</source>
+          <target>Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur samþykkt, eins og í Business Central. Aðskilnaður starfa kemur frá uppsetningu samþykkjanda á forðanum í Business Central. Aðeins innsendar línur er hægt að samþykkja.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur samþykkt, eins og í Business Central. Aðskilnaður starfa kemur frá uppsetningu samþykkjanda á forðanum í Business Central. Aðeins innsendar línur er hægt að samþykkja.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Usage Approve Impl ori - Method GetNotes - NamedType NotesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4254845603 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
@@ -9514,9 +9490,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Usage Reject Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 440566707 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Only the approver named on the time sheet can reject, never the owner of the sheet. Only Submitted lines can be rejected. The comment is limited to 250 characters.</source>
-          <target>Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur hafnað, aldrei eigandi skýrslunnar. Aðeins innsendum línum er hægt að hafna. Athugasemd er mest 250 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur hafnað, aldrei eigandi skýrslunnar. Aðeins innsendum línum er hægt að hafna. Athugasemd er mest 250 stafir.</note>
+          <source>Only the approver named on the time sheet can reject, as in Business Central. Segregation of duties comes from the resource's approver setup in Business Central. Only Submitted lines can be rejected. The comment is limited to 250 characters.</source>
+          <target>Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur hafnað, eins og í Business Central. Aðskilnaður starfa kemur frá uppsetningu samþykkjanda á forðanum í Business Central. Aðeins innsendum línum er hægt að hafna. Athugasemd er mest 250 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur hafnað, eins og í Business Central. Aðskilnaður starfa kemur frá uppsetningu samþykkjanda á forðanum í Business Central. Aðeins innsendum línum er hægt að hafna. Athugasemd er mest 250 stafir.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Usage Reject Impl ori - Method GetNotes - NamedType NotesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 440566707 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
