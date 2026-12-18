@@ -1,0 +1,19 @@
+# Time sheet concurrency acceptance (issue 172, round 4 question 5)
+
+`time-sheet-concurrent.cjs` opens two independent MCP server processes (two Business Central sessions) and calls
+`Projects.TimeSheet.TransferToJournal` for the same source day into two different journal batches at the same time
+(`Promise.all`). A third process seeds and cleans the fixture through the Projects Tests helpers
+`Mcp172SeedConcurrent` and `Mcp172CleanupOwnedFixture` (codeunit 97147, run with isolation disabled) and counts the persisted lines.
+
+Four cases: 1033 and 1039, each with and without `expectedCount`. Each case asserts:
+
+- at most one persisted journal line for the source day across both batches (exactly one after the race);
+- exactly one call reports the line created;
+- without `expectedCount` the other call creates nothing and names the other batch; with `expectedCount` it is refused and leaves no line in its batch;
+- a retry with the corrected count creates nothing and the persisted count stays one.
+
+Run on your own tenant only, with Foundation, Foundation Tests (`Test.Eula.Set {"approved":true}`), Projects and Projects Tests published:
+
+    MCP_CONNECTION=<own tenant> node test/mcp/time-sheet-concurrent.cjs [results.json]
+
+This is an own-tenant acceptance harness, not part of CI: the CI test runner isolates each codeunit and cannot start sessions.

@@ -105,4 +105,18 @@ enumextension 70013579 "Projects TimeSheet Types ori" extends "Message Type ori"
         Caption = 'Projects.TimeSheetLine.Set', Locked = true;
         Implementation = "Msg Interface ori" = "TS Line Set Impl ori", "Msg Contract ori" = "TS Line Set Impl ori", "Msg Discovery ori" = "TS Line Set Impl ori";
     }
+    /// <summary>Approved time sheet PreviewPost operation.</summary>
+    value(70013487; "Projects.TimeSheet.PreviewPost")
+    {
+        Caption = 'Projects.TimeSheet.PreviewPost', Locked = true;
+        Implementation = "Msg Interface ori" = "TS Preview Post Impl ori", "Msg Contract ori" = "TS Preview Post Impl ori", "Msg Discovery ori" = "TS Preview Post Impl ori";
+    }
+
+    /// <summary>Approved time sheet TransferToJournal operation.</summary>
+    value(70013488; "Projects.TimeSheet.TransferToJournal")
+    {
+        Caption = 'Projects.TimeSheet.TransferToJournal', Locked = true;
+        Implementation = "Msg Interface ori" = "TS Transfer Journal Impl ori", "Msg Contract ori" = "TS Transfer Journal Impl ori", "Msg Discovery ori" = "TS Transfer Journal Impl ori";
+    }
+
 }

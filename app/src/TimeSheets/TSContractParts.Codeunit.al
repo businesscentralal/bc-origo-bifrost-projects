@@ -259,6 +259,10 @@ codeunit 70013556 "TS Contract Parts ori"
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
+        if MessageType = MessageType::"Projects.TimeSheet.Post" then begin
+            Related.Add(ContractMgt.RelatedEntry('Projects.TimeSheet.PreviewPost', BulkRelatedLbl));
+            Related.Add(ContractMgt.RelatedEntry('Projects.TimeSheet.TransferToJournal', BulkRelatedLbl));
+        end;
         if IsBulkMessageType(MessageType) then begin
             Related.Add(ContractMgt.RelatedEntry('Help.MessageTypes.Get', BulkRelatedLbl));
             exit(true);
