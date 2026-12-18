@@ -202,7 +202,11 @@ codeunit 97147 "TS Native Bulk Tests"
         Request: JsonObject;
         Result: JsonObject;
         Before: Text;
+        OriginalDate: Date;
     begin
+        // Keep every fixture day inside the sheet's week whatever the session WorkDate is (late-week days overflow it otherwise).
+        OriginalDate := WorkDate();
+        WorkDate(CalcDate('<-CW>', OriginalDate));
         // Story #172 AC08 | Time: controlled WorkDate fixture | Risk: None
         Fixture172(Request, true, 3);
         Request.Add('expectedCount', 2);
@@ -213,6 +217,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Request.Replace('expectedCount', 3);
         Result := Call172(Request, false);
         Assert.AreEqual(3, Result.GetInteger('created'), 'Matching expectedCount succeeds.');
+        WorkDate(OriginalDate);
     end;
 
     [Test]
@@ -240,7 +245,11 @@ codeunit 97147 "TS Native Bulk Tests"
         Detail: Record "Time Sheet Detail";
         Request: JsonObject;
         Result: JsonObject;
+        OriginalDate: Date;
     begin
+        // Keep every fixture day inside the sheet's week whatever the session WorkDate is (late-week days overflow it otherwise).
+        OriginalDate := WorkDate();
+        WorkDate(CalcDate('<-CW>', OriginalDate));
         // Story #172 AC04 | Time: controlled WorkDate fixture | Risk: None
         Fixture172(Request, true, 3);
         Detail.Get(Request.GetText('timeSheetNo'), 10000, WorkDate());
@@ -257,6 +266,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Line.Modify();
         Result := Call172(Request, false);
         Assert.AreEqual(0, Result.GetInteger('created'), 'Rejected line is excluded.');
+        WorkDate(OriginalDate);
     end;
 
     [Test]
@@ -270,7 +280,11 @@ codeunit 97147 "TS Native Bulk Tests"
         Result: JsonObject;
         Name: Text;
         Value: JsonToken;
+        OriginalDate: Date;
     begin
+        // Keep every fixture day inside the sheet's week whatever the session WorkDate is (late-week days overflow it otherwise).
+        OriginalDate := WorkDate();
+        WorkDate(CalcDate('<-CW>', OriginalDate));
         // Story #172 AC05 | Time: controlled WorkDate fixture | Risk: None
         Fixture172(Request, true, 3);
         Header.Get(Request.GetText('timeSheetNo'));
@@ -300,6 +314,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Request.Replace('endingDate', Format(WorkDate() + 1, 0, 9));
         Result := Call172(Request, true);
         Assert.AreEqual(1, Result.GetInteger('created'), 'Date boundaries are inclusive.');
+        WorkDate(OriginalDate);
     end;
 
     [Test]
@@ -463,7 +478,11 @@ codeunit 97147 "TS Native Bulk Tests"
         Request: JsonObject;
         Result: JsonObject;
         Before: Text;
+        OriginalDate: Date;
     begin
+        // Keep every fixture day inside the sheet's week whatever the session WorkDate is (late-week days overflow it otherwise).
+        OriginalDate := WorkDate();
+        WorkDate(CalcDate('<-CW>', OriginalDate));
         // Story #172 AC08/16 | Time: controlled WorkDate fixture | Risk: None
         Fixture172(Request, true, 3);
         Request.Add('endingDate', Format(WorkDate(), 0, 9));
@@ -483,6 +502,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Result := Call172(Request, true);
         Assert.AreEqual('Error', Result.GetText('status'), 'Preview has the same refusal.');
         Assert.AreEqual(Before, Snapshot172(), 'Preview changes nothing.');
+        WorkDate(OriginalDate);
     end;
 
     [Test]
@@ -617,7 +637,11 @@ codeunit 97147 "TS Native Bulk Tests"
         Day: Integer;
         Cost: Decimal;
         Price: Decimal;
+        OriginalDate: Date;
     begin
+        // Keep every fixture day inside the sheet's week whatever the session WorkDate is (late-week days overflow it otherwise).
+        OriginalDate := WorkDate();
+        WorkDate(CalcDate('<-CW>', OriginalDate));
         // Story #172 AC02/18 | Time: WorkDate + 0..2 | Risk: standard report PK order
         Fixture172(Request, true, 3);
         Header.Get(Request.GetText('timeSheetNo'));
@@ -670,6 +694,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Assert.AreEqual(5.25, Quantities.GetDecimal('X172DAY'), 'Non-unit quantities sum by unit.');
         Transfer := Call172(Request, false);
         Assert.AreEqual(Format(Rows), Format(Transfer.GetArray('lines')), 'Ordered source keys, line numbers, prices and units match.');
+        WorkDate(OriginalDate);
     end;
 
     [Test]
@@ -1167,7 +1192,11 @@ codeunit 97147 "TS Native Bulk Tests"
         Before: Text;
         Errors: JsonArray;
         Failure: JsonToken;
+        OriginalDate: Date;
     begin
+        // Keep every fixture day inside the sheet's week whatever the session WorkDate is (late-week days overflow it otherwise).
+        OriginalDate := WorkDate();
+        WorkDate(CalcDate('<-CW>', OriginalDate));
         // Story #172 AC08 | Time: controlled WorkDate fixture | Risk: None
         Fixture172(Request, true, 3);
         Request.Add('endingDate', Format(WorkDate(), 0, 9));
@@ -1186,6 +1215,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Assert.IsFalse(Failure.AsObject().Contains('timeSheetNo'), 'An existing non-source line has no fabricated source day.');
         Assert.AreEqual(Line."Line No.", Failure.AsObject().GetInteger('journalLineNo'), 'Error identifies the existing journal line.');
         Assert.AreEqual(Before, Snapshot172(), 'Preview failure leaves no suggestions or posted effects.');
+        WorkDate(OriginalDate);
     end;
 
     [Test]
@@ -3024,7 +3054,11 @@ codeunit 97147 "TS Native Bulk Tests"
         Request: JsonObject;
         First: JsonObject;
         Response: JsonObject;
+        OriginalDate: Date;
     begin
+        // Keep every fixture day inside the sheet's week whatever the session WorkDate is (late-week days overflow it otherwise).
+        OriginalDate := WorkDate();
+        WorkDate(CalcDate('<-CW>', OriginalDate));
         // Story #173 AC8 | Time: WorkDate fixture | Risk: GetNextNo once + IncStr left the series behind
         // [GIVEN] Four approved days; the first run posts two of them, the second run the other two.
         Fixture172(Request, true, 4);
@@ -3043,6 +3077,7 @@ codeunit 97147 "TS Native Bulk Tests"
         until LedgerEntry.Next() = 0;
         Assert.AreEqual(4, Numbers.Count(), 'Four posted entries.');
         Assert.AreEqual('W172000004', LastNoUsed173(Request), 'The series records every posted number.');
+        WorkDate(OriginalDate);
     end;
 
     [Test]
@@ -3054,7 +3089,11 @@ codeunit 97147 "TS Native Bulk Tests"
         Transfer: JsonObject;
         Response: JsonObject;
         Skipped: JsonToken;
+        OriginalDate: Date;
     begin
+        // Keep every fixture day inside the sheet's week whatever the session WorkDate is (late-week days overflow it otherwise).
+        OriginalDate := WorkDate();
+        WorkDate(CalcDate('<-CW>', OriginalDate));
         // Story #173 AC4, ruling 7807688904 pt 1 | Time: WorkDate fixture | Risk: double posting of queued days
         // [GIVEN] Day 1 already waits in the batch with the first series number.
         Fixture172(Request, true, 2);
@@ -3076,6 +3115,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Detail.Get(Request.GetText('timeSheetNo'), 10000, WorkDate());
         Assert.IsFalse(Detail.Posted, 'The queued day is not posted by this call.');
         Assert.AreEqual('W172000002', LastNoUsed173(Request), 'Numbers continue after the waiting number.');
+        WorkDate(OriginalDate);
     end;
 
     [Test]
@@ -3086,7 +3126,11 @@ codeunit 97147 "TS Native Bulk Tests"
         Request: JsonObject;
         Transfer: JsonObject;
         Response: JsonObject;
+        OriginalDate: Date;
     begin
+        // Keep every fixture day inside the sheet's week whatever the session WorkDate is (late-week days overflow it otherwise).
+        OriginalDate := WorkDate();
+        WorkDate(CalcDate('<-CW>', OriginalDate));
         // Story #173 ruling 7807688904 pt 1 | Time: WorkDate fixture | Risk: posting over a broken sequence
         Fixture172(Request, true, 2);
         Transfer := Request.Clone().AsObject();
@@ -3105,6 +3149,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Assert.AreEqual('X173', JournalLine."Document No.", 'The existing line is unchanged.');
         Assert.AreEqual(1, JournalLine.Count(), 'No new journal line stays.');
         Assert.AreEqual('', LastNoUsed173(Request), 'The series is unchanged.');
+        WorkDate(OriginalDate);
     end;
 
     [Test]
@@ -3116,7 +3161,11 @@ codeunit 97147 "TS Native Bulk Tests"
         Subscriber: Codeunit "TS Native Bulk Tests";
         Request: JsonObject;
         Response: JsonObject;
+        OriginalDate: Date;
     begin
+        // Keep every fixture day inside the sheet's week whatever the session WorkDate is (late-week days overflow it otherwise).
+        OriginalDate := WorkDate();
+        WorkDate(CalcDate('<-CW>', OriginalDate));
         // Story #173 AC5 | Time: WorkDate fixture | Risk: partial posting
         // [GIVEN] Two days and a forced failure while the second day posts.
         Fixture172(Request, true, 2);
@@ -3134,6 +3183,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Detail.Get(Request.GetText('timeSheetNo'), 10000, WorkDate());
         Assert.IsFalse(Detail.Posted, 'The first day is not posted.');
         Assert.AreEqual('', LastNoUsed173(Request), 'The series is unchanged.');
+        WorkDate(OriginalDate);
     end;
 
     [Test]
@@ -3146,7 +3196,11 @@ codeunit 97147 "TS Native Bulk Tests"
         Filtered: JsonObject;
         Preview: JsonObject;
         Response: JsonObject;
+        OriginalDate: Date;
     begin
+        // Keep every fixture day inside the sheet's week whatever the session WorkDate is (late-week days overflow it otherwise).
+        OriginalDate := WorkDate();
+        WorkDate(CalcDate('<-CW>', OriginalDate));
         // Story #173 AC5/AC6 | Time: WorkDate fixture | Risk: count without filters
         Fixture172(Request, true, 3);
         Filtered := Request.Clone().AsObject();
@@ -3167,6 +3221,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Assert.IsTrue(ConfirmGate.Check(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post"), 'The gate counts with the filters.');
         Response := Call173(Filtered);
         Assert.AreEqual(1, Response.GetInteger('postedLines'), 'The previewed count posts.');
+        WorkDate(OriginalDate);
     end;
 
     [Test]
