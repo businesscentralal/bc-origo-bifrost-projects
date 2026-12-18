@@ -15,6 +15,13 @@
 
 - **Behaviour change (Gunnar, 18.12.2026: "G3: Follow BC everywhere"):** every Projects approve/reject type now checks only that the caller is the approver named on the time sheet (Approver User ID), as Business Central does. `Projects.TimeSheetApproval.Approve/Reject` and `Projects.Usage.Approve/Reject` no longer refuse the sheet owner; `Projects.TimeSheetApproval.Get` lists a sheet the caller owns when the caller is also its approver. `Projects.TimeSheet.Approve/Reject` already behaved this way. A caller who is not the named approver is still refused with PermissionDenied.
 - Help (en-US source, is-IS translation) on the six types drops "never the owner / never your own sheet" and says that segregation of duties comes from the resource's approver setup in Business Central. The two self-approval refusal texts and their contract entries are removed. No new object IDs. Tests: owner = approver succeeds and non-approver is refused on each type (extends 97145, 97160 TSSelfService and TSUsage tests).
+### #183
+
+- `Projects.WIP.Post` (released, version 1) is extended without a breaking change: identity, `expectedCount` (the one project, always 1) and the success fields `status`, `projectNo`, `entries`, `glEntries` stay. New optional `reverseOnly` (default false, as the Post WIP to G/L batch job); true uses the `Projects.WIP.Reverse` eligibility. New answer fields `reverseOnly`, `eligibleCount`, `glEntryCount`, `accounts` (account totals), `registers` (G/L registers and entry ranges of this call) and `registerNo` (only when exactly one register).
+- Nothing to post now returns PreconditionFailed with nextStep `Projects.WIP.Calculate` (reverseOnly: nextStep `Projects.WIP.Get`), before confirmation and again under the posting lock; refusals change nothing. `Projects.WIP.Post` implements `Msg Confirm ori` for that order; the count stays 1.
+- New read type `Projects.WIP.PreviewPost` (Outbound, effect read, not posting-gated): the same selection and native posting, rolled back; returns `eligibleCount`, `glEntryCount`, `accounts` and `simulatedGLEntries` without entry or register numbers.
+- Help notes of `Projects.WIP.Post` are English at 1033 and 1039 (Locked). No assignable role is added; `Projects Full`/`Projects Read` extensions and the test permission set grant the two new codeunits.
+- New objects: codeunits 70013490 `Proj. WIP Preview Impl ori` and 70013491 `Proj. WIP Preview Run ori`; enum value 70013490 `Projects.WIP.PreviewPost`. Tests extend 97114 (AC1 native-batch comparison, AC2 refusals, reverseOnly, contract) and 97126 (AC3 wipToGL reconciliation).
 
 ### #177
 

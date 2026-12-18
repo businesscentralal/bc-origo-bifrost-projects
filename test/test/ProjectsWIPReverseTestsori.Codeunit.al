@@ -1,6 +1,7 @@
 namespace Origo.Bifrost.Projects.Test;
 
 using Microsoft.Finance.GeneralLedger.Ledger;
+using Microsoft.Finance.GeneralLedger.Account;
 using Microsoft.Projects.Project.Job;
 using Microsoft.Projects.Project.Ledger;
 using Microsoft.Projects.Project.WIP;
@@ -334,6 +335,252 @@ codeunit 97114 "Projects WIP Reverse Tests ori"
     procedure DeclineDimensionUpdate(Question: Text[1024]; var Reply: Boolean)
     begin
         Reply := false;
+    end;
+
+    /// <summary>#183 AC1: Post answers registers, entry count and account totals that match the native Post WIP to G/L posting, and consumes the calculated WIP.</summary>
+    [Test]
+    [HandlerFunctions('DeclineDimensionUpdate')]
+    procedure Story183_AC1_PostMatchesNativeBatchAndReturnsRegisters()
+    var
+        WIPEntry: Record "Job WIP Entry";
+        WIPGLEntry: Record "Job WIP G/L Entry";
+        NativeWIP: Codeunit "Job Calculate WIP";
+        Request: JsonObject;
+        Response: JsonObject;
+        Preview: JsonObject;
+        Registers: JsonArray;
+        NativeTotals: Text;
+        LastRegisterNo: Integer;
+        NativeCount: Integer;
+        EntryCount: Integer;
+    begin
+        // Story #183, AC1 | Time: fixed 2026-10-16 | Risk: native WIP posting on an owned fixture only
+        Request := NewRequest();
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.WIP.Calculate", Request), 'Success');
+        LastRegisterNo := LastGLRegisterNo();
+        // The native batch job's posting routine, rolled back: the reference result for the same fixture.
+        asserterror begin
+            NativeWIP.CalcGLWIP(CopyStr(Request.GetText('projectNo'), 1, 20), false, CopyStr(Request.GetText('documentNo'), 1, 20), 20261016D, true);
+            NativeTotals := LedgerTotals(LastRegisterNo, NativeCount);
+            Error('Rollback native reference');
+        end;
+        Assert.AreEqual('Rollback native reference', GetLastErrorText(), 'Native reference posting succeeded');
+        Assert.IsTrue(NativeCount > 0, 'Native posting creates G/L entries');
+        Assert.AreEqual(LastRegisterNo, LastGLRegisterNo(), 'Native reference left no register');
+
+        Preview := Library.ExecuteNative("Message Type ori"::"Projects.WIP.PreviewPost", Request);
+        Library.AssertStatus(Preview, 'Success');
+        Assert.AreEqual(NativeTotals, ResponseTotals(Preview), 'Preview equals the native batch result');
+        Assert.AreEqual(NativeCount, Preview.GetInteger('glEntryCount'), 'Preview entry count equals the native batch');
+        Assert.IsFalse(Preview.Contains('registers'), 'Preview presents no rollback-only registers');
+        Assert.AreEqual(LastRegisterNo, LastGLRegisterNo(), 'Preview left no register');
+
+        Response := Library.ExecuteNative("Message Type ori"::"Projects.WIP.Post", Request);
+        Library.AssertStatus(Response, 'Success');
+        Assert.AreEqual(NativeTotals, ResponseTotals(Response), 'Post equals the native batch result');
+        Assert.AreEqual(NativeTotals, LedgerTotals(LastRegisterNo, EntryCount), 'Answer equals the posted ledger');
+        Assert.AreEqual(EntryCount, Response.GetInteger('glEntryCount'), 'Entry count equals the posted ledger');
+        Assert.AreEqual(NativeCount, EntryCount, 'Same number of G/L entries as the native batch');
+        Registers := Response.GetArray('registers');
+        Assert.AreEqual(LastGLRegisterNo() - LastRegisterNo, Registers.Count(), 'Every register of this call is listed');
+        if Registers.Count() = 1 then
+            Assert.AreEqual(LastGLRegisterNo(), Response.GetInteger('registerNo'), 'Single register number')
+        else
+            Assert.IsFalse(Response.Contains('registerNo'), 'registerNo only for exactly one register');
+        Assert.IsFalse(Response.GetBoolean('reverseOnly'), 'reverseOnly defaults to false');
+        Assert.IsTrue(Response.Contains('entries') and Response.Contains('glEntries'), 'Released success fields remain');
+        WIPEntry.SetRange("Job No.", Request.GetText('projectNo'));
+        Assert.IsTrue(WIPEntry.IsEmpty(), 'Standard posting consumes the calculated WIP entries');
+        WIPGLEntry.SetRange("Job No.", Request.GetText('projectNo'));
+        Assert.IsFalse(WIPGLEntry.IsEmpty(), 'Posted WIP G/L state exists');
+    end;
+
+    /// <summary>#183 AC2: nothing to post is refused with nextStep Calculate, before confirmation, with no change.</summary>
+    [Test]
+    [HandlerFunctions('DeclineDimensionUpdate')]
+    procedure Story183_AC2_NothingToPost_PreconditionFailed()
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        LastRegisterNo: Integer;
+    begin
+        // Story #183, AC2 | Time: fixed 2026-10-16 | Risk: None
+        Request := NewRequest();
+        Request.Add('expectedCount', 5);
+        LastRegisterNo := LastGLRegisterNo();
+        Response := AssertUnchangedRefusalOf("Message Type ori"::"Projects.WIP.Post", Request, 'PreconditionFailed');
+        Assert.AreEqual('Projects.WIP.Calculate', Response.GetText('nextStep'), 'Calculate WIP next');
+        Request.Remove('expectedCount');
+        Response := AssertUnchangedRefusalOf("Message Type ori"::"Projects.WIP.PreviewPost", Request, 'PreconditionFailed');
+        Assert.AreEqual('Projects.WIP.Calculate', Response.GetText('nextStep'), 'Preview gives the same guidance');
+        Assert.AreEqual(LastRegisterNo, LastGLRegisterNo(), 'No register is created');
+    end;
+
+    /// <summary>#183 AC2: a mismatched expectedCount is refused through the confirmation step with no change.</summary>
+    [Test]
+    [HandlerFunctions('DeclineDimensionUpdate')]
+    procedure Story183_AC2_ConfirmCount_IsOneProjectAfterEligibility()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Impl: Codeunit "Proj. WIP Post Impl ori";
+        Request: JsonObject;
+        Count: Integer;
+        Summary: Text;
+    begin
+        // Story #183, AC2 | Time: fixed 2026-10-16 | Risk: None
+        Request := NewRequest();
+        NewArgument(TempArgument, "Message Type ori"::"Projects.WIP.Post", Request);
+        Assert.IsFalse(Impl.GetConfirmCount(TempArgument, Count, Summary), 'Empty eligible set refuses before confirmation');
+        Assert.AreEqual('PreconditionFailed', TempArgument.GetResponseJson().GetText('code'), 'Refusal code');
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.WIP.Calculate", Request), 'Success');
+        NewArgument(TempArgument, "Message Type ori"::"Projects.WIP.Post", Request);
+        Assert.IsTrue(Impl.GetConfirmCount(TempArgument, Count, Summary), 'Eligible project confirms');
+        Assert.AreEqual(1, Count, 'Released expectedCount stays one project');
+    end;
+
+    /// <summary>#183: reverseOnly true reverses like Projects.WIP.Reverse and keeps calculated WIP.</summary>
+    [Test]
+    [HandlerFunctions('DeclineDimensionUpdate')]
+    procedure Story183_ReverseOnly_ReversesMarkedPostedWIP()
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        Snapshot: Text;
+        Candidates: Integer;
+        LastRegisterNo: Integer;
+        EntryCount: Integer;
+    begin
+        // Story #183, ruling 2 | Time: fixed 2026-10-16 | Risk: native WIP posting on an owned fixture only
+        Request := PostedRequest();
+        Candidates := CandidateCount(Request);
+        Snapshot := CalculationSnapshot(Request);
+        LastRegisterNo := LastGLRegisterNo();
+        Request.Add('reverseOnly', true);
+        Response := Library.ExecuteNative("Message Type ori"::"Projects.WIP.Post", Request);
+        Library.AssertStatus(Response, 'Success');
+        Assert.IsTrue(Response.GetBoolean('reverseOnly'), 'reverseOnly echoed');
+        Assert.AreEqual(Candidates, Response.GetInteger('eligibleCount'), 'Reversal candidates counted');
+        Assert.AreEqual(0, CandidateCount(Request), 'Every candidate reversed');
+        Assert.AreEqual(Snapshot, CalculationSnapshot(Request), 'Calculated WIP is preserved');
+        Assert.AreEqual(ResponseTotals(Response), LedgerTotals(LastRegisterNo, EntryCount), 'Account totals equal the posted ledger');
+        Assert.AreEqual(EntryCount, Response.GetInteger('glEntryCount'), 'Entry count equals the posted ledger');
+        // Nothing left to reverse: reversal guidance, no change.
+        Response := AssertUnchangedRefusalOf("Message Type ori"::"Projects.WIP.Post", Request, 'PreconditionFailed');
+        Assert.AreEqual('Projects.WIP.Get', Response.GetText('nextStep'), 'Reversal guidance');
+    end;
+
+    /// <summary>#183: the new optional key and the PreviewPost read contract, help English at 1033 and 1039.</summary>
+    [Test]
+    procedure Story183_Contract_ReverseOnlyOptional_PreviewRead()
+    var
+        PostImpl: Codeunit "Proj. WIP Post Impl ori";
+        PreviewImpl: Codeunit "Proj. WIP Preview Impl ori";
+        Parameters: JsonArray;
+        Parameter: JsonToken;
+        Effect: JsonObject;
+        EnglishOverview: Text;
+        IcelandicOverview: Text;
+        EnglishNotes: Text;
+        IcelandicNotes: Text;
+        EnglishDescription: Text;
+        OldLanguage: Integer;
+        Found: Boolean;
+    begin
+        // Story #183, ruling 2/4/5 | Time: none | Risk: session language restored
+        PostImpl.GetParameters(Parameters);
+        foreach Parameter in Parameters do
+            if Parameter.AsObject().GetText('name') = 'reverseOnly' then begin
+                Found := true;
+                Assert.IsFalse(Parameter.AsObject().GetBoolean('required'), 'reverseOnly is optional');
+            end;
+        Assert.IsTrue(Found, 'Post declares reverseOnly');
+        Assert.AreEqual("Msg Direction ori"::Outbound, PreviewImpl.GetMessageDirection(), 'PreviewPost is Outbound');
+        PreviewImpl.GetEffect(Effect);
+        Assert.AreEqual('read', Effect.GetText('effect'), 'PreviewPost is a read type');
+        OldLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        PreviewImpl.GetOverview(EnglishOverview);
+        PostImpl.GetNotes(EnglishNotes);
+        EnglishDescription := PreviewImpl.GetDescription();
+        GlobalLanguage(1039);
+        PreviewImpl.GetOverview(IcelandicOverview);
+        PostImpl.GetNotes(IcelandicNotes);
+        Assert.AreEqual(EnglishOverview, IcelandicOverview, 'Help chapters remain English');
+        Assert.AreEqual(EnglishNotes, IcelandicNotes, 'Help notes remain English');
+        Assert.AreNotEqual(EnglishDescription, PreviewImpl.GetDescription(), 'Discovery is Icelandic');
+        GlobalLanguage(OldLanguage);
+    end;
+
+    local procedure NewArgument(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; Request: JsonObject)
+    begin
+        TempArgument.Reset();
+        TempArgument.DeleteAll();
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := MessageType;
+        TempArgument.Version := "Message Version ori"::"1.0";
+        TempArgument.Insert(true);
+        TempArgument.SetRequestJson(Request);
+    end;
+
+    local procedure AssertUnchangedRefusalOf(MessageType: Enum "Message Type ori"; Request: JsonObject; CodeText: Text) Response: JsonObject
+    var
+        GL: Record "G/L Entry";
+        Before: JsonObject;
+        GLCount: Integer;
+    begin
+        Before := ReadWIP(Request);
+        GLCount := GL.Count();
+        Response := Library.ExecuteNative(MessageType, Request);
+        Library.AssertStatus(Response, 'Error');
+        Assert.AreEqual(CodeText, Response.GetText('code'), Format(Response));
+        Assert.AreEqual(GLCount, GL.Count(), 'No general ledger entry is posted');
+        Assert.AreEqual(Format(Before), Format(ReadWIP(Request)), 'WIP state is unchanged');
+    end;
+
+    local procedure LastGLRegisterNo(): Integer
+    var
+        GLRegister: Record "G/L Register";
+    begin
+        if GLRegister.FindLast() then
+            exit(GLRegister."No.");
+    end;
+
+    local procedure LedgerTotals(LastRegisterNo: Integer; var EntryCount: Integer) Result: Text
+    var
+        GLRegister: Record "G/L Register";
+        GL: Record "G/L Entry";
+        Totals: Dictionary of [Code[20], Decimal];
+        Order: List of [Code[20]];
+        AccountNo: Code[20];
+        Total: Decimal;
+    begin
+        EntryCount := 0;
+        GLRegister.SetFilter("No.", '>%1', LastRegisterNo);
+        if GLRegister.FindSet() then
+            repeat
+                GL.SetRange("Entry No.", GLRegister."From Entry No.", GLRegister."To Entry No.");
+                if (GLRegister."To Entry No." >= GLRegister."From Entry No.") and GL.FindSet() then
+                    repeat
+                        EntryCount += 1;
+                        if Totals.Get(GL."G/L Account No.", Total) then
+                            Totals.Set(GL."G/L Account No.", Total + GL.Amount)
+                        else begin
+                            Totals.Add(GL."G/L Account No.", GL.Amount);
+                            Order.Add(GL."G/L Account No.");
+                        end;
+                    until GL.Next() = 0;
+            until GLRegister.Next() = 0;
+        foreach AccountNo in Order do
+            Result += AccountNo + '=' + Format(Totals.Get(AccountNo), 0, 9) + ';';
+    end;
+
+    local procedure ResponseTotals(Response: JsonObject) Result: Text
+    var
+        Account: JsonToken;
+    begin
+        foreach Account in Response.GetArray('accounts') do
+            Result += Account.AsObject().GetText('accountNo') + '=' + Format(Account.AsObject().GetDecimal('amount'), 0, 9) + ';';
     end;
 
     local procedure NewRequest(): JsonObject

@@ -1,5 +1,6 @@
 namespace Origo.Bifrost.Projects.Test;
 
+using Microsoft.Finance.GeneralLedger.Ledger;
 using Microsoft.Projects.Project.Job;
 using Microsoft.Projects.Project.Ledger;
 using Origo.Bifrost;
@@ -574,6 +575,61 @@ codeunit 97126 "Projects Report Tests ori"
             AbsoluteCosts += Abs(Row.GetDecimal('wipCostLCY'));
         end;
         Assert.AreEqual(42, AbsoluteCosts, 'Both signs of the posted cost are represented');
+        Library.RemoveOwnedWIPDimensions();
+    end;
+
+    /// <summary>#183 AC3: wipToGL account rows reconcile with the account totals and G/L registers returned by Projects.WIP.Post.</summary>
+    [Test]
+    [HandlerFunctions('DeclineOwnedDimensionUpdates')]
+    procedure Story183_AC3_WipToGL_ReconcilesWithPostAnswer()
+    var
+        GLEntry: Record "G/L Entry";
+        Adapter: Codeunit "Projects Report ori";
+        WIPRequest: JsonObject;
+        Request: JsonObject;
+        PostResponse: JsonObject;
+        Rows: JsonArray;
+        Token: JsonToken;
+        Account: JsonToken;
+        Register: JsonToken;
+        Row: JsonObject;
+        Found: Boolean;
+        RegisterTotal: Decimal;
+        ReportTotal: Decimal;
+    begin
+        // Story #183, AC3 | Time: explicit 2026 range | Risk: owned WIP fixture only
+        WIPRequest := Library.NewEconomicWIPRequest();
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.WIP.Calculate", WIPRequest), 'Success');
+        PostResponse := Library.ExecuteNative("Message Type ori"::"Projects.WIP.Post", WIPRequest);
+        Library.AssertStatus(PostResponse, 'Success');
+        Request.Add('report', 'wipToGL');
+        Request.Add('format', 'json');
+        Request.Add('projectNo', WIPRequest.GetText('projectNo'));
+        Request.Add('fromDate', '2026-01-01');
+        Request.Add('toDate', '2026-12-31');
+        Rows := Adapter.RenderJson(Request);
+        Assert.IsTrue(Rows.Count() > 0, 'wipToGL shows the posted rows');
+        foreach Token in Rows do begin
+            Row := Token.AsObject();
+            Found := false;
+            foreach Account in PostResponse.GetArray('accounts') do
+                if Account.AsObject().GetText('accountNo') = Row.GetText('accountNo') then begin
+                    Found := true;
+                    Assert.AreEqual(Account.AsObject().GetDecimal('amount'), Row.GetDecimal('wipAmountLCY'), 'wipToGL account total equals the Post answer: ' + Row.GetText('accountNo'));
+                end;
+            Assert.IsTrue(Found, 'Every wipToGL account was posted by this call: ' + Row.GetText('accountNo'));
+            ReportTotal += Abs(Row.GetDecimal('wipAmountLCY'));
+            // The register ranges of this call hold exactly the report's account amount.
+            RegisterTotal := 0;
+            foreach Register in PostResponse.GetArray('registers') do begin
+                GLEntry.SetRange("Entry No.", Register.AsObject().GetInteger('fromEntryNo'), Register.AsObject().GetInteger('toEntryNo'));
+                GLEntry.SetRange("G/L Account No.", Row.GetText('accountNo'));
+                GLEntry.CalcSums(Amount);
+                RegisterTotal += GLEntry.Amount;
+            end;
+            Assert.AreEqual(Row.GetDecimal('wipAmountLCY'), RegisterTotal, 'Register range reconciles with wipToGL: ' + Row.GetText('accountNo'));
+        end;
+        Assert.IsTrue(ReportTotal <> 0, 'Nonzero posted WIP is reconciled');
         Library.RemoveOwnedWIPDimensions();
     end;
 
