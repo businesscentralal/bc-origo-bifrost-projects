@@ -205,6 +205,25 @@ codeunit 97105 "Projects Status Tests ori"
         Assert.AreEqual(Project.Blocked::" ", Project.Blocked, 'Invalid blocking must preserve the block state');
     end;
 
+    [Test]
+    procedure G6_SetStatusErrors_DoNotNameCopyParameters()
+    var
+        StatusImpl: Codeunit "Proj. Status Impl ori";
+        Errors: JsonArray;
+        ErrorsText: Text;
+    begin
+        // Issue #182 AC1 item 4 (G6) | Time: none | Risk: None
+        // [WHEN] The SetStatus contract declares its errors.
+        Assert.IsTrue(StatusImpl.GetErrors(Errors), 'SetStatus must declare errors');
+
+        // [THEN] Only projectNo, status and blocked are named; copy parameters are gone.
+        Errors.WriteTo(ErrorsText);
+        Assert.IsTrue(StrPos(ErrorsText, 'projectNo') > 0, 'Errors must name projectNo');
+        Assert.AreEqual(0, StrPos(ErrorsText, 'copyTasksFrom'), 'Errors must not name copyTasksFrom');
+        Assert.AreEqual(0, StrPos(ErrorsText, 'tasks'), 'Errors must not name tasks');
+        Assert.AreEqual(0, StrPos(ErrorsText, 'taskNo'), 'Errors must not name taskNo');
+    end;
+
     [MessageHandler]
     procedure CompletionMessageHandler(MessageText: Text[1024])
     var

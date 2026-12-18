@@ -4841,7 +4841,7 @@
         </trans-unit>
         <trans-unit id="Codeunit 4253862177 - Method 856371883 - NamedType 1818613969" size-unit="char" translate="yes" xml:space="preserve">
           <source> and more</source>
-          <target>og fleiri</target>
+          <target> og fleiri</target>
           <note from="Developer" annotates="general" priority="2">is-IS= og fleiri</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method CheckPreconditions - NamedType MoreLbl</note>
         </trans-unit>
