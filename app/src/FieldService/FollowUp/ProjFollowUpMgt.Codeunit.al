@@ -184,7 +184,7 @@ codeunit 70013452 "Proj. Follow-up Mgt ori"
                     if Request.Contains('take') then
                         if (IntegerValue(Request, 'take') < 1) or (IntegerValue(Request, 'take') > 100) then
                             exit(Fail(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, 'take', NextLbl));
-                    if not IsManager() then begin
+                    if not IsManager() then
                         if Request.Contains('resourceNo') then begin
                             if not OwnsResource(TextValue(Request, 'resourceNo')) then
                                 exit(Fail(Argument, "Bifrost Error Code ori"::PermissionDenied, 'resourceNo', PermissionLbl));
@@ -192,7 +192,6 @@ codeunit 70013452 "Proj. Follow-up Mgt ori"
                         end else
                             if not OwnResource(Argument, ResourceNo) then
                                 exit(false);
-                    end;
                     if Request.Contains('projectNo') then begin
                         if not Project.Get(TextValue(Request, 'projectNo')) then
                             exit(Fail(Argument, "Bifrost Error Code ori"::RecordNotFound, 'projectNo', NextLbl));

@@ -1379,4 +1379,146 @@ codeunit 97160 "TS Self Service Tests"
         ExpandedPermission.SetRange("Insert Permission", ExpandedPermission."Insert Permission"::Yes);
         Assert.AreEqual(ExpectPosting, not ExpandedPermission.IsEmpty(), RoleId + ' journal and ledger insert rights');
     end;
+
+    /// <summary>#176 AC1/AC3/AC4 and the stale rule for Projects.MyTimeSheet.Create, seeded through the User Setup editor.</summary>
+    [Test]
+    procedure Caller176_TimeSheetCreate_UserSetup()
+    var
+        Resource: Record Resource;
+        TempArgument: Record "Message Argument ori" temporary;
+        SelfMgt: Codeunit "TS Self Service Mgt ori";
+        Data: JsonObject;
+        Explicit: JsonObject;
+        Response: JsonObject;
+        First: Code[20];
+        Second: Code[20];
+        Stale: Code[20];
+        Previous: Code[20];
+        Ignored: Code[20];
+        CreatedRow: Boolean;
+        IgnoredRow: Boolean;
+    begin
+        Caller176IsolateCaller();
+        First := CreateResource(UserId(), OtherApproverTok);
+        Second := CreateResource(UserId(), OtherApproverTok);
+        Caller176SetSetup(Second, Previous, CreatedRow);
+        Data.Add('startingDate', Format(FirstWeekdayWeek(), 0, 9));
+        // AC3: a setup resource owned by someone else is refused and nothing is written.
+        Caller176SetOwner(Second, 'XOTHER176');
+        Caller176Argument(TempArgument, "Message Type ori"::"Projects.MyTimeSheet.Create", Data);
+        SelfMgt.ExecuteMyCreate(TempArgument);
+        Response := TempArgument.GetResponseJson();
+        Caller176AssertSetupRefusal(Response, Second);
+        Assert.IsFalse(Response.Contains('timeSheet'), 'AC3: no time sheet');
+        // AC4: an explicit resourceNo wins over the bad setup.
+        Explicit.Add('startingDate', Data.GetText('startingDate'));
+        Explicit.Add('resourceNo', First);
+        Caller176Argument(TempArgument, "Message Type ori"::"Projects.MyTimeSheet.Create", Explicit);
+        SelfMgt.ExecuteMyCreate(TempArgument);
+        Response := TempArgument.GetResponseJson();
+        Assert.AreEqual('Success', Response.GetText('status'), 'AC4: explicit resourceNo: ' + Format(Response));
+        Assert.AreEqual(First, Response.GetObject('timeSheet').GetText('resourceNo'), 'AC4: the explicit resource');
+        // Stale: the setup names a resource that no longer exists, so the single owned resource is used.
+        Stale := CreateResource('XOTHER176', OtherApproverTok);
+        Caller176SetSetup(Stale, Ignored, IgnoredRow);
+        Resource.Get(Stale);
+        Resource.Delete(false);
+        Caller176Argument(TempArgument, "Message Type ori"::"Projects.MyTimeSheet.Create", Data);
+        SelfMgt.ExecuteMyCreate(TempArgument);
+        Response := TempArgument.GetResponseJson();
+        Assert.AreEqual('Success', Response.GetText('status'), 'Stale setup counts as none: ' + Format(Response));
+        Assert.AreEqual(First, Response.GetObject('timeSheet').GetText('resourceNo'), 'Stale setup: the single owned resource');
+        // AC1: the setup resource wins among two owned resources.
+        Caller176SetOwner(Second, Caller176Me());
+        Caller176SetSetup(Second, Ignored, IgnoredRow);
+        Caller176Argument(TempArgument, "Message Type ori"::"Projects.MyTimeSheet.Create", Data);
+        SelfMgt.ExecuteMyCreate(TempArgument);
+        Response := TempArgument.GetResponseJson();
+        Assert.AreEqual('Success', Response.GetText('status'), 'AC1: setup resource used: ' + Format(Response));
+        Assert.AreEqual(Second, Response.GetObject('timeSheet').GetText('resourceNo'), 'AC1: the setup resource');
+        Caller176RestoreSetup(Previous, CreatedRow);
+    end;
+
+    local procedure Caller176IsolateCaller()
+    var
+        Resource: Record Resource;
+    begin
+        // The test transaction restores pre-existing mappings after the test.
+        Resource.SetRange("Time Sheet Owner User ID", CopyStr(UpperCase(UserId()), 1, 50));
+        Resource.ModifyAll("Time Sheet Owner User ID", 'XOTHER176', false);
+    end;
+
+    /// <summary>#176: seeds the caller's own Bifröst user setup Resource No. through the public TestPage "User Setup Editor ori" (ruling 7838244553 point 1).</summary>
+    local procedure Caller176SetSetup(ResourceNo: Code[20]; var Previous: Code[20]; var CreatedRow: Boolean)
+    var
+        BifrostUserSetup: Record "User Setup ori";
+        CallerUserSetup: Codeunit "Caller User Setup ori";
+        Editor: TestPage "User Setup Editor ori";
+    begin
+        Previous := CallerUserSetup.GetCallerResourceNo();
+        CreatedRow := not BifrostUserSetup.Get(UserSecurityId());
+        if CreatedRow then begin
+            BifrostUserSetup.Init();
+            BifrostUserSetup."User Security ID" := UserSecurityId();
+            BifrostUserSetup.Insert(true);
+        end;
+        Editor.OpenEdit();
+        Editor.GoToRecord(BifrostUserSetup);
+        Editor."Resource No.".SetValue(ResourceNo);
+        Editor.Close();
+        Assert.AreEqual(ResourceNo, CallerUserSetup.GetCallerResourceNo(), 'The editor stores the setup Resource No.');
+    end;
+
+    /// <summary>#176: puts the caller's Bifröst user setup back as it was before the test.</summary>
+    local procedure Caller176RestoreSetup(Previous: Code[20]; CreatedRow: Boolean)
+    var
+        BifrostUserSetup: Record "User Setup ori";
+        Editor: TestPage "User Setup Editor ori";
+    begin
+        if not BifrostUserSetup.Get(UserSecurityId()) then
+            exit;
+        if CreatedRow then begin
+            BifrostUserSetup.Delete(false);
+            exit;
+        end;
+        Editor.OpenEdit();
+        Editor.GoToRecord(BifrostUserSetup);
+        Editor."Resource No.".SetValue(Previous);
+        Editor.Close();
+    end;
+
+    local procedure Caller176SetOwner(ResourceNo: Text; Owner: Code[50])
+    var
+        Resource: Record Resource;
+    begin
+        Resource.Get(ResourceNo);
+        Resource."Time Sheet Owner User ID" := Owner;
+        Resource.Modify(false);
+    end;
+
+    local procedure Caller176Me(): Code[50]
+    begin
+        exit(CopyStr(UpperCase(UserId()), 1, 50));
+    end;
+
+    local procedure Caller176Argument(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; Data: JsonObject)
+    begin
+        TempArgument.Reset();
+        TempArgument.DeleteAll(false);
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := MessageType;
+        TempArgument.Version := TempArgument.Version::"1.0";
+        TempArgument.Insert(false);
+        TempArgument.SetRequestJson(Data);
+    end;
+
+    local procedure Caller176AssertSetupRefusal(Response: JsonObject; SetupNo: Text)
+    begin
+        Assert.AreEqual('Error', Response.GetText('status'), 'AC3: refused');
+        Assert.AreEqual('PermissionDenied', Response.GetText('code'), 'AC3: PermissionDenied');
+        Assert.AreEqual('resourceNo', Response.GetText('parameter'), 'AC3: the refusal names resourceNo');
+        Assert.AreEqual(SetupNo, Response.GetText('received'), 'AC3: received is the setup Resource No.');
+        Assert.IsTrue(Response.GetText('nextStep') <> '', 'AC3: actionable next step');
+    end;
 }

@@ -173,11 +173,10 @@ codeunit 70013583 "TS Self Service Mgt ori"
     procedure ExecuteMyCreate(var Argument: Record "Message Argument ori")
     var
         Resource: Record Resource;
-        CallerResource: Codeunit "Proj. Caller Resource ori";
-        NoneOwned: Boolean;
         ResourcesSetup: Record "Resources Setup";
         Header: Record "Time Sheet Header";
         TempWriteArgument: Record "Message Argument ori" temporary;
+        CallerResource: Codeunit "Proj. Caller Resource ori";
         CreateContext: Codeunit "TS My Create Context ori";
         Request: JsonObject;
         Normalized: JsonObject;
@@ -190,6 +189,7 @@ codeunit 70013583 "TS Self Service Mgt ori"
         StartingDate: Date;
         Created: Boolean;
         Succeeded: Boolean;
+        NoneOwned: Boolean;
     begin
         Argument.AssertVersion1();
         if not CanReadSheets() then begin

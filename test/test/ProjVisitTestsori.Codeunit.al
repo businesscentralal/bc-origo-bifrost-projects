@@ -813,4 +813,130 @@ codeunit 97186 "Proj. Visit Tests ori"
         Header.Insert(false);
         exit(Header."No.");
     end;
+
+    /// <summary>#176 AC1/AC3/AC4 and the stale rule for the visit resolver (Visit.Start/Stop/Complete/Request, Item.Register), seeded through the User Setup editor.</summary>
+    [Test]
+    procedure Caller176_VisitResolver_UserSetup()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        VisitMgt: Codeunit "Proj. Visit Mgt ori";
+        Fixture: Codeunit "Proj. Field Fixture ori";
+        First: JsonObject;
+        Second: JsonObject;
+        Data: JsonObject;
+        Explicit: JsonObject;
+        ResourceNo: Code[20];
+        Previous: Code[20];
+        CreatedRow: Boolean;
+    begin
+        Caller176IsolateCaller();
+        First := Fixture.Seed(1);
+        Second := Fixture.Seed(1);
+        Caller176SetSetup(CopyStr(Second.GetText('resourceNo'), 1, 20), Previous, CreatedRow);
+        // AC1: the setup resource wins among two owned resources.
+        Caller176Argument(TempArgument, "Message Type ori"::"Projects.Visit.Start", Data);
+        Assert.IsTrue(VisitMgt.SelectOwnResource(TempArgument, Data, true, 'x', ResourceNo), 'AC1: setup resource used');
+        Assert.AreEqual(Second.GetText('resourceNo'), ResourceNo, 'AC1: the setup resource, not a list');
+        // AC3: a setup resource owned by someone else is refused, never replaced.
+        Caller176SetOwner(Second.GetText('resourceNo'), 'XOTHER176');
+        Caller176Argument(TempArgument, "Message Type ori"::"Projects.Visit.Start", Data);
+        Assert.IsFalse(VisitMgt.SelectOwnResource(TempArgument, Data, true, 'x', ResourceNo), 'AC3: foreign setup refused');
+        Caller176AssertSetupRefusal(TempArgument.GetResponseJson(), Second.GetText('resourceNo'));
+        // AC4: an explicit resourceNo wins over the bad setup, no setup refusal.
+        Explicit.Add('resourceNo', First.GetText('resourceNo'));
+        Caller176Argument(TempArgument, "Message Type ori"::"Projects.Visit.Start", Explicit);
+        Assert.IsTrue(VisitMgt.SelectOwnResource(TempArgument, Explicit, true, 'x', ResourceNo), 'AC4: explicit resourceNo');
+        Assert.AreEqual(First.GetText('resourceNo'), ResourceNo, 'AC4: the explicit resource');
+        // Stale: the setup resource no longer exists, so the single owned resource is used.
+        Caller176SetOwner(Second.GetText('resourceNo'), Caller176Me());
+        Fixture.Cleanup(Second);
+        Caller176Argument(TempArgument, "Message Type ori"::"Projects.Visit.Start", Data);
+        Assert.IsTrue(VisitMgt.SelectOwnResource(TempArgument, Data, true, 'x', ResourceNo), 'Stale setup counts as none');
+        Assert.AreEqual(First.GetText('resourceNo'), ResourceNo, 'Stale setup: the single owned resource');
+        Caller176RestoreSetup(Previous, CreatedRow);
+        Fixture.Cleanup(First);
+    end;
+
+    local procedure Caller176IsolateCaller()
+    var
+        Resource: Record Resource;
+    begin
+        // The test transaction restores pre-existing mappings after the test.
+        Resource.SetRange("Time Sheet Owner User ID", CopyStr(UpperCase(UserId()), 1, 50));
+        Resource.ModifyAll("Time Sheet Owner User ID", 'XOTHER176', false);
+    end;
+
+    /// <summary>#176: seeds the caller's own Bifröst user setup Resource No. through the public TestPage "User Setup Editor ori" (ruling 7838244553 point 1).</summary>
+    local procedure Caller176SetSetup(ResourceNo: Code[20]; var Previous: Code[20]; var CreatedRow: Boolean)
+    var
+        BifrostUserSetup: Record "User Setup ori";
+        CallerUserSetup: Codeunit "Caller User Setup ori";
+        Editor: TestPage "User Setup Editor ori";
+    begin
+        Previous := CallerUserSetup.GetCallerResourceNo();
+        CreatedRow := not BifrostUserSetup.Get(UserSecurityId());
+        if CreatedRow then begin
+            BifrostUserSetup.Init();
+            BifrostUserSetup."User Security ID" := UserSecurityId();
+            BifrostUserSetup.Insert(true);
+        end;
+        Editor.OpenEdit();
+        Editor.GoToRecord(BifrostUserSetup);
+        Editor."Resource No.".SetValue(ResourceNo);
+        Editor.Close();
+        Assert.AreEqual(ResourceNo, CallerUserSetup.GetCallerResourceNo(), 'The editor stores the setup Resource No.');
+    end;
+
+    /// <summary>#176: puts the caller's Bifröst user setup back as it was before the test.</summary>
+    local procedure Caller176RestoreSetup(Previous: Code[20]; CreatedRow: Boolean)
+    var
+        BifrostUserSetup: Record "User Setup ori";
+        Editor: TestPage "User Setup Editor ori";
+    begin
+        if not BifrostUserSetup.Get(UserSecurityId()) then
+            exit;
+        if CreatedRow then begin
+            BifrostUserSetup.Delete(false);
+            exit;
+        end;
+        Editor.OpenEdit();
+        Editor.GoToRecord(BifrostUserSetup);
+        Editor."Resource No.".SetValue(Previous);
+        Editor.Close();
+    end;
+
+    local procedure Caller176SetOwner(ResourceNo: Text; Owner: Code[50])
+    var
+        Resource: Record Resource;
+    begin
+        Resource.Get(ResourceNo);
+        Resource."Time Sheet Owner User ID" := Owner;
+        Resource.Modify(false);
+    end;
+
+    local procedure Caller176Me(): Code[50]
+    begin
+        exit(CopyStr(UpperCase(UserId()), 1, 50));
+    end;
+
+    local procedure Caller176Argument(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; Data: JsonObject)
+    begin
+        TempArgument.Reset();
+        TempArgument.DeleteAll(false);
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := MessageType;
+        TempArgument.Version := TempArgument.Version::"1.0";
+        TempArgument.Insert(false);
+        TempArgument.SetRequestJson(Data);
+    end;
+
+    local procedure Caller176AssertSetupRefusal(Response: JsonObject; SetupNo: Text)
+    begin
+        Assert.AreEqual('Error', Response.GetText('status'), 'AC3: refused');
+        Assert.AreEqual('PermissionDenied', Response.GetText('code'), 'AC3: PermissionDenied');
+        Assert.AreEqual('resourceNo', Response.GetText('parameter'), 'AC3: the refusal names resourceNo');
+        Assert.AreEqual(SetupNo, Response.GetText('received'), 'AC3: received is the setup Resource No.');
+        Assert.IsTrue(Response.GetText('nextStep') <> '', 'AC3: actionable next step');
+    end;
 }

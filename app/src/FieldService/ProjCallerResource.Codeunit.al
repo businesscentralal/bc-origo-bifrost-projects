@@ -78,10 +78,11 @@ codeunit 70013494 "Proj. Caller Resource ori"
     end;
 
     local procedure SetupResourceNo(): Code[20]
+    var
+        CallerUserSetup: Codeunit "Caller User Setup ori";
     begin
-        // #176 change 1(a): read the caller's Bifröst user setup Resource No. through the public Foundation getter
-        // (core ruling 7838244553 point 1) once it is on core main; until then there is no setup resource.
-        exit('');
+        // #176 change 1(a): the caller's own Bifröst user setup Resource No. through the public Foundation getter (core#1914, Foundation 28.0.26.0).
+        exit(CallerUserSetup.GetCallerResourceNo());
     end;
 
     local procedure CallerId(): Code[50]
