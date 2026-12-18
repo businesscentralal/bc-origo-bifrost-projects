@@ -474,6 +474,180 @@ codeunit 97186 "Proj. Visit Tests ori"
     end;
 
     /// <summary>Seeds a caller who owns two time sheet resources and starts work, sending resourceNo when it is not empty.</summary>
+    [Test]
+    procedure Scenario_180_AC1_TravelWithoutWorkType_RefusedNoVisit()
+    var
+        Setup: Record "Projects Setup ori";
+        Visit: Record "Proj. Field Visit ori";
+        Response: JsonObject;
+        ResourceNo: Code[20];
+        SheetNo: Code[20];
+        ProjectNo: Code[20];
+        TaskNo: Code[20];
+        Day: Date;
+        Before: Integer;
+    begin
+        // [GIVEN] Projects Setup without a travel work type.
+        Day := Today();
+        Prepare(ResourceNo, SheetNo, ProjectNo, TaskNo, Day, true, 1, false);
+        SetTravelWorkType('');
+        Before := Visit.Count();
+        // [WHEN] Travel starts. [THEN] PreconditionFailed on kind with the setup nextStep, and no visit.
+        Response := Run("Message Type ori"::"Projects.Visit.Start", StartJson(ProjectNo, TaskNo, 'travel', Clock(Day, 080000T), false, ''));
+        AssertRefusal(Response, 'PreconditionFailed', 'kind', Library.LocalizedText('travel work type in Projects Setup', 'uppsetningu verkefna'));
+        Assert.IsFalse(TextOf(Response, 'nextStep').Contains('discard'), 'A new travel start does not suggest discard.');
+        Assert.AreEqual(Before, Visit.Count(), 'No visit without a travel work type.');
+        // [GIVEN] A travel work type code that does not exist. [THEN] The same refusal and no visit.
+        SetTravelWorkType('X180NONE');
+        Response := Run("Message Type ori"::"Projects.Visit.Start", StartJson(ProjectNo, TaskNo, 'travel', Clock(Day, 080000T), false, ''));
+        AssertRefusal(Response, 'PreconditionFailed', 'kind', Library.LocalizedText('travel work type in Projects Setup', 'uppsetningu verkefna'));
+        Assert.AreEqual(Before, Visit.Count(), 'No visit with an unknown travel work type.');
+        Setup.Get();
+        Assert.AreEqual('X180NONE', Setup."Travel Work Type Code", 'Setup unchanged by the refusal.');
+    end;
+
+    [Test]
+    procedure Scenario_180_AC2_StuckTravel_DiscardByOwner_ThenWork()
+    var
+        Line: Record "Time Sheet Line";
+        Visit: Record "Proj. Field Visit ori";
+        Response: JsonObject;
+        Request: JsonObject;
+        ResourceNo: Code[20];
+        SheetNo: Code[20];
+        ProjectNo: Code[20];
+        TaskNo: Code[20];
+        Day: Date;
+        VisitId: Integer;
+        LinesBefore: Integer;
+    begin
+        // [GIVEN] A travel visit started with valid setup, then the travel work type is cleared.
+        Day := Today();
+        Prepare(ResourceNo, SheetNo, ProjectNo, TaskNo, Day, true, 1, false);
+        VisitId := StartedVisit(ProjectNo, TaskNo, 'travel', Clock(Day, 080000T));
+        SetTravelWorkType('');
+        Line.SetRange("Time Sheet No.", SheetNo);
+        LinesBefore := Line.Count();
+        // [WHEN] A plain Stop. [THEN] Refused on kind with a nextStep that names discard.
+        Response := Run("Message Type ori"::"Projects.Visit.Stop", StopJson(VisitId, Clock(Day, 090000T)));
+        AssertRefusal(Response, 'PreconditionFailed', 'kind', 'discard');
+        // [WHEN] Start work with autoStop. [THEN] Refused with the same discard nextStep.
+        Response := Run("Message Type ori"::"Projects.Visit.Start", StartJson(ProjectNo, TaskNo, 'work', Clock(Day, 090000T), true, ''));
+        AssertRefusal(Response, 'PreconditionFailed', 'kind', 'discard');
+        Visit.Get(VisitId);
+        Assert.AreEqual(Visit.Status::Running, Visit.Status, 'Refusals leave the travel running.');
+        // [WHEN] The owner stops it with discard true.
+        Request := StopJson(VisitId, Clock(Day, 091500T));
+        Request.Add('discard', true);
+        Request.Add('clientRequestId', 'X180-DISCARD');
+        Response := Run("Message Type ori"::"Projects.Visit.Stop", Request);
+        // [THEN] Success, discarded true, zero hours, Stopped, and no time sheet line.
+        Assert.AreEqual('Success', TextOf(Response, 'status'), Dump(Response));
+        Assert.IsTrue(BooleanOf(Response, 'discarded'), 'discarded flag.');
+        Assert.AreEqual(0, DecimalOf(Response, 'hours'), 'Zero hours.');
+        Assert.IsTrue(TextOf(Response, 'summary').Contains(Library.LocalizedText('No time was recorded', 'Enginn tími var skráður')), TextOf(Response, 'summary'));
+        Visit.Get(VisitId);
+        Assert.AreEqual(Visit.Status::Stopped, Visit.Status, 'Discarded visit is stopped.');
+        Assert.AreEqual(0, Visit."Hours Written", 'No hours stored.');
+        Assert.AreEqual('', Visit."Time Sheet No.", 'No time sheet reference.');
+        Assert.AreEqual(0, Visit."Time Sheet Line No.", 'No time sheet line reference.');
+        Assert.AreEqual(LinesBefore, Line.Count(), 'Discard writes no time sheet line.');
+        // [WHEN] The same clientRequestId is sent again. [THEN] The first answer returns.
+        Response := Run("Message Type ori"::"Projects.Visit.Stop", Request);
+        Assert.AreEqual('Success', TextOf(Response, 'status'), Dump(Response));
+        Assert.IsTrue(BooleanOf(Response, 'discarded'), 'Replay keeps the discarded answer.');
+        // [THEN] Work can start.
+        Response := Run("Message Type ori"::"Projects.Visit.Start", StartJson(ProjectNo, TaskNo, 'work', Clock(Day, 093000T), false, ''));
+        Assert.AreEqual('Success', TextOf(Response, 'status'), Dump(Response));
+    end;
+
+    [Test]
+    procedure Scenario_180_DiscardWorkVisit_AndRefusals()
+    var
+        Line: Record "Time Sheet Line";
+        Visit: Record "Proj. Field Visit ori";
+        Response: JsonObject;
+        Request: JsonObject;
+        ResourceNo: Code[20];
+        SheetNo: Code[20];
+        ProjectNo: Code[20];
+        TaskNo: Code[20];
+        Day: Date;
+        VisitId: Integer;
+        ForeignId: Integer;
+        LinesBefore: Integer;
+    begin
+        // [GIVEN] A running work visit.
+        Day := Today();
+        Prepare(ResourceNo, SheetNo, ProjectNo, TaskNo, Day, true, 1, false);
+        VisitId := StartedVisit(ProjectNo, TaskNo, 'work', Clock(Day, 080000T));
+        Line.SetRange("Time Sheet No.", SheetNo);
+        LinesBefore := Line.Count();
+        // [WHEN] discard is not a JSON boolean. [THEN] InvalidParameterFormat on discard and the visit keeps running.
+        Request := StopJson(VisitId, Clock(Day, 090000T));
+        Request.Add('discard', 'yes');
+        Response := Run("Message Type ori"::"Projects.Visit.Stop", Request);
+        AssertRefusal(Response, 'InvalidParameterFormat', 'discard', Library.LocalizedText('documented type', 'skráðri tegund'));
+        Request := StopJson(VisitId, Clock(Day, 090000T));
+        Request.Add('discard', 'true');
+        Response := Run("Message Type ori"::"Projects.Visit.Stop", Request);
+        AssertRefusal(Response, 'InvalidParameterFormat', 'discard', Library.LocalizedText('documented type', 'skráðri tegund'));
+        Visit.Get(VisitId);
+        Assert.AreEqual(Visit.Status::Running, Visit.Status, 'A refused discard leaves the visit running.');
+        // [WHEN] Another technician's visit is discarded. [THEN] Refused as today, unchanged.
+        Clear(Visit);
+        Visit.Init();
+        Visit."Resource No." := OtherOwnerTok;
+        Visit."Project No." := ProjectNo;
+        Visit."Task No." := TaskNo;
+        Visit.Date := Day;
+        Visit.Status := Visit.Status::Running;
+        Visit."Started At" := CurrentDateTime();
+        Visit.Insert(true);
+        ForeignId := Visit."Entry No.";
+        Request := StopJson(ForeignId, Clock(Day, 120000T));
+        Request.Add('discard', true);
+        Response := Run("Message Type ori"::"Projects.Visit.Stop", Request);
+        AssertRefusal(Response, 'PermissionDenied', 'visitId', Library.LocalizedText('your own resource', 'þínum eigin forða'));
+        Visit.Get(ForeignId);
+        Assert.AreEqual(Visit.Status::Running, Visit.Status, 'Another technician''s visit is unchanged.');
+        // [WHEN] The owner discards the work visit. [THEN] Stopped with no hours and no line.
+        Request := StopJson(VisitId, Clock(Day, 100000T));
+        Request.Add('discard', true);
+        Response := Run("Message Type ori"::"Projects.Visit.Stop", Request);
+        Assert.AreEqual('Success', TextOf(Response, 'status'), Dump(Response));
+        Assert.IsTrue(BooleanOf(Response, 'discarded'), 'discarded flag.');
+        Assert.AreEqual(0, DecimalOf(Response, 'hours'), 'Zero hours.');
+        Visit.Get(VisitId);
+        Assert.AreEqual(Visit.Status::Stopped, Visit.Status, 'Discarded work visit is stopped.');
+        Assert.AreEqual(0, Visit."Hours Written", 'No hours stored.');
+        Assert.AreEqual(LinesBefore, Line.Count(), 'Discard writes no time sheet line.');
+        // [WHEN] discard false on a visit that is no longer running. [THEN] Refused as not running.
+        Request := StopJson(VisitId, Clock(Day, 110000T));
+        Request.Add('discard', false);
+        Response := Run("Message Type ori"::"Projects.Visit.Stop", Request);
+        AssertRefusal(Response, 'PreconditionFailed', 'visitId', Library.LocalizedText('Start a visit', 'Byrjaðu heimsókn'));
+    end;
+
+    local procedure SetTravelWorkType(WorkTypeCode: Code[10])
+    var
+        Setup: Record "Projects Setup ori";
+    begin
+        Setup.Get();
+        Setup."Travel Work Type Code" := WorkTypeCode;
+        Setup.Modify(false);
+        Commit();
+    end;
+
+    local procedure BooleanOf(Response: JsonObject; Name: Text): Boolean
+    var
+        Token: JsonToken;
+    begin
+        if Response.Get(Name, Token) then
+            if Token.IsValue() then
+                exit(Token.AsValue().AsBoolean());
+    end;
+
     local procedure ManyStart(var First: Code[20]; var Second: Code[20]; Selected: Code[20]) Response: JsonObject
     var
         Request: JsonObject;

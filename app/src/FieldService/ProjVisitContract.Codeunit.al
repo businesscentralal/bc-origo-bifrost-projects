@@ -16,6 +16,12 @@ codeunit 70013441 "Proj. Visit Contract ori"
         ClientRequestLbl: Label 'Repeat key, maximum 100 characters. The same key returns the first result and writes nothing new.', Comment = 'is-IS=Endurtekningarlykill, mest 100 stafir. Sami lykill skilar fyrstu niðurstöðu og skrifar ekkert nýtt.';
         VisitIdStopLbl: Label 'Visit number. Omitted means the running visit.', Comment = 'is-IS=Númer heimsóknar. Ef sleppt er heimsóknin sem er í gangi notuð.';
         VisitIdCompleteLbl: Label 'Visit number. Omit it only when projectNo and taskNo name the visit.', Comment = 'is-IS=Númer heimsóknar. Slepptu því aðeins þegar projectNo og taskNo nefna heimsóknina.';
+        DiscardLbl: Label 'When true, end the running visit without writing hours. Use it when the visit cannot be stopped, for example when the travel work type was removed from Projects Setup. Only true or false.', Comment = 'is-IS=Þegar satt, ljúka heimsókninni sem er í gangi án þess að skrá stundir. Notaðu það þegar ekki er hægt að stöðva heimsóknina, til dæmis þegar vinnutegund ferðar var fjarlægð úr uppsetningu verkefna. Aðeins true eða false.';
+        DiscardNextLbl: Label 'Set the travel work type in Projects Setup, or end the visit without hours with Projects.Visit.Stop and discard true.', Comment = 'is-IS=Settu vinnutegund ferðar í uppsetningu verkefna, eða ljúktu heimsókninni án stunda með Projects.Visit.Stop og discard true.';
+        TravelRefusedLbl: Label 'A travel visit needs a travel work type that exists in Projects Setup. A refused start creates no visit.', Comment = 'is-IS=Ferð þarf vinnutegund ferðar sem er til í uppsetningu verkefna. Hafnað upphaf stofnar enga heimsókn.';
+        StuckLbl: Label 'A running visit cannot be stopped with hours.', Comment = 'is-IS=Ekki er hægt að stöðva heimsókn sem er í gangi með stundum.';
+        DiscardSummaryLbl: Label 'The visit was ended on %1. No time was recorded.', Comment = '%1 = date; is-IS=Heimsókninni var lokið þann %1. Enginn tími var skráður.';
+        DiscardedRespLbl: Label 'True when discard ended the visit and no time was recorded.', Comment = 'is-IS=Satt þegar discard lauk heimsókninni og enginn tími var skráður.';
         NoteLbl: Label 'Note stored on the visit, maximum 250 characters.', Comment = 'is-IS=Athugasemd sem vistuð er á heimsókninni, mest 250 stafir.';
         MileageLbl: Label 'Kilometres as a positive number. Omit it to skip mileage. A usage line stays open.', Comment = 'is-IS=Kílómetrar sem jákvæð tala. Slepptu henni til að sleppa akstri. Notkunarlína helst opin.';
         OutcomeLbl: Label 'Outcome text stored on the visit, maximum 250 characters.', Comment = 'is-IS=Niðurstaðatexti sem vistaður er á heimsókninni, mest 250 stafir.';
@@ -96,6 +102,7 @@ codeunit 70013441 "Proj. Visit Contract ori"
         Parameters.Add(Contract.Parameter('visitId', 'integer', false, VisitIdStopLbl));
         Parameters.Add(Contract.Parameter('at', 'string', false, AtLbl));
         Parameters.Add(Contract.Parameter('note', 'string', false, NoteLbl));
+        Parameters.Add(Contract.Parameter('discard', 'boolean', false, DiscardLbl));
         Parameters.Add(Contract.Parameter('resourceNo', 'string', false, ResourceNoLbl));
         Parameters.Add(Contract.Parameter('clientRequestId', 'string', false, ClientRequestLbl));
     end;
@@ -126,6 +133,8 @@ codeunit 70013441 "Proj. Visit Contract ori"
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RefusedLbl, NotFoundNextLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, RefusedLbl, ConflictNextLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, RefusedLbl, RunningNextLbl));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, TravelRefusedLbl, TravelSetupNextLbl));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, StuckLbl, DiscardNextLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, RefusedLbl, RetryNextLbl));
     end;
 
@@ -153,6 +162,7 @@ codeunit 70013441 "Proj. Visit Contract ori"
         Fields.Add(Contract.ResponseField('status', 'string', StatusLbl));
         Fields.Add(Contract.ResponseField('visitId', 'integer', VisitIdRespLbl));
         Fields.Add(Contract.ResponseField('hours', 'number', HoursRespLbl));
+        Fields.Add(Contract.ResponseField('discarded', 'boolean', DiscardedRespLbl));
         Fields.Add(Contract.ResponseField('timeSheetNo', 'string', SheetRespLbl));
         Fields.Add(Contract.ResponseField('timeSheetLineNo', 'integer', LineRespLbl));
         Fields.Add(Contract.ResponseField('day', 'string', DayRespLbl));
@@ -280,6 +290,16 @@ codeunit 70013441 "Proj. Visit Contract ori"
     procedure TravelSetupNext(): Text
     begin
         exit(TravelSetupNextLbl);
+    end;
+
+    procedure DiscardNext(): Text
+    begin
+        exit(DiscardNextLbl);
+    end;
+
+    procedure DiscardSummary(Day: Date): Text
+    begin
+        exit(StrSubstNo(DiscardSummaryLbl, Day));
     end;
 
     procedure MileageSetupNext(): Text
