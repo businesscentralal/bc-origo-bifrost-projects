@@ -1301,6 +1301,83 @@ codeunit 97191 "Projects Domain Tests ori"
         Setup.Modify();
     end;
 
+    /// <summary>#169 AC2: Full permissions preserve setup access in 1033.</summary>
+    [Test]
+    procedure Scenario_169_AC2_Full1033()
+    begin
+        VerifySetupPermissions('BIFROST Full ori', 1033, true);
+    end;
+
+    /// <summary>#169 AC2: Full permissions preserve setup access in 1039.</summary>
+    [Test]
+    procedure Scenario_169_AC2_Full1039()
+    begin
+        VerifySetupPermissions('BIFROST Full ori', 1039, true);
+    end;
+
+    /// <summary>#169 AC2: Read permissions preserve setup access in 1033.</summary>
+    [Test]
+    procedure Scenario_169_AC2_Read1033()
+    begin
+        VerifySetupPermissions('BIFROST Read ori', 1033, true);
+    end;
+
+    /// <summary>#169 AC2: Read permissions preserve setup access in 1039.</summary>
+    [Test]
+    procedure Scenario_169_AC2_Read1039()
+    begin
+        VerifySetupPermissions('BIFROST Read ori', 1039, true);
+    end;
+
+    /// <summary>#169 AC2: PageOnly permissions preserve setup access in 1033.</summary>
+    [Test]
+    procedure Scenario_169_AC2_PageOnly1033()
+    begin
+        VerifySetupPermissions('', 1033, false);
+    end;
+
+    /// <summary>#169 AC2: PageOnly permissions preserve setup access in 1039.</summary>
+    [Test]
+    procedure Scenario_169_AC2_PageOnly1039()
+    begin
+        VerifySetupPermissions('', 1039, false);
+    end;
+
+    local procedure VerifySetupPermissions(PermissionSetId: Code[20]; LanguageId: Integer; CanOpenSetup: Boolean)
+    var
+        FoundationSetup: Record "Setup ori";
+        Setup: Record "Projects Setup ori";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        BifrostPage: TestPage "Bifrost ori";
+        SetupPage: TestPage "Projects Setup ori";
+        SavedLanguage: Integer;
+    begin
+        // [GIVEN] Identical setup, profile and Foundation; only the caller's role differs.
+        FoundationSetup.InsertIfNotExists();
+        Setup.InsertIfNotExists();
+        Commit();
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        LowerPermissions.StartLoggingNAVPermissions();
+        LowerPermissions.SetExactPermissionSet('D365 BASIC');
+        if PermissionSetId <> '' then
+            LowerPermissions.AddPermissionSet(PermissionSetId);
+        BifrostPage.OpenView();
+        // [WHEN/THEN] Full and Read retain the baseline destination; the page-only caller is refused.
+        if CanOpenSetup then begin
+            Assert.IsTrue(BifrostPage.ProjectsSetup.Visible(), 'The role retains Projects Setup');
+            Assert.IsTrue(BifrostPage.ProjectsSetup.Enabled(), 'The role can invoke Projects Setup');
+            SetupPage.Trap();
+            BifrostPage.ProjectsSetup.Invoke();
+            Assert.IsTrue(SetupPage.Enabled.Visible(), 'The existing setup page opens');
+            SetupPage.Close();
+        end else
+            asserterror BifrostPage.ProjectsSetup.Invoke();
+        BifrostPage.Close();
+        LowerPermissions.StopLoggingNAVPermissions();
+        GlobalLanguage(SavedLanguage);
+    end;
+
     /// <summary>Opens existing setup through the English action without changing settings.</summary>
     [Test]
     procedure EnglishActionOpensExistingSetup()
@@ -1327,7 +1404,7 @@ codeunit 97191 "Projects Domain Tests ori"
         Setup.DeleteAll();
         BifrostPage.OpenView();
         SetupPage.Trap();
-        // [WHEN] The Related action is invoked.
+        // [WHEN] The preserved setup action is invoked.
         BifrostPage.ProjectsSetup.Invoke();
         // [THEN] The normal setup page opens and initializes its singleton.
         Assert.IsTrue(SetupPage.Enabled.Visible(), 'The Projects setup page must open');

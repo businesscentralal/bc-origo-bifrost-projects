@@ -2,11 +2,17 @@ namespace Origo.Bifrost.Projects;
 
 using Origo.Bifrost;
 
-/// <summary>Opens Projects setup from the Bifröst Related menu.</summary>
+/// <summary>Opens Projects setup from the Bifröst Setup menu.</summary>
 pageextension 70013504 "Bifrost Projects Setup ori" extends "Bifrost ori"
 {
     actions
     {
+        addlast(Category_Setup)
+        {
+            actionref(ProjectsSetup_Promoted; ProjectsSetup)
+            {
+            }
+        }
         addafter(BifrostSetup)
         {
             action(ProjectsSetup)
