@@ -19,13 +19,11 @@ codeunit 70013583 "TS Self Service Mgt ori"
         RefusedMsg: Label 'The time sheet request cannot be processed.', Comment = 'is-IS=Ekki er hægt að vinna úr beiðni um tímaskýrslu.';
         NotOwnerMsg: Label 'The time sheet does not belong to the caller.', Comment = 'is-IS=Tímaskýrslan tilheyrir ekki kallanda.';
         NotApproverMsg: Label 'The caller is not the approver of this time sheet.', Comment = 'is-IS=Kallandi er ekki samþykkjandi þessarar tímaskýrslu.';
-        SelfApproveMsg: Label 'The caller cannot approve or reject their own time sheet.', Comment = 'is-IS=Kallandi getur ekki samþykkt eða hafnað eigin tímaskýrslu.';
         UnmappedOwnerMsg: Label 'The caller is not the time sheet owner of any resource.', Comment = 'is-IS=Kallandi er ekki eigandi tímaskýrslu neins forða.';
         UnmappedApproverMsg: Label 'The caller is not a time sheet approver.', Comment = 'is-IS=Kallandi er ekki samþykkjandi tímaskýrslna.';
         PermissionMsg: Label 'The caller lacks access to the time sheet tables.', Comment = 'is-IS=Kallandi hefur ekki aðgang að tímaskýrslutöflunum.';
         NotOwnerNextTxt: Label 'Use one of your own time sheets; read them with Projects.MyTimeSheet.Get.', Comment = 'is-IS=Notaðu eigin tímaskýrslu; lestu þær með Projects.MyTimeSheet.Get.';
         NotApproverNextTxt: Label 'Use a time sheet from your queue; read it with Projects.TimeSheetApproval.Get.', Comment = 'is-IS=Notaðu tímaskýrslu úr þinni biðröð; lestu hana með Projects.TimeSheetApproval.Get.';
-        SelfApproveNextTxt: Label 'Ask another approver to decide on your own time sheet.', Comment = 'is-IS=Biddu annan samþykkjanda að taka ákvörðun um eigin tímaskýrslu.';
         UnmappedOwnerNextTxt: Label 'Ask an administrator to set your user as Time Sheet Owner User ID on your resource.', Comment = 'is-IS=Biddu stjórnanda að skrá notandann þinn sem Time Sheet Owner User ID á forðann þinn.';
         UnmappedApproverNextTxt: Label 'Ask an administrator to set your user as Time Sheet Approver User ID on the resources you approve.', Comment = 'is-IS=Biddu stjórnanda að skrá notandann þinn sem Time Sheet Approver User ID á forðana sem þú samþykkir.';
         PermissionNextTxt: Label 'Ask for the time sheet permission set for your role.', Comment = 'is-IS=Biddu um heimildasafn tímaskýrslna fyrir þitt hlutverk.';
@@ -123,10 +121,6 @@ codeunit 70013583 "TS Self Service Mgt ori"
         if FindNamedSheet(Argument.GetRequestJson(), Header) then begin
             if not SameUser(Header."Approver User ID") then begin
                 Refuse(Argument, "Bifrost Error Code ori"::PermissionDenied, NotApproverMsg, 'timeSheetNo', NotApproverNextTxt);
-                exit;
-            end;
-            if SameUser(Header."Owner User ID") then begin
-                Refuse(Argument, "Bifrost Error Code ori"::PermissionDenied, SelfApproveMsg, 'timeSheetNo', SelfApproveNextTxt);
                 exit;
             end;
         end;
@@ -658,10 +652,6 @@ codeunit 70013583 "TS Self Service Mgt ori"
                     Refuse(Argument, "Bifrost Error Code ori"::PermissionDenied, NotApproverMsg, 'timeSheetNo', NotApproverNextTxt);
                     exit;
                 end;
-                if SameUser(Header."Owner User ID") then begin
-                    Refuse(Argument, "Bifrost Error Code ori"::PermissionDenied, SelfApproveMsg, 'timeSheetNo', SelfApproveNextTxt);
-                    exit;
-                end;
             end else
                 if not SameUser(Header."Owner User ID") then begin
                     Refuse(Argument, "Bifrost Error Code ori"::PermissionDenied, NotOwnerMsg, 'timeSheetNo', NotOwnerNextTxt);
@@ -741,10 +731,9 @@ codeunit 70013583 "TS Self Service Mgt ori"
         Seen: Integer;
     begin
         Header.ReadIsolation := IsolationLevel::ReadCommitted;
-        if AsApprover then begin
-            Header.SetRange("Approver User ID", CallerId());
-            Header.SetFilter("Owner User ID", '<>%1', CallerId());
-        end else
+        if AsApprover then
+            Header.SetRange("Approver User ID", CallerId())
+        else
             Header.SetRange("Owner User ID", CallerId());
         if SheetNo <> '' then
             Header.SetRange("No.", SheetNo);

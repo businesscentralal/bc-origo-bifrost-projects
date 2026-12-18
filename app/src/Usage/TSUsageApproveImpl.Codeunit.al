@@ -135,7 +135,7 @@ codeunit 70013412 "TS Usage Approve Impl ori" implements "Msg Interface ori", "M
     /// <summary>Documents the rules of this operation.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Only the approver named on the time sheet can approve, never the owner of the sheet. Only Submitted lines can be approved.', Comment = 'is-IS=Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur samþykkt, aldrei eigandi skýrslunnar. Aðeins innsendar línur er hægt að samþykkja.';
+        NotesLbl: Label 'Only the approver named on the time sheet can approve, as in Business Central. Segregation of duties comes from the resource''s approver setup in Business Central. Only Submitted lines can be approved.', Comment = 'is-IS=Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur samþykkt, eins og í Business Central. Aðskilnaður starfa kemur frá uppsetningu samþykkjanda á forðanum í Business Central. Aðeins innsendar línur er hægt að samþykkja.';
     begin
         Notes := NotesLbl;
         exit(true);
