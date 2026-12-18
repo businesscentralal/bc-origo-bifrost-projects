@@ -1766,6 +1766,37 @@ codeunit 97147 "TS Native Bulk Tests"
         Assert.AreEqual('BIFROST Full ori, PROJ TS ADMIN ori', Effect.GetText('permissionSet'), 'The permission sets name the Foundation role and the Base App data set (#65).');
     end;
 
+    /// <summary>Verifies Post describes documentNoMethod without the preview promise that the series is never saved, and lists its response fields (#173 review).</summary>
+    [Test]
+    procedure Scenario_AC08_173_PostHelp_DescribesSeriesAndResponse()
+    var
+        Contract: Interface "Msg Contract ori";
+        Response: JsonObject;
+        Parameters: JsonArray;
+        Fields: JsonToken;
+        Entry: JsonToken;
+        MethodCount: Integer;
+        FieldNames: Text;
+    begin
+        // [GIVEN] The published Post contract.
+        Contract := "Message Type ori"::"Projects.TimeSheet.Post";
+        Assert.IsTrue(Contract.GetParameters(Parameters), 'Post declares parameters.');
+        // [THEN] documentNoMethod is declared once and does not say the series is never saved.
+        foreach Entry in Parameters do
+            if Entry.AsObject().GetText('name') = 'documentNoMethod' then begin
+                MethodCount += 1;
+                Assert.IsFalse(Entry.AsObject().GetText('description').Contains('never saved'), 'Post saves the number series.');
+                Assert.IsTrue(Entry.AsObject().GetText('description').Contains('records every posted number'), 'Post states that it records the numbers.');
+            end;
+        Assert.AreEqual(1, MethodCount, 'documentNoMethod is declared once.');
+        // [THEN] The response lists every returned field.
+        Assert.IsTrue(Contract.GetResponse(Response), 'Post declares a response.');
+        Response.Get('fields', Fields);
+        foreach Entry in Fields.AsArray() do
+            FieldNames += Entry.AsObject().GetText('name') + ';';
+        Assert.IsTrue(FieldNames.Contains('postedLines;lines;skipped;warnings;archivedTimeSheets;notArchivedTimeSheets;'), 'Post lists lines, skipped, warnings and the archive arrays.');
+    end;
+
     /// <summary>Verifies platform posting confirmation reaches typed validation in the caller language without ledger writes.</summary>
     [Test]
     procedure Scenario_AC04_ConfirmedPost_InvalidTemplate_IsRefused()

@@ -72,6 +72,12 @@ codeunit 70013556 "TS Contract Parts ori"
         BulkSubjectLbl: Label 'The Business Central time sheet operation addressed by the request.', Comment = 'is-IS=Aðgerð tímaskýrslu í Business Central sem beiðnin á við.';
         ReopenedCountLbl: Label 'Lines reopened.', Comment = 'is-IS=Línur sem voru opnaðar aftur.';
         PostedCountLbl: Label 'Project journal lines posted.', Comment = 'is-IS=Línur verkbókar sem voru bókaðar.';
+        PostMethodLbl: Label 'Standard (default): one number per line. ByDate: one per date in date order. Single: one for all lines, taken for the earliest date. ByDate and Single require a batch number series. Numbers continue after the valid numbers waiting in the batch; existing document groups must match standard posting sequence. Post records every posted number in the batch number series.', Comment = 'is-IS=Standard (sjálfgefið): eitt númer á línu. ByDate: eitt á dagsetningu í dagsetningarröð. Single: eitt á allar línur, tekið fyrir fyrstu dagsetningu. ByDate og Single krefjast númeraraðar á bókinni. Númer halda áfram á eftir gildum númerum sem bíða í bókinni; fyrirliggjandi fylgiskjalahópar verða að fylgja staðlaðri bókunarröð. Post skráir hvert bókað númer í númeraröð bókarinnar.';
+        PostLinesLbl: Label 'The posted project journal lines.', Comment = 'is-IS=Bókuðu verkbókarlínurnar.';
+        PostSkippedLbl: Label 'Time sheet days skipped because they already wait in a project journal, with their batch.', Comment = 'is-IS=Tímaskýrsludagar sem var sleppt þar sem þeir bíða þegar í verkbók, ásamt bókinni.';
+        PostWarningsLbl: Label 'Warnings about the posting.', Comment = 'is-IS=Viðvaranir um bókunina.';
+        PostArchivedLbl: Label 'Only when archive is true: the time sheets archived by this call.', Comment = 'is-IS=Aðeins þegar archive er true: tímaskýrslur sem þessi köllun setti í geymslu.';
+        PostNotArchivedLbl: Label 'Only when archive is true: the time sheets not archived, with the reason UnpostedLines, OpenLines or PeriodNotEnded.', Comment = 'is-IS=Aðeins þegar archive er true: tímaskýrslur sem voru ekki settar í geymslu, ásamt ástæðunni UnpostedLines, OpenLines eða PeriodNotEnded.';
         ArchivedCountLbl: Label 'Time sheets archived.', Comment = 'is-IS=Tímaskýrslur sem voru settar í geymslu.';
         MissingHelpLbl: Label 'A required key is missing.', Comment = 'is-IS=Nauðsynlegur lykill vantar.';
         MissingNextLbl: Label 'Send the missing key.', Comment = 'is-IS=Sendu lykilinn sem vantar.';
@@ -192,7 +198,14 @@ codeunit 70013556 "TS Contract Parts ori"
                 MessageType::"Projects.TimeSheet.Reopen":
                     Fields.Add(ContractMgt.ResponseField('reopenedLines', 'integer', ReopenedCountLbl));
                 MessageType::"Projects.TimeSheet.Post":
-                    Fields.Add(ContractMgt.ResponseField('postedLines', 'integer', PostedCountLbl));
+                    begin
+                        Fields.Add(ContractMgt.ResponseField('postedLines', 'integer', PostedCountLbl));
+                        Fields.Add(ContractMgt.ResponseField('lines', 'array', PostLinesLbl));
+                        Fields.Add(ContractMgt.ResponseField('skipped', 'array', PostSkippedLbl));
+                        Fields.Add(ContractMgt.ResponseField('warnings', 'array', PostWarningsLbl));
+                        Fields.Add(ContractMgt.ResponseField('archivedTimeSheets', 'array', PostArchivedLbl));
+                        Fields.Add(ContractMgt.ResponseField('notArchivedTimeSheets', 'array', PostNotArchivedLbl));
+                    end;
                 MessageType::"Projects.TimeSheet.Archive":
                     Fields.Add(ContractMgt.ResponseField('archived', 'integer', ArchivedCountLbl));
             end;
@@ -375,16 +388,17 @@ codeunit 70013556 "TS Contract Parts ori"
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         JournalContract: Codeunit "TS Journal Contract ori";
         Parameter: JsonToken;
-        Index: Integer;
+        Shared: JsonArray;
     begin
         // Same parameters, names and meaning as PreviewPost and TransferToJournal (#172), plus archive (#173).
-        JournalContract.AddParameters(false, Parameters);
+        JournalContract.AddParameters(false, Shared);
         // Post keeps its own expectedCount text: the irreversible-type marker and unit (#54, core#1378).
-        foreach Parameter in Parameters do
-            if Parameter.AsObject().GetText('name') = 'expectedCount' then
-                Index := Parameters.IndexOf(Parameter);
-        Parameters.RemoveAt(Index);
+        // Post also keeps its own documentNoMethod text: unlike preview and transfer, Post records the numbers in the series.
+        foreach Parameter in Shared do
+            if not (Parameter.AsObject().GetText('name') in ['expectedCount', 'documentNoMethod']) then
+                Parameters.Add(Parameter);
         Parameters.Add(ContractMgt.Parameter('expectedCount', 'integer', false, PostCountParamTxt));
+        Parameters.Add(ContractMgt.Parameter('documentNoMethod', 'string', false, PostMethodLbl));
         Parameters.Add(ContractMgt.Parameter('archive', 'boolean', false, PostArchiveParamTxt));
         exit(true);
     end;
