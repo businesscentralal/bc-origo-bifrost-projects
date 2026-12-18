@@ -5,6 +5,7 @@ using Microsoft.Finance.GeneralLedger.Setup;
 using Microsoft.Foundation.NoSeries;
 using Microsoft.Projects.Project.Journal;
 using Microsoft.Projects.Project.Planning;
+using Microsoft.Projects.Project.Posting;
 using Microsoft.Projects.TimeSheet;
 
 /// <summary>One deterministic selection and standard suggestion path shared by preview and transfer.</summary>
@@ -22,6 +23,10 @@ codeunit 70013477 "TS Journal Suggest ori"
         CountErr: Label 'expectedCount is %1, but this call creates %2 journal lines. Review the selection and retry with the returned count.', Comment = '%1 = requested count, %2 = actual count|is-IS=expectedCount er %1 en þetta kall stofnar %2 verkbókarlínur. Farðu yfir valið og reyndu aftur með fjöldanum sem skilað var.';
         EmptyTxt: Label 'No approved, unposted project hours match the selection.', Comment = 'is-IS=Engar samþykktar og óbókaðar verkefnisstundir passa við valið.';
         TransferNextTxt: Label 'Run Projects.TimeSheet.TransferToJournal with the same filters, then review and post the batch in Business Central.', Comment = 'is-IS=Keyrðu Projects.TimeSheet.TransferToJournal með sömu síum og farðu síðan yfir og bókaðu bókina í Business Central.';
+        UnpostedTxt: Label 'The time sheet has lines that are not posted.', Comment = 'is-IS=Tímaskýrslan hefur línur sem eru ekki bókaðar.';
+        OpenTxt: Label 'The time sheet has open lines.', Comment = 'is-IS=Tímaskýrslan hefur opnar línur.';
+        PeriodTxt: Label 'The time sheet period has not ended before the work date.', Comment = 'is-IS=Tímabili tímaskýrslunnar lauk ekki fyrir vinnudag.';
+        PostedNextTxt: Label 'The selected lines are posted. Lines already in the journal batch were not posted by this call.', Comment = 'is-IS=Völdu línurnar eru bókaðar. Línur sem voru fyrir í verkbókinni voru ekki bókaðar í þessu kalli.';
         ReviewNextTxt: Label 'Review the project journal lines and post the batch in Business Central.', Comment = 'is-IS=Farðu yfir verkbókarlínurnar og bókaðu bókina í Business Central.';
 
     /// <summary>Creates selected lines through the standard report, leaving existing lines untouched.</summary>
@@ -51,11 +56,12 @@ codeunit 70013477 "TS Journal Suggest ori"
         Cost: Decimal;
         Price: Decimal;
         Expected: JsonToken;
+        Created: List of [Integer];
     begin
         Request := Context.GetRequest();
         Batch.Get(Request.GetText('journalTemplate'), Request.GetText('journalBatch'));
         // Lock source owners before looking for queued lines in any batch.
-        SelectDays(Request, TempDetail, Dates, Skipped, Warnings);
+        SelectDays(Request, TempDetail, Dates, Skipped, Warnings, true);
         JournalLine.LockTable();
         JournalLine.SetRange("Journal Template Name", Batch."Journal Template Name");
         JournalLine.SetRange("Journal Batch Name", Batch.Name);
@@ -85,6 +91,7 @@ codeunit 70013477 "TS Journal Suggest ori"
                     end;
                     ApplyLineType(JournalLine, Warnings);
                     JournalLine.Modify(true);
+                    Created.Add(JournalLine."Line No.");
                     Lines.Add(LineJson(JournalLine));
                     UnitCode := JournalLine."Unit of Measure Code";
                     if Quantities.Get(UnitCode, UnitQuantity) then
@@ -99,8 +106,16 @@ codeunit 70013477 "TS Journal Suggest ori"
         if Request.Get('expectedCount', Expected) then
             if Expected.AsValue().AsInteger() <> Lines.Count() then
                 Error(CountErr, Expected.AsValue().AsInteger(), Lines.Count());
+        if Context.IsPostMode() then
+            PostCreatedLines(Batch, Created, NoSeriesBatch);
         Response.Add('status', 'Success');
-        Response.Add('created', Lines.Count());
+        if Context.IsPostMode() then
+            Response.Add('postedLines', Lines.Count())
+        else
+            Response.Add('created', Lines.Count());
+        if Context.IsPreview() then
+            // The number to send as expectedCount to Projects.TimeSheet.Post with the same filters (#173 AC6).
+            Response.Add('expectedCount', Lines.Count());
         Response.Add('lines', Lines);
         Response.Add('skipped', Skipped);
         Response.Add('warnings', Warnings);
@@ -121,16 +136,118 @@ codeunit 70013477 "TS Journal Suggest ori"
         Response.Add('totals', Totals);
         if Lines.Count() = 0 then
             Response.Add('message', EmptyTxt);
-        if Context.IsPreview() then
-            Response.Add('nextStep', TransferNextTxt)
-        else begin
-            Response.Add('nextStep', ReviewNextTxt);
-            JournalLine.Reset();
-            JournalLine.SetRange("Journal Template Name", Batch."Journal Template Name");
-            JournalLine.SetRange("Journal Batch Name", Batch.Name);
-            Response.Add('journalUrl', GetUrl(ClientType::Web, CompanyName(), ObjectType::Page, Page::"Job Journal", JournalLine, true));
-        end;
+        if Context.IsPostMode() then begin
+            Response.Add('nextStep', PostedNextTxt);
+            if Request.Contains('archive') then
+                if Request.GetBoolean('archive') then
+                    ArchivePostedSheets(Lines, Response);
+        end else
+            if Context.IsPreview() then
+                Response.Add('nextStep', TransferNextTxt)
+            else begin
+                Response.Add('nextStep', ReviewNextTxt);
+                JournalLine.Reset();
+                JournalLine.SetRange("Journal Template Name", Batch."Journal Template Name");
+                JournalLine.SetRange("Journal Batch Name", Batch.Name);
+                Response.Add('journalUrl', GetUrl(ClientType::Web, CompanyName(), ObjectType::Page, Page::"Job Journal", JournalLine, true));
+            end;
         Context.SetResponse(Response);
+    end;
+
+    /// <summary>
+    /// Posts only the lines this call created, one line at a time as before #173, and removes them from the batch.
+    /// Lines already in the batch stay unposted. The numbers come from the series, which records the last one used.
+    /// </summary>
+    local procedure PostCreatedLines(Batch: Record "Job Journal Batch"; Created: List of [Integer]; var NoSeriesBatch: Codeunit "No. Series - Batch")
+    var
+        JournalLine: Record "Job Journal Line";
+        Context: Codeunit "TS Journal Context ori";
+        PostLine: Codeunit "Job Jnl.-Post Line";
+        LineNo: Integer;
+    begin
+        if Created.Count() = 0 then
+            exit;
+        foreach LineNo in Created do begin
+            JournalLine.Get(Batch."Journal Template Name", Batch.Name, LineNo);
+            Context.SetSource(JournalLine);
+            PostLine.RunWithCheck(JournalLine);
+            JournalLine.Get(Batch."Journal Template Name", Batch.Name, LineNo);
+            JournalLine.Delete();
+        end;
+        if Batch."No. Series" <> '' then
+            NoSeriesBatch.SaveState();
+    end;
+
+    /// <summary>
+    /// archive=true (#173 AC9/AC10): archives each distinct time sheet that had lines posted by this call when every line
+    /// is posted, nothing is open and the period ended before the work date. Others are reported with every reason.
+    /// Nothing is deleted. An unexpected error rolls back the whole call.
+    /// </summary>
+    local procedure ArchivePostedSheets(Lines: JsonArray; var Response: JsonObject)
+    var
+        Header: Record "Time Sheet Header";
+        SheetLine: Record "Time Sheet Line";
+        TimeSheetMgt: Codeunit "Time Sheet Management";
+        Sheets: List of [Code[20]];
+        SheetNo: Code[20];
+        LineToken: JsonToken;
+        Archived: JsonArray;
+        NotArchived: JsonArray;
+        Entry: JsonObject;
+        Reasons: JsonArray;
+        Explanation: Text;
+    begin
+        foreach LineToken in Lines do begin
+            SheetNo := CopyStr(LineToken.AsObject().GetText('timeSheetNo'), 1, MaxStrLen(SheetNo));
+            if not Sheets.Contains(SheetNo) then
+                Sheets.Add(SheetNo);
+        end;
+        foreach SheetNo in Sheets do begin
+            Header.Get(SheetNo);
+            Header.CalcFields("Open Exists");
+            Clear(Reasons);
+            Explanation := '';
+            SheetLine.SetRange("Time Sheet No.", SheetNo);
+            SheetLine.SetRange(Posted, false);
+            if not SheetLine.IsEmpty() then
+                AddReason(Reasons, Explanation, 'UnpostedLines', UnpostedTxt);
+            if Header."Open Exists" then
+                AddReason(Reasons, Explanation, 'OpenLines', OpenTxt);
+            if Header."Ending Date" >= WorkDate() then
+                AddReason(Reasons, Explanation, 'PeriodNotEnded', PeriodTxt);
+            if Reasons.Count() = 0 then begin
+                TimeSheetMgt.MoveTimeSheetToArchive(Header);
+                Archived.Add(SheetNo);
+            end else begin
+                Clear(Entry);
+                Entry.Add('timeSheetNo', SheetNo);
+                Entry.Add('reasons', Reasons);
+                Entry.Add('message', Explanation);
+                NotArchived.Add(Entry);
+            end;
+        end;
+        Response.Add('archivedTimeSheets', Archived);
+        Response.Add('notArchivedTimeSheets', NotArchived);
+    end;
+
+    local procedure AddReason(var Reasons: JsonArray; var Explanation: Text; Reason: Text; ReasonText: Text)
+    begin
+        Reasons.Add(Reason);
+        if Explanation <> '' then
+            Explanation += ' ';
+        Explanation += ReasonText;
+    end;
+
+    /// <summary>Counts, without locks or writes, the time sheet days Post would post with these filters (#173 AC6).</summary>
+    procedure CountSelected(Request: JsonObject): Integer
+    var
+        TempDetail: Record "Time Sheet Detail" temporary;
+        Dates: List of [Date];
+        Skipped: JsonArray;
+        Warnings: JsonArray;
+    begin
+        SelectDays(Request, TempDetail, Dates, Skipped, Warnings, false);
+        exit(TempDetail.Count());
     end;
 
     local procedure CheckExistingNumbers(Batch: Record "Job Journal Batch"; var Line: Record "Job Journal Line"; var NoSeriesBatch: Codeunit "No. Series - Batch")
@@ -156,7 +273,7 @@ codeunit 70013477 "TS Journal Suggest ori"
             until Line.Next() = 0;
     end;
 
-    local procedure SelectDays(Request: JsonObject; var TempDetail: Record "Time Sheet Detail" temporary; var Dates: List of [Date]; var Skipped: JsonArray; var Warnings: JsonArray)
+    local procedure SelectDays(Request: JsonObject; var TempDetail: Record "Time Sheet Detail" temporary; var Dates: List of [Date]; var Skipped: JsonArray; var Warnings: JsonArray; Lock: Boolean)
     var
         Header: Record "Time Sheet Header";
         Line: Record "Time Sheet Line";
@@ -178,8 +295,10 @@ codeunit 70013477 "TS Journal Suggest ori"
         if Request.Get('resourceNo', Value) then
             Header.SetRange("Resource No.", Value.AsValue().AsText());
         Header.SetLoadFields("No.", "Resource No.");
-        Header.LockTable();
-        Detail.LockTable();
+        if Lock then begin
+            Header.LockTable();
+            Detail.LockTable();
+        end;
         if Header.FindSet() then
             repeat
                 Line.SetRange("Time Sheet No.", Header."No.");

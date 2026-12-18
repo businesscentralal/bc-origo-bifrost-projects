@@ -14,11 +14,21 @@ codeunit 70013582 "TS Post Confirm ori" implements "Msg Confirm ori"
     /// <returns>True; the post validates the journal template and batch itself.</returns>
     procedure GetConfirmCount(var Argument: Record "Message Argument ori"; var Count: Integer; var Summary: Text): Boolean
     var
-        BulkMgt: Codeunit "TS Bulk Mgt ori";
         LinesTxt: Label 'project journal lines for approved time sheet entries', Comment = 'is-IS=verkbókarlínur fyrir samþykktar tímaskýrslufærslur';
     begin
-        Count := BulkMgt.CountPostableLines();
+        // Same filters and selection as the post itself and PreviewPost (#173 AC6).
+        if not TryCount(Argument.GetRequestJson(), Count) then
+            Count := 0;
         Summary := LinesTxt;
         exit(true);
+    end;
+
+    [TryFunction]
+    local procedure TryCount(Request: JsonObject; var Count: Integer)
+    var
+        Suggest: Codeunit "TS Journal Suggest ori";
+    begin
+        // A malformed filter is refused by the post's own validation; it counts nothing here.
+        Count := Suggest.CountSelected(Request);
     end;
 }

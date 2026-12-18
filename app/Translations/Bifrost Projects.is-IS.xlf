@@ -5541,18 +5541,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Þessi aðgerð krefst einangraðrar færslu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType IsolatedTxt</note>
         </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 549465194" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Project journal batch (maximum 10 characters). Required.</source>
-          <target>Keyrsla verkbókar (mest 10 stafir). Nauðsynlegt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Keyrsla verkbókar (mest 10 stafir). Nauðsynlegt.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType JournalBatchHelpLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 281237470" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Project journal template (maximum 10 characters). Required.</source>
-          <target>Sniðmát verkbókar (mest 10 stafir). Nauðsynlegt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sniðmát verkbókar (mest 10 stafir). Nauðsynlegt.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType JournalTemplateHelpLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 2706729743" size-unit="char" translate="yes" xml:space="preserve">
           <source>Positive integer line numbers. Omitted selects all submitted lines; an empty array selects none.</source>
           <target>Jákvæðar heiltölur línunúmera. Sé sleppt eru allar innsendar línur valdar; tómt fylki velur engar.</target>
@@ -5643,6 +5631,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType PermissionTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 932309119 - NamedType 2051948488" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Only when archive is true: the time sheets archived by this call.</source>
+          <target>Aðeins þegar archive er true: tímaskýrslur sem þessi köllun setti í geymslu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins þegar archive er true: tímaskýrslur sem þessi köllun setti í geymslu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType PostArchivedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 932309119 - NamedType 3017649831" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Optional, default false. true archives, after posting, the time sheets that had lines posted by this call when every line is posted, nothing is open and the period ended before the work date. Other time sheets are not touched and nothing is deleted. Needs time sheet archive rights, checked before anything is posted.</source>
+          <target>Valfrjálst, sjálfgefið false. true setur í safn, eftir bókun, þær tímaskýrslur sem fengu línur bókaðar í þessu kalli þegar allar línur eru bókaðar, ekkert er opið og tímabilinu lauk fyrir vinnudag. Aðrar tímaskýrslur eru ekki snertar og engu er eytt. Krefst heimilda til að setja tímaskýrslur í safn, sem eru kannaðar áður en nokkuð er bókað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Valfrjálst, sjálfgefið false. true setur í safn, eftir bókun, þær tímaskýrslur sem fengu línur bókaðar í þessu kalli þegar allar línur eru bókaðar, ekkert er opið og tímabilinu lauk fyrir vinnudag. Aðrar tímaskýrslur eru ekki snertar og engu er eytt. Krefst heimilda til að setja tímaskýrslur í safn, sem eru kannaðar áður en nokkuð er bókað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType PostArchiveParamTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 4286997497" size-unit="char" translate="yes" xml:space="preserve">
           <source>Posts approved time sheet lines through the project journal and commits. Posted entries cannot be undone.</source>
           <target>Bókar samþykktar tímaskýrslulínur í gegnum verkbók og staðfestir færslurnar. Ekki er hægt að afturkalla bókaðar færslur.</target>
@@ -5655,17 +5655,47 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Línur verkbókar sem voru bókaðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType PostedCountLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 932309119 - NamedType 455409081" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The posted project journal lines.</source>
+          <target>Bókuðu verkbókarlínurnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bókuðu verkbókarlínurnar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType PostLinesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 932309119 - NamedType 1511314431" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Standard (default): one number per line. ByDate: one per date in date order. Single: one for all lines, taken for the earliest date. ByDate and Single require a batch number series. Numbers continue after the valid numbers waiting in the batch; existing document groups must match standard posting sequence. Post records every posted number in the batch number series.</source>
+          <target>Standard (sjálfgefið): eitt númer á línu. ByDate: eitt á dagsetningu í dagsetningarröð. Single: eitt á allar línur, tekið fyrir fyrstu dagsetningu. ByDate og Single krefjast númeraraðar á bókinni. Númer halda áfram á eftir gildum númerum sem bíða í bókinni; fyrirliggjandi fylgiskjalahópar verða að fylgja staðlaðri bókunarröð. Post skráir hvert bókað númer í númeraröð bókarinnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Standard (sjálfgefið): eitt númer á línu. ByDate: eitt á dagsetningu í dagsetningarröð. Single: eitt á allar línur, tekið fyrir fyrstu dagsetningu. ByDate og Single krefjast númeraraðar á bókinni. Númer halda áfram á eftir gildum númerum sem bíða í bókinni; fyrirliggjandi fylgiskjalahópar verða að fylgja staðlaðri bókunarröð. Post skráir hvert bókað númer í númeraröð bókarinnar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType PostMethodLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 932309119 - NamedType 753778939" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Only when archive is true: the time sheets not archived, with the reason UnpostedLines, OpenLines or PeriodNotEnded.</source>
+          <target>Aðeins þegar archive er true: tímaskýrslur sem voru ekki settar í geymslu, ásamt ástæðunni UnpostedLines, OpenLines eða PeriodNotEnded.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins þegar archive er true: tímaskýrslur sem voru ekki settar í geymslu, ásamt ástæðunni UnpostedLines, OpenLines eða PeriodNotEnded.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType PostNotArchivedLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 3853764643" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Returns postedLines. Posting commits. Posted entries cannot be undone.</source>
-          <target>Skilar postedLines. Bókun staðfestir færslurnar. Ekki er hægt að afturkalla bókaðar færslur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Skilar postedLines. Bókun staðfestir færslurnar. Ekki er hægt að afturkalla bókaðar færslur.</note>
+          <source>Returns postedLines, the posted lines, and the skipped time sheet days that already wait in a project journal, with their batch. With archive=true it also returns archivedTimeSheets and notArchivedTimeSheets with the reasons UnpostedLines, OpenLines and PeriodNotEnded. Posting commits. Posted entries cannot be undone.</source>
+          <target>Skilar postedLines, bókuðu línunum og þeim tímaskýrsludögum sem var sleppt af því að þeir bíða þegar í verkbók, ásamt bókinni. Með archive=true skilar það einnig archivedTimeSheets og notArchivedTimeSheets með ástæðunum UnpostedLines, OpenLines og PeriodNotEnded. Bókun staðfestir færslurnar. Ekki er hægt að afturkalla bókaðar færslur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skilar postedLines, bókuðu línunum og þeim tímaskýrsludögum sem var sleppt af því að þeir bíða þegar í verkbók, ásamt bókinni. Með archive=true skilar það einnig archivedTimeSheets og notArchivedTimeSheets með ástæðunum UnpostedLines, OpenLines og PeriodNotEnded. Bókun staðfestir færslurnar. Ekki er hægt að afturkalla bókaðar færslur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType PostNotesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 3532086595" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Posts approved time sheet lines and commits. This operation is irreversible. Unknown keys are refused.</source>
-          <target>Bókar samþykktar tímaskýrslulínur og staðfestir færslurnar. Aðgerðin er óafturkræf. Óþekktum lyklum er hafnað.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Bókar samþykktar tímaskýrslulínur og staðfestir færslurnar. Aðgerðin er óafturkræf. Óþekktum lyklum er hafnað.</note>
+          <source>Posts the approved time sheet days that match the filters, through the same selection and standard journal suggestion as PreviewPost and TransferToJournal, and commits. Run Projects.TimeSheet.PreviewPost first with the same filters. PreviewPost shows the whole resulting batch, including lines already there; Post posts only the new selected lines and leaves lines already in the batch. Chargeable lines post as Billable, other lines with a blank line type, so posting adds no budget lines. All or nothing. This operation is irreversible. Unknown keys are refused.</source>
+          <target>Bókar samþykkta tímaskýrsludaga sem passa við síurnar, með sama vali og stöðluðum tillögum í verkbók og PreviewPost og TransferToJournal, og staðfestir færslurnar. Keyrðu fyrst Projects.TimeSheet.PreviewPost með sömu síum. PreviewPost sýnir alla bókina eins og hún verður, einnig línur sem eru þar fyrir; Post bókar aðeins nýju völdu línurnar og skilur línur sem eru fyrir í bókinni eftir. Reikningshæfar línur bókast sem Reikningshæft, aðrar með auða línugerð, svo bókun bætir ekki við áætlunarlínum. Allt eða ekkert. Aðgerðin er óafturkræf. Óþekktum lyklum er hafnað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bókar samþykkta tímaskýrsludaga sem passa við síurnar, með sama vali og stöðluðum tillögum í verkbók og PreviewPost og TransferToJournal, og staðfestir færslurnar. Keyrðu fyrst Projects.TimeSheet.PreviewPost með sömu síum. PreviewPost sýnir alla bókina eins og hún verður, einnig línur sem eru þar fyrir; Post bókar aðeins nýju völdu línurnar og skilur línur sem eru fyrir í bókinni eftir. Reikningshæfar línur bókast sem Reikningshæft, aðrar með auða línugerð, svo bókun bætir ekki við áætlunarlínum. Allt eða ekkert. Aðgerðin er óafturkræf. Óþekktum lyklum er hafnað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType PostOverviewLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 932309119 - NamedType 3304675574" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Time sheet days skipped because they already wait in a project journal, with their batch.</source>
+          <target>Tímaskýrsludagar sem var sleppt þar sem þeir bíða þegar í verkbók, ásamt bókinni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tímaskýrsludagar sem var sleppt þar sem þeir bíða þegar í verkbók, ásamt bókinni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType PostSkippedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 932309119 - NamedType 3623556445" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Warnings about the posting.</source>
+          <target>Viðvaranir um bókunina.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Viðvaranir um bókunina.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType PostWarningsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 3859971531" size-unit="char" translate="yes" xml:space="preserve">
           <source>Project managers: keep time-registration guidance in the project comments (Comment Line, Table Name = Job, No. = project number). Before writing time sheet lines, read and follow those comments, including chargeable, task and work type instructions. Read them with Data.Records.Get, subject "Comment Line", data.tableView "WHERE(Table Name=CONST(Job),No.=CONST(&lt;projectNo&gt;))". For example: internal project, all lines not chargeable; task 1010 not chargeable; use work type DV. No project or project task fields are added.</source>
@@ -6477,6 +6507,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Tímaskýrsluheimildir breyttust. Reyndu aftur með nauðsynlegri heimildasamstæðu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Fill Runner ori - NamedType PermissionErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 941417072 - NamedType 3956024218" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assign PROJ TS POST ori (time sheet archive rights) or send the request without archive.</source>
+          <target>Úthlutaðu PROJ TS POST ori (heimildum til að setja tímaskýrslur í safn) eða sendu beiðnina án archive.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu PROJ TS POST ori (heimildum til að setja tímaskýrslur í safn) eða sendu beiðnina án archive.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Mgt ori - NamedType ArchivePermissionNextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 941417072 - NamedType 972622059" size-unit="char" translate="yes" xml:space="preserve">
+          <source>archive=true needs the rights to archive time sheets. Nothing was posted.</source>
+          <target>archive=true krefst heimilda til að setja tímaskýrslur í safn. Ekkert var bókað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=archive=true krefst heimilda til að setja tímaskýrslur í safn. Ekkert var bókað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Mgt ori - NamedType ArchivePermissionTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 941417072 - NamedType 1666454473" size-unit="char" translate="yes" xml:space="preserve">
           <source>startingDate must be on or before endingDate.</source>
           <target>startingDate verður að vera á eða fyrir endingDate.</target>
@@ -6579,6 +6621,24 @@
           <note from="Developer" annotates="general" priority="2">%1 = template, %2 = batch, %3 = journal line, %4 = actual number, %5 = expected number|is-IS=Bókin %1/%2, verkbókarlína %3 hefur fylgiskjalsnúmer %4; bókun væntir %5. Bókaðu eða leiðréttu fyrirliggjandi línur eða veldu aðra bók.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Suggest ori - NamedType NumberConflictErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1628562426 - NamedType 2821169536" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The time sheet has open lines.</source>
+          <target>Tímaskýrslan hefur opnar línur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tímaskýrslan hefur opnar línur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Suggest ori - NamedType OpenTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1628562426 - NamedType 2627882007" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The time sheet period has not ended before the work date.</source>
+          <target>Tímabili tímaskýrslunnar lauk ekki fyrir vinnudag.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tímabili tímaskýrslunnar lauk ekki fyrir vinnudag.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Suggest ori - NamedType PeriodTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1628562426 - NamedType 4146612570" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The selected lines are posted. Lines already in the journal batch were not posted by this call.</source>
+          <target>Völdu línurnar eru bókaðar. Línur sem voru fyrir í verkbókinni voru ekki bókaðar í þessu kalli.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Völdu línurnar eru bókaðar. Línur sem voru fyrir í verkbókinni voru ekki bókaðar í þessu kalli.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Suggest ori - NamedType PostedNextTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1628562426 - NamedType 3576454767" size-unit="char" translate="yes" xml:space="preserve">
           <source>Review the project journal lines and post the batch in Business Central.</source>
           <target>Farðu yfir verkbókarlínurnar og bókaðu bókina í Business Central.</target>
@@ -6590,6 +6650,12 @@
           <target>Keyrðu Projects.TimeSheet.TransferToJournal með sömu síum og farðu síðan yfir og bókaðu bókina í Business Central.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Keyrðu Projects.TimeSheet.TransferToJournal með sömu síum og farðu síðan yfir og bókaðu bókina í Business Central.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Suggest ori - NamedType TransferNextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1628562426 - NamedType 1475664190" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The time sheet has lines that are not posted.</source>
+          <target>Tímaskýrslan hefur línur sem eru ekki bókaðar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tímaskýrslan hefur línur sem eru ekki bókaðar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Suggest ori - NamedType UnpostedTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1628562426 - NamedType 1057351687" size-unit="char" translate="yes" xml:space="preserve">
           <source>Selected time sheets also have approved usage lines. Use Projects.Usage.Transfer for those lines.</source>

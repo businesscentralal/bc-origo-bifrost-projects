@@ -23,6 +23,8 @@ codeunit 70013469 "TS Journal Mgt ori"
         SeriesTxt: Label 'ByDate and Single require a number series on the journal batch.', Comment = 'is-IS=ByDate og Single krefjast númeraraðar á verkbókinni.';
         MethodTxt: Label 'documentNoMethod must be Standard, ByDate or Single.', Comment = 'is-IS=documentNoMethod verður að vera Standard, ByDate eða Single.';
         DatesTxt: Label 'startingDate must be on or before endingDate.', Comment = 'is-IS=startingDate verður að vera á eða fyrir endingDate.';
+        ArchivePermissionTxt: Label 'archive=true needs the rights to archive time sheets. Nothing was posted.', Comment = 'is-IS=archive=true krefst heimilda til að setja tímaskýrslur í safn. Ekkert var bókað.';
+        ArchivePermissionNextTxt: Label 'Assign PROJ TS POST ori (time sheet archive rights) or send the request without archive.', Comment = 'is-IS=Úthlutaðu PROJ TS POST ori (heimildum til að setja tímaskýrslur í safn) eða sendu beiðnina án archive.';
         RetryTxt: Label 'Review the identified time sheet day or journal batch and correct its setup, then retry.', Comment = 'is-IS=Farðu yfir tilgreindan tímaskýrsludag eða verkbók, leiðréttu uppsetninguna og reyndu aftur.';
 
     /// <summary>Checks the direct rights needed to suggest and preview standard project journal lines.</summary>
@@ -40,8 +42,28 @@ codeunit 70013469 "TS Journal Mgt ori"
 
     /// <summary>Runs a validated request and returns source-aware errors without partial journal writes.</summary>
     procedure Execute(var Argument: Record "Message Argument ori"; Preview: Boolean)
+    begin
+        if not CanRun() then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, PermissionTxt, '', '', '', PermissionNextTxt);
+            exit;
+        end;
+        Run(Argument, Preview, false);
+    end;
+
+    /// <summary>
+    /// One-call Post (#173): the shared selection and standard suggestion of #172, then only the new
+    /// selected lines are posted one at a time. Lines already in the batch stay. All or nothing.
+    /// The caller has checked the posting rights and the legacy journal parameters.
+    /// </summary>
+    procedure ExecutePost(var Argument: Record "Message Argument ori")
+    begin
+        Run(Argument, false, true);
+    end;
+
+    local procedure Run(var Argument: Record "Message Argument ori"; Preview: Boolean; PostMode: Boolean)
     var
         JournalLine: Record "Job Journal Line";
+        NativeMgt: Codeunit "TS Native Mgt ori";
         Context: Codeunit "TS Journal Context ori";
         Subscriptions: Codeunit "TS Journal Subscribers ori";
         PreviewPosting: Codeunit "Gen. Jnl.-Post Preview";
@@ -52,14 +74,18 @@ codeunit 70013469 "TS Journal Mgt ori"
         ErrorText: Text;
         Succeeded: Boolean;
     begin
-        if not CanRun() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, PermissionTxt, '', '', '', PermissionNextTxt);
-            exit;
-        end;
         Request := Argument.GetRequestJson();
-        if not Validate(Argument, Request, Preview) then
+        if not Validate(Argument, Request, Preview, PostMode) then
             exit;
+        // Archive rights are checked before any suggestion, number or posting write, even for an empty selection.
+        if PostMode and Request.Contains('archive') then
+            if Request.GetBoolean('archive') and not NativeMgt.CanArchiveSheets() then begin
+                Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, ArchivePermissionTxt, 'archive', 'true', '', ArchivePermissionNextTxt);
+                exit;
+            end;
         Context.Initialize(Request, Preview);
+        if PostMode then
+            Context.SetPostMode();
         JournalLine."Journal Template Name" := CopyStr(Request.GetText('journalTemplate'), 1, MaxStrLen(JournalLine."Journal Template Name"));
         JournalLine."Journal Batch Name" := CopyStr(Request.GetText('journalBatch'), 1, MaxStrLen(JournalLine."Journal Batch Name"));
         Context.SetSource(JournalLine);
@@ -105,10 +131,11 @@ codeunit 70013469 "TS Journal Mgt ori"
         Context.Reset();
     end;
 
-    local procedure Validate(var Argument: Record "Message Argument ori"; var Request: JsonObject; Preview: Boolean): Boolean
+    local procedure Validate(var Argument: Record "Message Argument ori"; var Request: JsonObject; Preview: Boolean; PostMode: Boolean): Boolean
     var
         Batch: Record "Job Journal Batch";
         JournalTemplateRecord: Record "Job Journal Template";
+        PostParts: Codeunit "TS Contract Parts ori";
         Parts: Codeunit "TS Journal Contract ori";
         Input: Codeunit "Projects Input ori";
         Parameters: JsonArray;
@@ -119,7 +146,10 @@ codeunit 70013469 "TS Journal Mgt ori"
         StartDate: Date;
         EndDate: Date;
     begin
-        Parts.AddParameters(Preview, Parameters);
+        if PostMode then
+            PostParts.AddPostParameters(Parameters)
+        else
+            Parts.AddParameters(Preview, Parameters);
         foreach Parameter in Parameters do
             Allowed.Add(Parameter.AsObject().GetText('name'));
         foreach ParameterName in Request.Keys() do

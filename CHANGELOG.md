@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### #173
+
+- `Projects.TimeSheet.Post` now builds its lines through the shared selection and standard suggestion of #172 (standard report events run, so extension fields reach the posted entry), takes the same optional filters (`startingDate`, `endingDate`, `resourceNo`, `projectNo`, `taskNo`, `timeSheetNo`) and `documentNoMethod` (default `Standard`), and posts only the new selected lines one at a time. Lines already in the batch stay unposted; a selected day already waiting in any project journal is skipped and reported with its batch. A call without filters posts the same time sheet lines as before. All or nothing.
+- **Behaviour change (Gunnar, 17.12.2026):** posted lines get `Line Type` Billable when chargeable and blank otherwise, instead of "Both Budget and Billable" on every line. Posting no longer adds budget planning lines.
+- Fix: every posted document number is taken from the number series (the series records the last one), so a second run no longer reuses numbers. Numbers continue after valid series numbers already waiting in the batch; a batch whose existing numbers break the sequence is refused before anything is posted.
+- `expectedCount` and the confirmation count use the filters; `PreviewPost` returns `expectedCount`, the number to send to `Post`.
+- New optional `archive` (default false): archives the time sheets that had lines posted by the call when every line is posted, nothing is open and the period ended before the work date, with `MoveTimeSheetToArchive`; answers `archivedTimeSheets` and `notArchivedTimeSheets` (reasons `UnpostedLines`, `OpenLines`, `PeriodNotEnded`). Nothing is deleted. Archive rights are checked before anything is posted.
+- No new product object IDs. The legacy `PostApprovedTimeSheets`/`CountPostableLines` in `TS Bulk Mgt ori` (internal) are removed. Tests extend 97147; new test-only permission set 97100 `TSPostNoArchive ori` (not assignable).
+
 ### #172
 
 - Add approved-time-sheet posting preview and transfer to the project journal. Both use the standard suggestion report, exact shared filters and cross-batch duplicate checks. Preview rolls back suggestions and standard whole-batch posting; transfer appends without posting. Chargeable unlinked lines are Billable; linked planning lines retain the standard line type. Standard, ByDate and Single document numbering follows the batch series without consuming it or renumbering existing lines.
