@@ -159,7 +159,10 @@ codeunit 70013514 "Projects Write ori"
             "Message Type ori"::"Projects.PlanningLine.Create", "Message Type ori"::"Projects.PlanningLine.Update":
                 begin
                     TaskNo := CopyStr(Request.GetText('taskNo'), 1, MaxStrLen(TaskNo));
-                    LineNo := Request.GetInteger('lineNo');
+                    if Request.Contains('lineNo') then
+                        LineNo := Request.GetInteger('lineNo');
+                    if (LineNo = 0) and (Argument.Type = "Message Type ori"::"Projects.PlanningLine.Create") then
+                        LineNo := NextPlanningLineNo(ProjectNo, TaskNo);
                     WritePlanningLine(Request, ProjectNo, TaskNo, LineNo, Argument.Type);
                 end;
         end;
@@ -335,6 +338,22 @@ codeunit 70013514 "Projects Write ori"
                 else
                     WritePlanningLine(PlanningRequest, ProjectNo, TaskNo, PlanningRequest.GetInteger('lineNo'), "Message Type ori"::"Projects.PlanningLine.Update");
             end;
+    end;
+
+    local procedure NextPlanningLineNo(ProjectNo: Code[20]; TaskNo: Code[20]): Integer
+    var
+        PlanningLine: Record "Job Planning Line";
+        Task: Record "Job Task";
+    begin
+        // Serialize allocation even when there is no planning line to lock yet.
+        Task.ReadIsolation := IsolationLevel::UpdLock;
+        Task.Get(ProjectNo, TaskNo);
+        PlanningLine.ReadIsolation := IsolationLevel::UpdLock;
+        PlanningLine.SetRange("Job No.", ProjectNo);
+        PlanningLine.SetRange("Job Task No.", TaskNo);
+        if PlanningLine.FindLast() then
+            exit(PlanningLine."Line No." + 10000);
+        exit(10000);
     end;
 
     local procedure WritePlanningLine(Request: JsonObject; ProjectNo: Code[20]; TaskNo: Code[20]; LineNo: Integer; MessageType: Enum "Message Type ori")

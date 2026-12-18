@@ -66,7 +66,10 @@ Create operations fail if the key already exists; they do not silently update it
 - Task: required `taskNo` (20); optional `description` (100), `taskType`
   (`Posting`, `Heading`, `Total`, `Begin-Total`, `End-Total`), `totaling` (250),
   nonnegative integer `indentation`, optional `planningLines[]`.
-- Planning line: required `taskNo` (20), positive integer `lineNo`; optional `type`
+- Planning line: required `taskNo` (20), positive integer `lineNo` (optional on a standalone
+  `Projects.PlanningLine.Create`: when omitted the next number in the task is used, highest
+  existing + 10000 or 10000, and the response returns it; required on update, delete and in
+  nested `planningLines[]`); optional `type`
   (`Resource`, `Item`, `G/L Account`, `Text`), `lineType` (`Budget`, `Billable`,
   `Both Budget and Billable`), `no` (20), `description` (100), `planningDate`,
   `unitOfMeasureCode` (10), numeric `quantity`, `unitCost`, `unitPrice`.

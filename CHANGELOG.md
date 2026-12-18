@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### #177
+
+- `Projects.PlanningLine.Create`: `lineNo` is optional. Left out, the line gets the highest existing number in the task + 10000 (10000 when the task has none), read under an update lock in the same transaction as the insert; the response returns the number used. An explicit `lineNo` behaves as before and a duplicate is still refused. `lineNo` stays required for update, delete and nested `planningLines[]`.
+- Allocation also locks the parent task, including when it has no lines yet. No new object IDs; no catalogue or refusal text changed, so no XLF change. Tests extend 97158 with both languages, invalid explicit values and nested-number regressions.
+
 ### #173
 
 - `Projects.TimeSheet.Post` now builds its lines through the shared selection and standard suggestion of #172 (standard report events run, so extension fields reach the posted entry), takes the same optional filters (`startingDate`, `endingDate`, `resourceNo`, `projectNo`, `taskNo`, `timeSheetNo`) and `documentNoMethod` (default `Standard`), and posts only the new selected lines one at a time. Lines already in the batch stay unposted; a selected day already waiting in any project journal is skipped and reported with its batch. A call without filters posts the same time sheet lines as before. All or nothing.
