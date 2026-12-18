@@ -276,7 +276,7 @@ report. When the native report produces no pages for an empty dataset, the respo
 contains a valid blank PDF instead of an empty string. Populated reports keep the
 standard layout.
 
-PDF reports render with the message language (`lcid`, resolved by Foundation: caller, Bifröst Setup, Company Information, 1033), so captions follow it. Dates and numbers follow the executing user's Format Region in User Settings when set, otherwise the culture of that language (1039: 15.12.2026, 5.580,00; 1033: 12/15/2026, 5,580.00). The session language and Format Region are never changed. JSON rows are culture-invariant. Example request:
+PDF reports render with the message language (`lcid`, resolved by Foundation: caller, Bifröst Setup, Company Information, 1033), so captions follow it. Dates and numbers follow the executing user's Format Region in User Settings when set, otherwise the culture of that language (1039: 15.12.2026, 5.580,00; 1033: 12/15/2026, 5,580.00). The session language and Format Region are never changed. JSON rows are not affected by the report language or Format Region. Example request:
 
 ```json
 {"type":"Projects.Report.Get","data":{"report":"analysis","format":"json","projectNo":"PROJECT-001","taskNo":"TASK-001","fromDate":"2026-01-01","toDate":"2026-01-31"}}

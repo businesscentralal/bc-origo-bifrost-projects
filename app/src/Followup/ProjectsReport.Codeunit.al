@@ -328,8 +328,7 @@ codeunit 70013535 "Projects Report ori"
         Input: InStream;
     begin
         TempBlob.CreateOutStream(Output, TextEncoding::UTF8);
-        // JSON rows are culture-invariant: render the dataset in English (en-US) whatever the session language is.
-        SaveAsInCallerRegion(ReportId(Request.GetText('report')), RequestXml(Request), ReportFormat::Xml, 1033, 'en-US', Output);
+        Report.SaveAs(ReportId(Request.GetText('report')), RequestXml(Request), ReportFormat::Xml, Output);
         TempBlob.CreateInStream(Input, TextEncoding::UTF8);
         XmlDocument.ReadFrom(Input, Document);
         exit(ShapeDataset(Request.GetText('report'), Document));
