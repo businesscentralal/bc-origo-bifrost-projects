@@ -337,7 +337,7 @@ Seven types let an employee work on their own time sheets and an approver work o
 
 Every call that names a sheet checks owner or approver before anything is read or written, and
 the native writer checks again. Another user's sheet is refused with `PermissionDenied`, a
-`nextStep` and no record data. An approver cannot approve or reject their own sheet. A caller who
+`nextStep` and no record data. Segregation of duties comes from the resource's approver setup in Business Central: only the named approver decides, and a user who is both owner and approver may decide on their own sheet, exactly as in the BC client. A caller who
 is not the time sheet owner (or approver) of any resource or sheet is refused. Line.Set, Approve and Reject
 commit on success and roll back every selected line on failure, as the `Projects.TimeSheet.*`
 administrator types do. Item and resource usage lines are not part of these types; they use the `Projects.Usage.*` types
@@ -346,8 +346,7 @@ below (#52).
 Role sets: assign `PROJ TS SELF ori` (the four My* types), `PROJ TS APPROVER ori` (the three Approval types)
 or `PROJ TS POST ori` (`Projects.TimeSheet.Post` and `.Archive`) together with `BIFROST Read ori`. The
 sets are convenience bundles with direct tabledata, so a user who has them can also open time sheets in
-the client, exactly as with native BC time sheets. Role separation for approval is the sheet's approver
-identity (Approver User ID), checked in code. Posting is separated by journal and posting rights: only
+the client, exactly as with native BC time sheets. Segregation of duties for approval comes from the resource's approver setup in Business Central (Approver User ID), checked in code. Posting is separated by journal and posting rights: only
 `PROJ TS POST ori` carries the journal, ledger and register data a post needs. A posting user also needs
 read access to the project's master data (customer, posting groups, prices), for example `D365 READ`. A self-service user
 who creates sheets with `Projects.MyTimeSheet.Create` likewise needs ordinary read access (the native Create Time Sheets report
@@ -393,7 +392,7 @@ Usage lines record items and resources a user used on a time sheet line (tools, 
 |---|---|---|
 | `Projects.Usage.Register` | owner of the sheet | Creates an Open line. Keys: `timeSheetNo`, `lineNo`, `type` (Item or Resource), `no`, `date` (inside the sheet week), `quantity` (> 0), optional `unitOfMeasure`, `description`. The item or resource must exist and not be blocked. |
 | `Projects.Usage.Submit` | owner | Open or Rejected lines become Submitted. Keys: `timeSheetNo`, optional `entryNos`. |
-| `Projects.Usage.Approve` | approver named on the sheet, never its owner | Submitted lines become Approved. |
+| `Projects.Usage.Approve` | approver named on the sheet | Submitted lines become Approved. |
 | `Projects.Usage.Reject` | approver | Submitted lines become Rejected, optional `comment` (at most 250 characters). The owner can submit them again. |
 | `Projects.Usage.Transfer` | approver | Creates journal lines for Approved lines, once, in one transaction; nothing is posted. |
 | `Projects.Usage.Reverse` | approver | Flags a Posted line Reversed, once. With `createJournalLine: true` it also creates a journal line with negative quantity. |
