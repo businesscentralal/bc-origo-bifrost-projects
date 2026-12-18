@@ -27,6 +27,8 @@ permissionset 97120 "ProjAllocTest ori"
         codeunit "Proj. WIP Calc Impl ori" = X,
         codeunit "Proj. WIP Get Impl ori" = X,
         codeunit "Proj. WIP Post Impl ori" = X,
+        codeunit "Proj. WIP Preview Impl ori" = X,
+        codeunit "Proj. WIP Preview Run ori" = X,
         codeunit "Projects Allocation ori" = X,
         codeunit "Projects Capacity ori" = X,
         codeunit "Proj. Capacity Impl ori" = X,
