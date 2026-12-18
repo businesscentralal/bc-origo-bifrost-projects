@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### #180
+
+- `Projects.Visit.Stop` takes an optional boolean `discard` (default false; only JSON true or false, anything else is InvalidParameterFormat on `discard`). With `discard: true` the owner ends a running visit, travel or work, without writing hours: the same caller, resource, visitId and `at` checks run, but no travel setup, time sheet, line or 24-hour check, and no time sheet line is written. The visit is stored as Stopped with `Hours Written` 0 and no time sheet reference; the response carries `discarded: true`, `hours: 0` and a summary that no time was recorded. `clientRequestId` replays it like any other Stop. Without `discard` Stop is unchanged.
+- A running travel visit that cannot be stopped because the travel work type is missing (Stop, Start `autoStop`, Complete) is refused with a nextStep that names `discard`; a new travel Start without a valid travel work type keeps the setup nextStep and creates no visit (AC1, now covered by tests).
+- Start/Stop/Complete Errors list both cases. No new object IDs; is-IS XLF updated. Tests extend 97186.
+
 ### #177
 
 - `Projects.PlanningLine.Create`: `lineNo` is optional. Left out, the line gets the highest existing number in the task + 10000 (10000 when the task has none), read under an update lock in the same transaction as the insert; the response returns the number used. An explicit `lineNo` behaves as before and a duplicate is still refused. `lineNo` stays required for update, delete and nested `planningLines[]`.
