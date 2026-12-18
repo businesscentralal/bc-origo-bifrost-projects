@@ -20,7 +20,6 @@ codeunit 70013429 "Proj. Field Service Mgt ori"
         UnknownLbl: Label 'Remove the unknown parameter.', Comment = 'is-IS=Fjarlægðu óþekkta viðfangið.';
         NotFoundLbl: Label 'Use an existing project and task.', Comment = 'is-IS=Notaðu fyrirliggjandi verkefni og verkhluta.';
         UnmappedLbl: Label 'Ask an administrator to set your user as Time Sheet Owner User ID on your resource.', Comment = 'is-IS=Biddu stjórnanda að skrá notandann þinn sem Time Sheet Owner User ID á forðann þinn.';
-        ChooseLbl: Label 'You own more than one resource; send resourceNo.', Comment = 'is-IS=Þú átt fleiri en einn forða; sendu resourceNo.';
         OwnLbl: Label 'Use a resource whose Time Sheet Owner User ID is your user.', Comment = 'is-IS=Notaðu forða þar sem Time Sheet Owner User ID er notandinn þinn.';
         DaySummaryLbl: Label '%1 planned visits for %2.', Comment = '%1 = visit count, %2 = ISO date; is-IS=%1 áætlaðar heimsóknir fyrir %2.';
         BriefSummaryLbl: Label 'Visit brief for project %1, task %2.', Comment = '%1 = project number, %2 = task number; is-IS=Yfirlit heimsóknar fyrir verkefni %1, verkhluta %2.';
@@ -108,7 +107,10 @@ codeunit 70013429 "Proj. Field Service Mgt ori"
 
     local procedure ResolveResource(var Argument: Record "Message Argument ori"; ResourceNo: Text; var Resource: Record Resource): Boolean
     var
+        CallerResource: Codeunit "Proj. Caller Resource ori";
         Caller: Code[50];
+        SelectedNo: Code[20];
+        NoneOwned: Boolean;
     begin
         Caller := CopyStr(UpperCase(UserId()), 1, 50);
         if ResourceNo <> '' then begin
@@ -122,17 +124,13 @@ codeunit 70013429 "Proj. Field Service Mgt ori"
             end;
             exit(true);
         end;
-        Resource.SetRange("Time Sheet Owner User ID", Caller);
-        if (Caller = '') or Resource.IsEmpty() then begin
-            Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, 'resourceNo', UnmappedLbl);
+        // #176: shared caller rule (setup resource, else the single owned resource); time sheets are not required here.
+        if not CallerResource.ResolveOmitted(Argument, false, RefusedLbl, SelectedNo, NoneOwned) then begin
+            if NoneOwned then
+                Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, 'resourceNo', UnmappedLbl);
             exit(false);
         end;
-        if Resource.Count() > 1 then begin
-            Refuse(Argument, "Bifrost Error Code ori"::ConflictingIdentifiers, 'resourceNo', ChooseLbl);
-            exit(false);
-        end;
-        Resource.FindFirst();
-        exit(true);
+        exit(Resource.Get(SelectedNo));
     end;
 
     local procedure BuildDay(Request: JsonObject; Resource: Record Resource; RequestedDate: Date) Response: JsonObject

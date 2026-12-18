@@ -36,7 +36,6 @@ codeunit 70013583 "TS Self Service Mgt ori"
         SetupMsg: Label 'Time sheets are not set up: Resources Setup has no Time Sheet Nos.', Comment = 'is-IS=Tímaskýrslur eru ekki uppsettar: Time Sheet Nos. vantar í Resources Setup.';
         SetupNextTxt: Label 'Ask an administrator to set Time Sheet Nos. in Resources Setup.', Comment = 'is-IS=Biddu stjórnanda að setja Time Sheet Nos. í Resources Setup.';
         WeekdayNextTxt: Label 'Use a startingDate on the first weekday of the time sheet period in Resources Setup.', Comment = 'is-IS=Notaðu startingDate á fyrsta vikudegi tímaskýrslutímabils í Resources Setup.';
-        ChooseResourceNextTxt: Label 'You own more than one time sheet resource; send resourceNo.', Comment = 'is-IS=Þú átt fleiri en einn tímaskýrsluforða; sendu resourceNo.';
         NotOwnResourceNextTxt: Label 'Use a resource whose Time Sheet Owner User ID is your user.', Comment = 'is-IS=Notaðu forða þar sem Time Sheet Owner User ID er notandinn þinn.';
         NotOwnResourceMsg: Label 'The resource is not a time sheet resource of the caller.', Comment = 'is-IS=Forðinn er ekki tímaskýrsluforði kallanda.';
         LockedLineMsg: Label 'Only unposted open or rejected lines can be changed.', Comment = 'is-IS=Aðeins er hægt að breyta óbókuðum opnum eða höfnuðum línum.';
@@ -174,6 +173,8 @@ codeunit 70013583 "TS Self Service Mgt ori"
     procedure ExecuteMyCreate(var Argument: Record "Message Argument ori")
     var
         Resource: Record Resource;
+        CallerResource: Codeunit "Proj. Caller Resource ori";
+        NoneOwned: Boolean;
         ResourcesSetup: Record "Resources Setup";
         Header: Record "Time Sheet Header";
         TempWriteArgument: Record "Message Argument ori" temporary;
@@ -230,18 +231,13 @@ codeunit 70013583 "TS Self Service Mgt ori"
                 Refuse(Argument, "Bifrost Error Code ori"::PermissionDenied, NotOwnResourceMsg, 'resourceNo', NotOwnResourceNextTxt);
                 exit;
             end;
-        end else begin
-            if Resource.IsEmpty() then begin
-                Refuse(Argument, "Bifrost Error Code ori"::PermissionDenied, UnmappedOwnerMsg, '', UnmappedOwnerNextTxt);
+        end else
+            // #176: shared caller rule; several owned resources answer ConflictingIdentifiers with the list (was MissingParameter).
+            if not CallerResource.ResolveOmitted(Argument, true, RefusedMsg, ResourceNo, NoneOwned) then begin
+                if NoneOwned then
+                    Refuse(Argument, "Bifrost Error Code ori"::PermissionDenied, UnmappedOwnerMsg, '', UnmappedOwnerNextTxt);
                 exit;
             end;
-            if Resource.Count() > 1 then begin
-                Refuse(Argument, "Bifrost Error Code ori"::MissingParameter, RefusedMsg, 'resourceNo', ChooseResourceNextTxt);
-                exit;
-            end;
-            Resource.FindFirst();
-            ResourceNo := Resource."No.";
-        end;
         if not ResourcesSetup.Get() then begin
             Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, SetupMsg, '', SetupNextTxt);
             exit;

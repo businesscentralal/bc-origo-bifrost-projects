@@ -77,8 +77,9 @@ codeunit 70013474 "Proj. Van Mgt ori"
 
     local procedure Open(var Argument: Record "Message Argument ori"; var ResourceNo: Code[20]; SelectByRequest: Boolean): Boolean
     var
-        Resource: Record Resource;
+        CallerResource: Codeunit "Proj. Caller Resource ori";
         VisitMgt: Codeunit "Proj. Visit Mgt ori";
+        NoneOwned: Boolean;
     begin
         Argument.AssertVersion1();
         if not CanRun() then begin
@@ -90,15 +91,13 @@ codeunit 70013474 "Proj. Van Mgt ori"
             exit(false);
         end;
         if SelectByRequest then
-            exit(VisitMgt.SelectResource(Argument, Argument.GetRequestJson(), true, VanContract.RefusedText(), ResourceNo));
-        Resource.SetRange("Time Sheet Owner User ID", CallerId());
-        Resource.SetRange("Use Time Sheet", true);
-        if not Resource.FindFirst() then begin
+            exit(VisitMgt.SelectOwnResource(Argument, Argument.GetRequestJson(), true, VanContract.RefusedText(), ResourceNo));
+        // #176: shared caller rule instead of a silent first match; several owned resources answer ConflictingIdentifiers with the list.
+        if CallerResource.ResolveOmitted(Argument, true, VanContract.RefusedText(), ResourceNo, NoneOwned) then
+            exit(true);
+        if NoneOwned then
             Fail(Argument, "Bifrost Error Code ori"::PermissionDenied, '', VanContract.UnmappedNext());
-            exit(false);
-        end;
-        ResourceNo := Resource."No.";
-        exit(true);
+        exit(false);
     end;
 
     local procedure VanOf(var Argument: Record "Message Argument ori"; ResourceNo: Code[20]; var Location: Code[10]; var DefaultBin: Code[20]): Boolean

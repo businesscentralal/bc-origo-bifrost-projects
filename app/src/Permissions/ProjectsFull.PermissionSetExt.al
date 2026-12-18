@@ -112,6 +112,7 @@ permissionsetextension 70013501 "Projects Full ori" extends "BIFROST Full ori"
         codeunit "Proj. Visit Stop Impl ori" = X,
         codeunit "Proj. Visit Complete Impl ori" = X,
         codeunit "Proj. Visit Mgt ori" = X,
+        codeunit "Proj. Caller Resource ori" = X,
         codeunit "Proj. Visit Runner ori" = X,
         codeunit "Proj. Visit Contract ori" = X,
         codeunit "Proj. Visit Restrict ori" = X;

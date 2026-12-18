@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### #176
+
+- One caller rule for every `Projects.*` type that resolves the caller's own resource when `resourceNo` is omitted: new internal codeunit 70013494 `Proj. Caller Resource ori` (execute grant in `BIFROST Read ori`, `BIFROST Full ori` and `PROJ VISIT ori`). Order: (a) the Resource No. of the caller's Bifröst user setup when that resource exists, (b) otherwise the single owned resource. A setup resource the caller does not own (or without Use Time Sheet where time sheets are required) is refused with `PermissionDenied`, parameter `resourceNo`, received = the setup Resource No.; a setup Resource No. that names no resource counts as none. Unlike `Help.WhoAmI.Get`, the setup resource must be the caller's own and several owned resources are refused.
+- Step (a) reads the setup through the public Foundation getter that core adds for #176; until that Foundation release, (a) finds no setup resource and step (b) applies.
+- Changed: several owned resources and no setup resource now answer `ConflictingIdentifiers` with `expected` = the owned numbers, comma-separated in No. order, and the next step "Send resourceNo with one of the listed resources" in every type below:
+  - `Projects.MyDay.Get`, `Projects.VisitBrief.Get`: list added (was `ConflictingIdentifiers` without a list). No time sheet requirement.
+  - `Projects.Visit.Start`, `Projects.Visit.Stop`, `Projects.Visit.Complete`, `Projects.FollowUp.Request`, `Projects.VisitItem.Register`: same code and list as before, now through the shared rule.
+  - `Projects.VanStock.Get`: was a silent first match of the owned time sheet resources; now `ConflictingIdentifiers` with the list.
+  - `Projects.FollowUp.List` (technician scope): was `PreconditionFailed`; now `ConflictingIdentifiers` with the list. An explicit owned `resourceNo` is accepted when the caller owns several.
+  - `Projects.MyTimeSheet.Create`: was `MissingParameter`; now `ConflictingIdentifiers` with the list.
+- Unchanged: explicit `resourceNo` handling, `Projects.PendingApproval.Get`, the approve/reject/post types and visit sign/report.
+- Tests extend 97184 (`Caller176_*`, 1033 and 1039). No new test object IDs.
+
 ### #173
 
 - `Projects.TimeSheet.Post` now builds its lines through the shared selection and standard suggestion of #172 (standard report events run, so extension fields reach the posted entry), takes the same optional filters (`startingDate`, `endingDate`, `resourceNo`, `projectNo`, `taskNo`, `timeSheetNo`) and `documentNoMethod` (default `Standard`), and posts only the new selected lines one at a time. Lines already in the batch stay unposted; a selected day already waiting in any project journal is skipped and reported with its batch. A call without filters posts the same time sheet lines as before. All or nothing.

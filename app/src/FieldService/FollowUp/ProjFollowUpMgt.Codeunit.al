@@ -185,11 +185,13 @@ codeunit 70013452 "Proj. Follow-up Mgt ori"
                         if (IntegerValue(Request, 'take') < 1) or (IntegerValue(Request, 'take') > 100) then
                             exit(Fail(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, 'take', NextLbl));
                     if not IsManager() then begin
-                        if not OwnResource(Argument, ResourceNo) then
-                            exit(false);
-                        if Request.Contains('resourceNo') then
-                            if TextValue(Request, 'resourceNo') <> ResourceNo then
+                        if Request.Contains('resourceNo') then begin
+                            if not OwnsResource(TextValue(Request, 'resourceNo')) then
                                 exit(Fail(Argument, "Bifrost Error Code ori"::PermissionDenied, 'resourceNo', PermissionLbl));
+                            ResourceNo := CopyStr(TextValue(Request, 'resourceNo'), 1, MaxStrLen(ResourceNo));
+                        end else
+                            if not OwnResource(Argument, ResourceNo) then
+                                exit(false);
                     end;
                     if Request.Contains('projectNo') then begin
                         if not Project.Get(TextValue(Request, 'projectNo')) then
@@ -356,16 +358,27 @@ codeunit 70013452 "Proj. Follow-up Mgt ori"
     /// <summary>Maps the caller to exactly one technician resource.</summary>
     procedure OwnResource(var Argument: Record "Message Argument ori"; var ResourceNo: Code[20]): Boolean
     var
+        CallerResource: Codeunit "Proj. Caller Resource ori";
+        NoneOwned: Boolean;
+    begin
+        // #176: shared caller rule; several owned resources answer ConflictingIdentifiers with the list.
+        if CallerResource.ResolveOmitted(Argument, true, RefusedLbl, ResourceNo, NoneOwned) then
+            exit(true);
+        if NoneOwned then
+            exit(Fail(Argument, "Bifrost Error Code ori"::PermissionDenied, 'resourceNo', PermissionLbl));
+        exit(false);
+    end;
+
+    /// <summary>#176: an explicit resourceNo must be a time sheet resource the caller owns; the Bifröst user setup is not read.</summary>
+    local procedure OwnsResource(ResourceNo: Text): Boolean
+    var
         Resource: Record Resource;
     begin
-        Resource.SetRange("Time Sheet Owner User ID", CopyStr(UserId(), 1, 50));
-        Resource.SetRange("Use Time Sheet", true);
-        if not Resource.FindSet() then
-            exit(Fail(Argument, "Bifrost Error Code ori"::PermissionDenied, 'resourceNo', PermissionLbl));
-        ResourceNo := Resource."No.";
-        if Resource.Next() <> 0 then
-            exit(Fail(Argument, "Bifrost Error Code ori"::PreconditionFailed, 'resourceNo', NextLbl));
-        exit(true);
+        if (ResourceNo = '') or (StrLen(ResourceNo) > MaxStrLen(Resource."No.")) then
+            exit(false);
+        if not Resource.Get(ResourceNo) then
+            exit(false);
+        exit(Resource."Use Time Sheet" and (UpperCase(UserId()) <> '') and (UpperCase(Resource."Time Sheet Owner User ID") = UpperCase(UserId())));
     end;
 
     /// <summary>Resolves the resource for a new request: optional resourceNo, owned by the caller; several owned and none sent is refused.</summary>
@@ -373,7 +386,7 @@ codeunit 70013452 "Proj. Follow-up Mgt ori"
     var
         VisitMgt: Codeunit "Proj. Visit Mgt ori";
     begin
-        exit(VisitMgt.SelectResource(Argument, Request, true, RefusedLbl, ResourceNo));
+        exit(VisitMgt.SelectOwnResource(Argument, Request, true, RefusedLbl, ResourceNo));
     end;
 
     local procedure ReplayOnOtherResource(var Argument: Record "Message Argument ori"; Request: JsonObject; ResourceNo: Code[20]): Boolean

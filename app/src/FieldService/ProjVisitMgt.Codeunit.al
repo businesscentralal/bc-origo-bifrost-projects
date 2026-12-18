@@ -295,7 +295,7 @@ codeunit 70013439 "Proj. Visit Mgt ori"
             exit(false);
         end;
         Request := Argument.GetRequestJson();
-        if not SelectResource(Argument, Request, true, RefusedText(), ResourceNo) then
+        if not SelectOwnResource(Argument, Request, true, RefusedText(), ResourceNo) then
             exit(false);
         if not ReadRequestId(Request, Argument, RequestId) then
             exit(false);
@@ -519,6 +519,21 @@ codeunit 70013439 "Proj. Visit Mgt ori"
             exit(false);
         end;
         exit(true);
+    end;
+
+    /// <summary>#176: resolves the caller's own resource with the shared caller rule (Bifröst user setup resource, else the single owned resource). An explicit resourceNo behaves as in SelectResource; refusals write nothing.</summary>
+    procedure SelectOwnResource(var Argument: Record "Message Argument ori"; Request: JsonObject; RequireTimeSheet: Boolean; RefusalText: Text; var ResourceNo: Code[20]): Boolean
+    var
+        CallerResource: Codeunit "Proj. Caller Resource ori";
+        NoneOwned: Boolean;
+    begin
+        if Request.Contains('resourceNo') then
+            exit(SelectResource(Argument, Request, RequireTimeSheet, RefusalText, ResourceNo));
+        if CallerResource.ResolveOmitted(Argument, RequireTimeSheet, RefusalText, ResourceNo, NoneOwned) then
+            exit(true);
+        if NoneOwned then
+            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, RefusalText, '', '', '', UnmappedNext());
+        exit(false);
     end;
 
     /// <summary>Resolves the caller's resource. An optional resourceNo selects one of several owned resources; refusals write nothing.</summary>

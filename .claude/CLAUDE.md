@@ -110,3 +110,7 @@
 ## Issue #143 object ledger
 
 - Codeunit 70013467 `TS Read Restrict ori`: closes the nine time sheet tables to generic readers by default and supplies localized dedicated-reader guidance. Tests extend 97144, 97142 and 97145; setup-help coverage extends 97191.
+
+## Issue #176 object ledger
+
+- Codeunit 70013494 `Proj. Caller Resource ori` (internal): shared caller-resource rule (Bifröst user setup Resource No., else the single owned resource). Execute grants in Read/Full extensions and `PROJ VISIT ori`. Tests extend 97184. The setup step waits for the public Foundation getter (ruling 7838244553 point 1).
