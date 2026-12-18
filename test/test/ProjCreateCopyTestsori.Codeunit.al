@@ -245,6 +245,133 @@ codeunit 97158 "Proj. Create Copy Tests ori"
         Assert.IsTrue(Task.Get(Request.GetText('projectNo'), 'X100'), 'Explicit tasks path still works');
     end;
 
+    [Test]
+    procedure Story177_AC1_NoLineNo_EmptyTask_Assigns10000()
+    var
+        Plan: JsonObject;
+        Response: JsonObject;
+    begin
+        // [GIVEN] A task without planning lines and a request without lineNo.
+        Plan := Library.NewPlanningRequest('Resource');
+        Plan.Remove('lineNo');
+        // [WHEN] Created.
+        Response := Library.ExecuteNative("Message Type ori"::"Projects.PlanningLine.Create", Plan);
+        // [THEN] 10000 is used and returned.
+        Library.AssertStatus(Response, 'Success');
+        Assert.AreEqual(10000, Response.GetInteger('lineNo'), 'First number');
+        AssertLineExists(Plan, 10000);
+    end;
+
+    [Test]
+    procedure Story177_AC2_NoLineNo_AfterGap_AssignsHighestPlus10000()
+    var
+        Plan: JsonObject;
+        Response: JsonObject;
+    begin
+        // [GIVEN] Lines 10000 and 30000.
+        Plan := Library.NewPlanningRequest('Resource');
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.PlanningLine.Create", Plan), 'Success');
+        Plan.Replace('lineNo', 30000);
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.PlanningLine.Create", Plan), 'Success');
+        // [WHEN] Created without lineNo, twice.
+        Plan.Remove('lineNo');
+        Response := Library.ExecuteNative("Message Type ori"::"Projects.PlanningLine.Create", Plan);
+        // [THEN] 40000, then 50000.
+        Library.AssertStatus(Response, 'Success');
+        Assert.AreEqual(40000, Response.GetInteger('lineNo'), 'Highest plus 10000');
+        Response := Library.ExecuteNative("Message Type ori"::"Projects.PlanningLine.Create", Plan);
+        Assert.AreEqual(50000, Response.GetInteger('lineNo'), 'Next again');
+    end;
+
+    [Test]
+    procedure Story177_AC3_ExplicitLineNo_Unchanged_DuplicateRefused()
+    var
+        Plan: JsonObject;
+        Response: JsonObject;
+    begin
+        Plan := Library.NewPlanningRequest('Resource');
+        Plan.Replace('lineNo', 25000);
+        Response := Library.ExecuteNative("Message Type ori"::"Projects.PlanningLine.Create", Plan);
+        Library.AssertStatus(Response, 'Success');
+        Assert.AreEqual(25000, Response.GetInteger('lineNo'), 'Explicit number returned');
+        AssertLineExists(Plan, 25000);
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.PlanningLine.Create", Plan), 'Error');
+    end;
+
+    [Test]
+    procedure Story177_Contract_LineNoOptionalOnlyOnStandaloneCreate()
+    var
+        Contract: Codeunit "Projects Contract ori";
+        PreviousLanguage: Integer;
+        LanguageId: Integer;
+        Languages: List of [Integer];
+    begin
+        PreviousLanguage := GlobalLanguage();
+        Languages.AddRange(1033, 1039);
+        foreach LanguageId in Languages do begin
+            GlobalLanguage(LanguageId);
+            Assert.IsFalse(IsLineNoRequired(Contract.Parameters('PlanningLine', 'Create', false)), 'Optional on standalone create');
+            Assert.IsTrue(IsLineNoRequired(Contract.Parameters('PlanningLine', 'Create', true)), 'Required nested');
+            Assert.IsTrue(IsLineNoRequired(Contract.Parameters('PlanningLine', 'Update', false)), 'Required on update');
+            Assert.IsTrue(IsLineNoRequired(Contract.Parameters('PlanningLine', 'Delete', false)), 'Required on delete');
+        end;
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    [Test]
+    procedure Story177_NestedPlanningLines_StillNeedLineNo_ExplicitWorks()
+    var
+        Plan: JsonObject;
+        Task: JsonObject;
+        Lines: JsonArray;
+        Line: JsonObject;
+        Response: JsonObject;
+    begin
+        Plan := Library.NewPlanningRequest('Resource');
+        Task.Add('projectNo', Plan.GetText('projectNo'));
+        Task.Add('taskNo', 'X300');
+        Line.Add('lineNo', 20000);
+        Line.Add('type', 'Resource');
+        Line.Add('no', Plan.GetText('no'));
+        Lines.Add(Line);
+        Task.Add('planningLines', Lines);
+        Response := Library.ExecuteNative("Message Type ori"::"Projects.Task.Create", Task);
+        Library.AssertStatus(Response, 'Success');
+        Assert.IsFalse(Response.Contains('lineNo'), 'Parent response shape unchanged');
+        Plan.Replace('taskNo', 'X300');
+        Assert.AreEqual(20000, GetFirstLineNo(Plan.GetText('projectNo'), 'X300'), 'Nested explicit line written');
+    end;
+
+    local procedure IsLineNoRequired(Parameters: JsonArray): Boolean
+    var
+        Token: JsonToken;
+        Parameter: JsonObject;
+    begin
+        foreach Token in Parameters do begin
+            Parameter := Token.AsObject();
+            if Parameter.GetText('name') = 'lineNo' then
+                exit(Parameter.GetBoolean('required'));
+        end;
+        Error('lineNo is not in the contract');
+    end;
+
+    local procedure AssertLineExists(Plan: JsonObject; LineNo: Integer)
+    var
+        PlanningLine: Record "Job Planning Line";
+    begin
+        Assert.IsTrue(PlanningLine.Get(Plan.GetText('projectNo'), Plan.GetText('taskNo'), LineNo), 'Planning line stored');
+    end;
+
+    local procedure GetFirstLineNo(ProjectNo: Text; TaskNo: Text): Integer
+    var
+        PlanningLine: Record "Job Planning Line";
+    begin
+        PlanningLine.SetRange("Job No.", CopyStr(ProjectNo, 1, 20));
+        PlanningLine.SetRange("Job Task No.", CopyStr(TaskNo, 1, 20));
+        PlanningLine.FindFirst();
+        exit(PlanningLine."Line No.");
+    end;
+
     local procedure NewSource() Source: JsonObject
     var
         Plan: JsonObject;
