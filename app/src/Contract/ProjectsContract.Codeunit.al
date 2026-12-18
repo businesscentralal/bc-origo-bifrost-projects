@@ -37,6 +37,8 @@ codeunit 70013504 "Projects Contract ori"
             if Operation <> 'Get' then begin
                 Result.Add(ContractMgt.Parameter('postingDate', 'date', true, 'Explicit ISO posting date YYYY-MM-DD.'));
                 Result.Add(DecorateParameter(ContractMgt.Parameter('documentNo', 'string', true, 'Document number passed to the native WIP engine. New WIP G/L entries retain the calculated WIP document number.'), 'string', 20, ''));
+                if Operation in ['Post', 'PreviewPost'] then
+                    Result.Add(ContractMgt.Parameter('reverseOnly', 'boolean', false, 'Reverse Only, as in the Post WIP to G/L batch job. Default false posts the calculated WIP. True only reverses posted WIP marked for reversal, with the same rules as Projects.WIP.Reverse.'));
             end;
             exit;
         end;

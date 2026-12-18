@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### #183
+
+- `Projects.WIP.Post` (released, version 1) is extended without a breaking change: identity, `expectedCount` (the one project, always 1) and the success fields `status`, `projectNo`, `entries`, `glEntries` stay. New optional `reverseOnly` (default false, as the Post WIP to G/L batch job); true uses the `Projects.WIP.Reverse` eligibility. New answer fields `reverseOnly`, `eligibleCount`, `glEntryCount`, `accounts` (account totals), `registers` (G/L registers and entry ranges of this call) and `registerNo` (only when exactly one register).
+- Nothing to post now returns PreconditionFailed with nextStep `Projects.WIP.Calculate` (reverseOnly: nextStep `Projects.WIP.Get`), before confirmation and again under the posting lock; refusals change nothing. `Projects.WIP.Post` implements `Msg Confirm ori` for that order; the count stays 1.
+- New read type `Projects.WIP.PreviewPost` (Outbound, effect read, not posting-gated): the same selection and native posting, rolled back; returns `eligibleCount`, `glEntryCount`, `accounts` and `simulatedGLEntries` without entry or register numbers.
+- Help notes of `Projects.WIP.Post` are English at 1033 and 1039 (Locked). No assignable role is added; `Projects Full`/`Projects Read` extensions and the test permission set grant the two new codeunits.
+- New objects: codeunits 70013490 `Proj. WIP Preview Impl ori` and 70013491 `Proj. WIP Preview Run ori`; enum value 70013490 `Projects.WIP.PreviewPost`. Tests extend 97114 (AC1 native-batch comparison, AC2 refusals, reverseOnly, contract) and 97126 (AC3 wipToGL reconciliation).
+
 ### #177
 
 - `Projects.PlanningLine.Create`: `lineNo` is optional. Left out, the line gets the highest existing number in the task + 10000 (10000 when the task has none), read under an update lock in the same transaction as the insert; the response returns the number used. An explicit `lineNo` behaves as before and a duplicate is still refused. `lineNo` stays required for update, delete and nested `planningLines[]`.

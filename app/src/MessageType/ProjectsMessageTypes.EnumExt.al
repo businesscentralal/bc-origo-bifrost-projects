@@ -109,7 +109,13 @@ enumextension 70013500 "Projects Message Types ori" extends "Message Type ori"
     value(70013511; "Projects.WIP.Post")
     {
         Caption = 'Projects.WIP.Post', Locked = true;
-        Implementation = "Msg Interface ori" = "Proj. WIP Post Impl ori", "Msg Discovery ori" = "Proj. WIP Post Impl ori", "Msg Contract ori" = "Proj. WIP Post Impl ori";
+        Implementation = "Msg Interface ori" = "Proj. WIP Post Impl ori", "Msg Discovery ori" = "Proj. WIP Post Impl ori", "Msg Contract ori" = "Proj. WIP Post Impl ori", "Msg Confirm ori" = "Proj. WIP Post Impl ori";
+    }
+    /// <summary>Previews WIP posting to the G/L through native posting and rolls every write back (#183).</summary>
+    value(70013490; "Projects.WIP.PreviewPost")
+    {
+        Caption = 'Projects.WIP.PreviewPost', Locked = true;
+        Implementation = "Msg Interface ori" = "Proj. WIP Preview Impl ori", "Msg Discovery ori" = "Proj. WIP Preview Impl ori", "Msg Contract ori" = "Proj. WIP Preview Impl ori";
     }
     value(70013512; "Projects.Statistics.Get")
     {

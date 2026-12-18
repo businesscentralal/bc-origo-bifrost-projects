@@ -6,7 +6,7 @@ using Microsoft.Projects.Project.Planning;
 using Microsoft.Projects.Project.WIP;
 
 /// <summary>Implements the version 1 Projects.WIP.Post contract.</summary>
-codeunit 70013519 "Proj. WIP Post Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
+codeunit 70013519 "Proj. WIP Post Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori", "Msg Confirm ori"
 {
     Access = Internal;
     /// <summary>Checks company enablement and native table write permission.</summary>
@@ -102,9 +102,24 @@ codeunit 70013519 "Proj. WIP Post Impl ori" implements "Msg Interface ori", "Msg
         Field.Add('name', 'glEntries');
         Field.Add('type', 'array');
         Fields.Add(Field);
+        AddField(Fields, 'reverseOnly', 'boolean', 'The reverseOnly value used; false when omitted.');
+        AddField(Fields, 'eligibleCount', 'integer', 'Calculated WIP entries posted, or posted WIP entries reversed when reverseOnly is true.');
+        AddField(Fields, 'glEntryCount', 'integer', 'G/L entries created by this call.');
+        AddField(Fields, 'accounts', 'array', 'One row per G/L account posted by this call: accountNo, name and amount (net total).');
+        AddField(Fields, 'registers', 'array', 'G/L registers created by this call: registerNo, fromEntryNo and toEntryNo.');
+        AddField(Fields, 'registerNo', 'integer', 'Present only when this call created exactly one G/L register.');
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
         exit(true);
+    end;
+    local procedure AddField(var Fields: JsonArray; Name: Text; FieldType: Text; Description: Text)
+    var
+        Field: JsonObject;
+    begin
+        Field.Add('name', Name);
+        Field.Add('type', FieldType);
+        Field.Add('description', Description);
+        Fields.Add(Field);
     end;
     /// <summary>Declares contract and native validation failures.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
@@ -129,10 +144,16 @@ codeunit 70013519 "Proj. WIP Post Impl ori" implements "Msg Interface ori", "Msg
     begin
         exit(false);
     end;
-    /// <summary>No additional related types are declared.</summary>
+    /// <summary>Points to the calculation, preview and report steps of the WIP cycle.</summary>
     procedure GetRelated(var Related: JsonArray): Boolean
+    var
+        Contract: Codeunit "Msg Contract Mgt ori";
     begin
-        exit(false);
+        Related.Add(Contract.RelatedEntry('Projects.WIP.Calculate', 'Calculate WIP before posting.'));
+        Related.Add(Contract.RelatedEntry('Projects.WIP.PreviewPost', 'Preview the G/L result without leaving changes.'));
+        Related.Add(Contract.RelatedEntry('Projects.WIP.Reverse', 'Reverse posted WIP.'));
+        Related.Add(Contract.RelatedEntry('Projects.Report.Get', 'Read wipToGL after posting.'));
+        exit(true);
     end;
     /// <summary>No additional workflow chapter is declared.</summary>
     procedure GetWorkflow(var Workflow: JsonObject): Boolean
@@ -153,7 +174,7 @@ codeunit 70013519 "Proj. WIP Post Impl ori" implements "Msg Interface ori", "Msg
     /// <summary>Documents nested write behavior.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Uses native project WIP validation and posting. Post additionally requires BIFROST Full ori and native business permissions. New G/L entries keep the document number of the calculated WIP entries. No licensing setup is changed.', Comment = 'is-IS=Notar innbyggða sannprófun og bókun verka í vinnslu. Post krefst einnig BIFROST Full ori og innbyggðra viðskiptaheimilda. Nýjar fjárhagsfærslur halda fylgiskjalsnúmeri reiknaðra VÍV-færslna. Engri leyfisuppsetningu er breytt.';
+        NotesLbl: Label 'Uses native project WIP validation and posting, as the Post WIP to G/L batch job. Post additionally requires BIFROST Full ori and native business permissions. New G/L entries keep the document number of the calculated WIP entries. Without calculated WIP the call returns PreconditionFailed with nextStep Projects.WIP.Calculate and posts nothing. reverseOnly true only reverses posted WIP marked for reversal, as Projects.WIP.Reverse. The answer lists the G/L registers, entry count and account totals of this call; Projects.Report.Get wipToGL reconciles to them. No licensing setup is changed.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);
@@ -181,5 +202,26 @@ codeunit 70013519 "Proj. WIP Post Impl ori" implements "Msg Interface ori", "Msg
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         Dispatch.Execute(Argument, 'WIP', 'Post');
+    end;
+
+    /// <summary>Refuses an empty eligible set before confirmation; expectedCount stays the one project (always 1).</summary>
+    procedure GetConfirmCount(var Argument: Record "Message Argument ori"; var Count: Integer; var Summary: Text): Boolean
+    var
+        PostingGate: Codeunit "Proj. Posting Gate ori";
+        WIP: Codeunit "Projects WIP ori";
+        Eligible: Integer;
+        CountLbl: Label 'project to post WIP for', Comment = 'is-IS=verkefni sem bóka á verk í vinnslu fyrir';
+    begin
+        Count := 0;
+        if not PostingGate.AssertCanPost(Argument) then
+            exit(false);
+        // Released contract: the count is the one named project. An unknown or unreadable project is
+        // refused later by the request validation, exactly as before #183.
+        if WIP.ProjectExists(Argument) then
+            if not WIP.ValidatePostRequest(Argument, Eligible) then
+                exit(false);
+        Summary := CountLbl;
+        Count := 1;
+        exit(true);
     end;
 }
