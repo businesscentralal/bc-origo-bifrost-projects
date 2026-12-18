@@ -1038,7 +1038,11 @@ codeunit 97147 "TS Native Bulk Tests"
         ExpectedNextNo: Code[20];
         OtherSheet: Code[20];
         Day: Integer;
+        OriginalDate: Date;
     begin
+        // Keep every fixture day inside the sheet's week whatever the session WorkDate is (Friday to Sunday otherwise overflow it).
+        OriginalDate := WorkDate();
+        WorkDate(CalcDate('<-CW>', OriginalDate));
         Fixture172(Request, true, 3);
         SheetLine.Get(Request.GetText('timeSheetNo'), 10000);
         OtherSheet := CreateSheet(CreateResource(true), CalcDate('<-CW>', WorkDate()), UserId());
@@ -1138,6 +1142,7 @@ codeunit 97147 "TS Native Bulk Tests"
         PostBatch.Run(Line);
         Clear(PostBatch);
         Assert.AreEqual(0, Line.Count(), 'The next transferred batch also posts without renumbering.');
+        WorkDate(OriginalDate);
     end;
 
     [EventSubscriber(ObjectType::Report, Report::"Suggest Job Jnl. Lines", OnAfterTransferTimeSheetDetailToJobJnlLine, '', false, false)]
