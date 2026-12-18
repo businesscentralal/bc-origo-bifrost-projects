@@ -202,6 +202,9 @@ Team Member SaaS effective-permission evidence (AC06) is **NOT_RUN**, explicitly
 | codeunit | 70013519 | `Proj. WIP Post Impl ori` |
 | codeunit | 70013406 | `Proj. WIP Reverse Impl ori` |
 | enum value | 70013400 | `Projects.WIP.Reverse` |
+| codeunit | 70013490 | `Proj. WIP Preview Impl ori` (#183) |
+| codeunit | 70013491 | `Proj. WIP Preview Run ori` (#183) |
+| enum value | 70013490 | `Projects.WIP.PreviewPost` (#183) |
 | test codeunit | 97114 | `Projects WIP Reverse Tests ori` |
 | test codeunit | 97115 | `Proj. WIP Reverse Fixture ori` |
 | test enum extension/value | 97114 | `Proj. WIP Fixture Types ori` / `Test.WIP75.Seed` |

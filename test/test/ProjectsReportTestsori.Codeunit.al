@@ -1,10 +1,12 @@
 namespace Origo.Bifrost.Projects.Test;
 
+using Microsoft.Finance.GeneralLedger.Ledger;
 using Microsoft.Projects.Project.Job;
 using Microsoft.Projects.Project.Ledger;
 using Origo.Bifrost;
 using Origo.Bifrost.Projects;
 using System.TestLibraries.Utilities;
+using System.Utilities;
 
 /// <summary>Verifies exact standard-report selection, required filters and safe native XML view serialization.</summary>
 codeunit 97126 "Projects Report Tests ori"
@@ -576,6 +578,61 @@ codeunit 97126 "Projects Report Tests ori"
         Library.RemoveOwnedWIPDimensions();
     end;
 
+    /// <summary>#183 AC3: wipToGL account rows reconcile with the account totals and G/L registers returned by Projects.WIP.Post.</summary>
+    [Test]
+    [HandlerFunctions('DeclineOwnedDimensionUpdates')]
+    procedure Story183_AC3_WipToGL_ReconcilesWithPostAnswer()
+    var
+        GLEntry: Record "G/L Entry";
+        Adapter: Codeunit "Projects Report ori";
+        WIPRequest: JsonObject;
+        Request: JsonObject;
+        PostResponse: JsonObject;
+        Rows: JsonArray;
+        Token: JsonToken;
+        Account: JsonToken;
+        Register: JsonToken;
+        Row: JsonObject;
+        Found: Boolean;
+        RegisterTotal: Decimal;
+        ReportTotal: Decimal;
+    begin
+        // Story #183, AC3 | Time: explicit 2026 range | Risk: owned WIP fixture only
+        WIPRequest := Library.NewEconomicWIPRequest();
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.WIP.Calculate", WIPRequest), 'Success');
+        PostResponse := Library.ExecuteNative("Message Type ori"::"Projects.WIP.Post", WIPRequest);
+        Library.AssertStatus(PostResponse, 'Success');
+        Request.Add('report', 'wipToGL');
+        Request.Add('format', 'json');
+        Request.Add('projectNo', WIPRequest.GetText('projectNo'));
+        Request.Add('fromDate', '2026-01-01');
+        Request.Add('toDate', '2026-12-31');
+        Rows := Adapter.RenderJson(Request);
+        Assert.IsTrue(Rows.Count() > 0, 'wipToGL shows the posted rows');
+        foreach Token in Rows do begin
+            Row := Token.AsObject();
+            Found := false;
+            foreach Account in PostResponse.GetArray('accounts') do
+                if Account.AsObject().GetText('accountNo') = Row.GetText('accountNo') then begin
+                    Found := true;
+                    Assert.AreEqual(Account.AsObject().GetDecimal('amount'), Row.GetDecimal('wipAmountLCY'), 'wipToGL account total equals the Post answer: ' + Row.GetText('accountNo'));
+                end;
+            Assert.IsTrue(Found, 'Every wipToGL account was posted by this call: ' + Row.GetText('accountNo'));
+            ReportTotal += Abs(Row.GetDecimal('wipAmountLCY'));
+            // The register ranges of this call hold exactly the report's account amount.
+            RegisterTotal := 0;
+            foreach Register in PostResponse.GetArray('registers') do begin
+                GLEntry.SetRange("Entry No.", Register.AsObject().GetInteger('fromEntryNo'), Register.AsObject().GetInteger('toEntryNo'));
+                GLEntry.SetRange("G/L Account No.", Row.GetText('accountNo'));
+                GLEntry.CalcSums(Amount);
+                RegisterTotal += GLEntry.Amount;
+            end;
+            Assert.AreEqual(Row.GetDecimal('wipAmountLCY'), RegisterTotal, 'Register range reconciles with wipToGL: ' + Row.GetText('accountNo'));
+        end;
+        Assert.IsTrue(ReportTotal <> 0, 'Nonzero posted WIP is reconciled');
+        Library.RemoveOwnedWIPDimensions();
+    end;
+
     [ConfirmHandler]
     procedure DeclineOwnedDimensionUpdates(Question: Text[1024]; var Reply: Boolean)
     begin
@@ -586,6 +643,177 @@ codeunit 97126 "Projects Report Tests ori"
             Assert.IsTrue(Question.Contains('Do you want to update the lines?') or Question.Contains('uppfæra línurnar'), 'Unexpected native confirmation: ' + Question);
         end;
         Reply := false;
+    end;
+
+    /// <summary>Register at 1039 with an unset Format Region renders Icelandic language and the is-IS culture.</summary>
+    [Test]
+    procedure Region_Is1039UnsetFormatRegion_UsesIcelandicCulture()
+    begin
+        RunRegionCase(1039, 0, 'is-IS', 'is-IS');
+    end;
+
+    /// <summary>An explicit en-US Format Region wins over the 1039 culture while the language stays Icelandic.</summary>
+    [Test]
+    procedure Region_Is1039ExplicitEnUs_KeepsIcelandicLanguageWithUsFormat()
+    begin
+        RunRegionCase(1039, 1033, 'is-IS', 'en-US');
+    end;
+
+    /// <summary>1033 with en-US renders English language and US formats.</summary>
+    [Test]
+    procedure Region_En1033EnUs_UsesUsCulture()
+    begin
+        RunRegionCase(1033, 1033, 'en-US', 'en-US');
+    end;
+
+    /// <summary>Session language and the render override are restored after success and after a forced failure.</summary>
+    [Test]
+    procedure Region_RestoresSessionAfterSuccessAndFailure()
+    var
+        Adapter: Codeunit "Projects Report ori";
+        TempBlob: Codeunit "Temp Blob";
+        Request: JsonObject;
+        Document: XmlDocument;
+        Root: XmlElement;
+        Attribute: XmlAttribute;
+        Output: OutStream;
+        Input: InStream;
+        StartLanguage: Integer;
+    begin
+        Library.Initialize();
+        StartLanguage := GlobalLanguage();
+        GlobalLanguage(1039);
+        Request.Add('report', 'register');
+        Request.Add('format', 'pdf');
+        Request.Add('registerNo', NewRegister());
+        Assert.IsTrue(Adapter.RenderPdf(Request).StartsWith('JVBERi0'), 'PDF rendered');
+        Assert.AreEqual(1039, GlobalLanguage(), 'Language unchanged after success');
+        TempBlob.CreateOutStream(Output, TextEncoding::UTF8);
+        asserterror Adapter.SaveAsInCallerRegion(0, '', ReportFormat::Pdf, 1039, 'is-IS', Output);
+        Assert.AreEqual(1039, GlobalLanguage(), 'Language unchanged after failure');
+        GlobalLanguage(1033);
+        TempBlob.CreateOutStream(Output, TextEncoding::UTF8);
+        Report.SaveAs(Adapter.ReportId('register'), Adapter.RequestXml(Request), ReportFormat::Xml, Output);
+        TempBlob.CreateInStream(Input, TextEncoding::UTF8);
+        XmlDocument.ReadFrom(Input, Document);
+        Document.GetRoot(Root);
+        Root.Attributes().Get('language', Attribute);
+        Assert.AreEqual('en-US', Attribute.Value(), 'Render override ended with the call');
+        GlobalLanguage(StartLanguage);
+    end;
+
+    /// <summary>Every report type renders in the caller's scope and its JSON rows (unscoped, as before) do not change after a PDF render.</summary>
+    [Test]
+    procedure EveryReport_RendersScopedPdfAndJsonStaysInvariant()
+    var
+        Project: Record Job;
+        Adapter: Codeunit "Projects Report ori";
+        Request: JsonObject;
+        Names: List of [Text];
+        Name: Text;
+        Before: Text;
+        Pdf: Text;
+        StartLanguage: Integer;
+    begin
+        Library.Initialize();
+        StartLanguage := GlobalLanguage();
+        Project."No." := CopyStr('X' + DelChr(Format(CreateGuid(), 0, 4), '=', '{}-'), 1, MaxStrLen(Project."No."));
+        Project.Insert(true);
+        Names.Add('actualToBudget');
+        Names.Add('analysis');
+        Names.Add('wipToGL');
+        Names.Add('register');
+        foreach Name in Names do begin
+            Clear(Request);
+            Request.Add('report', Name);
+            Request.Add('format', 'json');
+            if Name = 'register' then
+                Request.Add('registerNo', NewRegister())
+            else
+                Request.Add('projectNo', Project."No.");
+            GlobalLanguage(1039);
+            Before := JsonText(Adapter.RenderJson(Request));
+            Request.Replace('format', 'pdf');
+            Pdf := Adapter.RenderPdf(Request);
+            Assert.IsTrue(Pdf.StartsWith('JVBERi0'), 'Scoped PDF: ' + Name);
+            Request.Replace('format', 'json');
+            Assert.AreEqual(Before, JsonText(Adapter.RenderJson(Request)), 'JSON rows unchanged after PDF render: ' + Name);
+            Assert.AreEqual(1039, GlobalLanguage(), 'Session language restored: ' + Name);
+            Assert.AreEqual('is-IS', RenderedAttribute(Name, Request, 'language', 0), 'Report language: ' + Name);
+        end;
+        GlobalLanguage(StartLanguage);
+    end;
+
+    local procedure RunRegionCase(ReportLanguage: Integer; LocaleId: Integer; ExpectedLanguage: Text; ExpectedRegion: Text)
+    var
+        Request: JsonObject;
+        StartLanguage: Integer;
+    begin
+        Library.Initialize();
+        StartLanguage := GlobalLanguage();
+        GlobalLanguage(ReportLanguage);
+        Request.Add('report', 'register');
+        Request.Add('format', 'pdf');
+        Request.Add('registerNo', NewRegister());
+        Assert.AreEqual(ExpectedLanguage, RenderedAttribute('register', Request, 'language', LocaleId), 'Report language');
+        Assert.AreEqual(ExpectedRegion, RenderedAttribute('register', Request, 'formatRegion', LocaleId), 'Format region');
+        Assert.AreEqual(ReportLanguage, GlobalLanguage(), 'Session language unchanged');
+        GlobalLanguage(StartLanguage);
+    end;
+
+    local procedure RenderedAttribute(ReportName: Text; Request: JsonObject; AttributeName: Text; LocaleId: Integer): Text
+    var
+        Adapter: Codeunit "Projects Report ori";
+        TempBlob: Codeunit "Temp Blob";
+        Document: XmlDocument;
+        Root: XmlElement;
+        Attribute: XmlAttribute;
+        Output: OutStream;
+        Input: InStream;
+    begin
+        TempBlob.CreateOutStream(Output, TextEncoding::UTF8);
+        Adapter.SaveAsInCallerRegion(Adapter.ReportId(ReportName), Adapter.RequestXml(Request), ReportFormat::Xml, GlobalLanguage(), Adapter.CallerFormatRegion(GlobalLanguage(), LocaleId), Output);
+        TempBlob.CreateInStream(Input, TextEncoding::UTF8);
+        XmlDocument.ReadFrom(Input, Document);
+        Document.GetRoot(Root);
+        Root.Attributes().Get(AttributeName, Attribute);
+        exit(Attribute.Value());
+    end;
+
+    local procedure JsonText(Rows: JsonArray) Result: Text
+    begin
+        Rows.WriteTo(Result);
+    end;
+
+    local procedure NewRegister(): Integer
+    var
+        Register: Record "Job Register";
+        Ledger: Record "Job Ledger Entry";
+    begin
+        Ledger.ReadIsolation := IsolationLevel::ReadCommitted;
+        if Ledger.FindLast() then
+            Ledger."Entry No." += 1
+        else
+            Ledger."Entry No." := 1;
+        Ledger."Job No." := 'ZZ184P';
+        Ledger."Job Task No." := '100';
+        Ledger."Posting Date" := 20261215D;
+        Ledger."Document No." := 'ZZ184';
+        Ledger."Entry Type" := Ledger."Entry Type"::Usage;
+        Ledger.Type := Ledger.Type::Resource;
+        Ledger."No." := 'ZZ184';
+        Ledger.Quantity := 1;
+        Ledger."Total Cost (LCY)" := 5580;
+        Ledger.Insert(false);
+        Register.ReadIsolation := IsolationLevel::ReadCommitted;
+        if Register.FindLast() then
+            Register."No." += 1
+        else
+            Register."No." := 1;
+        Register."From Entry No." := Ledger."Entry No.";
+        Register."To Entry No." := Ledger."Entry No.";
+        Register.Insert(true);
+        exit(Register."No.");
     end;
 
     local procedure Dataset(Columns: Text) Document: XmlDocument

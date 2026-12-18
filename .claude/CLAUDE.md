@@ -38,6 +38,10 @@
 - Codeunit 70013406: `Proj. WIP Reverse Impl ori`; enum value 70013400: `Projects.WIP.Reverse`.
 - Tests: codeunit 97114 `Projects WIP Reverse Tests ori`, codeunit 97115 `Proj. WIP Reverse Fixture ori`, enumextension/value 97114 `Proj. WIP Fixture Types ori` / `Test.WIP75.Seed` (test app only; no new delete operation).
 
+## Object ledger — issue #183
+
+- Codeunits 70013490 `Proj. WIP Preview Impl ori`, 70013491 `Proj. WIP Preview Run ori` (SingleInstance rollback runner); enum value 70013490 `Projects.WIP.PreviewPost`. `Projects.WIP.Post` also implements `Msg Confirm ori` (count stays 1 project). Tests in 97114 and 97126 (test range is full).
+
 ## Issue #79 object ledger
 
 - Codeunits 70013425 `Proj. Task Copy Impl ori`, 70013426 `Proj. Task Copy Process ori`; enum value 70013425 `Projects.Task.CopyFrom`.

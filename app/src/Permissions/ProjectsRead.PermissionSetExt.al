@@ -69,6 +69,8 @@ permissionsetextension 70013500 "Projects Read ori" extends "BIFROST Read ori"
         codeunit "Projects Statistics ori" = X,
         codeunit "Proj. Posting Gate ori" = X,
         codeunit "Proj. WIP Post Impl ori" = X,
+        codeunit "Proj. WIP Preview Impl ori" = X,
+        codeunit "Proj. WIP Preview Run ori" = X,
         codeunit "Proj. WIP Get Impl ori" = X,
         codeunit "Proj. WIP Calc Impl ori" = X,
         codeunit "Projects WIP ori" = X,
