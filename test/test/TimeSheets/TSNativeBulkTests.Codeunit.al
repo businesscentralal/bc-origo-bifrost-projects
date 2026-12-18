@@ -1802,6 +1802,7 @@ codeunit 97147 "TS Native Bulk Tests"
             foreach Entry in Parameters do
                 if Entry.AsObject().GetText('name') = 'documentNoMethod' then begin
                     MethodCount += 1;
+                    Assert.IsFalse(Entry.AsObject().GetText('description').Contains('never saved'), 'Post saves the number series.');
                     Assert.IsTrue(Entry.AsObject().GetText('description').Contains(ExpectedNumberingText), 'Post states that it records the numbers in the requested language.');
                 end;
             Assert.AreEqual(1, MethodCount, 'documentNoMethod is declared once.');
