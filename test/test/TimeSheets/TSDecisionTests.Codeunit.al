@@ -79,6 +79,27 @@ codeunit 97145 "TS Decision Tests"
     end;
 
     [Test]
+    procedure Scenario_181_Reject_NotApprover_WritesNothing()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Line: Record "Time Sheet Line";
+        Request: JsonObject;
+        SheetNo: Code[20];
+    begin
+        // Story #181: only the named approver decides; a caller who is not the approver is refused.
+        SheetNo := CreateSheet(CreateResource(true), WorkDate(), UserId());
+        SetApprover(SheetNo, 'XOTHER');
+        CreateLine(SheetNo, 10000, 'Submitted');
+        Request.Add('timeSheetNo', SheetNo);
+        Request.Add('comment', 'Not mine to reject.');
+        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Reject", Request);
+        Assert.AreEqual('Error', ReadText(TempArgument.GetResponseJson(), 'status'), 'A non-approver is refused.');
+        Assert.AreEqual('PermissionDenied', ReadText(TempArgument.GetResponseJson(), 'code'), 'Refusal code.');
+        Line.Get(SheetNo, 10000);
+        Assert.AreEqual(Line.Status::Submitted, Line.Status, 'A refused rejection must leave the line submitted.');
+    end;
+
+    [Test]
     procedure Scenario_AC04_Approve_OpenLine_MustBeSubmittedFirst()
     var
         TempArgument: Record "Message Argument ori" temporary;

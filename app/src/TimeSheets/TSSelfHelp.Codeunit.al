@@ -19,8 +19,6 @@ codeunit 70013485 "TS Self Help ori"
         NotOwnerFixLbl: Label 'Use one of your own sheets (read them with Projects.MyTimeSheet.Get). To work on another user''s sheet an administrator uses Projects.TimeSheetLine.Set.', Comment = 'is-IS=Notaðu eigin skýrslu (lestu þær með Projects.MyTimeSheet.Get). Stjórnandi notar Projects.TimeSheetLine.Set til að vinna með skýrslu annars notanda.';
         NotApproverWhenLbl: Label 'The time sheet names another user as Approver User ID.', Comment = 'is-IS=Tímaskýrslan nefnir annan notanda sem Approver User ID.';
         NotApproverFixLbl: Label 'Use a sheet from your queue; read it with Projects.TimeSheetApproval.Get.', Comment = 'is-IS=Notaðu skýrslu úr þinni biðröð; lestu hana með Projects.TimeSheetApproval.Get.';
-        SelfApproveWhenLbl: Label 'The caller is both owner and approver of the time sheet.', Comment = 'is-IS=Kallandinn er bæði eigandi og samþykkjandi tímaskýrslunnar.';
-        SelfApproveFixLbl: Label 'Ask another approver to decide on your own time sheet.', Comment = 'is-IS=Biddu annan samþykkjanda að taka ákvörðun um eigin tímaskýrslu.';
         MissingKeyFixLbl: Label 'Send the missing key.', Comment = 'is-IS=Sendu lykilinn sem vantar.';
         FormatFixLbl: Label 'Send the key with the documented type, length and range.', Comment = 'is-IS=Sendu lykilinn með skráðu tagi, lengd og bili.';
         UnknownWhenLbl: Label 'The request contains a key this type does not accept.', Comment = 'is-IS=Beiðnin inniheldur lykil sem þessi tegund tekur ekki við.';
@@ -191,7 +189,6 @@ codeunit 70013485 "TS Self Help ori"
                 begin
                     Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, DecisionPermWhenLbl, DecisionPermFixLbl));
                     Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, NotApproverWhenLbl, NotApproverFixLbl));
-                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, SelfApproveWhenLbl, SelfApproveFixLbl));
                     Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, DecisionMissingWhenLbl, DecisionMissingFixLbl));
                     Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, DecisionFormatWhenLbl, FormatFixLbl));
                     Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownWhenLbl, UnknownFixLbl));

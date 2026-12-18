@@ -135,7 +135,7 @@ codeunit 70013413 "TS Usage Reject Impl ori" implements "Msg Interface ori", "Ms
     /// <summary>Documents the rules of this operation.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Only the approver named on the time sheet can reject, never the owner of the sheet. Only Submitted lines can be rejected. The comment is limited to 250 characters.', Comment = 'is-IS=Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur hafnað, aldrei eigandi skýrslunnar. Aðeins innsendum línum er hægt að hafna. Athugasemd er mest 250 stafir.';
+        NotesLbl: Label 'Only the approver named on the time sheet can reject, as in Business Central. Segregation of duties comes from the resource''s approver setup in Business Central. Only Submitted lines can be rejected. The comment is limited to 250 characters.', Comment = 'is-IS=Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur hafnað, eins og í Business Central. Aðskilnaður starfa kemur frá uppsetningu samþykkjanda á forðanum í Business Central. Aðeins innsendum línum er hægt að hafna. Athugasemd er mest 250 stafir.';
     begin
         Notes := NotesLbl;
         exit(true);

@@ -14,6 +14,10 @@
   - `Projects.MyTimeSheet.Create`: was `MissingParameter`; now `ConflictingIdentifiers` with the list.
 - Unchanged: explicit `resourceNo` handling, `Projects.PendingApproval.Get`, the approve/reject/post types and visit sign/report.
 - Tests extend 97184 (`Caller176_*`) and add a setup-seeded test per resolver path in 97184 (MyDay.Get), 97186 (visit resolver), 97188 (VanStock.Get), 97198 (follow-up resolver) and 97160 (MyTimeSheet.Create): the setup resource wins (AC1), a foreign setup resource is refused (AC3), a stale one counts as none, and an explicit resourceNo wins over a bad setup (AC4). The setup is seeded through TestPage "User Setup Editor ori" and restored. No new test object IDs.
+### #181
+
+- **Behaviour change (Gunnar, 18.12.2026: "G3: Follow BC everywhere"):** every Projects approve/reject type now checks only that the caller is the approver named on the time sheet (Approver User ID), as Business Central does. `Projects.TimeSheetApproval.Approve/Reject` and `Projects.Usage.Approve/Reject` no longer refuse the sheet owner; `Projects.TimeSheetApproval.Get` lists a sheet the caller owns when the caller is also its approver. `Projects.TimeSheet.Approve/Reject` already behaved this way. A caller who is not the named approver is still refused with PermissionDenied.
+- Help (en-US source, is-IS translation) on the six types drops "never the owner / never your own sheet" and says that segregation of duties comes from the resource's approver setup in Business Central. The two self-approval refusal texts and their contract entries are removed. No new object IDs. Tests: owner = approver succeeds and non-approver is refused on each type (extends 97145, 97160 TSSelfService and TSUsage tests).
 
 ### #177
 
