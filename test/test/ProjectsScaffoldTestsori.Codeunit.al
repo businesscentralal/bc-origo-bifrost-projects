@@ -578,6 +578,7 @@ codeunit 97100 "Projects Scaffold Tests ori"
     begin
         GuardStartedAt := CurrentDateTime();
         Clear(GuardTables);
+        Clear(GuardRows);
         GuardTables.Add(15); // G/L Account
         GuardTables.Add(17); // G/L Entry
         GuardTables.Add(18); // Customer
@@ -656,6 +657,9 @@ codeunit 97100 "Projects Scaffold Tests ori"
     end;
 
     local procedure GuardExistingScope(var Current: RecordRef)
+    var
+        SystemIdField: FieldRef;
+        EmptyId: Guid;
     begin
         // Only existing rows the fixture libraries can modify/delete. Fresh GUID-keyed
         // inserts are tracked separately by creation time in this isolated test session.
@@ -679,8 +683,10 @@ codeunit 97100 "Projects Scaffold Tests ori"
                 end;
             356, 1002:
                 GuardFilter(Current, 'Dimension Code', 'XWIP*');
-            else
-                GuardFilter(Current, 'SystemId', '00000000-0000-0000-0000-000000000000');
+            else begin
+                SystemIdField := Current.Field(2000000000);
+                SystemIdField.SetRange(EmptyId);
+            end;
         end;
     end;
 
