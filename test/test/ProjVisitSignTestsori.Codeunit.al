@@ -762,6 +762,7 @@ codeunit 97194 "Proj. Visit Sign Tests ori"
     var
         TempArgument: Record "Message Argument ori" temporary;
         UsageManager: Codeunit "TS Usage Mgt ori";
+        VisitMgt: Codeunit "Proj. Visit Mgt ori";
         Handler: Interface "Msg Interface ori";
     begin
         TempArgument.ID := CreateGuid();
@@ -775,6 +776,8 @@ codeunit 97194 "Proj. Visit Sign Tests ori"
         // Exercise the same native manager as the existing usage suite; no licensed flag is fabricated.
         if MessageType = MessageType::"Projects.Usage.Register" then
             UsageManager.Execute(TempArgument, 1)
+        else if MessageType = MessageType::"Projects.Visit.Stop" then
+            VisitMgt.ExecuteStop(TempArgument)
         else
             Handler.ExecuteBifrostTask(TempArgument);
         Response := TempArgument.GetResponseJson();

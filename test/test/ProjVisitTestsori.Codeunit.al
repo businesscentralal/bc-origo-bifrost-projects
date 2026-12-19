@@ -326,6 +326,83 @@ codeunit 97186 "Proj. Visit Tests ori"
     end;
 
     [Test]
+    procedure Scenario_198_AC2_StopImplDirect_RefusedUnlicensed_NothingWritten()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        TempArgument: Record "Message Argument ori" temporary;
+        StopImpl: Codeunit "Proj. Visit Stop Impl ori";
+        ResourceNo: Code[20];
+        SheetNo: Code[20];
+        ProjectNo: Code[20];
+        TaskNo: Code[20];
+        Day: Date;
+        VisitId: Integer;
+        CountBefore: Integer;
+    begin
+        // [GIVEN] A running visit and an argument that did not come through Message Task ori.
+        Day := Today();
+        Prepare(ResourceNo, SheetNo, ProjectNo, TaskNo, Day, true, 1, false);
+        VisitId := StartedVisit(ProjectNo, TaskNo, 'work', Clock(Day, 090000T));
+        CountBefore := Visit.Count();
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := "Message Type ori"::"Projects.Visit.Stop";
+        TempArgument.Version := TempArgument.Version::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(StopJson(VisitId, Clock(Day, 100000T)));
+        Commit();
+        // [WHEN] The implementation is called directly.
+        asserterror StopImpl.ExecuteBifrostTask(TempArgument);
+        // [THEN] The licence error is raised; 1033 asserts the exact Foundation text, 1039 only that an error is raised.
+        Assert.AreNotEqual('', GetLastErrorText(), 'An error is raised.');
+        if GlobalLanguage() = 1033 then
+            Assert.ExpectedError('This operation requires a valid license.');
+        ClearLastError();
+        // [THEN] The visit is unchanged and no response was produced.
+        Visit.Get(VisitId);
+        Assert.AreEqual(Visit.Status::Running, Visit.Status, 'Visit is still running.');
+        Assert.AreEqual(0, Visit."Hours Written", 'No hours written.');
+        Assert.AreEqual(CountBefore, Visit.Count(), 'No visit added.');
+        Assert.IsFalse(TempArgument.GetResponseJson().Contains('status'), 'No response was written.');
+    end;
+
+    [Test]
+    procedure Scenario_198_AC3_StopThroughDispatcher_PassesLicenceGuard()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        RequestText: Text;
+        ResponseText: Text;
+        Response: JsonObject;
+        ResourceNo: Code[20];
+        SheetNo: Code[20];
+        ProjectNo: Code[20];
+        TaskNo: Code[20];
+        Day: Date;
+        VisitId: Integer;
+    begin
+        Day := Today();
+        Prepare(ResourceNo, SheetNo, ProjectNo, TaskNo, Day, true, 1, false);
+        VisitId := StartedVisit(ProjectNo, TaskNo, 'work', Clock(Day, 090000T));
+        Commit();
+        StopJson(VisitId, Clock(Day, 100000T)).WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Dispatcher.Execute("Message Type ori"::"Projects.Visit.Stop", "Message Version ori"::"1.0", '', 'X198STOP', 'application/json', RequestContent, ResponseContent, ContentType);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+        // The dispatcher supplies the licensed caller: the licence guard passes and the work starts. A test transaction
+        // makes the dispatcher set Omit Commit, so the visit logic refuses with its own isolation error and writes nothing;
+        // the Success path of the same logic is covered by the native-manager scenarios above.
+        Assert.AreEqual('PreconditionFailed', TextOf(Response, 'code'), Dump(Response));
+        Assert.IsFalse(TextOf(Response, 'error').Contains('valid license'), 'No licence refusal through the dispatcher.');
+        Visit.Get(VisitId);
+        Assert.AreEqual(Visit.Status::Running, Visit.Status, 'Isolation refusal leaves the visit running.');
+    end;
+
+    [Test]
     procedure Scenario_AC09_Help_TranslatedChapters_TranslatedDiscovery()
     begin
         AssertHelp("Message Type ori"::"Projects.Visit.Start");
@@ -798,6 +875,7 @@ codeunit 97186 "Proj. Visit Tests ori"
     var
         TempArgument: Record "Message Argument ori" temporary;
         MsgInterface: Interface "Msg Interface ori";
+        VisitMgt: Codeunit "Proj. Visit Mgt ori";
     begin
         TempArgument.Init();
         TempArgument.ID := CreateGuid();
@@ -807,7 +885,11 @@ codeunit 97186 "Proj. Visit Tests ori"
         TempArgument.SetRequestJson(Request);
         MsgInterface := TempArgument.GetMessageTypeInterface();
         Commit();
-        MsgInterface.ExecuteBifrostTask(TempArgument);
+        // Stop requires a licensed caller (projects#198): exercise the native manager like the usage suites; no licence flag is fabricated.
+        if MessageType = MessageType::"Projects.Visit.Stop" then
+            VisitMgt.ExecuteStop(TempArgument)
+        else
+            MsgInterface.ExecuteBifrostTask(TempArgument);
         Response := TempArgument.GetResponseJson();
     end;
 
