@@ -32,6 +32,9 @@ codeunit 70013535 "Projects Report ori"
         ConflictLbl: Label 'Use a task belonging to the selected project.', Comment = 'is-IS=Notaðu verkhluta sem tilheyrir völdu verkefni.';
         EmptyPdfTok: Label 'JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA1OTUgODQyXSAvUmVzb3VyY2VzIDw8ID4+IC9Db250ZW50cyA0IDAgUiA+PgplbmRvYmoKNCAwIG9iago8PCAvTGVuZ3RoIDAgPj4Kc3RyZWFtCgplbmRzdHJlYW0KZW5kb2JqCnhyZWYKMCA1CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAwOSAwMDAwMCBuIAowMDAwMDAwMDU4IDAwMDAwIG4gCjAwMDAwMDAxMTUgMDAwMDAgbiAKMDAwMDAwMDIxOSAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDUgL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjI2OAolJUVPRgo=', Locked = true;
         RenderFailedErr: Label 'The standard project report did not produce a PDF. Try again or ask an administrator to check report rendering.', Comment = 'is-IS=Staðlaða verkefnaskýrslan bjó ekki til PDF-skjal. Reyndu aftur eða biddu kerfisstjóra um að athuga skýrslugerðina.';
+        OutputValueLbl: Label 'Use output inline or staged.', Comment = 'is-IS=Notaðu output inline eða staged.';
+        OutputJsonLbl: Label 'Use output staged only with format pdf.', Comment = 'is-IS=Notaðu output staged aðeins með format pdf.';
+        StagingSourceTok: Label 'Projects.Report.Get', Locked = true;
         RangeLbl: Label 'Use a date range ending on or after fromDate.', Comment = 'is-IS=Notaðu dagsetningabil sem endar á eða eftir fromDate.';
 
     /// <summary>Checks effective feature enablement and all persistent native report data reads.</summary>
@@ -49,21 +52,25 @@ codeunit 70013535 "Projects Report ori"
     /// <summary>Validates every filter and returns a clean native rendering error without persistent business writes.</summary>
     procedure Execute(var Argument: Record "Message Argument ori")
     var
+        TempBlob: Codeunit "Temp Blob";
         Request: JsonObject;
         Response: JsonObject;
     begin
         Request := Argument.GetRequestJson();
         if not Validate(Argument, Request) then
             exit;
-        if not TryRender(Request, Response) then begin
+        if not TryRender(Request, Response, TempBlob) then begin
             Argument.RespondWithLastError();
             exit;
         end;
+        // The staging row is written outside the TryFunction, only after the render succeeded.
+        if IsStaged(Request) then
+            StagePdf(Request, TempBlob, Response);
         Argument.SetResponseJson(Response);
     end;
 
     [TryFunction]
-    local procedure TryRender(Request: JsonObject; var Response: JsonObject)
+    local procedure TryRender(Request: JsonObject; var Response: JsonObject; var TempBlob: Codeunit "Temp Blob")
     begin
         Response.Add('status', 'Success');
         Response.Add('report', Request.GetText('report'));
@@ -72,7 +79,77 @@ codeunit 70013535 "Projects Report ori"
             Response.Add('rows', RenderJson(Request))
         else begin
             Response.Add('contentType', 'application/pdf');
-            Response.Add('pdfBase64', RenderPdf(Request));
+            if IsStaged(Request) then
+                RenderPdfBlob(Request, TempBlob)
+            else
+                Response.Add('pdfBase64', RenderPdf(Request));
+        end;
+    end;
+
+    /// <summary>True when the request asks for output staged; a missing key or JSON null means inline.</summary>
+    procedure IsStaged(Request: JsonObject): Boolean
+    var
+        Token: JsonToken;
+    begin
+        if not Request.Get('output', Token) then
+            exit(false);
+        if not Token.IsValue() or Token.AsValue().IsNull() then
+            exit(false);
+        exit(LowerCase(Token.AsValue().AsText()) = 'staged');
+    end;
+
+    local procedure StagePdf(Request: JsonObject; var TempBlob: Codeunit "Temp Blob"; var Response: JsonObject)
+    var
+        Staging: Codeunit "Blob Staging ori";
+        Input: InStream;
+        StagingId: Guid;
+        FileName: Text;
+        ByteSize: Integer;
+    begin
+        ByteSize := TempBlob.Length();
+        FileName := StagedFileName(Request);
+        TempBlob.CreateInStream(Input);
+        StagingId := Staging.Create(Input, CopyStr(FileName, 1, 250), 'application/pdf', StagingSourceTok);
+        Response.Add('staged', true);
+        Response.Add('stagingId', LowerCase(Format(StagingId, 0, 4)));
+        Response.Add('fileName', FileName);
+        Response.Add('byteSize', ByteSize);
+    end;
+
+    /// <summary>Builds the Entity-No.pdf file name of a staged report with a safe character set.</summary>
+    procedure StagedFileName(Request: JsonObject): Text
+    var
+        Entity: Text;
+        Identifier: Text;
+    begin
+        case Request.GetText('report') of
+            'actualToBudget':
+                Entity := 'ProjectActualToBudget';
+            'analysis':
+                Entity := 'ProjectAnalysis';
+            'wipToGL':
+                Entity := 'ProjectWipToGL';
+            else
+                Entity := 'ProjectRegister';
+        end;
+        if Request.GetText('report') = 'register' then
+            Identifier := Format(Request.GetInteger('registerNo'), 0, 9)
+        else
+            Identifier := Request.GetText('projectNo');
+        exit(Entity + '-' + SafeName(Identifier) + '.pdf');
+    end;
+
+    local procedure SafeName(Value: Text) Result: Text
+    var
+        Index: Integer;
+        Char: Text[1];
+    begin
+        for Index := 1 to StrLen(Value) do begin
+            Char := CopyStr(Value, Index, 1);
+            if Char in ['a' .. 'z', 'A' .. 'Z', '0' .. '9', '.', '-', '_'] then
+                Result += Char
+            else
+                Result += '_';
         end;
     end;
 
@@ -86,6 +163,7 @@ codeunit 70013535 "Projects Report ori"
         TaskLbl: Label 'Optional exact posting task within projectNo; applies to project detail reports and register entries.', Comment = 'is-IS=Valfrjáls nákvæmur bókunarverkhluti innan projectNo; gildir um ítarlegar verkefnaskýrslur og færsluskrárfærslur.';
         RegisterLbl: Label 'Exact positive project register number; required for register.', Comment = 'is-IS=Nákvæmt jákvætt verkefnisfærsluskrárnúmer; nauðsynlegt fyrir register.';
         FromLbl: Label 'Optional inclusive first posting date in ISO YYYY-MM-DD format; requires toDate.', Comment = 'is-IS=Valfrjáls fyrsti bókunardagur, meðtalinn, á ISO-sniðinu YYYY-MM-DD; krefst toDate.';
+        StagedLbl: Label 'Optional output: inline (default) returns pdfBase64; staged (format pdf only) returns stagingId, fileName and byteSize for chaining as @N.stagingId.', Comment = 'is-IS=Valfrjálst úttak: inline (sjálfgefið) skilar pdfBase64; staged (aðeins format pdf) skilar stagingId, fileName og byteSize til keðjunar sem @N.stagingId.';
         ToLbl: Label 'Optional inclusive last posting date in ISO YYYY-MM-DD format; requires fromDate.', Comment = 'is-IS=Valfrjáls síðasti bókunardagur, meðtalinn, á ISO-sniðinu YYYY-MM-DD; krefst fromDate.';
     begin
         Result.Add(Input.Parameter('report', 'string', true, SelectorLbl, 0));
@@ -95,6 +173,7 @@ codeunit 70013535 "Projects Report ori"
         Result.Add(Input.Parameter('registerNo', 'integer', false, RegisterLbl, 0));
         Result.Add(Input.Parameter('fromDate', 'date', false, FromLbl, 0));
         Result.Add(Input.Parameter('toDate', 'date', false, ToLbl, 0));
+        Result.Add(Input.Parameter('output', 'string', false, StagedLbl, 0));
     end;
 
     /// <summary>Returns confirmed BC 28 standard report IDs; arbitrary report execution is excluded.</summary>
@@ -120,15 +199,29 @@ codeunit 70013535 "Projects Report ori"
         Task: Record "Job Task";
         Register: Record "Job Register";
         Input: Codeunit "Projects Followup Input ori";
+        Checked: JsonObject;
+        OutputToken: JsonToken;
         FirstDate: Date;
         LastDate: Date;
     begin
-        if not Input.Validate(Argument, Request, Parameters()) then
+        // Validate a copy only: JSON null for output means inline, but the shared validator refuses null.
+        Checked.ReadFrom(Format(Request));
+        if Checked.Get('output', OutputToken) then
+            if OutputToken.IsValue() then
+                if OutputToken.AsValue().IsNull() then
+                    Checked.Remove('output');
+        if not Input.Validate(Argument, Checked, Parameters()) then
             exit(false);
         if ReportId(Request.GetText('report')) = 0 then
             exit(Input.Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, 'report', ReportLbl));
         if not (Request.GetText('format') in ['json', 'pdf']) then
             exit(Input.Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, 'format', FormatLbl));
+        if Checked.Contains('output') then begin
+            if not (LowerCase(Checked.GetText('output')) in ['inline', 'staged']) then
+                exit(Input.Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, 'output', OutputValueLbl));
+            if (LowerCase(Checked.GetText('output')) = 'staged') and (Request.GetText('format') <> 'pdf') then
+                exit(Input.Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, 'output', OutputJsonLbl));
+        end;
         if (Request.GetText('report') <> 'register') and (Input.TextValue(Request, 'projectNo') = '') then
             exit(Input.Refuse(Argument, "Bifrost Error Code ori"::MissingParameter, 'projectNo', MissingLbl));
         if Request.GetText('report') = 'register' then begin
@@ -245,20 +338,31 @@ codeunit 70013535 "Projects Report ori"
     var
         TempBlob: Codeunit "Temp Blob";
         Base64: Codeunit "Base64 Convert";
-        Output: OutStream;
         Input: InStream;
     begin
+        RenderPdfBlob(Request, TempBlob);
+        TempBlob.CreateInStream(Input);
+        exit(Base64.ToBase64(Input));
+    end;
+
+    /// <summary>Renders the native report as raw PDF bytes; both inline and staged output use this stream.</summary>
+    procedure RenderPdfBlob(Request: JsonObject; var TempBlob: Codeunit "Temp Blob")
+    var
+        Base64: Codeunit "Base64 Convert";
+        Output: OutStream;
+    begin
+        Clear(TempBlob);
         TempBlob.CreateOutStream(Output);
         SaveAsInCallerRegion(ReportId(Request.GetText('report')), RequestXml(Request), ReportFormat::Pdf, GlobalLanguage(), CallerFormatRegion(GlobalLanguage(), UserLocaleId()), Output);
         if not TempBlob.HasValue() then begin
             // A standard report can omit every page for an empty native dataset.
             // Only that verified empty case may return a blank PDF document.
-            if RenderJson(Request).Count() = 0 then
-                exit(EmptyPdfTok);
-            Error(RenderFailedErr);
+            if RenderJson(Request).Count() <> 0 then
+                Error(RenderFailedErr);
+            Clear(TempBlob);
+            TempBlob.CreateOutStream(Output);
+            Base64.FromBase64(EmptyPdfTok, Output);
         end;
-        TempBlob.CreateInStream(Input);
-        exit(Base64.ToBase64(Input));
     end;
 
     /// <summary>Renders in the given report language and Format Region. The settings belong to the report instance, so the session language and region are never changed.</summary>
