@@ -1037,6 +1037,46 @@ codeunit 97126 "Projects Report Tests ori"
         Assert.IsFalse(Effect.GetBoolean('idempotent'), 'Staging writes a row');
         Contract.GetNotes(Notes);
         Assert.IsTrue(Notes.Contains('@N.stagingId'), 'Notes document chaining');
+        AssertStagedContractExample(Contract, 1033);
+        AssertStagedContractExample(Contract, 1039);
+    end;
+
+    local procedure AssertStagedContractExample(Contract: Interface "Msg Contract ori"; LanguageId: Integer)
+    var
+        Examples: JsonArray;
+        Example: JsonObject;
+        Request: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+        PreviousLanguage: Integer;
+    begin
+        // [SCENARIO] Help examples expose a usable staged PDF contract and localized chaining instructions.
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Contract.GetExamples(Examples);
+        GlobalLanguage(PreviousLanguage);
+        Assert.AreEqual(2, Examples.Count(), 'Inline and staged examples are both available');
+        Examples.Get(0, Token);
+        Assert.AreEqual('json', Token.AsObject().GetObject('request').GetObject('data').GetText('format'), 'Original analysis example remains first');
+        Examples.Get(1, Token);
+        Example := Token.AsObject();
+        Request := Example.GetObject('request');
+        Assert.AreEqual('Projects.Report.Get', Request.GetText('type'), 'Staged example calls the report type');
+        Request := Request.GetObject('data');
+        Assert.AreEqual('pdf', Request.GetText('format'), 'Staged example requests PDF');
+        Assert.AreEqual('staged', Request.GetText('output'), 'Staged output is explicit');
+        Response := Example.GetObject('response');
+        Assert.IsTrue(Response.GetBoolean('staged'), 'Staged response flag');
+        Assert.IsTrue(Response.Contains('stagingId'), 'Staging id is documented');
+        Assert.AreEqual('application/pdf', Response.GetText('contentType'), 'PDF content type');
+        Assert.AreEqual('ProjectAnalysis-PROJECT-001.pdf', Response.GetText('fileName'), 'File name matches the request');
+        Assert.IsTrue(Response.GetInteger('byteSize') > 0, 'Raw byte count is documented');
+        Assert.IsFalse(Response.Contains('pdfBase64'), 'Staged example omits inline content');
+        Assert.IsTrue(Example.GetText('notes').Contains('attachments: [{"stagingId": "@N.stagingId"}]'), 'Concrete playbook attachment chaining');
+        if LanguageId = 1039 then
+            Assert.IsTrue(Example.GetText('notes').Contains('Í skrefi N'), 'Icelandic chaining instructions')
+        else
+            Assert.IsTrue(Example.GetText('notes').Contains('In playbook step N'), 'English chaining instructions');
     end;
 
     local procedure ExecuteReport(Request: JsonObject): JsonObject

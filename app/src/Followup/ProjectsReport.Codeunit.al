@@ -52,9 +52,9 @@ codeunit 70013535 "Projects Report ori"
     /// <summary>Validates every filter and returns a clean native rendering error without persistent business writes.</summary>
     procedure Execute(var Argument: Record "Message Argument ori")
     var
+        TempBlob: Codeunit "Temp Blob";
         Request: JsonObject;
         Response: JsonObject;
-        TempBlob: Codeunit "Temp Blob";
     begin
         Request := Argument.GetRequestJson();
         if not Validate(Argument, Request) then
@@ -204,7 +204,7 @@ codeunit 70013535 "Projects Report ori"
         FirstDate: Date;
         LastDate: Date;
     begin
-        // JSON null for output means inline (core#1931); the shared validator refuses null, so check a copy without it.
+        // Validate a copy only: JSON null for output means inline, but the shared validator refuses null.
         Checked.ReadFrom(Format(Request));
         if Checked.Get('output', OutputToken) then
             if OutputToken.IsValue() then

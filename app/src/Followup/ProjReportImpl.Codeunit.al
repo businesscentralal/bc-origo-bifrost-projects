@@ -131,7 +131,7 @@ codeunit 70013546 "Proj. Report Impl ori" implements "Msg Interface ori", "Msg D
         exit(true);
     end;
 
-    /// <summary>Declares read-only idempotent behavior.</summary>
+    /// <summary>Declares read-only, non-idempotent behavior because staged output creates a staging row.</summary>
     procedure GetEffect(var Effect: JsonObject): Boolean
     begin
         Effect.Add('effect', 'read');
@@ -157,7 +157,7 @@ codeunit 70013546 "Proj. Report Impl ori" implements "Msg Interface ori", "Msg D
         exit(false);
     end;
 
-    /// <summary>Provides a self-contained typed analysis example.</summary>
+    /// <summary>Provides inline analysis and staged PDF examples with playbook chaining.</summary>
     procedure GetExamples(var Examples: JsonArray): Boolean
     var
         Example: JsonObject;
@@ -166,6 +166,8 @@ codeunit 70013546 "Proj. Report Impl ori" implements "Msg Interface ori", "Msg D
         Response: JsonObject;
         Row: JsonObject;
         Rows: JsonArray;
+        StagedTitleLbl: Label 'Stage a project analysis PDF for the next playbook step', Comment = 'is-IS=Settu PDF-verkefnagreiningu í bið fyrir næsta skref verkflæðis';
+        ChainLbl: Label 'In playbook step N, request output staged. In the next Email.Draft.Set step, use attachments: [{"stagingId": "@N.stagingId"}]. The attachment consumes the staged PDF; no pdfBase64 is passed between steps.', Comment = 'is-IS=Í skrefi N í verkflæði skaltu biðja um output staged. Í næsta Email.Draft.Set skrefi skaltu nota attachments: [{"stagingId": "@N.stagingId"}]. Viðhengið tekur PDF-skjalið úr bið; ekkert pdfBase64 er sent á milli skrefa.';
         TitleLbl: Label 'Project analysis in local currency', Comment = 'is-IS=Verkefnagreining í staðbundnum gjaldmiðli';
     begin
         Request.Add('report', 'analysis');
@@ -195,6 +197,30 @@ codeunit 70013546 "Proj. Report Impl ori" implements "Msg Interface ori", "Msg D
         Example.Add('title', TitleLbl);
         Example.Add('request', Envelope);
         Example.Add('response', Response);
+        Examples.Add(Example);
+
+        Clear(Example);
+        Clear(Envelope);
+        Clear(Request);
+        Clear(Response);
+        Request.Add('report', 'analysis');
+        Request.Add('format', 'pdf');
+        Request.Add('projectNo', 'PROJECT-001');
+        Request.Add('output', 'staged');
+        Envelope.Add('type', 'Projects.Report.Get');
+        Envelope.Add('data', Request);
+        Response.Add('status', 'Success');
+        Response.Add('report', 'analysis');
+        Response.Add('format', 'pdf');
+        Response.Add('staged', true);
+        Response.Add('stagingId', '00000000-0000-0000-0000-000000000001');
+        Response.Add('contentType', 'application/pdf');
+        Response.Add('fileName', 'ProjectAnalysis-PROJECT-001.pdf');
+        Response.Add('byteSize', 431);
+        Example.Add('title', StagedTitleLbl);
+        Example.Add('request', Envelope);
+        Example.Add('response', Response);
+        Example.Add('notes', ChainLbl);
         Examples.Add(Example);
         exit(true);
     end;

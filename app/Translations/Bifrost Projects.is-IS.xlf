@@ -10521,6 +10521,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Verkefni - vettvangsheimsókn</note>
           <note from="Xliff Generator" annotates="general" priority="3">PermissionSet PROJ VISIT ori - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3987711189 - Method 3255554567 - NamedType 2597927606" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Stage a project analysis PDF for the next playbook step</source>
+          <target>Settu PDF-verkefnagreiningu í bið fyrir næsta skref verkflæðis</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Settu PDF-verkefnagreiningu í bið fyrir næsta skref verkflæðis</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Report Impl ori - Method GetExamples - NamedType StagedTitleLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3987711189 - Method 3255554567 - NamedType 264502993" size-unit="char" translate="yes" xml:space="preserve">
+          <source>In playbook step N, request output staged. In the next Email.Draft.Set step, use attachments: [{&quot;stagingId&quot;: &quot;@N.stagingId&quot;}]. The attachment consumes the staged PDF; no pdfBase64 is passed between steps.</source>
+          <target>Í skrefi N í verkflæði skaltu biðja um output staged. Í næsta Email.Draft.Set skrefi skaltu nota attachments: [{&quot;stagingId&quot;: &quot;@N.stagingId&quot;}]. Viðhengið tekur PDF-skjalið úr bið; ekkert pdfBase64 er sent á milli skrefa.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Í skrefi N í verkflæði skaltu biðja um output staged. Í næsta Email.Draft.Set skrefi skaltu nota attachments: [{&quot;stagingId&quot;: &quot;@N.stagingId&quot;}]. Viðhengið tekur PDF-skjalið úr bið; ekkert pdfBase64 er sent á milli skrefa.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Report Impl ori - Method GetExamples - NamedType ChainLbl</note>
+        </trans-unit>
       </group>
     </body>
   </file>
