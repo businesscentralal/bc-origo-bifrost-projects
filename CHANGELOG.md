@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-### #210 — 28.1.4.0
+### [28.1.4.0] — #210
 
 - `Projects.TimeSheet.Post` requires a licensed caller before domain checks, validation or posting. Licensed dispatcher behavior is unchanged. Tests cover direct-call refusal without ledger, time-sheet-posting or journal writes and preserve existing posting, validation and restricted-role assertions through the dispatcher. No new object IDs or user-facing text; no docs impact.
 
