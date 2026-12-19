@@ -3,6 +3,7 @@ namespace Origo.Bifrost.Projects.Test;
 using Microsoft.Foundation.Period;
 using Microsoft.Foundation.UOM;
 using Microsoft.Projects.Project.Job;
+using Microsoft.Projects.Project.Ledger;
 using Microsoft.Projects.Project.Planning;
 using Microsoft.Projects.Resources.Resource;
 using Microsoft.Projects.TimeSheet;
@@ -75,6 +76,7 @@ codeunit 97186 "Proj. Visit Tests ori"
     [Test]
     procedure Scenario_AC02_CompleteMileage_StaysOpen()
     var
+        Visit: Record "Proj. Field Visit ori";
         Usage: Record "TS Usage Line ori";
         Line: Record "Time Sheet Line";
         Response: JsonObject;
@@ -93,6 +95,8 @@ codeunit 97186 "Proj. Visit Tests ori"
         Run("Message Type ori"::"Projects.Visit.Stop", StopJson(VisitId, Clock(Day, 100000T)));
         Response := Run("Message Type ori"::"Projects.Visit.Complete", CompleteJson(VisitId, ProjectNo, TaskNo, 42, 'Done', ''));
         Assert.AreEqual('Success', TextOf(Response, 'status'), Dump(Response));
+        Visit.Get(VisitId);
+        Assert.AreEqual(Visit.Status::Completed, Visit.Status, 'The dispatched visit is completed.');
         Usage.Get(NumberOf(Response, 'usageEntryNo'));
         Assert.AreEqual(Usage.Status::Open, Usage.Status, 'Usage stays open.');
         Assert.AreEqual(42, Usage.Quantity, 'Kilometres.');
@@ -795,13 +799,30 @@ codeunit 97186 "Proj. Visit Tests ori"
     end;
 
     // Issue 199 AC2: a direct Impl call without a licensed caller is refused before any work and writes nothing.
-    // Issue 199 AC3: the licensed route is Scenario_AC02-style Run(Projects.Visit.Complete) above, which dispatches through Dispatcher ori and asserts Success.
+    // Issue 199 AC3: Scenario_AC02 dispatches through Dispatcher ori and asserts Success and Completed.
     [Test]
     procedure Scenario_199_AC2_DirectCompleteImplIsRefused()
+    var
+        PreviousLanguage: Integer;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        AssertDirectCompleteIsRefused();
+        GlobalLanguage(1039);
+        AssertDirectCompleteIsRefused();
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    local procedure AssertDirectCompleteIsRefused()
     var
         Visit: Record "Proj. Field Visit ori";
         Detail: Record "Time Sheet Detail";
         Planning: Record "Job Planning Line";
+        Usage: Record "TS Usage Line ori";
+        Ledger: Record "Job Ledger Entry";
+        ChangeLog: Record "Change Log Entry";
+        RequestLog: Record "Request Log ori";
+        QueuedMessage: RecordRef;
         TempArgument: Record "Message Argument ori" temporary;
         Impl: Codeunit "Proj. Visit Complete Impl ori";
         ResourceNo: Code[20];
@@ -813,7 +834,12 @@ codeunit 97186 "Proj. Visit Tests ori"
         VisitCount: Integer;
         DetailCount: Integer;
         PlanningCount: Integer;
-        PreviousLanguage: Integer;
+        UsageCount: Integer;
+        LedgerCount: Integer;
+        ChangeLogCount: Integer;
+        RequestLogCount: Integer;
+        OutboundCount: Integer;
+        ExpectedLicenseError: Text;
     begin
         Day := Today();
         Prepare(ResourceNo, SheetNo, ProjectNo, TaskNo, Day, true, 1, false);
@@ -824,22 +850,37 @@ codeunit 97186 "Proj. Visit Tests ori"
         VisitCount := Visit.Count();
         DetailCount := Detail.Count();
         PlanningCount := Planning.Count();
+        UsageCount := Usage.Count();
+        LedgerCount := Ledger.Count();
+        ChangeLogCount := ChangeLog.Count();
+        RequestLogCount := RequestLog.Count();
+        QueuedMessage.Open(10077897); // Foundation's internal Message ori queue; count only.
+        OutboundCount := QueuedMessage.Count();
         TempArgument.Init();
         TempArgument.ID := CreateGuid();
         TempArgument.Type := "Message Type ori"::"Projects.Visit.Complete";
         TempArgument.Version := TempArgument.Version::"1.0";
         TempArgument.Insert();
         TempArgument.SetRequestJson(CompleteJson(VisitId, ProjectNo, TaskNo, 42, 'Done', ''));
-        PreviousLanguage := GlobalLanguage();
-        GlobalLanguage(1033);
+        // Foundation owns the translated error; obtain it in the language under test.
+        asserterror TempArgument.AssertIsLicensed();
+        ExpectedLicenseError := GetLastErrorText();
+        if GlobalLanguage() = 1033 then
+            Assert.AreEqual('This operation requires a valid license.', ExpectedLicenseError, 'English licence error.');
+        ClearLastError();
         asserterror Impl.ExecuteBifrostTask(TempArgument);
-        Assert.ExpectedError('This operation requires a valid license.');
-        GlobalLanguage(PreviousLanguage);
+        Assert.ExpectedError(ExpectedLicenseError);
         Visit.Get(VisitId);
         Assert.AreEqual(Visit.Status::Stopped, Visit.Status, 'A refused direct call completes nothing.');
         Assert.AreEqual(VisitCount, Visit.Count(), 'No visit is written.');
         Assert.AreEqual(DetailCount, Detail.Count(), 'No time sheet detail is written.');
-        Assert.AreEqual(PlanningCount, Planning.Count(), 'No usage is written.');
+        Assert.AreEqual(PlanningCount, Planning.Count(), 'No planning line is written.');
+        Assert.AreEqual(UsageCount, Usage.Count(), 'No usage is written.');
+        Assert.AreEqual(LedgerCount, Ledger.Count(), 'No project ledger entry is written.');
+        Assert.AreEqual(ChangeLogCount, ChangeLog.Count(), 'No change log entry is written.');
+        Assert.AreEqual(RequestLogCount, RequestLog.Count(), 'No request log entry is written.');
+        Assert.AreEqual(OutboundCount, QueuedMessage.Count(), 'No message is queued, including outbound messages.');
+        QueuedMessage.Close();
         Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call sends no response.');
     end;
 
