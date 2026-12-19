@@ -5,6 +5,11 @@
 ### #213
 
 - `Projects.TimeSheetLine.CreateFromPlanning`: `ExecuteBifrostTask` now starts with `Argument.AssertIsLicensed()`, so a call that did not come through Message Task is refused with the licence error and writes nothing. No change for licensed callers. No new objects.
+### #191
+
+- `Projects.Report.Get` accepts optional `output`: `inline` (default; a missing key or JSON null also means inline; any letter case, no trimming) or `staged`. With `format: pdf` and `output: staged` the response carries `staged: true`, `stagingId` (lowercase GUID), `contentType`, `fileName` (`ProjectActualToBudget-<projectNo>.pdf`, `ProjectAnalysis-...`, `ProjectWipToGL-...`, `ProjectRegister-<registerNo>.pdf`) and `byteSize` (raw PDF bytes) and no `pdfBase64`; chain it as `@N.stagingId`. The row is created through `Blob Staging ori` with Source `Projects.Report.Get`.
+- Any other `output` string is InvalidParameter on `output`; a non-string is InvalidParameterFormat; `output: staged` with `format: json` is InvalidParameter (next step: use staged only with pdf). All checks run before any render or write. Inline responses are unchanged.
+- Contract (parameters, response fields, errors, notes) and is-IS XLF updated; effect stays `read` but `idempotent` is now false. No new object IDs. Tests extend 97126.
 ### #199
 
 - `Projects.Visit.Complete`: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "Proj. Visit Complete Impl ori" (audit bifrost-support#86; it is the codeunit's only working public procedure besides the metadata getters, and no `AssertLicense` call existed). A direct call without a licensed caller is refused with "This operation requires a valid license." before any work. No new object IDs; tests in codeunits 97186 and the visit sign suite now run Complete through `Dispatcher ori`.
