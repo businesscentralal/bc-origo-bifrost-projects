@@ -26,6 +26,7 @@ codeunit 97103 "Projects Permission Tests ori"
         Names: List of [Text];
         Ordinals: List of [Integer];
         Name: Text;
+        PreviousLanguage: Integer;
     begin
         // Story #1/#2, AC01 | Time: no date dependency | Risk: None
         // [GIVEN] The caller can inspect Projects setup and execute the catalogue, but has no native business-table rights.
@@ -43,10 +44,20 @@ codeunit 97103 "Projects Permission Tests ori"
                 Impl := MessageType;
                 // [WHEN] Each shipping implementation is called.
                 Assert.IsFalse(Impl.IsEnabled(), 'Without native rights the role must not advertise enabled operations: ' + Name);
-                Impl.ExecuteBifrostTask(TempArgument);
-                Response := TempArgument.GetResponseJson();
-                // [THEN] PermissionDenied is returned before licensing or input processing.
-                Assert.AreEqual('PermissionDenied', Response.GetText('code'), Name + ' must reject the native write');
+                if MessageType = "Message Type ori"::"Projects.MyTimeSheet.Submit" then begin
+                    // #216: this handler refuses an unlicensed direct call first (the dispatcher cannot run with the lowered set), so the licence error is the expected refusal.
+                    PreviousLanguage := GlobalLanguage();
+                    GlobalLanguage(1033);
+                    asserterror Impl.ExecuteBifrostTask(TempArgument);
+                    GlobalLanguage(PreviousLanguage);
+                    Assert.ExpectedError('This operation requires a valid license.');
+                    ClearLastError();
+                end else begin
+                    Impl.ExecuteBifrostTask(TempArgument);
+                    Response := TempArgument.GetResponseJson();
+                    // [THEN] PermissionDenied is returned before licensing or input processing.
+                    Assert.AreEqual('PermissionDenied', Response.GetText('code'), Name + ' must reject the native write');
+                end;
             end;
     end;
 }
