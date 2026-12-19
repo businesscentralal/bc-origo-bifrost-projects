@@ -5,6 +5,9 @@
 ### #208
 
 - `Projects.TimeSheet.Create`: `ExecuteBifrostTask` now starts with `Argument.AssertIsLicensed()` (before the domain gate and version check), so a call that did not come through Message Task is refused with Foundation's licence error and writes nothing. Licensed callers see no change. No new object IDs. Tests (97144): `Scenario_208_AC02_UnlicensedDirectCall_RefusedWritesNothing`; `Scenario_AC01_Defaults_CreateNativeHeader` and the other 97144 create tests now run through the dispatcher (AC3/AC4). 97143 AC07 executes through the dispatcher with the BIFROST role and still expects PermissionDenied; 97103 AC01 expects the licence error for this type.
+### #199
+
+- `Projects.Visit.Complete`: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "Proj. Visit Complete Impl ori" (audit bifrost-support#86; it is the codeunit's only working public procedure besides the metadata getters, and no `AssertLicense` call existed). A direct call without a licensed caller is refused with "This operation requires a valid license." before any work. No new object IDs; tests in codeunits 97186 and the visit sign suite now run Complete through `Dispatcher ori`.
 ### #205
 
 - `Projects.TimeSheet.Approve` requires a licensed dispatcher caller before checking setup, permissions or input. Direct implementation calls fail before approving any line. Existing approval and rejection tests use the dispatcher; new regression coverage verifies the licence refusal leaves a submitted line unchanged. No new object IDs or public contract changes.
