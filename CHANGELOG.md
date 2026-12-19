@@ -5,6 +5,9 @@
 ### #218
 
 - `Projects.TimeSheetApproval.Approve`: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "TS Approval Approve Impl ori" (audit bifrost-support#86). A direct call without a licensed caller is refused with "This operation requires a valid license." before any work. No new object IDs; tests in codeunit 97160 now run Approve through `Dispatcher ori`.
+### #205
+
+- `Projects.TimeSheet.Approve` requires a licensed dispatcher caller before checking setup, permissions or input. Direct implementation calls fail before approving any line. Existing approval and rejection tests use the dispatcher; new regression coverage verifies the licence refusal leaves a submitted line unchanged. No new object IDs or public contract changes.
 
 ### #184
 
