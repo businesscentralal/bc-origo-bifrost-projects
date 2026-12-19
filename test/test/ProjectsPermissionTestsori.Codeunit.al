@@ -8,7 +8,7 @@ using Microsoft.Projects.Project.Setup;
 using Microsoft.Sales.Customer;
 using System.TestLibraries.Utilities;
 
-/// <summary>Restricted-role tests prove denial before licensing or native writes.</summary>
+/// <summary>Restricted-role tests prove caller and permission denial before native writes.</summary>
 codeunit 97103 "Projects Permission Tests ori"
 {
     Subtype = Test;
@@ -44,8 +44,8 @@ codeunit 97103 "Projects Permission Tests ori"
                 Impl := MessageType;
                 // [WHEN] Each shipping implementation is called.
                 Assert.IsFalse(Impl.IsEnabled(), 'Without native rights the role must not advertise enabled operations: ' + Name);
-                if MessageType = MessageType::"Projects.TimeSheet.Reject" then begin
-                    // Issue #206: the caller guard precedes permission and input processing.
+                if MessageType in [MessageType::"Projects.TimeSheet.Approve", MessageType::"Projects.TimeSheet.Reject"] then begin
+                    // Issues #205 and #206: the caller guard precedes permission and input processing.
                     PreviousLanguage := GlobalLanguage();
                     GlobalLanguage(1033);
                     asserterror Impl.ExecuteBifrostTask(TempArgument);

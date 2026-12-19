@@ -118,6 +118,58 @@ codeunit 97145 "TS Decision Tests"
         AssertRefusal(TempArgument, 'InvalidLine', 'lineNos', Library.LocalizedText('Submit it first with Projects.TimeSheet.Submit.', 'Sendu hana fyrst inn með Projects.TimeSheet.Submit.'));
     end;
 
+    /// <summary>Issue 205 AC2: a direct caller cannot approve a committed submitted line.</summary>
+    [Test]
+    procedure Scenario_205_AC02_UnlicensedDirectCall_LeavesSubmitted()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Header: Record "Time Sheet Header";
+        Line: Record "Time Sheet Line";
+        Resource: Record Resource;
+        Impl: Codeunit "TS Sheet Approve Impl ori";
+        Request: JsonObject;
+        Response: JsonObject;
+        SheetNo: Code[20];
+        ResourceNo: Code[20];
+        PreviousLanguage: Integer;
+        LineWasSubmitted: Boolean;
+    begin
+        // Story #205, AC02 | Time: WorkDate fixture; native approval uses Today | Risk: none
+        // [GIVEN] A committed submitted line that this caller is entitled to approve.
+        ResourceNo := CreateResource(true);
+        SheetNo := CreateSheet(ResourceNo, WorkDate(), UserId());
+        SetApprover(SheetNo, UserId());
+        CreateLine(SheetNo, 10000, 'Submitted');
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := "Message Type ori"::"Projects.TimeSheet.Approve";
+        TempArgument.Version := "Message Version ori"::"1.0";
+        TempArgument.Insert();
+        Request.Add('timeSheetNo', SheetNo);
+        TempArgument.SetRequestJson(Request);
+        Commit();
+
+        // [WHEN] The implementation is called without the dispatcher's licensed boundary.
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        GlobalLanguage(PreviousLanguage);
+        Assert.ExpectedError('This operation requires a valid license.');
+
+        // [THEN] No approval or response was written. Approval has no outbound call.
+        Line.Get(SheetNo, 10000);
+        LineWasSubmitted := Line.Status = Line.Status::Submitted;
+        Response := TempArgument.GetResponseJson();
+        Line.Delete(false);
+        Header.Get(SheetNo);
+        Header.Delete(false);
+        Resource.Get(ResourceNo);
+        Resource.Delete(true);
+        Commit();
+        Assert.IsTrue(LineWasSubmitted, 'An unlicensed caller must leave the line submitted.');
+        Assert.AreEqual(0, Response.Keys().Count(), 'The guard must refuse before producing a response.');
+    end;
+
     /// <summary>Issue 206 AC2: a direct caller cannot reject a committed submitted line.</summary>
     [Test]
     procedure Scenario_206_AC02_UnlicensedDirectCall_LeavesSubmitted()
