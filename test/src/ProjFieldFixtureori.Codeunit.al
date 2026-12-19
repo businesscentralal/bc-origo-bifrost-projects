@@ -16,7 +16,7 @@ codeunit 97185 "Proj. Field Fixture ori" implements "Msg Interface ori"
     Access = Internal;
 
     /// <summary>Creates an owned resource, two visits today, one tomorrow, and own time and usage.</summary>
-    procedure Seed(VisitCount: Integer) Manifest: JsonObject
+    internal procedure Seed(VisitCount: Integer) Manifest: JsonObject
     var
         Resource: Record Resource;
         Unit: Record "Unit of Measure";
@@ -135,7 +135,7 @@ codeunit 97185 "Proj. Field Fixture ori" implements "Msg Interface ori"
     end;
 
     /// <summary>Removes only records named by the self-seeded manifest.</summary>
-    procedure Cleanup(Manifest: JsonObject)
+    internal procedure Cleanup(Manifest: JsonObject)
     var
         Resource: Record Resource;
         Unit: Record "Unit of Measure";
@@ -211,6 +211,7 @@ codeunit 97185 "Proj. Field Fixture ori" implements "Msg Interface ori"
     var
         Response: JsonObject;
     begin
+        Argument.AssertIsLicensed();
         if not IsEnabled() then
             Error('Only CRONUS test companies are allowed.');
         Response := Seed(2);
