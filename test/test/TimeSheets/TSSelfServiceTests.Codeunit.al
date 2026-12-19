@@ -26,7 +26,6 @@ codeunit 97160 "TS Self Service Tests"
     TestPermissions = Disabled;
 
     var
-        Library: Codeunit "Projects Test Library ori";
         Assert: Codeunit "Library Assert";
         OtherEmployeeTok: Label 'XEMPA38', Locked = true;
         SecondEmployeeTok: Label 'XEMPB38', Locked = true;
@@ -1216,6 +1215,12 @@ codeunit 97160 "TS Self Service Tests"
         TempArgument."Version" := TempArgument."Version"::"1.0";
         TempArgument.Insert();
         TempArgument.SetRequestJson(RequestJson);
+        if MessageType = "Message Type ori"::"Projects.MyTimeSheetLine.Set" then begin
+            // #220: this type needs a licensed caller, so it runs through Dispatcher ori (Projects Test Library ori).
+            Commit();
+            Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+            exit;
+        end;
         MsgInterface := TempArgument.GetMessageTypeInterface();
         MsgInterface.ExecuteBifrostTask(TempArgument);
     end;
