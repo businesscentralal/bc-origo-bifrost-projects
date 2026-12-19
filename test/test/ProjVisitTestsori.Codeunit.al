@@ -794,11 +794,83 @@ codeunit 97186 "Proj. Visit Tests ori"
         exit(NumberOf(Response, 'visitId'));
     end;
 
+    // Issue 199 AC2: a direct Impl call without a licensed caller is refused before any work and writes nothing.
+    // Issue 199 AC3: the licensed route is Scenario_AC02-style Run(Projects.Visit.Complete) above, which dispatches through Dispatcher ori and asserts Success.
+    [Test]
+    procedure Scenario_199_AC2_DirectCompleteImplIsRefused()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Detail: Record "Time Sheet Detail";
+        Planning: Record "Job Planning Line";
+        TempArgument: Record "Message Argument ori" temporary;
+        Impl: Codeunit "Proj. Visit Complete Impl ori";
+        ResourceNo: Code[20];
+        SheetNo: Code[20];
+        ProjectNo: Code[20];
+        TaskNo: Code[20];
+        Day: Date;
+        VisitId: Integer;
+        VisitCount: Integer;
+        DetailCount: Integer;
+        PlanningCount: Integer;
+        PreviousLanguage: Integer;
+    begin
+        Day := Today();
+        Prepare(ResourceNo, SheetNo, ProjectNo, TaskNo, Day, true, 1, false);
+        VisitId := StartedVisit(ProjectNo, TaskNo, 'work', Clock(Day, 090000T));
+        Run("Message Type ori"::"Projects.Visit.Stop", StopJson(VisitId, Clock(Day, 100000T)));
+        Commit(); // asserterror rolls back to the last commit: keep the fixture so the state check is real
+        Visit.Get(VisitId);
+        VisitCount := Visit.Count();
+        DetailCount := Detail.Count();
+        PlanningCount := Planning.Count();
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := "Message Type ori"::"Projects.Visit.Complete";
+        TempArgument.Version := TempArgument.Version::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(CompleteJson(VisitId, ProjectNo, TaskNo, 42, 'Done', ''));
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        Assert.ExpectedError('This operation requires a valid license.');
+        GlobalLanguage(PreviousLanguage);
+        Visit.Get(VisitId);
+        Assert.AreEqual(Visit.Status::Stopped, Visit.Status, 'A refused direct call completes nothing.');
+        Assert.AreEqual(VisitCount, Visit.Count(), 'No visit is written.');
+        Assert.AreEqual(DetailCount, Detail.Count(), 'No time sheet detail is written.');
+        Assert.AreEqual(PlanningCount, Planning.Count(), 'No usage is written.');
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call sends no response.');
+    end;
+
+    /// <summary>Issue 199: Projects.Visit.Complete needs a licensed caller, so it runs through Dispatcher ori (no forged licence state).</summary>
+    local procedure DispatchComplete199(Request: JsonObject) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Commit();
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.Visit.Complete", "Message Version ori"::"1.0", '', 'XVISITCOMPLETE199', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+    end;
+
     local procedure Run(MessageType: Enum "Message Type ori"; Request: JsonObject) Response: JsonObject
     var
         TempArgument: Record "Message Argument ori" temporary;
         MsgInterface: Interface "Msg Interface ori";
     begin
+        if MessageType = "Message Type ori"::"Projects.Visit.Complete" then
+            exit(DispatchComplete199(Request));
         TempArgument.Init();
         TempArgument.ID := CreateGuid();
         TempArgument.Type := MessageType;
