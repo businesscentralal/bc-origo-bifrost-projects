@@ -19,6 +19,7 @@ using Microsoft.Projects.Resources.Ledger;
 using Microsoft.Projects.Resources.Resource;
 using Microsoft.Projects.Resources.Setup;
 using Microsoft.Projects.TimeSheet;
+using Microsoft.Sales.Customer;
 using Microsoft.Service.Document;
 using Microsoft.Utilities;
 using Origo.Bifrost;
@@ -43,6 +44,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Discount172: Decimal;
         FailAtLedgerEntry173: Integer;
         LedgerEntries173: Integer;
+        OwnCustomer210: Boolean;
         GrantTok: Label '%1 %2 %3', Locked = true, Comment = '%1 = object type, %2 = object ID, %3 = granted levels';
         MovedTablesTok: Label '%1|%2|%3|%4|%5|%6|%7|%8|%9|%10|%11|%12', Locked = true, Comment = '%1..%12 = table IDs';
 
@@ -56,6 +58,7 @@ codeunit 97147 "TS Native Bulk Tests"
         JournalLine: Record "Job Journal Line";
         Line: Record "Time Sheet Line";
         PostImpl: Codeunit "TS Sheet Post Impl ori";
+        Subscriber: Codeunit "TS Native Bulk Tests";
         Request: JsonObject;
         LedgerCount: Integer;
         PostingCount: Integer;
@@ -64,7 +67,12 @@ codeunit 97147 "TS Native Bulk Tests"
     begin
         // [GIVEN] A valid approved project day and an empty series-backed journal.
         // The runner's codeunit transaction owns and rolls back the entire fixture.
+        // Give only this fixture's customer an owned number; do not depend on the
+        // standard library's shared GLOBAL customer-number series surviving rollback.
+        Subscriber.SetOwnCustomer210();
+        BindSubscription(Subscriber);
         Fixture172(Request, true, 1);
+        UnbindSubscription(Subscriber);
         Line.Get(Request.GetText('timeSheetNo'), 10000);
         Assert.AreEqual(Line.Status::Approved, Line.Status, 'The direct call has a postable fixture.');
         LedgerCount := LedgerEntry.Count();
@@ -88,6 +96,19 @@ codeunit 97147 "TS Native Bulk Tests"
         Assert.IsTrue(JournalLine.IsEmpty(), 'No journal lines were written.');
         Assert.AreEqual('{}', Format(TempArgument.GetResponseJson()), 'No response was written.');
         // No outbound path exists in Post, so no send mock is required.
+    end;
+
+    /// <summary>Scopes explicit customer numbering to the direct-call guard fixture.</summary>
+    procedure SetOwnCustomer210()
+    begin
+        OwnCustomer210 := true;
+    end;
+
+    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Library - Sales", 'OnCreateCustomerOnBeforeInsertCustomer', '', false, false)]
+    local procedure SetCustomerNumber210(var Customer: Record Customer)
+    begin
+        if OwnCustomer210 then
+            Customer."No." := CopyStr('X210' + DelChr(Format(CreateGuid(), 0, 4), '=', '{}-'), 1, MaxStrLen(Customer."No."));
     end;
 
     // Issue 172: execute the public message interfaces and standard posting, never simulated effects.
