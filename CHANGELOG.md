@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### #199
+
+- `Projects.Visit.Complete`: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "Proj. Visit Complete Impl ori" (audit bifrost-support#86; it is the codeunit's only working public procedure besides the metadata getters, and no `AssertLicense` call existed). A direct call without a licensed caller is refused with "This operation requires a valid license." before any work. No new object IDs; tests in codeunits 97186 and the visit sign suite now run Complete through `Dispatcher ori`.
 ### [28.1.4.0] — #210
 
 - `Projects.TimeSheet.Post` requires a licensed caller before domain checks, validation or posting. Licensed dispatcher behavior is unchanged. Tests cover direct-call refusal without ledger, time-sheet-posting or journal writes and preserve existing posting, validation and restricted-role assertions through the dispatcher. No new object IDs or user-facing text; no docs impact.
