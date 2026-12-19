@@ -256,6 +256,8 @@ codeunit 97146 "TS Fill Sheet Tests"
         CurrentNo: Code[20];
         LinesBefore: Integer;
         DetailsBefore: Integer;
+        PreviousLanguage: Integer;
+        ErrorText: Text;
     begin
         // [GIVEN] A previous sheet with a line (it would be copied on the licensed path) and an empty current sheet.
         ResourceNo := CreateResource(true);
@@ -266,9 +268,13 @@ codeunit 97146 "TS Fill Sheet Tests"
         LinesBefore := Line.Count();
         DetailsBefore := Detail.Count();
         // [WHEN] The Impl is called directly on an argument that did not come through Message Task.
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         asserterror ExecuteDirect(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious", Request);
-        // [THEN] The licence error is raised, no line or detail was written and no response was produced.
-        Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+        ErrorText := GetLastErrorText();
+        GlobalLanguage(PreviousLanguage);
+        // [THEN] The exact licence error is raised (English, pinned), no line or detail was written and no response was produced.
+        Assert.AreEqual('This operation requires a valid license.', ErrorText, 'The licence error text.');
         Assert.AreEqual(LinesBefore, Line.Count(), 'No time sheet line is written.');
         Assert.AreEqual(DetailsBefore, Detail.Count(), 'No time sheet detail is written.');
         Line.SetRange("Time Sheet No.", CurrentNo);
@@ -738,6 +744,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         Request.ReadFrom('{"timeSheetNo":"NO-SUCH-64","unknown":true}');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious", Request);
         // #212: through the dispatcher the Foundation unknown-key check answers first; its next step is language-neutral at the help type name.
+        Assert.AreEqual('Error', TempArgument.GetResponseJson().GetText('status'), 'The call should be refused.');
         Assert.AreEqual('UnknownParameter', TempArgument.GetResponseJson().GetText('code'), 'Refusal code.');
         Assert.AreEqual('unknown', TempArgument.GetResponseJson().GetText('parameter'), 'Refusal parameter.');
         Assert.IsTrue(TempArgument.GetResponseJson().GetText('nextStep').Contains('Help.Implementation.Get'), 'The next step names the help type.');
