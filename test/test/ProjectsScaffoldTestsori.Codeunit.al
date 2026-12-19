@@ -380,6 +380,7 @@ codeunit 97100 "Projects Scaffold Tests ori"
     end;
 
     [Test]
+    [HandlerFunctions('DeclineDimensionUpdate')]
     procedure Scenario_AC02_226_WIP75_Dispatcher()
     begin
         // Story #226, AC1/AC2/AC3 | Time: fixture Today/WorkDate preserved | Risk: owned CRONUS data only
@@ -449,6 +450,13 @@ codeunit 97100 "Projects Scaffold Tests ori"
         // Story #226, AC1/AC2/AC3 | Time: fixture Today/WorkDate preserved | Risk: owned CRONUS data only
         GuardDispatcher("Message Type ori"::"Test.SelfServiceFixture.Cleanup", 1033);
         GuardDispatcher("Message Type ori"::"Test.SelfServiceFixture.Cleanup", 1039);
+    end;
+
+    /// <summary>Preserves owned WIP dimensions without updating unrelated lines.</summary>
+    [ConfirmHandler]
+    procedure DeclineDimensionUpdate(Question: Text[1024]; var Reply: Boolean)
+    begin
+        Reply := false;
     end;
 
     local procedure GuardDirect(MessageType: Enum "Message Type ori"; LanguageId: Integer)
@@ -617,6 +625,7 @@ codeunit 97100 "Projects Scaffold Tests ori"
         GuardTables.Add(323); // VAT Business Posting Group
         GuardTables.Add(324); // VAT Product Posting Group
         GuardTables.Add(325); // VAT Posting Setup
+        GuardTables.Add(339); // Item Application Entry created by stocked-item fixture
         GuardTables.Add(348); // Dimension
         GuardTables.Add(349); // Dimension Value
         GuardTables.Add(352); // Default Dimension
@@ -634,6 +643,7 @@ codeunit 97100 "Projects Scaffold Tests ori"
         GuardTables.Add(5050); // Contact
         GuardTables.Add(5404); // Item Unit of Measure
         GuardTables.Add(5802); // Value Entry
+        GuardTables.Add(5811); // Post Value Entry to G/L created with Value Entry
         GuardTables.Add(5813); // Inventory Posting Setup
         GuardTables.Add(5814); // Inventory Period
         GuardTables.Add(10078382); // Blob Staging ori
