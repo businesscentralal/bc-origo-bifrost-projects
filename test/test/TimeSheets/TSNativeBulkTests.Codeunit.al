@@ -867,6 +867,61 @@ codeunit 97147 "TS Native Bulk Tests"
         Discount172 := Value;
     end;
 
+    // Issue 225: caller guard. Direct Impl call without a licensed caller is refused before any work.
+    [Test]
+    procedure Scenario_AC02_225_DirectImplCallIsRefused()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Impl: Codeunit "TS Transfer Journal Impl ori";
+        Request: JsonObject;
+        Before: Text;
+        PreviousLanguage: Integer;
+        OriginalDate: Date;
+    begin
+        // Story #225 AC2 | Time: controlled WorkDate fixture | Risk: None
+        OriginalDate := WorkDate();
+        WorkDate(CalcDate('<-CW>', OriginalDate));
+        Fixture172(Request, true, 1);
+        Commit(); // asserterror rolls back to the last commit: keep the fixture so the snapshot compares real state
+        Before := Snapshot172();
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument."Type" := "Message Type ori"::"Projects.TimeSheet.TransferToJournal";
+        TempArgument."Version" := TempArgument."Version"::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(Request);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        Assert.ExpectedError('This operation requires a valid license.');
+        GlobalLanguage(PreviousLanguage);
+        WorkDate(OriginalDate);
+        Assert.AreEqual(Before, Snapshot172(), 'A refused direct call writes nothing.');
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call sends no response.');
+    end;
+
+    // Issue 225: licensed route through Dispatcher ori succeeds and creates the journal lines.
+    [Test]
+    procedure Scenario_AC03_225_DispatcherTransferSucceeds()
+    var
+        Journal: Record "Job Journal Line";
+        Request: JsonObject;
+        Result: JsonObject;
+        OriginalDate: Date;
+    begin
+        // Story #225 AC3 | Time: controlled WorkDate fixture | Risk: None
+        OriginalDate := WorkDate();
+        WorkDate(CalcDate('<-CW>', OriginalDate));
+        Fixture172(Request, true, 3);
+        Result := DispatchTransfer225(Request);
+        WorkDate(OriginalDate);
+        Assert.AreEqual('Success', Result.GetText('status'), 'Dispatched transfer succeeds.');
+        Assert.AreEqual(3, Result.GetInteger('created'), 'Response counts the created lines.');
+        Journal.SetRange("Journal Template Name", Request.GetText('journalTemplate'));
+        Journal.SetRange("Journal Batch Name", Request.GetText('journalBatch'));
+        Assert.AreEqual(3, Journal.Count(), 'The expected job journal lines exist.');
+    end;
+
     local procedure Fixture172(var Request: JsonObject; Chargeable: Boolean; Days: Integer)
     var
         Project: Record Job;
@@ -937,8 +992,29 @@ codeunit 97147 "TS Native Bulk Tests"
         if Preview then
             Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.PreviewPost", Request)
         else
-            Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.TransferToJournal", Request);
+            exit(DispatchTransfer225(Request));
         exit(TempArgument.GetResponseJson());
+    end;
+
+    /// <summary>Issue #225: TransferToJournal needs a licensed caller, so it runs through Foundation dispatch (no forged licence state).</summary>
+    local procedure DispatchTransfer225(Request: JsonObject) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Commit();
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.TimeSheet.TransferToJournal", "Message Version ori"::"1.0", '', 'XTSTRANSFER225', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
     end;
 
     local procedure Snapshot172(): Text
