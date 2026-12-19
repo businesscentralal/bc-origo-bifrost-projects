@@ -193,25 +193,72 @@ codeunit 97126 "Projects Report Tests ori"
         Assert.AreEqual(-15.25, Row.GetDecimal('totalCostLCY'), 'Native signed cost');
     end;
 
+    /// <summary>G8: register entryType and type are English enum names in every language.</summary>
+    [Test]
+    procedure RegisterDataset_EnumValuesAreEnglishInIcelandic()
+    var
+        LedgerEntry: Record "Job Ledger Entry";
+        Adapter: Codeunit "Projects Report ori";
+        Rows: JsonArray;
+        Token: JsonToken;
+        Row: JsonObject;
+        EntryNo: Integer;
+        SavedLanguage: Integer;
+    begin
+        if LedgerEntry.FindLast() then
+            EntryNo := LedgerEntry."Entry No." + 1000
+        else
+            EntryNo := 1000;
+        LedgerEntry.Init();
+        LedgerEntry."Entry No." := EntryNo;
+        LedgerEntry."Entry Type" := LedgerEntry."Entry Type"::Usage;
+        LedgerEntry.Type := LedgerEntry.Type::Item;
+        LedgerEntry.Insert(false);
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1039);
+        Rows := Adapter.ShapeDataset('register', Dataset('<Column name="Job_Ledger_Entry__Entry_No__">' + Format(EntryNo, 0, 9) + '</Column><Column name="Job_Register__No__">7</Column><Column name="Job_Ledger_Entry__Entry_Type_">Notkun</Column><Column name="Job_Ledger_Entry_Type">Vara</Column>'));
+        GlobalLanguage(SavedLanguage);
+        LedgerEntry.Delete(false);
+        Rows.Get(0, Token);
+        Row := Token.AsObject();
+        Assert.AreEqual('Usage', Row.GetText('entryType'), 'English entry type');
+        Assert.AreEqual('Item', Row.GetText('type'), 'English type');
+    end;
+
     /// <summary>A register with several ledger entries of mixed types yields one row per entry (#110).</summary>
     [Test]
     procedure RegisterDataset_NestedEntries_ReturnsEveryEntry()
     var
+        Ledger: Record "Job Ledger Entry";
         Adapter: Codeunit "Projects Report ori";
         Document: XmlDocument;
         Rows: JsonArray;
         Token: JsonToken;
         Row: JsonObject;
+        FirstEntry: Integer;
     begin
+        Ledger.ReadIsolation := IsolationLevel::ReadCommitted;
+        if Ledger.FindLast() then
+            FirstEntry := Ledger."Entry No." + 1
+        else
+            FirstEntry := 1;
+        Ledger.Init();
+        Ledger."Entry No." := FirstEntry;
+        Ledger.Type := Ledger.Type::Resource;
+        Ledger.Insert(false);
+        Ledger.Init();
+        Ledger."Entry No." := FirstEntry + 1;
+        Ledger.Type := Ledger.Type::Item;
+        Ledger.Insert(false);
         XmlDocument.ReadFrom('<ReportDataSet><DataItems><DataItem name="Job_Register"><Columns><Column name="Job_Register__No__">9</Column></Columns><DataItems>' +
-            '<DataItem name="Job_Ledger_Entry"><Columns><Column name="Job_Ledger_Entry__Entry_No__">72</Column><Column name="Job_Ledger_Entry_Type">Resource</Column></Columns></DataItem>' +
-            '<DataItem name="Job_Ledger_Entry"><Columns><Column name="Job_Ledger_Entry__Entry_No__">73</Column><Column name="Job_Ledger_Entry_Type">Item</Column></Columns></DataItem>' +
+            '<DataItem name="Job_Ledger_Entry"><Columns><Column name="Job_Ledger_Entry__Entry_No__">' + Format(FirstEntry, 0, 9) + '</Column><Column name="Job_Ledger_Entry_Type">Resource</Column></Columns></DataItem>' +
+            '<DataItem name="Job_Ledger_Entry"><Columns><Column name="Job_Ledger_Entry__Entry_No__">' + Format(FirstEntry + 1, 0, 9) + '</Column><Column name="Job_Ledger_Entry_Type">Item</Column></Columns></DataItem>' +
             '</DataItems></DataItem></DataItems></ReportDataSet>', Document);
         Rows := Adapter.ShapeDataset('register', Document);
         Assert.AreEqual(2, Rows.Count(), 'Every ledger entry of the register');
         Rows.Get(1, Token);
         Row := Token.AsObject();
-        Assert.AreEqual(73, Row.GetInteger('entryNo'), 'Second entry present');
+        Assert.AreEqual(FirstEntry + 1, Row.GetInteger('entryNo'), 'Second entry present');
         Assert.AreEqual('Item', Row.GetText('type'), 'Item line present');
         Assert.AreEqual(9, Row.GetInteger('registerNo'), 'Register number taken from the enclosing item');
     end;

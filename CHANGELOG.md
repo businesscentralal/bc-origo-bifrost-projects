@@ -5,6 +5,16 @@
 ### #184
 
 - `Projects.Report.Get` with `format: pdf` renders in the caller's language and Format Region for all four reports (actualToBudget, analysis, wipToGL, register): captions follow the message language (Foundation's resolved `lcid`), dates and numbers follow the user's Format Region in User Settings, else the culture of that language (1039 gives is-IS: 15.12.2026, 5.580,00). Language and region are set on the report instance, so the service session is never changed and nothing needs restoring, also when rendering fails. JSON output is unchanged (the dataset renders exactly as before). No new object IDs or public format; the response help text for `pdfBase64` is extended (is-IS in the XLF). Tests extend 97126.
+### #182
+
+- UAT round 1 polish. No new object IDs.
+- `Projects.Task.Indent` (G1): an End-Total without a Begin-Total, or a Begin-Total without an End-Total, is refused with the app's own PreconditionFailed text (is-IS: Frá-tala / Til-tala the right way round) instead of the native text.
+- `Projects.Project.Copy` (G2): an existing `targetProjectNo` is refused before copying (PreconditionFailed, parameter `targetProjectNo`, next step: choose a new number).
+- `Projects.PurchaseLine.Link` (G5): `lineType` also accepts `Budget`, `Billable` and `Both Budget and Billable` (case-insensitive); the short forms stay. Help lists both.
+- `Projects.Project.SetStatus` (G6): the Errors help names only `projectNo`, `status` and `blocked`. Missing projects remain native `BusinessCentralError` failures; help no longer advertises `RecordNotFound`. Setting `status` to Completed with unposted time sheet lines is refused (PreconditionFailed, parameter `status`, next step lists time sheet no. / line no.) before anything changes (PRJ-20).
+- `Projects.WIP.Calculate`: a project without a WIP method is refused (PreconditionFailed, parameter `projectNo`, next step names Projects.WIPMethod.Get) (PRJ-23).
+- `Projects.Report.Get` `register` (G8): `entryType` and `type` are English enum names (`Usage`, `Item`) in every language.
+- Help chapters stay English only (Gunnar 16.10.2026); runtime refusals and next steps are translated in the is-IS XLF.
 ### #176
 
 - One caller rule for every `Projects.*` type that resolves the caller's own resource when `resourceNo` is omitted: new internal codeunit 70013494 `Proj. Caller Resource ori` (execute grant in `BIFROST Read ori`, `BIFROST Full ori` and `PROJ VISIT ori`). Order: (a) the Resource No. of the caller's Bifröst user setup when that resource exists, (b) otherwise the single owned resource. A setup resource the caller does not own (or without Use Time Sheet where time sheets are required) is refused with `PermissionDenied`, parameter `resourceNo`, received = the setup Resource No.; a setup Resource No. that names no resource counts as none. Unlike `Help.WhoAmI.Get`, the setup resource must be the caller's own and several owned resources are refused.
@@ -17,6 +27,7 @@
   - `Projects.MyTimeSheet.Create`: was `MissingParameter`; now `ConflictingIdentifiers` with the list.
 - Unchanged: explicit `resourceNo` handling, `Projects.PendingApproval.Get`, the approve/reject/post types and visit sign/report.
 - Tests extend 97184 (`Caller176_*`) and add a setup-seeded test per resolver path in 97184 (MyDay.Get), 97186 (visit resolver), 97188 (VanStock.Get), 97198 (follow-up resolver) and 97160 (MyTimeSheet.Create): the setup resource wins (AC1), a foreign setup resource is refused (AC3), a stale one counts as none, and an explicit resourceNo wins over a bad setup (AC4). The setup is seeded through TestPage "User Setup Editor ori" and restored. No new test object IDs.
+
 ### #180
 
 - `Projects.Visit.Stop` takes an optional boolean `discard` (default false; only JSON true or false, anything else is InvalidParameterFormat on `discard`). With `discard: true` the owner ends a running visit, travel or work, without writing hours: the same caller, resource, visitId and `at` checks run, but no travel setup, time sheet, line or 24-hour check, and no time sheet line is written. The visit is stored as Stopped with `Hours Written` 0 and no time sheet reference; the response carries `discarded: true`, `hours: 0` and a summary that no time was recorded. `clientRequestId` replays it like any other Stop. Without `discard` Stop is unchanged.
