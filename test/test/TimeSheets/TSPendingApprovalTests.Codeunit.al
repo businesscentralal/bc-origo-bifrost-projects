@@ -332,35 +332,21 @@ codeunit 97149 "TS Pending Approval Tests"
 
     local procedure Execute(Request: JsonObject): JsonObject
     var
-        UserSetup: Record "User Setup ori";
         Dispatcher: Codeunit "Dispatcher ori";
-        Language: Codeunit Language;
         RequestContent: BigText;
         ResponseContent: BigText;
         RequestText: Text;
         ResponseText: Text;
         ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
         Response: JsonObject;
-        PreviousLanguageCode: Code[10];
-        HadUserSetup: Boolean;
     begin
-        // Dispatcher resolves the dispatch language from Foundation's user setup, not GlobalLanguage (issue #204 AC3/AC4).
-        HadUserSetup := UserSetup.Get(UserSecurityId());
-        if not HadUserSetup then begin
-            UserSetup."User Security ID" := UserSecurityId();
-            UserSetup.Insert(false);
-        end;
-        PreviousLanguageCode := UserSetup."Language Code";
-        UserSetup."Language Code" := Language.GetLanguageCode(GlobalLanguage());
-        UserSetup.Modify(false);
+        // The explicit language id drives the dispatch language; no Foundation user setup is touched (issue #204 AC3/AC4).
         Request.WriteTo(RequestText);
         RequestContent.AddText(RequestText);
-        Dispatcher.Execute("Message Type ori"::"Projects.PendingApproval.Get", "Message Version ori"::"1.0", '', 'XGET204', 'application/json', RequestContent, ResponseContent, ContentType);
-        if HadUserSetup then begin
-            UserSetup."Language Code" := PreviousLanguageCode;
-            UserSetup.Modify(false);
-        end else
-            UserSetup.Delete(false);
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.PendingApproval.Get", "Message Version ori"::"1.0", '', 'XGET204', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
         ResponseContent.GetSubText(ResponseText, 1);
         Response.ReadFrom(ResponseText);
         exit(Response);

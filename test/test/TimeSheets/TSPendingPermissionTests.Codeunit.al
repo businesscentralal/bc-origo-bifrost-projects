@@ -29,46 +29,30 @@ codeunit 97150 "TS Pending Permission Tests"
 
     local procedure AssertPermissionHint(LanguageId: Integer; ExpectedHint: Text)
     var
-        UserSetup: Record "User Setup ori";
         Impl: Codeunit "TS Pending Approval ori";
         Dispatcher: Codeunit "Dispatcher ori";
-        Language: Codeunit Language;
         LowerPermissions: Codeunit "Library - Lower Permissions";
         Assert: Codeunit "Library Assert";
         RequestContent: BigText;
         ResponseContent: BigText;
         ResponseText: Text;
         ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
         Response: JsonObject;
-        PreviousLanguageCode: Code[10];
-        HadUserSetup: Boolean;
     begin
-        // [GIVEN] The Foundation roles without Projects native time-sheet data grants (Full only lets the test edit Foundation's user setup).
+        // [GIVEN] The Foundation roles without Projects native time-sheet data grants.
         LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
-        LowerPermissions.AddPermissionSet('BIFROST Full ori');
-        // [GIVEN] Dispatcher resolves the language from Foundation's user setup (issue #204 AC4).
-        HadUserSetup := UserSetup.Get(UserSecurityId());
-        if not HadUserSetup then begin
-            UserSetup."User Security ID" := UserSecurityId();
-            UserSetup.Insert(false);
-        end;
-        PreviousLanguageCode := UserSetup."Language Code";
-        UserSetup."Language Code" := Language.GetLanguageCode(LanguageId);
-        UserSetup.Modify(false);
         // [WHEN] Discovery and execution check all native read permissions.
         Assert.IsFalse(Impl.IsEnabled(), 'Missing native reads disable discovery.');
         RequestContent.AddText('{}');
-        Dispatcher.Execute("Message Type ori"::"Projects.PendingApproval.Get", "Message Version ori"::"1.0", '', 'XGET204PERM', 'application/json', RequestContent, ResponseContent, ContentType);
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.PendingApproval.Get", "Message Version ori"::"1.0", '', 'XGET204PERM', 'application/json', RequestContent, EmptyTaskId, LanguageId, MessageId, ResponseContent, ContentType, ResponseTime);
         ResponseContent.GetSubText(ResponseText, 1);
         Response.ReadFrom(ResponseText);
         // [THEN] Refusal precedes data access and identifies the assignable Projects role.
         Assert.AreEqual('PermissionDenied', Response.GetText('code'), 'Permission denial.');
         Assert.AreEqual(ExpectedHint, Response.GetText('nextStep'), 'Localized Projects permission hint.');
-        if HadUserSetup then begin
-            UserSetup."Language Code" := PreviousLanguageCode;
-            UserSetup.Modify(false);
-        end else
-            UserSetup.Delete(false);
     end;
 
     /// <summary>#65: BIFROST Read ori together with PROJ TS ADMIN ori enables the pending-approval read again.</summary>
