@@ -27,6 +27,103 @@ codeunit 97148 "TS Native Sheet Tests"
         Library: Codeunit "Projects Test Library ori";
         Assert: Codeunit "Library Assert";
 
+    /// <summary>Issue 207 AC2: an unlicensed direct caller cannot alter a valid sheet in English.</summary>
+    [Test]
+    procedure Issue207_AC02_DirectCall_English()
+    begin
+        AssertUnlicensedSubmit(1033);
+    end;
+
+    /// <summary>Issue 207 AC2: an unlicensed direct caller is also refused in Icelandic.</summary>
+    [Test]
+    procedure Issue207_AC02_DirectCall_Icelandic()
+    begin
+        AssertUnlicensedSubmit(1039);
+    end;
+
+    /// <summary>Issue 207 AC3: the dispatcher runs the handler and submits the fixture line.</summary>
+    [Test]
+    procedure Issue207_AC03_Dispatcher_Submits()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Header: Record "Time Sheet Header";
+        Line: Record "Time Sheet Line";
+        Fixtures: TestPage "TS Submit Fixtures";
+        Request: JsonObject;
+    begin
+        Fixtures.OpenEdit();
+        Fixtures.CreateOwnedFixtures.Invoke();
+        Request.Add('timeSheetNo', 'XSINDRI60-OK');
+        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Submit", Request);
+        Assert.AreEqual('Success', ReadText(TempArgument.GetResponseJson(), 'status'), 'Dispatcher submission must succeed.');
+        Assert.AreEqual('', ReadText(TempArgument.GetResponseJson(), 'code'), 'Dispatcher response must have no error.');
+        Header.Get('XSINDRI60-OK');
+        Header.CalcFields("Submitted Exists");
+        Assert.IsTrue(Header."Submitted Exists", 'The sheet must contain submitted lines.');
+        Line.Get(Header."No.", 10000);
+        Assert.AreEqual(Line.Status::Submitted, Line.Status, 'The handler must submit the fixture line.');
+        Fixtures.CleanupOwnedFixtures.Invoke();
+        Fixtures.Close();
+    end;
+
+    local procedure AssertUnlicensedSubmit(LanguageId: Integer)
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Header: Record "Time Sheet Header";
+        TempBeforeHeader: Record "Time Sheet Header" temporary;
+        Line: Record "Time Sheet Line";
+        Detail: Record "Time Sheet Detail";
+        CommentLine: Record "Time Sheet Comment Line";
+        Impl: Codeunit "TS Sheet Submit Impl ori";
+        Request: JsonObject;
+        SheetNo: Code[20];
+        PreviousLanguage: Integer;
+        HeaderCount: Integer;
+        LineCount: Integer;
+        DetailCount: Integer;
+        CommentCount: Integer;
+        ErrorText: Text;
+    begin
+        SheetNo := CreateSheet(CreateResource(true), WorkDate(), UserId());
+        CreateLine(SheetNo, 10000, 'Open');
+        Header.Get(SheetNo);
+        Header.CalcFields("Open Exists", "Submitted Exists", "Approved Exists", "Rejected Exists");
+        TempBeforeHeader := Header;
+        HeaderCount := Header.Count();
+        LineCount := Line.Count();
+        DetailCount := Detail.Count();
+        CommentCount := CommentLine.Count();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := "Message Type ori"::"Projects.TimeSheet.Submit";
+        TempArgument.Version := "Message Version ori"::"1.0";
+        TempArgument.Insert();
+        Request.Add('timeSheetNo', SheetNo);
+        TempArgument.SetRequestJson(Request);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        ErrorText := GetLastErrorText();
+        GlobalLanguage(PreviousLanguage);
+        if LanguageId = 1033 then
+            Assert.AreEqual('This operation requires a valid license.', ErrorText, 'Direct calls require the licensed caller.');
+        Assert.IsTrue(ErrorText <> '', 'Direct calls must raise an error in both languages.');
+        Assert.AreEqual(HeaderCount, Header.Count(), 'No sheet header may be created or removed.');
+        Assert.AreEqual(LineCount, Line.Count(), 'No sheet line may be created or removed.');
+        Assert.AreEqual(DetailCount, Detail.Count(), 'No detail may be created or removed.');
+        Assert.AreEqual(CommentCount, CommentLine.Count(), 'No comment may be created or removed.');
+        Header.Get(SheetNo);
+        Header.CalcFields("Open Exists", "Submitted Exists", "Approved Exists", "Rejected Exists");
+        Assert.AreEqual(TempBeforeHeader."Open Exists", Header."Open Exists", 'Open status must remain unchanged.');
+        Assert.AreEqual(TempBeforeHeader."Submitted Exists", Header."Submitted Exists", 'Submitted status must remain unchanged.');
+        Assert.AreEqual(TempBeforeHeader."Approved Exists", Header."Approved Exists", 'Approved status must remain unchanged.');
+        Assert.AreEqual(TempBeforeHeader."Rejected Exists", Header."Rejected Exists", 'Rejected status must remain unchanged.');
+        Line.Get(SheetNo, 10000);
+        Assert.AreEqual(Line.Status::Open, Line.Status, 'The refused line must remain open.');
+        Detail.Get(SheetNo, 10000, Header."Starting Date");
+        Assert.AreEqual(8, Detail.Quantity, 'The refused detail must remain unchanged.');
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'No response may be written.');
+    end;
+
     [Test]
     procedure Scenario_AC05_MissingKey_Refused()
     var
@@ -285,7 +382,7 @@ codeunit 97148 "TS Native Sheet Tests"
     var
         TempArgument: Record "Message Argument ori" temporary;
         Line: Record "Time Sheet Line";
-        Impl: Codeunit "TS Sheet Submit Impl ori";
+        NativeMgt: Codeunit "TS Native Mgt ori";
         Request: JsonObject;
         SheetNo: Code[20];
     begin
@@ -298,7 +395,7 @@ codeunit 97148 "TS Native Sheet Tests"
         TempArgument.Insert();
         Request.Add('timeSheetNo', SheetNo);
         TempArgument.SetRequestJson(Request);
-        Impl.ExecuteBifrostTask(TempArgument);
+        NativeMgt.ExecuteSubmit(TempArgument);
         AssertRefusal(TempArgument, 'PreconditionFailed', '', Library.LocalizedText('Submit outside an uncommitted batch.', 'Sendu inn utan óstaðfestrar lotu.'));
         Line.Get(SheetNo, 10000);
         Assert.AreEqual(Line.Status::Open, Line.Status, 'Refused batch writes no line.');
@@ -427,8 +524,14 @@ codeunit 97148 "TS Native Sheet Tests"
         TempArgument."Version" := TempArgument."Version"::"1.0";
         TempArgument.Insert();
         TempArgument.SetRequestJson(RequestJson);
-        MsgInterface := TempArgument.GetMessageTypeInterface();
-        MsgInterface.ExecuteBifrostTask(TempArgument);
+        if MessageType = "Message Type ori"::"Projects.TimeSheet.Submit" then begin
+            Library.Initialize();
+            Commit();
+            Assert.IsTrue(Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument), GetLastErrorText());
+        end else begin
+            MsgInterface := TempArgument.GetMessageTypeInterface();
+            MsgInterface.ExecuteBifrostTask(TempArgument);
+        end;
     end;
 
     local procedure AssertRefusal(var TempArgument: Record "Message Argument ori" temporary; ExpectedCode: Text; ExpectedParameter: Text; ExpectedNext: Text)

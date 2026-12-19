@@ -20,6 +20,8 @@ codeunit 97103 "Projects Permission Tests ori"
     var
         TempArgument: Record "Message Argument ori" temporary;
         LowerPermissions: Codeunit "Library - Lower Permissions";
+        Library: Codeunit "Projects Test Library ori";
+        NativeMgt: Codeunit "TS Native Mgt ori";
         Impl: Interface "Msg Interface ori";
         MessageType: Enum "Message Type ori";
         Response: JsonObject;
@@ -43,7 +45,13 @@ codeunit 97103 "Projects Permission Tests ori"
                 Impl := MessageType;
                 // [WHEN] Each shipping implementation is called.
                 Assert.IsFalse(Impl.IsEnabled(), 'Without native rights the role must not advertise enabled operations: ' + Name);
-                Impl.ExecuteBifrostTask(TempArgument);
+                if MessageType = "Message Type ori"::"Projects.TimeSheet.Submit" then begin
+                    asserterror Impl.ExecuteBifrostTask(TempArgument);
+                    Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+                    // Retain the native permission check behind the new caller boundary.
+                    NativeMgt.ExecuteSubmit(TempArgument);
+                end else
+                    Impl.ExecuteBifrostTask(TempArgument);
                 Response := TempArgument.GetResponseJson();
                 // [THEN] PermissionDenied is returned before licensing or input processing.
                 Assert.AreEqual('PermissionDenied', Response.GetText('code'), Name + ' must reject the native write');
