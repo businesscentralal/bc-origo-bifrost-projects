@@ -260,7 +260,10 @@ or changes project data. Custom layouts and scheduling are outside its scope.
 | `projectNo` | Exact project number, required except for `register`. |
 | `taskNo` | Optional exact task within `projectNo`; unsupported for `wipToGL`. |
 | `registerNo` | Required positive integer for `register`; unsupported otherwise. |
+| `output` | Optional: `inline` (default) or `staged`. `staged` is for `format` `pdf` only and returns `stagingId`, `fileName` and `byteSize` instead of `pdfBase64`. |
 | `fromDate`, `toDate` | Optional paired ISO dates, inclusive; filter posting and planning dates. |
+
+With `output: staged` the PDF is stored in Blob Staging (owned by the caller, source `Projects.Report.Get`) and the response carries `staged: true`, `stagingId`, `contentType`, `fileName` and `byteSize`. Chain it in an Orchestrator playbook as `@N.stagingId`, for example into `Email.Draft.Set` attachments; the consuming step takes the row and abandoned rows are removed by Blob Staging retention.
 
 JSON responses contain `status`, `report`, `format` and `rows`. Actual-to-budget
 rows expose item/resource identifiers and budget, actual and difference values for
