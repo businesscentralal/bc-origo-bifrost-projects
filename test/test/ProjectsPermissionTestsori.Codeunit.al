@@ -8,7 +8,7 @@ using Microsoft.Projects.Project.Setup;
 using Microsoft.Sales.Customer;
 using System.TestLibraries.Utilities;
 
-/// <summary>Restricted-role tests prove denial before licensing or native writes.</summary>
+/// <summary>Restricted-role tests prove caller and permission denial before native writes.</summary>
 codeunit 97103 "Projects Permission Tests ori"
 {
     Subtype = Test;
@@ -26,6 +26,7 @@ codeunit 97103 "Projects Permission Tests ori"
         Names: List of [Text];
         Ordinals: List of [Integer];
         Name: Text;
+        PreviousLanguage: Integer;
     begin
         // Story #1/#2, AC01 | Time: no date dependency | Risk: None
         // [GIVEN] The caller can inspect Projects setup and execute the catalogue, but has no native business-table rights.
@@ -43,14 +44,17 @@ codeunit 97103 "Projects Permission Tests ori"
                 Impl := MessageType;
                 // [WHEN] Each shipping implementation is called.
                 Assert.IsFalse(Impl.IsEnabled(), 'Without native rights the role must not advertise enabled operations: ' + Name);
-                if MessageType = "Message Type ori"::"Projects.TimeSheet.Archive" then begin
-                    // #211: Archive refuses an unlicensed direct call first; its PermissionDenied is covered in TS Native Bulk Tests (97147).
+                if MessageType in [MessageType::"Projects.TimeSheet.Approve", MessageType::"Projects.TimeSheet.Archive"] then begin
+                    // #205/#211: the caller guard precedes permission and input processing; Archive PermissionDenied is covered in TS Native Bulk Tests (97147).
+                    PreviousLanguage := GlobalLanguage();
+                    GlobalLanguage(1033);
                     asserterror Impl.ExecuteBifrostTask(TempArgument);
+                    GlobalLanguage(PreviousLanguage);
                     Assert.ExpectedError('This operation requires a valid license.');
                 end else begin
                     Impl.ExecuteBifrostTask(TempArgument);
                     Response := TempArgument.GetResponseJson();
-                    // [THEN] PermissionDenied is returned before licensing or input processing.
+                    // [THEN] Unguarded implementations still refuse missing native rights.
                     Assert.AreEqual('PermissionDenied', Response.GetText('code'), Name + ' must reject the native write');
                 end;
             end;
