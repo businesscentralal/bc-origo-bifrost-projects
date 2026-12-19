@@ -11,7 +11,7 @@
 - `Projects.Task.Indent` (G1): an End-Total without a Begin-Total, or a Begin-Total without an End-Total, is refused with the app's own PreconditionFailed text (is-IS: Frá-tala / Til-tala the right way round) instead of the native text.
 - `Projects.Project.Copy` (G2): an existing `targetProjectNo` is refused before copying (PreconditionFailed, parameter `targetProjectNo`, next step: choose a new number).
 - `Projects.PurchaseLine.Link` (G5): `lineType` also accepts `Budget`, `Billable` and `Both Budget and Billable` (case-insensitive); the short forms stay. Help lists both.
-- `Projects.Project.SetStatus` (G6): the Errors help names only `projectNo`, `status` and `blocked`. Setting `status` to Completed with unposted time sheet lines is refused (PreconditionFailed, parameter `status`, next step lists time sheet no. / line no.) before anything changes (PRJ-20).
+- `Projects.Project.SetStatus` (G6): the Errors help names only `projectNo`, `status` and `blocked`. Missing projects remain native `BusinessCentralError` failures; help no longer advertises `RecordNotFound`. Setting `status` to Completed with unposted time sheet lines is refused (PreconditionFailed, parameter `status`, next step lists time sheet no. / line no.) before anything changes (PRJ-20).
 - `Projects.WIP.Calculate`: a project without a WIP method is refused (PreconditionFailed, parameter `projectNo`, next step names Projects.WIPMethod.Get) (PRJ-23).
 - `Projects.Report.Get` `register` (G8): `entryType` and `type` are English enum names (`Usage`, `Item`) in every language.
 - Help chapters stay English only (Gunnar 16.10.2026); runtime refusals and next steps are translated in the is-IS XLF.

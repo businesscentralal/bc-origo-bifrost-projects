@@ -222,6 +222,8 @@ codeunit 97105 "Projects Status Tests ori"
         Assert.AreEqual(0, StrPos(ErrorsText, 'copyTasksFrom'), 'Errors must not name copyTasksFrom');
         Assert.AreEqual(0, StrPos(ErrorsText, 'tasks'), 'Errors must not name tasks');
         Assert.AreEqual(0, StrPos(ErrorsText, 'taskNo'), 'Errors must not name taskNo');
+        Assert.AreEqual(0, StrPos(ErrorsText, 'RecordNotFound'), 'Missing projects use the native BusinessCentralError, not RecordNotFound');
+        Assert.IsTrue(StrPos(ErrorsText, 'BusinessCentralError') > 0, 'Errors must cover native status and blocked validation failures');
     end;
 
     [MessageHandler]

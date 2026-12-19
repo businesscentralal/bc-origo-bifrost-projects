@@ -102,7 +102,6 @@ codeunit 70013516 "Proj. Status Impl ori" implements "Msg Interface ori", "Msg D
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'projectNo, status or blocked has the wrong type, length or enum value.', 'Send status as Planning, Quote, Open or Completed and blocked as None, Posting or All.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MultipleErrors, 'Several of projectNo, status and blocked are invalid.', 'Correct every entry in errors and retry.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller lacks the native table permission.', 'Ask an administrator for the required Business Central role.'));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The project in projectNo does not exist.', 'Send an existing projectNo.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'status Completed was refused because the project has time sheet lines that are not posted. Nothing was changed.', 'Post or delete the time sheet lines named in nextStep, then send status again.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central refuses the status or blocked change.', 'Correct the reported native validation error; the operation is rolled back.'));
         exit(true);
