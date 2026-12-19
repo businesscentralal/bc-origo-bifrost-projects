@@ -19,6 +19,7 @@ codeunit 97103 "Projects Permission Tests ori"
     procedure Scenario_AC01_NoNativeRights_AllTypesDenied()
     var
         TempArgument: Record "Message Argument ori" temporary;
+        Library: Codeunit "Projects Test Library ori";
         LowerPermissions: Codeunit "Library - Lower Permissions";
         Impl: Interface "Msg Interface ori";
         MessageType: Enum "Message Type ori";
@@ -43,10 +44,16 @@ codeunit 97103 "Projects Permission Tests ori"
                 Impl := MessageType;
                 // [WHEN] Each shipping implementation is called.
                 Assert.IsFalse(Impl.IsEnabled(), 'Without native rights the role must not advertise enabled operations: ' + Name);
-                Impl.ExecuteBifrostTask(TempArgument);
-                Response := TempArgument.GetResponseJson();
-                // [THEN] PermissionDenied is returned before licensing or input processing.
-                Assert.AreEqual('PermissionDenied', Response.GetText('code'), Name + ' must reject the native write');
+                if MessageType = "Message Type ori"::"Projects.TimeSheet.Post" then begin
+                    // The caller guard precedes the native permission check for this type.
+                    asserterror Impl.ExecuteBifrostTask(TempArgument);
+                    Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+                end else begin
+                    Impl.ExecuteBifrostTask(TempArgument);
+                    Response := TempArgument.GetResponseJson();
+                    // [THEN] Other types still refuse before input processing.
+                    Assert.AreEqual('PermissionDenied', Response.GetText('code'), Name + ' must reject the native write');
+                end;
             end;
     end;
 }

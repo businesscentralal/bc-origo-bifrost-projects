@@ -46,6 +46,50 @@ codeunit 97147 "TS Native Bulk Tests"
         GrantTok: Label '%1 %2 %3', Locked = true, Comment = '%1 = object type, %2 = object ID, %3 = granted levels';
         MovedTablesTok: Label '%1|%2|%3|%4|%5|%6|%7|%8|%9|%10|%11|%12', Locked = true, Comment = '%1..%12 = table IDs';
 
+    /// <summary>Issue 210: an otherwise valid direct Post call is refused before any posting work.</summary>
+    [Test]
+    procedure Scenario_AC02_210_UnlicensedPostWritesNothing()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        LedgerEntry: Record "Job Ledger Entry";
+        PostingEntry: Record "Time Sheet Posting Entry";
+        JournalLine: Record "Job Journal Line";
+        Line: Record "Time Sheet Line";
+        PostImpl: Codeunit "TS Sheet Post Impl ori";
+        Request: JsonObject;
+        LedgerCount: Integer;
+        PostingCount: Integer;
+        PreviousLanguage: Integer;
+        LicenceError: Text;
+    begin
+        // [GIVEN] A valid approved project day and an empty series-backed journal.
+        // The runner's codeunit transaction owns and rolls back the entire fixture.
+        Fixture172(Request, true, 1);
+        Line.Get(Request.GetText('timeSheetNo'), 10000);
+        Assert.AreEqual(Line.Status::Approved, Line.Status, 'The direct call has a postable fixture.');
+        LedgerCount := LedgerEntry.Count();
+        PostingCount := PostingEntry.Count();
+        InitArgument(TempArgument, Request);
+        Commit();
+        // [WHEN] An unlicensed temporary argument reaches the implementation directly.
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror PostImpl.ExecuteBifrostTask(TempArgument);
+        LicenceError := GetLastErrorText();
+        GlobalLanguage(PreviousLanguage);
+        // [THEN] Foundation refuses before the domain gate, journal writes or posting.
+        Assert.AreEqual('This operation requires a valid license.', LicenceError, 'The unlicensed caller is refused.');
+        Assert.AreEqual(LedgerCount, LedgerEntry.Count(), 'No project ledger entry was written.');
+        Assert.AreEqual(PostingCount, PostingEntry.Count(), 'No time sheet posting entry was written.');
+        Line.Get(Request.GetText('timeSheetNo'), 10000);
+        Assert.AreEqual(Line.Status::Approved, Line.Status, 'The approved line is unchanged.');
+        JournalLine.SetRange("Journal Template Name", Request.GetText('journalTemplate'));
+        JournalLine.SetRange("Journal Batch Name", Request.GetText('journalBatch'));
+        Assert.IsTrue(JournalLine.IsEmpty(), 'No journal lines were written.');
+        Assert.AreEqual('{}', Format(TempArgument.GetResponseJson()), 'No response was written.');
+        // No outbound path exists in Post, so no send mock is required.
+    end;
+
     // Issue 172: execute the public message interfaces and standard posting, never simulated effects.
     [Test]
     procedure Scenario_AC01_AC02_AC03_172_PreviewRollbackAndTransferParity()
@@ -1730,7 +1774,7 @@ codeunit 97147 "TS Native Bulk Tests"
         // [GIVEN] A numeric journal template.
         Request.Add('journalTemplate', 42);
         // [WHEN] The native message is executed.
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post", Request);
+        DispatchPost(TempArgument, Request);
         // [THEN] The numeric value is refused rather than coerced or truncated.
         AssertRefusal(TempArgument, 'InvalidParameterFormat', 'journalTemplate', 'Send the key with the documented type.');
     end;
@@ -1745,7 +1789,7 @@ codeunit 97147 "TS Native Bulk Tests"
         // [GIVEN] A batch without a template; Projects has no setup fallback.
         Request.Add('journalBatch', 'DEFAULT');
         // [WHEN] The native message is executed.
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post", Request);
+        DispatchPost(TempArgument, Request);
         // [THEN] The missing template is named.
         AssertRefusal(TempArgument, 'MissingParameter', 'journalTemplate', 'Send the missing key.');
     end;
@@ -1760,7 +1804,7 @@ codeunit 97147 "TS Native Bulk Tests"
         // [GIVEN] A template without a batch.
         Request.Add('journalTemplate', 'JOB');
         // [WHEN] The native message is executed.
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post", Request);
+        DispatchPost(TempArgument, Request);
         // [THEN] The missing batch is named.
         AssertRefusal(TempArgument, 'MissingParameter', 'journalBatch', 'Send the missing key.');
     end;
@@ -1910,7 +1954,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Request.Add('journalTemplate', CopyStr(DelChr(Format(CreateGuid(), 0, 4), '=', '{}-'), 1, 10));
         Request.Add('journalBatch', 'MISSING');
         // [WHEN] Posting resolves the journal identifiers.
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post", Request);
+        DispatchPost(TempArgument, Request);
         // [THEN] No raw Get failure escapes to the caller.
         AssertRefusal(TempArgument, 'RecordNotFound', 'journalTemplate', 'Use an identifier that exists.');
     end;
@@ -2048,7 +2092,7 @@ codeunit 97147 "TS Native Bulk Tests"
         // [GIVEN] An owned journal template and batch.
         CreateNativeJournal(Request);
         // [WHEN] The native alias invokes the existing posting engine.
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post", Request);
+        DispatchPost(TempArgument, Request);
         // [THEN] Even an empty operation uses the old success shape.
         Response := TempArgument.GetResponseJson();
         Assert.AreEqual('Success', ReadText(Response, 'status'), 'Empty posting should succeed.');
@@ -2069,7 +2113,7 @@ codeunit 97147 "TS Native Bulk Tests"
         CreateNativeJournal(Request);
         Request.Replace('journalBatch', 'MISSING');
         // [WHEN] The native message resolves the batch.
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post", Request);
+        DispatchPost(TempArgument, Request);
         // [THEN] The caller receives a corrective next step.
         AssertRefusal(TempArgument, 'RecordNotFound', 'journalBatch', 'Use an identifier that exists.');
     end;
@@ -2178,7 +2222,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Batch.Validate("No. Series", Series.Code);
         Batch.Modify(true);
         // [WHEN] The native name invokes the actual project posting engine.
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post", Request);
+        DispatchPost(TempArgument, Request);
         // [THEN] A real posted entry and the corresponding time sheet posting exist.
         Response := TempArgument.GetResponseJson();
         Assert.AreEqual('Success', ReadText(Response, 'status'), 'Posting must succeed through the BC engine. ' + ReadText(Response, 'error') + ' ' + ReadText(Response, 'nextStep') + ' ' + GetLastErrorText());
@@ -2381,7 +2425,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Request.Get('journalTemplate', JournalToken);
         Request.Replace('journalTemplate', JournalToken.AsValue().AsText() + 'X');
         // [WHEN] The overlong identifier is submitted.
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post", Request);
+        DispatchPost(TempArgument, Request);
         // [THEN] It is refused rather than silently resolving to the existing prefix.
         AssertRefusal(TempArgument, 'InvalidParameterFormat', 'journalTemplate', 'Send the key with the documented type.');
     end;
@@ -2512,10 +2556,16 @@ codeunit 97147 "TS Native Bulk Tests"
         PermissionsMock.Start();
         PermissionsMock.ClearAssignments();
         PermissionsMock.Assign(RoleId);
+        if MessageType = "Message Type ori"::"Projects.TimeSheet.Post" then
+            PermissionsMock.Assign('BIFROST Read ori');
         // [WHEN] Discovery and execution check this caller's real effective permissions.
         MsgInterface := MessageType;
         IsEnabled := MsgInterface.IsEnabled();
-        Executed := TryExecuteNativePermissionCall(TempArgument, MessageType);
+        if MessageType = "Message Type ori"::"Projects.TimeSheet.Post" then begin
+            InitArgument(TempArgument, TempArgument.GetRequestJson());
+            Executed := Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+        end else
+            Executed := TryExecuteNativePermissionCall(TempArgument, MessageType);
         PermissionsMock.Stop();
         // [THEN] Restore permissions before asserting either outcome.
         Assert.IsFalse(IsEnabled, 'Write types must be disabled for a caller without data permissions.');
@@ -2848,6 +2898,13 @@ codeunit 97147 "TS Native Bulk Tests"
         Batch.Insert(true);
         Request.Add('journalTemplate', JournalTemplateRecord.Name);
         Request.Add('journalBatch', Batch.Name);
+    end;
+
+    local procedure DispatchPost(var TempArgument: Record "Message Argument ori" temporary; Request: JsonObject)
+    var
+        Library: Codeunit "Projects Test Library ori";
+    begin
+        Library.DispatchPost(TempArgument, Request);
     end;
 
     local procedure Execute(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
@@ -3355,9 +3412,9 @@ codeunit 97147 "TS Native Bulk Tests"
         PermissionsMock.Start();
         PermissionsMock.ClearAssignments();
         PermissionsMock.Assign('TSPostNoArchive ori');
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post", Request);
+        DispatchPost(TempArgument, Request);
         Response := TempArgument.GetResponseJson();
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post", Empty);
+        DispatchPost(TempArgument, Empty);
         EmptyResponse := TempArgument.GetResponseJson();
         PermissionsMock.Stop();
         Assert.AreEqual('PermissionDenied', ReadText(Response, 'code'), 'Postable selection refused. ' + ReadText(Response, 'error'));
@@ -3374,7 +3431,7 @@ codeunit 97147 "TS Native Bulk Tests"
     var
         TempArgument: Record "Message Argument ori" temporary;
     begin
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post", Request);
+        DispatchPost(TempArgument, Request);
         exit(TempArgument.GetResponseJson());
     end;
 
