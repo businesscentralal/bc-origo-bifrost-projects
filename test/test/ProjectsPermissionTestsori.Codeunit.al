@@ -43,10 +43,16 @@ codeunit 97103 "Projects Permission Tests ori"
                 Impl := MessageType;
                 // [WHEN] Each shipping implementation is called.
                 Assert.IsFalse(Impl.IsEnabled(), 'Without native rights the role must not advertise enabled operations: ' + Name);
-                Impl.ExecuteBifrostTask(TempArgument);
-                Response := TempArgument.GetResponseJson();
-                // [THEN] PermissionDenied is returned before licensing or input processing.
-                Assert.AreEqual('PermissionDenied', Response.GetText('code'), Name + ' must reject the native write');
+                if MessageType = "Message Type ori"::"Projects.TimeSheet.Archive" then begin
+                    // #211: Archive refuses an unlicensed direct call first; its PermissionDenied is covered in TS Native Bulk Tests (97147).
+                    asserterror Impl.ExecuteBifrostTask(TempArgument);
+                    Assert.ExpectedError('This operation requires a valid license.');
+                end else begin
+                    Impl.ExecuteBifrostTask(TempArgument);
+                    Response := TempArgument.GetResponseJson();
+                    // [THEN] PermissionDenied is returned before licensing or input processing.
+                    Assert.AreEqual('PermissionDenied', Response.GetText('code'), Name + ' must reject the native write');
+                end;
             end;
     end;
 }
