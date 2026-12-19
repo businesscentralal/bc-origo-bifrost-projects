@@ -43,10 +43,18 @@ codeunit 97103 "Projects Permission Tests ori"
                 Impl := MessageType;
                 // [WHEN] Each shipping implementation is called.
                 Assert.IsFalse(Impl.IsEnabled(), 'Without native rights the role must not advertise enabled operations: ' + Name);
-                Impl.ExecuteBifrostTask(TempArgument);
-                Response := TempArgument.GetResponseJson();
-                // [THEN] PermissionDenied is returned before licensing or input processing.
-                Assert.AreEqual('PermissionDenied', Response.GetText('code'), Name + ' must reject the native write');
+                // Approve has the licensed-caller guard (#218) as its first statement: a direct call is refused by the
+                // licence before any native-rights check, and the dispatcher cannot run under this lowered permission set.
+                if MessageType = "Message Type ori"::"Projects.TimeSheetApproval.Approve" then begin
+                    asserterror Impl.ExecuteBifrostTask(TempArgument);
+                    Assert.ExpectedError('This operation requires a valid license.');
+                    ClearLastError();
+                end else begin
+                    Impl.ExecuteBifrostTask(TempArgument);
+                    // [THEN] PermissionDenied is returned before licensing or input processing.
+                    Response := TempArgument.GetResponseJson();
+                    Assert.AreEqual('PermissionDenied', Response.GetText('code'), Name + ' must reject the native write');
+                end;
             end;
     end;
 }
