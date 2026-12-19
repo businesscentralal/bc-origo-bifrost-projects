@@ -53,6 +53,7 @@ codeunit 97196 "Proj. Visit Sign Probe ori" implements "Msg Interface ori"
         Response: JsonObject;
         SignResponse: JsonObject;
     begin
+        Argument.AssertIsLicensed();
         if not IsEnabled() then
             Error('Only synthetic CRONUS test companies are allowed.');
         Fixture.Seed(Visit);
