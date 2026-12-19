@@ -5,6 +5,12 @@
 ### #222 — [28.1.4.0], 2026-12-19
 
 - `Projects.TimeSheet.Get` requires a licensed caller before checking the domain, validating input or reading business data. Existing licensed dispatcher calls retain their behavior. Tests extend codeunit 97164 with bilingual direct-call refusal, unchanged response and fixture checks, and dispatcher coverage; disabled-domain tests retain their assertions. No new object IDs or user-facing text; no docs impact.
+### #199
+
+- `Projects.Visit.Complete`: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "Proj. Visit Complete Impl ori" (audit bifrost-support#86; it is the codeunit's only working public procedure besides the metadata getters, and no `AssertLicense` call existed). A direct call without a licensed caller is refused with "This operation requires a valid license." before any work. No new object IDs; tests in codeunits 97186 and the visit sign suite now run Complete through `Dispatcher ori`.
+### #205
+
+- `Projects.TimeSheet.Approve` requires a licensed dispatcher caller before checking setup, permissions or input. Direct implementation calls fail before approving any line. Existing approval and rejection tests use the dispatcher; new regression coverage verifies the licence refusal leaves a submitted line unchanged. No new object IDs or public contract changes.
 
 ### #184
 
