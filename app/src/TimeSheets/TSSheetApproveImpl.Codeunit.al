@@ -161,6 +161,7 @@ codeunit 70013569 "TS Sheet Approve Impl ori" implements "Msg Interface ori", "M
         ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
         NativeMgt: Codeunit "TS Native Mgt ori";
     begin
+        Argument.AssertIsLicensed();
         if not ProjectsDomainGate.AssertTypeEnabled(Argument, "Message Type ori"::"Projects.TimeSheet.Approve") then
             exit;
         Argument.AssertVersion1();
