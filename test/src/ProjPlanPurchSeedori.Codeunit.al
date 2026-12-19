@@ -36,6 +36,7 @@ codeunit 97174 "Proj. Plan Purch Seed ori" implements "Msg Interface ori"
     var
         Fixture: Codeunit "Proj. Plan Purch Fixture ori";
     begin
+        Argument.AssertIsLicensed();
         if not IsEnabled() then
             Error('Only CRONUS test companies are allowed.');
         Argument.SetResponseJson(Fixture.SeedMCP());
