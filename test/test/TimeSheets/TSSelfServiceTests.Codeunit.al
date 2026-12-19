@@ -26,7 +26,6 @@ codeunit 97160 "TS Self Service Tests"
     TestPermissions = Disabled;
 
     var
-        Library: Codeunit "Projects Test Library ori";
         Assert: Codeunit "Library Assert";
         OtherEmployeeTok: Label 'XEMPA38', Locked = true;
         SecondEmployeeTok: Label 'XEMPB38', Locked = true;
