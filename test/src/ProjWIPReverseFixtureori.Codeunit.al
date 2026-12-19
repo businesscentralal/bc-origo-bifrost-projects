@@ -36,6 +36,7 @@ codeunit 97115 "Proj. WIP Reverse Fixture ori" implements "Msg Interface ori"
     var
         Response: JsonObject;
     begin
+        Argument.AssertIsLicensed();
         if not IsEnabled() then
             Error('This fixture requires a CRONUS verification company.');
         Argument.AssertVersion1();
@@ -45,7 +46,7 @@ codeunit 97115 "Proj. WIP Reverse Fixture ori" implements "Msg Interface ori"
     end;
 
     /// <summary>Seeds a project, task, method, accounts, usage and a raw posted invoice; the WIP engine itself is never mocked.</summary>
-    procedure Seed(ExpectDimensionPrompt: Boolean) Request: JsonObject
+    internal procedure Seed(ExpectDimensionPrompt: Boolean) Request: JsonObject
     var
         Ledger: Record "Job Ledger Entry";
         Invoice: Record "Sales Invoice Header";

@@ -7,13 +7,6 @@ using Origo.Bifrost;
 /// <summary>Runs explicit cleanup of owned issue 62 live-verification records in the test extension only.</summary>
 codeunit 97119 "TS Pending Cleanup ori" implements "Msg Interface ori"
 {
-    trigger OnRun()
-    var
-        Fixture: Codeunit "TS Pending Fixture ori";
-    begin
-        Fixture.Cleanup();
-    end;
-
     /// <summary>Uses the same CRONUS-only native permission check as fixture creation.</summary>
     procedure IsEnabled(): Boolean
     var
@@ -50,6 +43,7 @@ codeunit 97119 "TS Pending Cleanup ori" implements "Msg Interface ori"
         Fixture: Codeunit "TS Pending Fixture ori";
         Response: JsonObject;
     begin
+        Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         if not IsEnabled() then
             Error('This test fixture requires a CRONUS verification company and native write permissions.');

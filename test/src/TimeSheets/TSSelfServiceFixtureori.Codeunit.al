@@ -44,6 +44,7 @@ codeunit 97161 "TS Self Service Fixture ori" implements "Msg Interface ori"
     var
         Response: JsonObject;
     begin
+        Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         if not IsEnabled() then
             Error('This test fixture requires a CRONUS verification company and native write permissions.');
@@ -58,7 +59,7 @@ codeunit 97161 "TS Self Service Fixture ori" implements "Msg Interface ori"
     end;
 
     /// <summary>Creates own, queued and foreign sheets for the calling user.</summary>
-    procedure Seed()
+    internal procedure Seed()
     var
         Resource: Record Resource;
         Header: Record "Time Sheet Header";
@@ -88,7 +89,7 @@ codeunit 97161 "TS Self Service Fixture ori" implements "Msg Interface ori"
     end;
 
     /// <summary>Deletes only X38M fixture records, including sheets the MCP run created for X38M resources.</summary>
-    procedure Cleanup()
+    internal procedure Cleanup()
     var
         Resource: Record Resource;
         Header: Record "Time Sheet Header";
