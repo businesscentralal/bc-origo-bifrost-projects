@@ -812,12 +812,60 @@ codeunit 97188 "Proj. Van Tests ori"
         GlobalLanguage(Previous);
     end;
 
+    // Issue 201 AC2: a direct Impl call without a licensed caller is refused before any work and sends nothing.
+    // Issue 201 AC3: the licensed route is Scenario_AC04_VanStock_SubtractsPending_FlagsBelowMinimum, which dispatches Projects.VanStock.Get through Dispatcher ori and asserts Success.
+    [Test]
+    procedure Scenario_201_AC2_DirectVanStockImplIsRefused()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Impl: Codeunit "Proj. VanStock Get Impl ori";
+        Request: JsonObject;
+        PreviousLanguage: Integer;
+    begin
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := "Message Type ori"::"Projects.VanStock.Get";
+        TempArgument.Version := TempArgument.Version::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(Request);
+        Commit();
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        Assert.ExpectedError('This operation requires a valid license.');
+        GlobalLanguage(PreviousLanguage);
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call sends no response.');
+    end;
+
+    /// <summary>Issue 201: Projects.VanStock.Get needs a licensed caller, so it runs through Dispatcher ori (no forged licence state).</summary>
+    local procedure DispatchVanStock201(Request: JsonObject) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Commit();
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.VanStock.Get", "Message Version ori"::"1.0", '', 'XVANSTOCK201', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+    end;
+
     local procedure Run(MessageType: Enum "Message Type ori"; Request: JsonObject) Response: JsonObject
     var
         TempArgument: Record "Message Argument ori" temporary;
         UsageMgt: Codeunit "TS Usage Mgt ori";
         MsgInterface: Interface "Msg Interface ori";
     begin
+        if MessageType = "Message Type ori"::"Projects.VanStock.Get" then
+            exit(DispatchVanStock201(Request));
         TempArgument.Init();
         TempArgument.ID := CreateGuid();
         TempArgument.Type := MessageType;
