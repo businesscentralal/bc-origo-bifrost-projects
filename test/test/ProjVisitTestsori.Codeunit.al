@@ -822,9 +822,9 @@ codeunit 97186 "Proj. Visit Tests ori"
         Ledger: Record "Job Ledger Entry";
         ChangeLog: Record "Change Log Entry";
         RequestLog: Record "Request Log ori";
-        QueuedMessage: RecordRef;
         TempArgument: Record "Message Argument ori" temporary;
         Impl: Codeunit "Proj. Visit Complete Impl ori";
+        QueuedMessage: RecordRef;
         ResourceNo: Code[20];
         SheetNo: Code[20];
         ProjectNo: Code[20];
