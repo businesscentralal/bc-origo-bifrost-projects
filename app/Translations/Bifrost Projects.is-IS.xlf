@@ -1209,6 +1209,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Innbyggð tölfræði í heimamynt, aðeins til lestrar. Reikningsfærðar fjárhæðir nota formerkjareglu BC. BudgetVsActual skilar aðeins bókunarverkhlutum svo samtölur tvíteljist ekki.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Budget Actual Impl ori - Method GetNotes - NamedType NotesLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2745209678 - NamedType 2658724230" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Fix Resource No. in your Bifröst user setup, or send resourceNo.</source>
+          <target>Lagaðu forðanúmerið í Bifröst-notandauppsetningunni þinni, eða sendu resourceNo.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lagaðu forðanúmerið í Bifröst-notandauppsetningunni þinni, eða sendu resourceNo.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Caller Resource ori - NamedType SetupNextLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 243122955 - NamedType 2277945722" size-unit="char" translate="yes" xml:space="preserve">
           <source>resource no.</source>
           <target>forðanúmer</target>
@@ -1418,12 +1424,6 @@
           <target>Yfirlit heimsóknar fyrir verkefni %1, verkhluta %2.</target>
           <note from="Developer" annotates="general" priority="2">%1 = project number, %2 = task number; is-IS=Yfirlit heimsóknar fyrir verkefni %1, verkhluta %2.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Field Service Mgt ori - NamedType BriefSummaryLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2056570736 - NamedType 996825897" size-unit="char" translate="yes" xml:space="preserve">
-          <source>You own more than one resource; send resourceNo.</source>
-          <target>Þú átt fleiri en einn forða; sendu resourceNo.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Þú átt fleiri en einn forða; sendu resourceNo.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Field Service Mgt ori - NamedType ChooseLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2056570736 - NamedType 4279940694" size-unit="char" translate="yes" xml:space="preserve">
           <source>%1 planned visits for %2.</source>
@@ -3400,9 +3400,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType RefusedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4129493450 - NamedType 1109429355" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Resource number, maximum 20 characters. Omitted means your only resource. Required when you own more than one resource.</source>
-          <target>Forðanúmer, mest 20 stafir. Ef sleppt er notaður eini forðinn þinn. Nauðsynlegt þegar þú átt fleiri en einn forða.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Forðanúmer, mest 20 stafir. Ef sleppt er notaður eini forðinn þinn. Nauðsynlegt þegar þú átt fleiri en einn forða.</note>
+          <source>Resource number, maximum 20 characters. Omitted means the Resource No. of your Bifröst user setup, otherwise your only resource. Required when you own more than one resource and the setup names none. Unlike Help.WhoAmI.Get, a setup resource you do not own is refused.</source>
+          <target>Forðanúmer, mest 20 stafir. Ef sleppt er notað forðanúmerið í Bifröst-notandauppsetningunni þinni, annars eini forðinn þinn. Nauðsynlegt þegar þú átt fleiri en einn forða og uppsetningin nefnir engan. Ólíkt Help.WhoAmI.Get er forða í uppsetningu sem þú átt ekki hafnað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Forðanúmer, mest 20 stafir. Ef sleppt er notað forðanúmerið í Bifröst-notandauppsetningunni þinni, annars eini forðinn þinn. Nauðsynlegt þegar þú átt fleiri en einn forða og uppsetningin nefnir engan. Ólíkt Help.WhoAmI.Get er forða í uppsetningu sem þú átt ekki hafnað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType ResourceNoLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4129493450 - NamedType 2325023071" size-unit="char" translate="yes" xml:space="preserve">
@@ -7468,9 +7468,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS My Sheet Create Impl ori - NamedType Param0Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 117364728 - NamedType 2430905912" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Own resource number. Needed only when the caller owns more than one time sheet resource.</source>
-          <target>Númer eigin forða. Aðeins nauðsynlegt þegar kallandi á fleiri en einn tímaskýrsluforða.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Númer eigin forða. Aðeins nauðsynlegt þegar kallandi á fleiri en einn tímaskýrsluforða.</note>
+          <source>Own resource number. Omitted: the Resource No. of your Bifröst user setup, otherwise your only time sheet resource. Unlike Help.WhoAmI.Get, a setup resource you do not own is refused.</source>
+          <target>Númer eigin forða. Ef sleppt: forðanúmerið í Bifröst-notandauppsetningunni þinni, annars eini tímaskýrsluforðinn þinn. Ólíkt Help.WhoAmI.Get er forða í uppsetningu sem þú átt ekki hafnað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Númer eigin forða. Ef sleppt: forðanúmerið í Bifröst-notandauppsetningunni þinni, annars eini tímaskýrsluforðinn þinn. Ólíkt Help.WhoAmI.Get er forða í uppsetningu sem þú átt ekki hafnað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS My Sheet Create Impl ori - NamedType Param1Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 117364728 - NamedType 403644410" size-unit="char" translate="yes" xml:space="preserve">
@@ -8007,6 +8007,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Setur inn eina Time Sheet Header fyrir forða og tímabil kallanda, án lína. Ef skýrslan er þegar til breytist ekkert (created false). Heppnað kall staðfestir breytingar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreateChangesLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 48348784" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You own more than one resource. Send resourceNo with one of the listed resources.</source>
+          <target>Þú átt fleiri en einn forða. Sendu resourceNo með einum af forðunum sem eru taldir upp.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þú átt fleiri en einn forða. Sendu resourceNo með einum af forðunum sem eru taldir upp.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreateChooseFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2204904745" size-unit="char" translate="yes" xml:space="preserve">
+          <source>resourceNo is missing, you own more than one time sheet resource and your Bifröst user setup names none of them; expected lists them.</source>
+          <target>resourceNo vantar, þú átt fleiri en einn tímaskýrsluforða og Bifröst-notandauppsetningin þín nefnir engan þeirra; expected telur þá upp.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=resourceNo vantar, þú átt fleiri en einn tímaskýrsluforða og Bifröst-notandauppsetningin þín nefnir engan þeirra; expected telur þá upp.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreateChooseWhenLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3428741650 - NamedType 1275202515" size-unit="char" translate="yes" xml:space="preserve">
           <source>startingDate is not a YYYY-MM-DD date or resourceNo is longer than 20 characters.</source>
           <target>startingDate er ekki dagsetning á sniðinu YYYY-MM-DD eða resourceNo er lengra en 20 stafir.</target>
@@ -8026,15 +8038,15 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreateInvalidWhenLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3428741650 - NamedType 3879598735" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send startingDate; send resourceNo when you own more than one time sheet resource.</source>
-          <target>Sendu startingDate; sendu resourceNo þegar þú átt fleiri en einn tímaskýrsluforða.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu startingDate; sendu resourceNo þegar þú átt fleiri en einn tímaskýrsluforða.</note>
+          <source>Send startingDate.</source>
+          <target>Sendu startingDate.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu startingDate.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreateMissingFixLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3428741650 - NamedType 2082259794" size-unit="char" translate="yes" xml:space="preserve">
-          <source>startingDate is missing, or you own more than one time sheet resource and resourceNo is missing.</source>
-          <target>startingDate vantar, eða þú átt fleiri en einn tímaskýrsluforða og resourceNo vantar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=startingDate vantar, eða þú átt fleiri en einn tímaskýrsluforða og resourceNo vantar.</note>
+          <source>startingDate is missing.</source>
+          <target>startingDate vantar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=startingDate vantar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreateMissingWhenLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3428741650 - NamedType 3949462309" size-unit="char" translate="yes" xml:space="preserve">
@@ -8066,6 +8078,18 @@
           <target>Business Central hafnaði því að stofna skýrsluna; skilaboðin bera villutexta þess.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Business Central hafnaði því að stofna skýrsluna; skilaboðin bera villutexta þess.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreateRuntimeWhenLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 3852689066" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Fix Resource No. in your Bifröst user setup, or send resourceNo.</source>
+          <target>Lagaðu forðanúmerið í Bifröst-notandauppsetningunni þinni, eða sendu resourceNo.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lagaðu forðanúmerið í Bifröst-notandauppsetningunni þinni, eða sendu resourceNo.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreateSetupFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428741650 - NamedType 2563599471" size-unit="char" translate="yes" xml:space="preserve">
+          <source>resourceNo is missing and your Bifröst user setup names a resource you do not own or that does not use time sheets.</source>
+          <target>resourceNo vantar og Bifröst-notandauppsetningin þín nefnir forða sem þú átt ekki eða sem notar ekki tímaskýrslur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=resourceNo vantar og Bifröst-notandauppsetningin þín nefnir forða sem þú átt ekki eða sem notar ekki tímaskýrslur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType CreateSetupWhenLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3428741650 - NamedType 642302487" size-unit="char" translate="yes" xml:space="preserve">
           <source>timeSheetNo is longer than 20 characters, timeSheetId is not a GUID, lineNos holds a value that is not a positive integer, or comment is longer than 80 characters.</source>
@@ -8588,12 +8612,6 @@
           <target>Sendu eina stafsetningu hvers lykils eða sömu gildi fyrir báðar stafsetningar.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu eina stafsetningu hvers lykils eða sömu gildi fyrir báðar stafsetningar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Service Mgt ori - NamedType AliasNextTxt</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1044233224 - NamedType 218455988" size-unit="char" translate="yes" xml:space="preserve">
-          <source>You own more than one time sheet resource; send resourceNo.</source>
-          <target>Þú átt fleiri en einn tímaskýrsluforða; sendu resourceNo.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Þú átt fleiri en einn tímaskýrsluforða; sendu resourceNo.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Service Mgt ori - NamedType ChooseResourceNextTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1044233224 - NamedType 3061756412" size-unit="char" translate="yes" xml:space="preserve">
           <source>Supply both from and to, with from &lt;= to.</source>

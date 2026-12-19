@@ -35,8 +35,12 @@ codeunit 70013485 "TS Self Help ori"
         GetInvalidWhenLbl: Label 'from is later than to.', Comment = 'is-IS=from er síðar en to.';
         GetInvalidFixLbl: Label 'Send from <= to.', Comment = 'is-IS=Sendu from <= to.';
         GetNotFoundWhenLbl: Label 'timeSheetNo does not match a time sheet in your own sheets or queue.', Comment = 'is-IS=timeSheetNo passar ekki við tímaskýrslu í þínum skýrslum eða biðröð.';
-        CreateMissingWhenLbl: Label 'startingDate is missing, or you own more than one time sheet resource and resourceNo is missing.', Comment = 'is-IS=startingDate vantar, eða þú átt fleiri en einn tímaskýrsluforða og resourceNo vantar.';
-        CreateMissingFixLbl: Label 'Send startingDate; send resourceNo when you own more than one time sheet resource.', Comment = 'is-IS=Sendu startingDate; sendu resourceNo þegar þú átt fleiri en einn tímaskýrsluforða.';
+        CreateMissingWhenLbl: Label 'startingDate is missing.', Comment = 'is-IS=startingDate vantar.';
+        CreateMissingFixLbl: Label 'Send startingDate.', Comment = 'is-IS=Sendu startingDate.';
+        CreateChooseWhenLbl: Label 'resourceNo is missing, you own more than one time sheet resource and your Bifröst user setup names none of them; expected lists them.', Comment = 'is-IS=resourceNo vantar, þú átt fleiri en einn tímaskýrsluforða og Bifröst-notandauppsetningin þín nefnir engan þeirra; expected telur þá upp.';
+        CreateChooseFixLbl: Label 'You own more than one resource. Send resourceNo with one of the listed resources.', Comment = 'is-IS=Þú átt fleiri en einn forða. Sendu resourceNo með einum af forðunum sem eru taldir upp.';
+        CreateSetupWhenLbl: Label 'resourceNo is missing and your Bifröst user setup names a resource you do not own or that does not use time sheets.', Comment = 'is-IS=resourceNo vantar og Bifröst-notandauppsetningin þín nefnir forða sem þú átt ekki eða sem notar ekki tímaskýrslur.';
+        CreateSetupFixLbl: Label 'Fix Resource No. in your Bifröst user setup, or send resourceNo.', Comment = 'is-IS=Lagaðu forðanúmerið í Bifröst-notandauppsetningunni þinni, eða sendu resourceNo.';
         CreateFormatWhenLbl: Label 'startingDate is not a YYYY-MM-DD date or resourceNo is longer than 20 characters.', Comment = 'is-IS=startingDate er ekki dagsetning á sniðinu YYYY-MM-DD eða resourceNo er lengra en 20 stafir.';
         CreateInvalidWhenLbl: Label 'startingDate is not the first weekday of a time sheet period in Resources Setup.', Comment = 'is-IS=startingDate er ekki fyrsti vikudagur tímaskýrslutímabils í Resources Setup.';
         CreateInvalidFixLbl: Label 'Use a startingDate on the Time Sheet First Weekday from Resources Setup.', Comment = 'is-IS=Notaðu startingDate á Time Sheet First Weekday úr Resources Setup.';
@@ -146,7 +150,9 @@ codeunit 70013485 "TS Self Help ori"
             MessageType::"Projects.MyTimeSheet.Create":
                 begin
                     Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, CreatePermWhenLbl, CreatePermFixLbl));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, CreateSetupWhenLbl, CreateSetupFixLbl));
                     Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, CreateMissingWhenLbl, CreateMissingFixLbl));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, CreateChooseWhenLbl, CreateChooseFixLbl));
                     Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, CreateInvalidWhenLbl, CreateInvalidFixLbl));
                     Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, CreateFormatWhenLbl, FormatFixLbl));
                     Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownWhenLbl, UnknownFixLbl));

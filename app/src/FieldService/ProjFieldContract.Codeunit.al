@@ -25,7 +25,7 @@ codeunit 70013430 "Proj. Field Contract ori"
     var
         Contract: Codeunit "Msg Contract Mgt ori";
     begin
-        Parameters.Add(Contract.Parameter('resourceNo', 'string', false, 'Owned resource, required when the caller owns several. Maximum 20 characters.'));
+        Parameters.Add(Contract.Parameter('resourceNo', 'string', false, 'Owned resource. Omitted: the Resource No. of your Bifröst user setup, otherwise your only resource; required when you own several and the setup names none. Unlike Help.WhoAmI.Get, a setup resource you do not own is refused. Maximum 20 characters.'));
         Parameters.Add(Contract.Parameter('detail', 'string', false, 'Optional full detail; compact output is the default.'));
         if Brief then begin
             Parameters.Add(Contract.Parameter('projectNo', 'string', true, 'Existing project number, maximum 20 characters.'));
@@ -74,8 +74,8 @@ codeunit 70013430 "Proj. Field Contract ori"
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'A value has the wrong type or format.', 'Use the documented types and ISO dates.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'An unknown key was supplied.', 'Remove the unknown parameter.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The resource, project or task does not exist.', 'Use an existing identifier.'));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, 'The caller owns several resources.', 'Send resourceNo.'));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'Missing rights or another owner.', 'Assign BIFROST Read ori and PROJ FIELD TECH ori; use an owned resource.'));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, 'The caller owns several resources and the Bifröst user setup names none; expected lists them.', 'You own more than one resource. Send resourceNo with one of the listed resources.'));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'Missing rights, another owner, or a Bifröst user setup resource you do not own.', 'Assign BIFROST Read ori and PROJ FIELD TECH ori; use an owned resource, or fix Resource No. in your Bifröst user setup.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'No resource is mapped to the caller.', 'Ask an administrator to set your user as Time Sheet Owner User ID on your resource.'));
         exit(true);
     end;

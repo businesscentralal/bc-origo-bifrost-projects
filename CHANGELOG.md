@@ -15,6 +15,18 @@
 - `Projects.WIP.Calculate`: a project without a WIP method is refused (PreconditionFailed, parameter `projectNo`, next step names Projects.WIPMethod.Get) (PRJ-23).
 - `Projects.Report.Get` `register` (G8): `entryType` and `type` are English enum names (`Usage`, `Item`) in every language.
 - Help chapters stay English only (Gunnar 16.10.2026); runtime refusals and next steps are translated in the is-IS XLF.
+### #176
+
+- One caller rule for every `Projects.*` type that resolves the caller's own resource when `resourceNo` is omitted: new internal codeunit 70013494 `Proj. Caller Resource ori` (execute grant in `BIFROST Read ori`, `BIFROST Full ori` and `PROJ VISIT ori`). Order: (a) the Resource No. of the caller's Bifröst user setup when that resource exists, (b) otherwise the single owned resource. A setup resource the caller does not own (or without Use Time Sheet where time sheets are required) is refused with `PermissionDenied`, parameter `resourceNo`, received = the setup Resource No.; a setup Resource No. that names no resource counts as none. Unlike `Help.WhoAmI.Get`, the setup resource must be the caller's own and several owned resources are refused.
+- Step (a) reads the caller's own setup Resource No. through the public Foundation getter `"Caller User Setup ori".GetCallerResourceNo()` (core#1914). The `Bifrost Foundation` dependency is raised to 28.0.26.0, the first Foundation version with that getter.
+- Changed: several owned resources and no setup resource now answer `ConflictingIdentifiers` with `expected` = the owned numbers, comma-separated in No. order, and the next step "Send resourceNo with one of the listed resources" in every type below:
+  - `Projects.MyDay.Get`, `Projects.VisitBrief.Get`: list added (was `ConflictingIdentifiers` without a list). No time sheet requirement.
+  - `Projects.Visit.Start`, `Projects.Visit.Stop`, `Projects.Visit.Complete`, `Projects.FollowUp.Request`, `Projects.VisitItem.Register`: same code and list as before, now through the shared rule.
+  - `Projects.VanStock.Get`: was a silent first match of the owned time sheet resources; now `ConflictingIdentifiers` with the list.
+  - `Projects.FollowUp.List` (technician scope): was `PreconditionFailed`; now `ConflictingIdentifiers` with the list. An explicit owned `resourceNo` is accepted when the caller owns several.
+  - `Projects.MyTimeSheet.Create`: was `MissingParameter`; now `ConflictingIdentifiers` with the list.
+- Unchanged: explicit `resourceNo` handling, `Projects.PendingApproval.Get`, the approve/reject/post types and visit sign/report.
+- Tests extend 97184 (`Caller176_*`) and add a setup-seeded test per resolver path in 97184 (MyDay.Get), 97186 (visit resolver), 97188 (VanStock.Get), 97198 (follow-up resolver) and 97160 (MyTimeSheet.Create): the setup resource wins (AC1), a foreign setup resource is refused (AC3), a stale one counts as none, and an explicit resourceNo wins over a bad setup (AC4). The setup is seeded through TestPage "User Setup Editor ori" and restored. No new test object IDs.
 
 ### #180
 
