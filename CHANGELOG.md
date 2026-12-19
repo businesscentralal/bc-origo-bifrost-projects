@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-### #222
+### #222 — [28.1.4.0], 2026-12-19
 
 - `Projects.TimeSheet.Get` requires a licensed caller before checking the domain, validating input or reading business data. Existing licensed dispatcher calls retain their behavior. Tests extend codeunit 97164 with bilingual direct-call refusal, unchanged response and fixture checks, and dispatcher coverage; disabled-domain tests retain their assertions. No new object IDs or user-facing text; no docs impact.
 

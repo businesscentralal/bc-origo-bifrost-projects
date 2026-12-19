@@ -19,17 +19,24 @@ codeunit 97103 "Projects Permission Tests ori"
     procedure Scenario_AC01_NoNativeRights_AllTypesDenied()
     var
         TempArgument: Record "Message Argument ori" temporary;
+        Dispatcher: Codeunit "Dispatcher ori";
         LowerPermissions: Codeunit "Library - Lower Permissions";
+        RequestContent: BigText;
+        ResponseContent: BigText;
         Impl: Interface "Msg Interface ori";
         MessageType: Enum "Message Type ori";
         Response: JsonObject;
         Names: List of [Text];
         Ordinals: List of [Integer];
         Name: Text;
+        ResponseText: Text;
+        ContentType: Text[100];
     begin
         // Story #1/#2, AC01 | Time: no date dependency | Risk: None
         // [GIVEN] The caller can inspect Projects setup and execute the catalogue, but has no native business-table rights.
         LowerPermissions.PushPermissionSetWithoutDefaults('ProjAllocTest ori');
+        // The supported dispatcher needs Foundation Read; it grants no native Projects table rights.
+        LowerPermissions.AddPermissionSet('BIFROST Read ori');
         Names := MessageType.Names();
         Ordinals := MessageType.Ordinals();
         foreach Name in Names do
@@ -43,9 +50,17 @@ codeunit 97103 "Projects Permission Tests ori"
                 Impl := MessageType;
                 // [WHEN] Each shipping implementation is called.
                 Assert.IsFalse(Impl.IsEnabled(), 'Without native rights the role must not advertise enabled operations: ' + Name);
-                Impl.ExecuteBifrostTask(TempArgument);
-                Response := TempArgument.GetResponseJson();
-                // [THEN] PermissionDenied is returned before licensing or input processing.
+                if MessageType = "Message Type ori"::"Projects.TimeSheet.Get" then begin
+                    Clear(RequestContent);
+                    RequestContent.AddText('{}');
+                    Dispatcher.Execute(MessageType, "Message Version ori"::"1.0", '', 'XGET222ALLPERM', 'application/json', RequestContent, ResponseContent, ContentType);
+                    ResponseContent.GetSubText(ResponseText, 1);
+                    Response.ReadFrom(ResponseText);
+                end else begin
+                    Impl.ExecuteBifrostTask(TempArgument);
+                    Response := TempArgument.GetResponseJson();
+                end;
+                // [THEN] PermissionDenied is returned before business reads, writes or input processing.
                 Assert.AreEqual('PermissionDenied', Response.GetText('code'), Name + ' must reject the native write');
             end;
     end;
