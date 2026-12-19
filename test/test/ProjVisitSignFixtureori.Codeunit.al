@@ -15,7 +15,7 @@ codeunit 97195 "Proj. Visit Sign Fixture ori"
 {
     Access = Internal;
     /// <summary>Creates a completed 2.5-hour visit and two quantity-only usage lines.</summary>
-    procedure Seed(var Visit: Record "Proj. Field Visit ori")
+    internal procedure Seed(var Visit: Record "Proj. Field Visit ori")
     var
         Job: Record Job;
         Task: Record "Job Task";
@@ -95,7 +95,7 @@ codeunit 97195 "Proj. Visit Sign Fixture ori"
     end;
 
     /// <summary>Stages a synthetic PNG; never a customer signature.</summary>
-    procedure StageImage(ContentType: Text; ValidBytes: Boolean): Guid
+    internal procedure StageImage(ContentType: Text; ValidBytes: Boolean): Guid
     var
         Staging: Codeunit "Blob Staging ori";
         Blob: Codeunit "Temp Blob";
@@ -113,7 +113,7 @@ codeunit 97195 "Proj. Visit Sign Fixture ori"
     end;
 
     /// <summary>Renders the native Word report to PDF and hands the bytes through staging.</summary>
-    procedure Render(Visit: Record "Proj. Field Visit ori"): Guid
+    internal procedure Render(Visit: Record "Proj. Field Visit ori"): Guid
     var
         Blob: Codeunit "Temp Blob";
         Staging: Codeunit "Blob Staging ori";
