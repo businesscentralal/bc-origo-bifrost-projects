@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### #193
+
+- `Projects.FollowUp.Request` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "Proj. FU Req Impl ori" (audit bifrost-support#86). A direct call that does not come through `Message Task ori` is refused with Foundation's licence error before the domain gate, and nothing is written. Licensed callers see no change. No new object IDs, no new text.
+- Tests: `Run` in 97198 now goes through `Dispatcher ori` for every follow-up type, so 97198 and 97189 exercise the licensed route; new `Scenario_193_AC2_DirectRequestImplIsRefused` (97198) calls the Impl directly and checks that no request, request line, project task or planning line is written.
+
 ### #184
 
 - `Projects.Report.Get` with `format: pdf` renders in the caller's language and Format Region for all four reports (actualToBudget, analysis, wipToGL, register): captions follow the message language (Foundation's resolved `lcid`), dates and numbers follow the user's Format Region in User Settings, else the culture of that language (1039 gives is-IS: 15.12.2026, 5.580,00). Language and region are set on the report instance, so the service session is never changed and nothing needs restoring, also when rendering fails. JSON output is unchanged (the dataset renders exactly as before). No new object IDs or public format; the response help text for `pdfBase64` is extended (is-IS in the XLF). Tests extend 97126.

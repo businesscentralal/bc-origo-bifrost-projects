@@ -653,6 +653,45 @@ codeunit 97198 "Proj. Follow-up Tests ori"
         Assert.AreEqual('resourceNo', Response.GetText('parameter'), 'The refusal names resourceNo.');
     end;
 
+    // Issue 193 AC2: a direct Impl call without a licensed caller is refused before any work and writes nothing.
+    // The handler makes no outbound send (contract notes: no email is sent), so no send mock is needed; the counts cover every write.
+    // Issue 193 AC3: the licensed route is Scenario_AC01_AC02_RequestPreviewConvert, which runs Projects.FollowUp.Request through Dispatcher ori (Run) and asserts Success and the stored row.
+    [Test]
+    procedure Scenario_193_AC2_DirectRequestImplIsRefused()
+    var
+        Header: Record "Proj. Follow-up Request ori";
+        Line: Record "Proj. Follow-up Req. Line ori";
+        Task: Record "Job Task";
+        Planning: Record "Job Planning Line";
+        TempArgument: Record "Message Argument ori" temporary;
+        Library: Codeunit "Projects Test Library ori";
+        Manifest: JsonObject;
+        ProjectNo: Code[20];
+        HeaderCount: Integer;
+        LineCount: Integer;
+        TaskCount: Integer;
+        PlanningCount: Integer;
+    begin
+        Manifest := Fixture.Seed();
+        ProjectNo := CopyStr(Manifest.GetText('projectNo'), 1, MaxStrLen(ProjectNo));
+        Task.SetRange("Job No.", ProjectNo);
+        Planning.SetRange("Job No.", ProjectNo);
+        HeaderCount := Header.Count();
+        LineCount := Line.Count();
+        TaskCount := Task.Count();
+        PlanningCount := Planning.Count();
+        Commit(); // asserterror rolls back to the last commit: keep the fixture so the state check is real
+
+        asserterror RunDirect("Message Type ori"::"Projects.FollowUp.Request", RequestJson(Manifest), TempArgument);
+
+        Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+        Assert.AreEqual(HeaderCount, Header.Count(), 'A refused direct call writes no follow-up request.');
+        Assert.AreEqual(LineCount, Line.Count(), 'A refused direct call writes no follow-up request line.');
+        Assert.AreEqual(TaskCount, Task.Count(), 'A refused direct call writes no project task.');
+        Assert.AreEqual(PlanningCount, Planning.Count(), 'A refused direct call writes no planning line.');
+        Fixture.Cleanup(Manifest);
+    end;
+
     [Test]
     procedure Z_CleanupLastFixture()
     begin
@@ -660,21 +699,34 @@ codeunit 97198 "Proj. Follow-up Tests ori"
         Commit();
     end;
 
-    /// <summary>Runs the public implementation boundary after committing only test setup.</summary>
+    /// <summary>Runs a message type through Dispatcher ori (licensed caller, #193) after committing only test setup.</summary>
     procedure Run(MessageType: Enum "Message Type ori"; Request: JsonObject) Response: JsonObject
     var
         TempArgument: Record "Message Argument ori" temporary;
-        Impl: Interface "Msg Interface ori";
     begin
         TempArgument.ID := CreateGuid();
         TempArgument.Type := MessageType;
         TempArgument.Version := TempArgument.Version::"1.0";
         TempArgument.Insert();
         TempArgument.SetRequestJson(Request);
-        Impl := TempArgument.GetMessageTypeInterface();
         Commit();
-        Impl.ExecuteBifrostTask(TempArgument);
+        Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
         exit(TempArgument.GetResponseJson());
+    end;
+
+    /// <summary>Calls the implementation directly on a temporary argument, without the dispatcher (no licensed caller, #193 AC2).</summary>
+    local procedure RunDirect(MessageType: Enum "Message Type ori"; Request: JsonObject; var TempArgument: Record "Message Argument ori" temporary)
+    var
+        Impl: Interface "Msg Interface ori";
+    begin
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := MessageType;
+        TempArgument.Version := TempArgument.Version::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(Request);
+        Impl := TempArgument.GetMessageTypeInterface();
+        Impl.ExecuteBifrostTask(TempArgument);
     end;
 
     /// <summary>Builds a request with one item and three resource hours.</summary>
