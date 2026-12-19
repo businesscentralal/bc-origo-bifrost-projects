@@ -7,11 +7,6 @@ using Origo.Bifrost;
 /// <summary>Seeds isolated native records for issue 62 tests and owned MCP verification.</summary>
 codeunit 97134 "TS Pending Fixture ori" implements "Msg Interface ori"
 {
-    trigger OnRun()
-    begin
-        Seed();
-    end;
-
     /// <summary>Fixture messages run only in a CRONUS verification company with native write rights.</summary>
     procedure IsEnabled(): Boolean
     var
@@ -46,6 +41,7 @@ codeunit 97134 "TS Pending Fixture ori" implements "Msg Interface ori"
     var
         Response: JsonObject;
     begin
+        Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         if not IsEnabled() then
             Error('This test fixture requires a CRONUS verification company and native write permissions.');
@@ -59,7 +55,7 @@ codeunit 97134 "TS Pending Fixture ori" implements "Msg Interface ori"
     end;
 
     /// <summary>Creates an isolated manager, foreign-manager and mixed-status dataset, refusing collisions.</summary>
-    procedure Seed()
+    internal procedure Seed()
     var
         Resource: Record Resource;
         Header: Record "Time Sheet Header";
@@ -132,7 +128,7 @@ codeunit 97134 "TS Pending Fixture ori" implements "Msg Interface ori"
     end;
 
     /// <summary>Deletes only records bearing the fixed issue 62 ownership identifiers.</summary>
-    procedure Cleanup()
+    internal procedure Cleanup()
     var
         Resource: Record Resource;
         Header: Record "Time Sheet Header";
