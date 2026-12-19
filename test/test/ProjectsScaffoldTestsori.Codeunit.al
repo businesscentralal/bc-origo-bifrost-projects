@@ -7,6 +7,10 @@ using Microsoft.Projects.Project.Planning;
 using Microsoft.Projects.Project.Setup;
 using Microsoft.Sales.Customer;
 using System.TestLibraries.Utilities;
+using Microsoft.Projects.Resources.Resource;
+using Microsoft.Projects.TimeSheet;
+using System.Utilities;
+using System.Text;
 
 /// <summary>Scaffold AC coverage for setup, registry, discovery, and administrative restrictions.</summary>
 codeunit 97100 "Projects Scaffold Tests ori"
@@ -16,6 +20,9 @@ codeunit 97100 "Projects Scaffold Tests ori"
     var
         Assert: Codeunit "Library Assert";
         Library: Codeunit "Projects Test Library ori";
+        GuardRows: array[100] of RecordRef;
+        GuardTables: List of [Integer];
+        GuardStartedAt: DateTime;
 
     [Test]
     procedure Scenario_AC01_MissingSetup_EnabledWithoutInsert()
@@ -267,4 +274,568 @@ codeunit 97100 "Projects Scaffold Tests ori"
         Assert.IsTrue(TempApps.Get(ProjectsAppId), 'Projects must register for a user without a Projects role');
     end;
 
+
+    [Test]
+    procedure Scenario_AC02_226_FollowUp87_Direct()
+    begin
+        // Story #226, AC1/AC2/AC3 | Time: fixture Today/WorkDate preserved | Risk: owned CRONUS data only
+        GuardDirect("Message Type ori"::"Test.FollowUp87.Seed", 1033);
+        GuardDirect("Message Type ori"::"Test.FollowUp87.Seed", 1039);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_226_FollowUp87_Dispatcher()
+    begin
+        // Story #226, AC1/AC2/AC3 | Time: fixture Today/WorkDate preserved | Risk: owned CRONUS data only
+        GuardDispatcher("Message Type ori"::"Test.FollowUp87.Seed", 1033);
+        GuardDispatcher("Message Type ori"::"Test.FollowUp87.Seed", 1039);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_226_Field82_Direct()
+    begin
+        // Story #226, AC1/AC2/AC3 | Time: fixture Today/WorkDate preserved | Risk: owned CRONUS data only
+        GuardDirect("Message Type ori"::"Test.Field82.Seed", 1033);
+        GuardDirect("Message Type ori"::"Test.Field82.Seed", 1039);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_226_Field82_Dispatcher()
+    begin
+        // Story #226, AC1/AC2/AC3 | Time: fixture Today/WorkDate preserved | Risk: owned CRONUS data only
+        GuardDispatcher("Message Type ori"::"Test.Field82.Seed", 1033);
+        GuardDispatcher("Message Type ori"::"Test.Field82.Seed", 1039);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_226_PlanJournal81_Direct()
+    begin
+        // Story #226, AC1/AC2/AC3 | Time: fixture Today/WorkDate preserved | Risk: owned CRONUS data only
+        GuardDirect("Message Type ori"::"Test.PlanJournal81.Seed", 1033);
+        GuardDirect("Message Type ori"::"Test.PlanJournal81.Seed", 1039);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_226_PlanJournal81_Dispatcher()
+    begin
+        // Story #226, AC1/AC2/AC3 | Time: fixture Today/WorkDate preserved | Risk: owned CRONUS data only
+        GuardDispatcher("Message Type ori"::"Test.PlanJournal81.Seed", 1033);
+        GuardDispatcher("Message Type ori"::"Test.PlanJournal81.Seed", 1039);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_226_PlanPurchase74_Direct()
+    begin
+        // Story #226, AC1/AC2/AC3 | Time: fixture Today/WorkDate preserved | Risk: owned CRONUS data only
+        GuardDirect("Message Type ori"::"Test.PlanPurchase74.Seed", 1033);
+        GuardDirect("Message Type ori"::"Test.PlanPurchase74.Seed", 1039);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_226_PlanPurchase74_Dispatcher()
+    begin
+        // Story #226, AC1/AC2/AC3 | Time: fixture Today/WorkDate preserved | Risk: owned CRONUS data only
+        GuardDispatcher("Message Type ori"::"Test.PlanPurchase74.Seed", 1033);
+        GuardDispatcher("Message Type ori"::"Test.PlanPurchase74.Seed", 1039);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_226_TaskCopy79_Direct()
+    begin
+        // Story #226, AC1/AC2/AC3 | Time: fixture Today/WorkDate preserved | Risk: owned CRONUS data only
+        GuardDirect("Message Type ori"::"Test.TaskCopy79.Seed", 1033);
+        GuardDirect("Message Type ori"::"Test.TaskCopy79.Seed", 1039);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_226_TaskCopy79_Dispatcher()
+    begin
+        // Story #226, AC1/AC2/AC3 | Time: fixture Today/WorkDate preserved | Risk: owned CRONUS data only
+        GuardDispatcher("Message Type ori"::"Test.TaskCopy79.Seed", 1033);
+        GuardDispatcher("Message Type ori"::"Test.TaskCopy79.Seed", 1039);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_226_Visit86_Direct()
+    begin
+        // Story #226, AC1/AC2/AC3 | Time: fixture Today/WorkDate preserved | Risk: owned CRONUS data only
+        GuardDirect("Message Type ori"::"Test.Visit86.Seed", 1033);
+        GuardDirect("Message Type ori"::"Test.Visit86.Seed", 1039);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_226_Visit86_Dispatcher()
+    begin
+        // Story #226, AC1/AC2/AC3 | Time: fixture Today/WorkDate preserved | Risk: owned CRONUS data only
+        GuardDispatcher("Message Type ori"::"Test.Visit86.Seed", 1033);
+        GuardDispatcher("Message Type ori"::"Test.Visit86.Seed", 1039);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_226_WIP75_Direct()
+    begin
+        // Story #226, AC1/AC2/AC3 | Time: fixture Today/WorkDate preserved | Risk: owned CRONUS data only
+        GuardDirect("Message Type ori"::"Test.WIP75.Seed", 1033);
+        GuardDirect("Message Type ori"::"Test.WIP75.Seed", 1039);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_226_WIP75_Dispatcher()
+    begin
+        // Story #226, AC1/AC2/AC3 | Time: fixture Today/WorkDate preserved | Risk: owned CRONUS data only
+        GuardDispatcher("Message Type ori"::"Test.WIP75.Seed", 1033);
+        GuardDispatcher("Message Type ori"::"Test.WIP75.Seed", 1039);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_226_PendingSeed_Direct()
+    begin
+        // Story #226, AC1/AC2/AC3 | Time: fixture Today/WorkDate preserved | Risk: owned CRONUS data only
+        GuardDirect("Message Type ori"::"Test.PendingFixture.Seed", 1033);
+        GuardDirect("Message Type ori"::"Test.PendingFixture.Seed", 1039);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_226_PendingSeed_Dispatcher()
+    begin
+        // Story #226, AC1/AC2/AC3 | Time: fixture Today/WorkDate preserved | Risk: owned CRONUS data only
+        GuardDispatcher("Message Type ori"::"Test.PendingFixture.Seed", 1033);
+        GuardDispatcher("Message Type ori"::"Test.PendingFixture.Seed", 1039);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_226_PendingCleanup_Direct()
+    begin
+        // Story #226, AC1/AC2/AC3 | Time: fixture Today/WorkDate preserved | Risk: owned CRONUS data only
+        GuardDirect("Message Type ori"::"Test.PendingFixture.Cleanup", 1033);
+        GuardDirect("Message Type ori"::"Test.PendingFixture.Cleanup", 1039);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_226_PendingCleanup_Dispatcher()
+    begin
+        // Story #226, AC1/AC2/AC3 | Time: fixture Today/WorkDate preserved | Risk: owned CRONUS data only
+        GuardDispatcher("Message Type ori"::"Test.PendingFixture.Cleanup", 1033);
+        GuardDispatcher("Message Type ori"::"Test.PendingFixture.Cleanup", 1039);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_226_SelfServiceSeed_Direct()
+    begin
+        // Story #226, AC1/AC2/AC3 | Time: fixture Today/WorkDate preserved | Risk: owned CRONUS data only
+        GuardDirect("Message Type ori"::"Test.SelfServiceFixture.Seed", 1033);
+        GuardDirect("Message Type ori"::"Test.SelfServiceFixture.Seed", 1039);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_226_SelfServiceSeed_Dispatcher()
+    begin
+        // Story #226, AC1/AC2/AC3 | Time: fixture Today/WorkDate preserved | Risk: owned CRONUS data only
+        GuardDispatcher("Message Type ori"::"Test.SelfServiceFixture.Seed", 1033);
+        GuardDispatcher("Message Type ori"::"Test.SelfServiceFixture.Seed", 1039);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_226_SelfServiceCleanup_Direct()
+    begin
+        // Story #226, AC1/AC2/AC3 | Time: fixture Today/WorkDate preserved | Risk: owned CRONUS data only
+        GuardDirect("Message Type ori"::"Test.SelfServiceFixture.Cleanup", 1033);
+        GuardDirect("Message Type ori"::"Test.SelfServiceFixture.Cleanup", 1039);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_226_SelfServiceCleanup_Dispatcher()
+    begin
+        // Story #226, AC1/AC2/AC3 | Time: fixture Today/WorkDate preserved | Risk: owned CRONUS data only
+        GuardDispatcher("Message Type ori"::"Test.SelfServiceFixture.Cleanup", 1033);
+        GuardDispatcher("Message Type ori"::"Test.SelfServiceFixture.Cleanup", 1039);
+    end;
+
+    local procedure GuardDirect(MessageType: Enum "Message Type ori"; LanguageId: Integer)
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Pending: Codeunit "TS Pending Fixture ori";
+        SelfService: Codeunit "TS Self Service Fixture ori";
+        FollowUp: Codeunit "Proj. Follow-up Fixture ori";
+        Handler: Interface "Msg Interface ori";
+        Manifest: JsonObject;
+        PreviousLanguage: Integer;
+        PreviousDate: Date;
+        BeforeState: Text;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        PreviousDate := WorkDate();
+        GlobalLanguage(LanguageId);
+        // Baseline is committed before the rejected call: cleanup handlers have owned rows to preserve.
+        GuardCapture();
+        Pending.Seed();
+        SelfService.Seed();
+        Manifest := FollowUp.Seed();
+        Commit();
+        BeforeState := GuardState();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := MessageType;
+        TempArgument.Version := TempArgument.Version::"1.0";
+        TempArgument.Insert();
+        Handler := TempArgument.GetMessageTypeInterface();
+        asserterror Handler.ExecuteBifrostTask(TempArgument);
+        Assert.AreEqual(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'), GetLastErrorText(), 'Foundation must refuse the untrusted caller before fixture work');
+        Assert.IsTrue(BeforeState = GuardState(), 'Rejected fixture call preserves all relevant stored fields, rows and staging bytes');
+        FollowUp.Cleanup(Manifest);
+        SelfService.Cleanup();
+        Pending.Cleanup();
+        GuardRestore();
+        WorkDate(PreviousDate);
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    local procedure GuardDispatcher(MessageType: Enum "Message Type ori"; LanguageId: Integer)
+    var
+        Pending: Codeunit "TS Pending Fixture ori";
+        SelfService: Codeunit "TS Self Service Fixture ori";
+        FollowUp: Codeunit "Proj. Follow-up Fixture ori";
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ResponseText: Text;
+        ContentType: Text[100];
+        MessageId: Guid;
+        TaskId: Guid;
+        ResponseTime: Duration;
+        Response: JsonObject;
+        Manifest: JsonObject;
+        PreviousLanguage: Integer;
+        PreviousDate: Date;
+        BeforeState: Text;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        PreviousDate := WorkDate();
+        GlobalLanguage(LanguageId);
+        GuardCapture();
+        if MessageType = MessageType::"Test.PendingFixture.Cleanup" then
+            Pending.Seed();
+        if MessageType = MessageType::"Test.SelfServiceFixture.Cleanup" then
+            SelfService.Seed();
+        Commit();
+        BeforeState := GuardState();
+        RequestContent.AddText('{}');
+        Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", '', 'XPROJECTS226', 'application/json', RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+        Library.AssertStatus(Response, 'Success');
+        GuardAssertEffect(MessageType, Response);
+        Assert.IsFalse(BeforeState = GuardState(), 'Dispatcher must perform the real seed or cleanup effect');
+        if MessageType = MessageType::"Test.FollowUp87.Seed" then begin
+            Manifest := Response;
+            FollowUp.Cleanup(Manifest);
+        end;
+        GuardRestore();
+        WorkDate(PreviousDate);
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    local procedure GuardAssertEffect(MessageType: Enum "Message Type ori"; Response: JsonObject)
+    var
+        Project: Record Job;
+        Header: Record "Time Sheet Header";
+        Visit: Record "Proj. Field Visit ori";
+        Request: JsonObject;
+    begin
+        case MessageType of
+            MessageType::"Test.FollowUp87.Seed":
+                Assert.IsTrue(Project.Get(Response.GetText('projectNo')), 'Dispatcher created the returned project');
+            MessageType::"Test.Field82.Seed":
+                Assert.IsTrue(Project.Get(Response.GetText('projectNo')), 'Dispatcher created the returned project');
+            MessageType::"Test.PlanJournal81.Seed":
+                Assert.IsTrue(Project.Get(Response.GetText('projectNo')), 'Dispatcher created the returned project');
+            MessageType::"Test.PlanPurchase74.Seed":
+                Assert.IsTrue(Project.Get(Response.GetText('projectNo')), 'Dispatcher created the returned project');
+            MessageType::"Test.TaskCopy79.Seed":
+                Assert.IsTrue(Project.Get(Response.GetText('sourceProjectNo')), 'Dispatcher created the returned project');
+            MessageType::"Test.Visit86.Seed":
+                Assert.IsTrue(Visit.Get(Response.GetInteger('visitId')), 'Dispatcher created the visit');
+            MessageType::"Test.WIP75.Seed":
+                begin
+                    Request := Response.GetObject('request');
+                    Assert.IsTrue(Project.Get(Request.GetText('projectNo')), 'Dispatcher created the WIP project');
+                end;
+            MessageType::"Test.PendingFixture.Seed":
+                Assert.IsTrue(Header.Get('TS62-A'), 'Dispatcher applied the expected time sheet fixture effect');
+            MessageType::"Test.PendingFixture.Cleanup":
+                Assert.IsFalse(Header.Get('TS62-A'), 'Dispatcher applied the expected time sheet fixture effect');
+            MessageType::"Test.SelfServiceFixture.Seed":
+                Assert.IsTrue(Header.Get('X38M-OWN1'), 'Dispatcher applied the expected time sheet fixture effect');
+            MessageType::"Test.SelfServiceFixture.Cleanup":
+                Assert.IsFalse(Header.Get('X38M-OWN1'), 'Dispatcher applied the expected time sheet fixture effect');
+        end;
+    end;
+
+    local procedure GuardCapture()
+    var
+        Current: RecordRef;
+        Index: Integer;
+        TableId: Integer;
+    begin
+        GuardStartedAt := CurrentDateTime();
+        Clear(GuardTables);
+        GuardTables.Add(15); // G/L Account
+        GuardTables.Add(17); // G/L Entry
+        GuardTables.Add(18); // Customer
+        GuardTables.Add(23); // Vendor
+        GuardTables.Add(27); // Item
+        GuardTables.Add(32); // Item Ledger Entry
+        GuardTables.Add(38); // Purchase Header
+        GuardTables.Add(39); // Purchase Line
+        GuardTables.Add(45); // G/L Register
+        GuardTables.Add(46); // Item Register
+        GuardTables.Add(83); // Item Journal Line
+        GuardTables.Add(91); // User Setup posting-date windows used by WIP fixtures
+        GuardTables.Add(93); // Vendor Posting Group
+        GuardTables.Add(94); // Inventory Posting Group
+        GuardTables.Add(98); // General Ledger Setup
+        GuardTables.Add(112); // Sales Invoice Header
+        GuardTables.Add(113); // Sales Invoice Line
+        GuardTables.Add(156); // Resource
+        GuardTables.Add(167); // Job
+        GuardTables.Add(169); // Job Ledger Entry
+        GuardTables.Add(203); // Res. Ledger Entry
+        GuardTables.Add(204); // Unit of Measure
+        GuardTables.Add(205); // Resource Unit of Measure
+        GuardTables.Add(208); // Job Posting Group
+        GuardTables.Add(209); // Job Journal Template
+        GuardTables.Add(237); // Job Journal Batch
+        GuardTables.Add(240); // Resource Register
+        GuardTables.Add(241); // Job Register
+        GuardTables.Add(250); // Gen. Business Posting Group
+        GuardTables.Add(251); // Gen. Product Posting Group
+        GuardTables.Add(252); // General Posting Setup
+        GuardTables.Add(308); // No. Series
+        GuardTables.Add(309); // No. Series Line
+        GuardTables.Add(312); // Purchases & Payables Setup
+        GuardTables.Add(315); // Jobs Setup
+        GuardTables.Add(323); // VAT Business Posting Group
+        GuardTables.Add(324); // VAT Product Posting Group
+        GuardTables.Add(325); // VAT Posting Setup
+        GuardTables.Add(348); // Dimension
+        GuardTables.Add(349); // Dimension Value
+        GuardTables.Add(352); // Default Dimension
+        GuardTables.Add(356); // Dim. Value per Account
+        GuardTables.Add(480); // Dimension Set Entry
+        GuardTables.Add(481); // Dimension Set Tree Node
+        GuardTables.Add(950); // Time Sheet Header
+        GuardTables.Add(951); // Time Sheet Line
+        GuardTables.Add(952); // Time Sheet Detail
+        GuardTables.Add(953); // Time Sheet Comment Line
+        GuardTables.Add(1001); // Job Task
+        GuardTables.Add(1002); // Job Task Dimension
+        GuardTables.Add(1003); // Job Planning Line
+        GuardTables.Add(1006); // Job WIP Method
+        GuardTables.Add(5050); // Contact
+        GuardTables.Add(5404); // Item Unit of Measure
+        GuardTables.Add(5802); // Value Entry
+        GuardTables.Add(5813); // Inventory Posting Setup
+        GuardTables.Add(5814); // Inventory Period
+        GuardTables.Add(10078382); // Blob Staging ori
+        GuardTables.Add(70013400); // TS Usage Line ori
+        GuardTables.Add(70013433); // Proj. Field Visit ori
+        GuardTables.Add(70013444); // Proj. Follow-up Request ori
+        GuardTables.Add(70013445); // Proj. Follow-up Req. Line ori
+        GuardTables.Add(70013500); // Projects Setup ori
+        foreach TableId in GuardTables do begin
+            Index += 1;
+            GuardRows[Index].Open(TableId, true);
+            Current.Open(TableId);
+            GuardExistingScope(Current);
+            if Current.FindSet() then
+                repeat
+                    GuardCopyFields(Current, GuardRows[Index]);
+                    GuardRows[Index].Insert(false, true);
+                until Current.Next() = 0;
+            Current.Close();
+        end;
+    end;
+
+    local procedure GuardExistingScope(var Current: RecordRef)
+    begin
+        // Only existing rows the fixture libraries can modify/delete. Fresh GUID-keyed
+        // inserts are tracked separately by creation time in this isolated test session.
+        case Current.Number of
+            91:
+                GuardFilter(Current, 'User ID', UserId());
+            98, 312, 315, 70013500:
+                ; // Singleton setup rows only.
+            156:
+                GuardFilter(Current, 'Time Sheet Owner User ID', UserId());
+            950:
+                GuardFilter(Current, 'No.', 'TS62-A|TS62-B|X38M-OWN1|X38M-Q1|X38M-FOR');
+            951, 952:
+                GuardFilter(Current, 'Time Sheet No.', 'TS62-A|TS62-B|X38M-OWN1|X38M-Q1|X38M-FOR');
+            953:
+                GuardFilter(Current, 'No.', 'TS62-A|TS62-B|X38M-OWN1|X38M-Q1|X38M-FOR');
+            352:
+                begin
+                    GuardFilter(Current, 'Table ID', '167');
+                    GuardFilter(Current, 'No.', '');
+                end;
+            356, 1002:
+                GuardFilter(Current, 'Dimension Code', 'XWIP*');
+            else
+                GuardFilter(Current, 'SystemId', '00000000-0000-0000-0000-000000000000');
+        end;
+    end;
+
+    local procedure GuardFilter(var Current: RecordRef; FieldName: Text; FilterText: Text)
+    var
+        Field: FieldRef;
+        Index: Integer;
+    begin
+        for Index := 1 to Current.FieldCount() do begin
+            Field := Current.FieldIndex(Index);
+            if Field.Name = FieldName then begin
+                if FilterText = '' then
+                    Field.SetRange('')
+                else
+                    Field.SetFilter(FilterText);
+                exit;
+            end;
+        end;
+        Error('Snapshot field %1 is missing from table %2.', FieldName, Current.Number);
+    end;
+
+    local procedure GuardNewScope(var Current: RecordRef)
+    var
+        Field: FieldRef;
+    begin
+        // Calls are sequential on the worker-owned tenant. Never enumerate or delete
+        // earlier X-prefixed rows: only rows created during this fixture call qualify.
+        Field := Current.Field(2000000001); // SystemCreatedAt
+        Field.SetFilter('>=%1', GuardStartedAt);
+        Field := Current.Field(2000000002); // SystemCreatedBy
+        Field.SetRange(UserSecurityId());
+    end;
+
+    local procedure GuardCopyFields(var Source: RecordRef; var Target: RecordRef)
+    var
+        Blob: Codeunit "Temp Blob";
+        SourceField: FieldRef;
+        TargetField: FieldRef;
+        FieldIndex: Integer;
+    begin
+        Target.Init();
+        for FieldIndex := 1 to Source.FieldCount() do begin
+            SourceField := Source.FieldIndex(FieldIndex);
+            TargetField := Target.Field(SourceField.Number);
+            if SourceField.Class = FieldClass::Normal then
+                if SourceField.Type = FieldType::Blob then begin
+                    SourceField.CalcField();
+                    Blob.FromFieldRef(SourceField);
+                    Blob.ToFieldRef(TargetField);
+                end else
+                    TargetField.Value := SourceField.Value;
+        end;
+    end;
+
+    local procedure GuardState() State: Text
+    var
+        Current: RecordRef;
+        TableId: Integer;
+        Index: Integer;
+        Row: JsonObject;
+        Rows: JsonArray;
+    begin
+        foreach TableId in GuardTables do begin
+            Index += 1;
+            Current.Open(TableId);
+            GuardRows[Index].Reset();
+            if GuardRows[Index].FindSet() then
+                repeat
+                    if Current.Get(GuardRows[Index].RecordId()) then
+                        Rows.Add(GuardRow(Current))
+                    else begin
+                        Clear(Row);
+                        Row.Add('missing', Format(GuardRows[Index].RecordId()));
+                        Rows.Add(Row);
+                    end;
+                until GuardRows[Index].Next() = 0;
+            GuardNewScope(Current);
+            if Current.FindSet() then
+                repeat
+                    Row := GuardRow(Current);
+                    Rows.Add(Row);
+                until Current.Next() = 0;
+            Current.Close();
+        end;
+        Rows.WriteTo(State);
+    end;
+
+    local procedure GuardRow(var Current: RecordRef) Row: JsonObject
+    var
+        Blob: Codeunit "Temp Blob";
+        Base64: Codeunit "Base64 Convert";
+        Field: FieldRef;
+        Input: InStream;
+        FieldIndex: Integer;
+    begin
+        Clear(Row);
+        Row.Add('table', Current.Number);
+        for FieldIndex := 1 to Current.FieldCount() do begin
+            Field := Current.FieldIndex(FieldIndex);
+            if (Field.Class = FieldClass::Normal) and (Field.Number <= 2000000000) then
+                if Field.Type = FieldType::Blob then begin
+                    Field.CalcField();
+                    Blob.FromFieldRef(Field);
+                    Blob.CreateInStream(Input);
+                    Row.Add(Format(Field.Number, 0, 9), Base64.ToBase64(Input));
+                end else
+                    Row.Add(Format(Field.Number, 0, 9), Format(Field.Value, 0, 9));
+        end;
+    end;
+
+    local procedure GuardRowText(var Current: RecordRef) Result: Text
+    var
+        Row: JsonObject;
+    begin
+        // Temporary copies retain SystemId, while the platform owns audit timestamps.
+        Row := GuardRow(Current);
+        Row.WriteTo(Result);
+    end;
+
+    local procedure GuardRestore()
+    var
+        Current: RecordRef;
+        Existing: RecordRef;
+        Index: Integer;
+        TableId: Integer;
+    begin
+        // Restore only selected baseline keys and remove this call's new records.
+        // No whole-table snapshot or broad X-prefix cleanup is permitted.
+        foreach TableId in GuardTables do begin
+            Index += 1;
+            Current.Open(TableId);
+            GuardNewScope(Current);
+            if Current.FindSet() then
+                repeat
+                    if not GuardRows[Index].Get(Current.RecordId()) then
+                        Current.Delete(false);
+                until Current.Next() = 0;
+            Current.Close();
+            Existing.Open(TableId);
+            GuardRows[Index].Reset();
+            if GuardRows[Index].FindSet() then
+                repeat
+                    if Existing.Get(GuardRows[Index].RecordId()) then begin
+                        if GuardRowText(GuardRows[Index]) <> GuardRowText(Existing) then begin
+                            GuardCopyFields(GuardRows[Index], Existing);
+                            Existing.Modify(false);
+                        end;
+                    end else begin
+                        GuardCopyFields(GuardRows[Index], Existing);
+                        Existing.Insert(false, true);
+                    end;
+                until GuardRows[Index].Next() = 0;
+            Existing.Close();
+            GuardRows[Index].Close();
+        end;
+        Commit();
+    end;
 }
