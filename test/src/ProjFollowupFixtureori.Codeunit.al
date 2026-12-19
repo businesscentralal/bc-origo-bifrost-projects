@@ -20,7 +20,7 @@ codeunit 97190 "Proj. Follow-up Fixture ori" implements "Msg Interface ori"
         LastManifest: JsonObject;
 
     /// <summary>Creates only X87 records and records every displaced caller mapping for restoration.</summary>
-    procedure Seed() Manifest: JsonObject
+    internal procedure Seed() Manifest: JsonObject
     var
         Resource: Record Resource;
         Unit: Record "Unit of Measure";
@@ -116,7 +116,7 @@ codeunit 97190 "Proj. Follow-up Fixture ori" implements "Msg Interface ori"
     end;
 
     /// <summary>Restores mappings and removes only records named by the fixture.</summary>
-    procedure Cleanup(Manifest: JsonObject)
+    internal procedure Cleanup(Manifest: JsonObject)
     var
         Header: Record "Proj. Follow-up Request ori";
         Line: Record "Proj. Follow-up Req. Line ori";
@@ -182,7 +182,7 @@ codeunit 97190 "Proj. Follow-up Fixture ori" implements "Msg Interface ori"
     end;
 
     /// <summary>Restores the last failed test fixture in this session.</summary>
-    procedure CleanupLast()
+    internal procedure CleanupLast()
     begin
         if LastManifest.Contains('projectNo') then
             Cleanup(LastManifest);
@@ -217,6 +217,7 @@ codeunit 97190 "Proj. Follow-up Fixture ori" implements "Msg Interface ori"
     var
         Response: JsonObject;
     begin
+        Argument.AssertIsLicensed();
         if not IsEnabled() then
             Error('Only CRONUS test companies are allowed.');
         Response := Seed();
