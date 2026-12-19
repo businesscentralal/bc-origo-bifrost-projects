@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### #217
+
+- `Projects.TimeSheetApproval.Get` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in codeunit 70013586 `TS Approval Get Impl ori` (audit bifrost-support#86). Calls through `Message Task ori` / `Dispatcher ori` are unchanged; a direct Impl call raises the Foundation licence error. No new object IDs.
+- Tests (97160 `TS Self Service Tests`): the shared `Execute` helper runs the seven self-service types through the internal `TS Self Service Mgt ori` entry points (ruling 7870262447); other types keep the interface call. New `Scenario_AC02_217_DirectApprovalGetImplCallIsRefused` and `Scenario_AC03_217_DispatcherApprovalGetSucceeds`.
+
 ### #184
 
 - `Projects.Report.Get` with `format: pdf` renders in the caller's language and Format Region for all four reports (actualToBudget, analysis, wipToGL, register): captions follow the message language (Foundation's resolved `lcid`), dates and numbers follow the user's Format Region in User Settings, else the culture of that language (1039 gives is-IS: 15.12.2026, 5.580,00). Language and region are set on the report instance, so the service session is never changed and nothing needs restoring, also when rendering fails. JSON output is unchanged (the dataset renders exactly as before). No new object IDs or public format; the response help text for `pdfBase64` is extended (is-IS in the XLF). Tests extend 97126.
