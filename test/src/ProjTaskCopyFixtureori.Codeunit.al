@@ -16,7 +16,7 @@ codeunit 97177 "Proj. Task Copy Fixture ori"
     Access = Internal;
 
     /// <summary>Seeds two projects, an out-of-range task, budget and billable lines and task dimensions.</summary>
-    procedure Seed() Manifest: JsonObject
+    internal procedure Seed() Manifest: JsonObject
     var
         Task: Record "Job Task";
         Project: Record Job;
@@ -82,7 +82,7 @@ codeunit 97177 "Proj. Task Copy Fixture ori"
     end;
 
     /// <summary>Seeds posted-entry input for the native ledger-to-planning conversion.</summary>
-    procedure SeedLedger(Manifest: JsonObject; Sale: Boolean)
+    internal procedure SeedLedger(Manifest: JsonObject; Sale: Boolean)
     var
         Entry: Record "Job Ledger Entry";
         Resource: Record Resource;
@@ -128,7 +128,7 @@ codeunit 97177 "Proj. Task Copy Fixture ori"
     end;
 
     /// <summary>Removes the exact self-created records named by the manifest; never registered as a delete operation.</summary>
-    procedure Cleanup(Manifest: JsonObject)
+    internal procedure Cleanup(Manifest: JsonObject)
     var
         Resource: Record Resource;
         ResourceUnit: Record "Resource Unit of Measure";
