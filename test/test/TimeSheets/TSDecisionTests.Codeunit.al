@@ -118,6 +118,58 @@ codeunit 97145 "TS Decision Tests"
         AssertRefusal(TempArgument, 'InvalidLine', 'lineNos', Library.LocalizedText('Submit it first with Projects.TimeSheet.Submit.', 'Sendu hana fyrst inn með Projects.TimeSheet.Submit.'));
     end;
 
+    /// <summary>Issue 206 AC2: a direct caller cannot reject a committed submitted line.</summary>
+    [Test]
+    procedure Scenario_206_AC02_UnlicensedDirectCall_LeavesSubmitted()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Header: Record "Time Sheet Header";
+        Line: Record "Time Sheet Line";
+        Resource: Record Resource;
+        Impl: Codeunit "TS Sheet Reject Impl ori";
+        Request: JsonObject;
+        Response: JsonObject;
+        SheetNo: Code[20];
+        ResourceNo: Code[20];
+        PreviousLanguage: Integer;
+        LineWasSubmitted: Boolean;
+    begin
+        // Story #206, AC02 | Time: WorkDate fixture | Risk: none
+        // [GIVEN] A committed submitted line that this caller is entitled to reject.
+        ResourceNo := CreateResource(true);
+        SheetNo := CreateSheet(ResourceNo, WorkDate(), UserId());
+        SetApprover(SheetNo, UserId());
+        CreateLine(SheetNo, 10000, 'Submitted');
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := "Message Type ori"::"Projects.TimeSheet.Reject";
+        TempArgument.Version := "Message Version ori"::"1.0";
+        TempArgument.Insert();
+        Request.Add('timeSheetNo', SheetNo);
+        TempArgument.SetRequestJson(Request);
+        Commit();
+
+        // [WHEN] The implementation is called without the dispatcher's licensed boundary.
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        GlobalLanguage(PreviousLanguage);
+        Assert.ExpectedError('This operation requires a valid license.');
+
+        // [THEN] No rejection or response was written. Reject has no outbound call.
+        Line.Get(SheetNo, 10000);
+        LineWasSubmitted := Line.Status = Line.Status::Submitted;
+        Response := TempArgument.GetResponseJson();
+        Line.Delete(false);
+        Header.Get(SheetNo);
+        Header.Delete(false);
+        Resource.Get(ResourceNo);
+        Resource.Delete(true);
+        Commit();
+        Assert.IsTrue(LineWasSubmitted, 'An unlicensed caller must leave the line submitted.');
+        Assert.AreEqual(0, Response.Keys().Count(), 'The guard must refuse before producing a response.');
+    end;
+
     [Test]
     procedure Scenario_AC06_Approve_Submitted_ThenUnchanged()
     var
@@ -217,7 +269,7 @@ codeunit 97145 "TS Decision Tests"
         // Story #63, AC05 | Time: WorkDate fixture; native approval date uses Today | Risk: None
         Request.Add('unexpected', true);
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Approve", Request);
-        AssertRefusal(TempArgument, 'UnknownParameter', 'unexpected', Library.LocalizedText('Remove the unknown key.', 'Fjarlægðu óþekkta lykilinn.'));
+        AssertRefusal(TempArgument, 'UnknownParameter', 'unexpected', Library.LocalizedText('Remove this key or consult Help.Implementation.Get for the declared parameters.', 'Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.'));
     end;
 
     /// <summary>Verifies Scenario AC05 Approve UnknownSheet Refused.</summary>
@@ -397,7 +449,7 @@ codeunit 97145 "TS Decision Tests"
         // Story #63, AC05 | Time: WorkDate fixture; native approval date uses Today | Risk: None
         Request.Add('unexpected', true);
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Reject", Request);
-        AssertRefusal(TempArgument, 'UnknownParameter', 'unexpected', Library.LocalizedText('Remove the unknown key.', 'Fjarlægðu óþekkta lykilinn.'));
+        AssertRefusal(TempArgument, 'UnknownParameter', 'unexpected', Library.LocalizedText('Remove this key or consult Help.Implementation.Get for the declared parameters.', 'Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.'));
     end;
 
     /// <summary>Verifies Scenario AC05 Reject UnknownSheet Refused.</summary>
@@ -713,8 +765,6 @@ codeunit 97145 "TS Decision Tests"
     end;
 
     local procedure Execute(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
-    var
-        MsgInterface: Interface "Msg Interface ori";
     begin
         TempArgument.DeleteAll();
         TempArgument.Init();
@@ -723,8 +773,8 @@ codeunit 97145 "TS Decision Tests"
         TempArgument."Version" := TempArgument."Version"::"1.0";
         TempArgument.Insert();
         TempArgument.SetRequestJson(RequestJson);
-        MsgInterface := TempArgument.GetMessageTypeInterface();
-        MsgInterface.ExecuteBifrostTask(TempArgument);
+        Commit();
+        Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
     end;
 
     local procedure AssertRefusal(var TempArgument: Record "Message Argument ori" temporary; ExpectedCode: Text; ExpectedParameter: Text; ExpectedNext: Text)
