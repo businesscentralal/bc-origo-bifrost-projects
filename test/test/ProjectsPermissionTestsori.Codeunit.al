@@ -8,7 +8,7 @@ using Microsoft.Projects.Project.Setup;
 using Microsoft.Sales.Customer;
 using System.TestLibraries.Utilities;
 
-/// <summary>Restricted-role tests prove denial before licensing or native writes.</summary>
+/// <summary>Restricted-role tests prove caller and permission denial before native writes.</summary>
 codeunit 97103 "Projects Permission Tests ori"
 {
     Subtype = Test;
@@ -44,8 +44,8 @@ codeunit 97103 "Projects Permission Tests ori"
                 Impl := MessageType;
                 // [WHEN] Each shipping implementation is called.
                 Assert.IsFalse(Impl.IsEnabled(), 'Without native rights the role must not advertise enabled operations: ' + Name);
-                if MessageType = "Message Type ori"::"Projects.MyTimeSheet.Submit" then begin
-                    // #216: this handler refuses an unlicensed direct call first (the dispatcher cannot run with the lowered set), so the licence error is the expected refusal.
+                if MessageType in ["Message Type ori"::"Projects.MyTimeSheet.Submit", "Message Type ori"::"Projects.TimeSheet.Approve"] then begin
+                    // #216 (MyTimeSheet.Submit) and #205 (TimeSheet.Approve): the caller licence guard precedes permission and input processing, so the licence error is the expected refusal.
                     PreviousLanguage := GlobalLanguage();
                     GlobalLanguage(1033);
                     asserterror Impl.ExecuteBifrostTask(TempArgument);
@@ -55,7 +55,7 @@ codeunit 97103 "Projects Permission Tests ori"
                 end else begin
                     Impl.ExecuteBifrostTask(TempArgument);
                     Response := TempArgument.GetResponseJson();
-                    // [THEN] PermissionDenied is returned before licensing or input processing.
+                    // [THEN] Unguarded implementations still refuse missing native rights before input processing.
                     Assert.AreEqual('PermissionDenied', Response.GetText('code'), Name + ' must reject the native write');
                 end;
             end;
