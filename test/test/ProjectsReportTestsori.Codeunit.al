@@ -6,6 +6,7 @@ using Microsoft.Projects.Project.Ledger;
 using Origo.Bifrost;
 using Origo.Bifrost.Projects;
 using System.TestLibraries.Utilities;
+using System.Text;
 using System.Utilities;
 
 /// <summary>Verifies exact standard-report selection, required filters and safe native XML view serialization.</summary>
@@ -544,10 +545,10 @@ codeunit 97126 "Projects Report Tests ori"
         MessageType := "Message Type ori"::"Projects.Report.Get";
         Contract := MessageType;
         Assert.IsTrue(Contract.GetParameters(Parameters), 'Registered type has report parameters');
-        Assert.AreEqual(7, Parameters.Count(), 'All seven report selector and filter keys are advertised');
+        Assert.AreEqual(8, Parameters.Count(), 'All seven report selector and filter keys plus output are advertised');
         Assert.IsTrue(Contract.GetEffect(Effect), 'Registered type advertises its effect');
         Assert.AreEqual('read', Effect.GetText('effect'), 'Report type is read only');
-        Assert.IsTrue(Effect.GetBoolean('idempotent'), 'Report type is idempotent');
+        Assert.IsFalse(Effect.GetBoolean('idempotent'), 'Staged output writes a staging row, so the report type is not idempotent');
     end;
 
     /// <summary>All remaining standard reports preserve empty JSON and PDF behavior on self-created records.</summary>
@@ -866,6 +867,229 @@ codeunit 97126 "Projects Report Tests ori"
     local procedure Dataset(Columns: Text) Document: XmlDocument
     begin
         XmlDocument.ReadFrom('<ReportDataSet><DataItems><DataItem>' + Columns + '</DataItem></DataItems></ReportDataSet>', Document);
+    end;
+
+    /// <summary>Staged output of an empty project is the same raw PDF as the inline render, readable once through Blob Staging.</summary>
+    [Test]
+    procedure StagedOutput_EmptyProject_ReadbackMatchesInlineBytes()
+    var
+        Staging: Codeunit "Blob Staging ori";
+        Base64: Codeunit "Base64 Convert";
+        TempBlob: Codeunit "Temp Blob";
+        Project: JsonObject;
+        Request: JsonObject;
+        Response: JsonObject;
+        InlineResponse: JsonObject;
+        StagingId: Guid;
+        Raw: InStream;
+        Expected: Text;
+        Actual: Text;
+    begin
+        Project := Library.NewProjectRequest();
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.Create", Project), 'Success');
+        Request.Add('report', 'analysis');
+        Request.Add('format', 'pdf');
+        Request.Add('projectNo', Project.GetText('projectNo'));
+        InlineResponse := ExecuteReport(Request);
+        Request.Add('output', 'staged');
+        Response := ExecuteReport(Request);
+        Library.AssertStatus(Response, 'Success');
+        Assert.IsTrue(Response.GetBoolean('staged'), 'Staged flag');
+        Assert.IsFalse(Response.Contains('pdfBase64'), 'No inline content when staged');
+        Assert.AreEqual('application/pdf', Response.GetText('contentType'), 'Content type');
+        Assert.AreEqual('ProjectAnalysis-' + Project.GetText('projectNo') + '.pdf', Response.GetText('fileName'), 'File name');
+        Assert.AreEqual(LowerCase(Response.GetText('stagingId')), Response.GetText('stagingId'), 'Lowercase id');
+        Assert.IsFalse(Response.GetText('stagingId').Contains('{'), 'No braces');
+        Evaluate(StagingId, Response.GetText('stagingId'));
+        Assert.IsTrue(Staging.Take(StagingId, TempBlob), 'Owner can take the staged row');
+        Assert.AreEqual(Response.GetInteger('byteSize'), TempBlob.Length(), 'byteSize is the raw length');
+        TempBlob.CreateInStream(Raw);
+        Actual := Base64.ToBase64(Raw);
+        Expected := InlineResponse.GetText('pdfBase64');
+        Assert.AreEqual(Expected, Actual, 'Staged bytes equal inline bytes');
+        Assert.IsFalse(Staging.Take(StagingId, TempBlob), 'Take consumes the row');
+    end;
+
+    /// <summary>A populated report stages a real PDF and never leaks base64 into the response.</summary>
+    [Test]
+    procedure StagedOutput_PopulatedProject_IsPdf()
+    var
+        Staging: Codeunit "Blob Staging ori";
+        TempBlob: Codeunit "Temp Blob";
+        Planning: JsonObject;
+        Request: JsonObject;
+        Response: JsonObject;
+        StagingId: Guid;
+        Raw: InStream;
+        Header: Text;
+    begin
+        Planning := Library.NewPlanningRequest('Item');
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.PlanningLine.Create", Planning), 'Success');
+        Request.Add('report', 'actualToBudget');
+        Request.Add('format', 'pdf');
+        Request.Add('projectNo', Planning.GetText('projectNo'));
+        Request.Add('output', 'STAGED');
+        Response := ExecuteReport(Request);
+        Library.AssertStatus(Response, 'Success');
+        Assert.AreEqual('ProjectActualToBudget-' + Planning.GetText('projectNo') + '.pdf', Response.GetText('fileName'), 'File name');
+        Evaluate(StagingId, Response.GetText('stagingId'));
+        Assert.IsTrue(Staging.Take(StagingId, TempBlob), 'Take');
+        TempBlob.CreateInStream(Raw);
+        Raw.ReadText(Header, 4);
+        Assert.AreEqual('%PDF', Header, 'PDF signature of raw bytes');
+        Assert.AreEqual(Response.GetInteger('byteSize'), TempBlob.Length(), 'byteSize');
+    end;
+
+    /// <summary>Missing output, JSON null, inline in any case and json rows keep the unchanged inline contract.</summary>
+    [Test]
+    procedure Output_InlineDefault_IsUnchanged()
+    var
+        Project: JsonObject;
+        Request: JsonObject;
+        Response: JsonObject;
+        Value: Text;
+        Values: List of [Text];
+    begin
+        Project := Library.NewProjectRequest();
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.Create", Project), 'Success');
+        Request.Add('report', 'analysis');
+        Request.Add('format', 'pdf');
+        Request.Add('projectNo', Project.GetText('projectNo'));
+        Response := ExecuteReport(Request);
+        Assert.IsTrue(Response.Contains('pdfBase64'), 'Default is inline');
+        Assert.IsFalse(Response.Contains('stagingId') or Response.Contains('staged'), 'No staging fields inline');
+        Values.Add('inline');
+        Values.Add('INLINE');
+        Values.Add('Inline');
+        foreach Value in Values do begin
+            Request.Remove('output');
+            Request.Add('output', Value);
+            Response := ExecuteReport(Request);
+            Assert.IsTrue(Response.Contains('pdfBase64'), 'Inline: ' + Value);
+        end;
+        Request.Remove('output');
+        Request.ReadFrom('{"report":"analysis","format":"pdf","projectNo":"' + Project.GetText('projectNo') + '","output":null}');
+        Response := ExecuteReport(Request);
+        Assert.IsTrue(Response.Contains('pdfBase64'), 'JSON null means inline');
+        Request.Replace('format', 'json');
+        Request.Replace('output', 'inline');
+        Response := ExecuteReport(Request);
+        Assert.IsTrue(Response.Contains('rows'), 'json with inline output is unchanged');
+    end;
+
+    /// <summary>Invalid output values and staged json are refused before any render or staging write.</summary>
+    [Test]
+    procedure Output_InvalidValues_AreRefusedLocalized()
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        Value: Text;
+        Values: List of [Text];
+    begin
+        Request.Add('report', 'analysis');
+        Request.Add('format', 'pdf');
+        Request.Add('projectNo', 'NOPROJECT');
+        Values.Add('');
+        Values.Add(' staged');
+        Values.Add('staged ');
+        Values.Add('file');
+        Values.Add('base64');
+        foreach Value in Values do begin
+            Request.Remove('output');
+            Request.Add('output', Value);
+            Response := ValidateRequest(Request);
+            Assert.AreEqual('InvalidParameter', Response.GetText('code'), 'Refused: [' + Value + ']');
+            Assert.AreEqual('output', Response.GetText('parameter'), 'Named parameter: [' + Value + ']');
+            Assert.AreEqual(Library.LocalizedText('Use output inline or staged.', 'Notaðu output inline eða staged.'), Response.GetText('nextStep'), 'Next step');
+        end;
+        Request.Replace('output', 1);
+        Assert.AreEqual('InvalidParameterFormat', ValidateRequest(Request).GetText('code'), 'Number');
+        Request.Replace('output', true);
+        Assert.AreEqual('InvalidParameterFormat', ValidateRequest(Request).GetText('code'), 'Boolean');
+        Request.Replace('format', 'json');
+        Request.Replace('output', 'staged');
+        Response := ValidateRequest(Request);
+        Assert.AreEqual('InvalidParameter', Response.GetText('code'), 'Staged json refused');
+        Assert.AreEqual('output', Response.GetText('parameter'), 'Staged json parameter');
+        Assert.AreEqual(Library.LocalizedText('Use output staged only with format pdf.', 'Notaðu output staged aðeins með format pdf.'), Response.GetText('nextStep'), 'Staged json next step');
+    end;
+
+    /// <summary>The contract declares output, is no longer idempotent and documents chaining.</summary>
+    [Test]
+    procedure Output_ContractDocumentsStaging()
+    var
+        Contract: Interface "Msg Contract ori";
+        MessageType: Enum "Message Type ori";
+        Parameters: JsonArray;
+        Effect: JsonObject;
+        Notes: Text;
+        Found: Boolean;
+        Token: JsonToken;
+    begin
+        MessageType := "Message Type ori"::"Projects.Report.Get";
+        Contract := MessageType;
+        Contract.GetParameters(Parameters);
+        foreach Token in Parameters do
+            if Token.AsObject().GetText('name') = 'output' then
+                Found := true;
+        Assert.IsTrue(Found, 'output is a declared parameter');
+        Contract.GetEffect(Effect);
+        Assert.IsFalse(Effect.GetBoolean('idempotent'), 'Staging writes a row');
+        Contract.GetNotes(Notes);
+        Assert.IsTrue(Notes.Contains('@N.stagingId'), 'Notes document chaining');
+        AssertStagedContractExample(Contract, 1033);
+        AssertStagedContractExample(Contract, 1039);
+    end;
+
+    local procedure AssertStagedContractExample(Contract: Interface "Msg Contract ori"; LanguageId: Integer)
+    var
+        Examples: JsonArray;
+        Example: JsonObject;
+        Request: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+        PreviousLanguage: Integer;
+    begin
+        // [SCENARIO] Help examples expose a usable staged PDF contract and localized chaining instructions.
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Contract.GetExamples(Examples);
+        GlobalLanguage(PreviousLanguage);
+        Assert.AreEqual(2, Examples.Count(), 'Inline and staged examples are both available');
+        Examples.Get(0, Token);
+        Assert.AreEqual('json', Token.AsObject().GetObject('request').GetObject('data').GetText('format'), 'Original analysis example remains first');
+        Examples.Get(1, Token);
+        Example := Token.AsObject();
+        Request := Example.GetObject('request');
+        Assert.AreEqual('Projects.Report.Get', Request.GetText('type'), 'Staged example calls the report type');
+        Request := Request.GetObject('data');
+        Assert.AreEqual('pdf', Request.GetText('format'), 'Staged example requests PDF');
+        Assert.AreEqual('staged', Request.GetText('output'), 'Staged output is explicit');
+        Response := Example.GetObject('response');
+        Assert.IsTrue(Response.GetBoolean('staged'), 'Staged response flag');
+        Assert.IsTrue(Response.Contains('stagingId'), 'Staging id is documented');
+        Assert.AreEqual('application/pdf', Response.GetText('contentType'), 'PDF content type');
+        Assert.AreEqual('ProjectAnalysis-PROJECT-001.pdf', Response.GetText('fileName'), 'File name matches the request');
+        Assert.IsTrue(Response.GetInteger('byteSize') > 0, 'Raw byte count is documented');
+        Assert.IsFalse(Response.Contains('pdfBase64'), 'Staged example omits inline content');
+        Assert.IsTrue(Example.GetText('notes').Contains('attachments: [{"stagingId": "@N.stagingId"}]'), 'Concrete playbook attachment chaining');
+        if LanguageId = 1039 then
+            Assert.IsTrue(Example.GetText('notes').Contains('Í skrefi N'), 'Icelandic chaining instructions')
+        else
+            Assert.IsTrue(Example.GetText('notes').Contains('In playbook step N'), 'English chaining instructions');
+    end;
+
+    local procedure ExecuteReport(Request: JsonObject): JsonObject
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        ReportAdapter: Codeunit "Projects Report ori";
+    begin
+        Library.Initialize();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Insert(true);
+        TempArgument.SetRequestJson(Request);
+        ReportAdapter.Execute(TempArgument);
+        exit(TempArgument.GetResponseJson());
     end;
 
     local procedure ValidateRequest(Request: JsonObject): JsonObject
