@@ -8,7 +8,7 @@ using Microsoft.Projects.Project.Setup;
 using Microsoft.Sales.Customer;
 using System.TestLibraries.Utilities;
 
-/// <summary>Restricted-role tests prove denial before licensing or native writes.</summary>
+/// <summary>Restricted-role tests prove caller and permission denial before native writes.</summary>
 codeunit 97103 "Projects Permission Tests ori"
 {
     Subtype = Test;
@@ -44,15 +44,15 @@ codeunit 97103 "Projects Permission Tests ori"
                 Impl := MessageType;
                 // [WHEN] Each shipping implementation is called.
                 Assert.IsFalse(Impl.IsEnabled(), 'Without native rights the role must not advertise enabled operations: ' + Name);
-                if MessageType = "Message Type ori"::"Projects.TimeSheetLine.Set" then begin
-                    // #223: this handler refuses an unlicensed direct call first (the dispatcher cannot run with the lowered set), so the licence error is the expected refusal.
+                if MessageType in ["Message Type ori"::"Projects.TimeSheetLine.Set", "Message Type ori"::"Projects.TimeSheet.Approve"] then begin
+                    // #223/#205: the caller guard precedes permission and input processing, so the licence error is the expected refusal.
                     asserterror Impl.ExecuteBifrostTask(TempArgument);
                     Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
                     ClearLastError();
                 end else begin
                     Impl.ExecuteBifrostTask(TempArgument);
                     Response := TempArgument.GetResponseJson();
-                    // [THEN] PermissionDenied is returned before licensing or input processing.
+                    // [THEN] Unguarded implementations still refuse missing native rights.
                     Assert.AreEqual('PermissionDenied', Response.GetText('code'), Name + ' must reject the native write');
                 end;
             end;
