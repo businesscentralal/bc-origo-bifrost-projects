@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### #202
+
+- `Projects.VisitReport.Get` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in codeunit 70013460 "Proj. Visit Report Impl ori", before the domain gate. A direct call that does not come through `Message Task ori` gets Foundation's "This operation requires a valid license." and writes nothing. Licensed callers see no change. No new object IDs.
+- Tests (97194): the shared `Run` helper calls the internal native entry points for `Projects.VisitReport.Get`, `Projects.Visit.SignOff`, `Projects.Visit.Complete` and `Projects.Visit.Stop` (ruling on #217), new `Scenario_AC02_I202_ReportDirectCallUnlicensedRefused` and `Scenario_AC03_I202_ReportThroughDispatcher`.
+
 ### #184
 
 - `Projects.Report.Get` with `format: pdf` renders in the caller's language and Format Region for all four reports (actualToBudget, analysis, wipToGL, register): captions follow the message language (Foundation's resolved `lcid`), dates and numbers follow the user's Format Region in User Settings, else the culture of that language (1039 gives is-IS: 15.12.2026, 5.580,00). Language and region are set on the report instance, so the service session is never changed and nothing needs restoring, also when rendering fails. JSON output is unchanged (the dataset renders exactly as before). No new object IDs or public format; the response help text for `pdfBase64` is extended (is-IS in the XLF). Tests extend 97126.

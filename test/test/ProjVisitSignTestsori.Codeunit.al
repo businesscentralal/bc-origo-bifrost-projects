@@ -745,6 +745,77 @@ codeunit 97194 "Proj. Visit Sign Tests ori"
         Assert.IsFalse(Staging.Exists(Id), 'PDF one-shot staging consumed.');
     end;
 
+    [Test]
+    procedure Scenario_AC02_I202_ReportDirectCallUnlicensedRefused()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Before: Record "Proj. Field Visit ori";
+        TempArgument: Record "Message Argument ori" temporary;
+        Impl: Codeunit "Proj. Visit Report Impl ori";
+        Response: JsonObject;
+        VisitCount: Integer;
+        SavedLanguage: Integer;
+    begin
+        // Issue #202 AC2 | Time: no date dependency | Risk: None
+        // [GIVEN] A completed visit owned by the caller and an argument built outside Message Task ori (not licensed).
+        Fixture.Seed(Visit);
+        Before := Visit;
+        VisitCount := Visit.Count();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := "Message Type ori"::"Projects.VisitReport.Get";
+        TempArgument.Version := TempArgument.Version::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(ById(Visit));
+        Commit();
+        // [WHEN] The Impl is called directly, not through the dispatcher.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        GlobalLanguage(SavedLanguage);
+        // [THEN] Foundation's licence error is raised and nothing is written or answered (the report path sends nothing).
+        Assert.ExpectedError('This operation requires a valid license.');
+        Visit.Reset();
+        Assert.AreEqual(VisitCount, Visit.Count(), 'No visit inserted or deleted.');
+        Visit.Get(Before."Entry No.");
+        Assert.AreEqual(Before.Status, Visit.Status, 'Status unchanged.');
+        Assert.AreEqual(Before."Signature Id", Visit."Signature Id", 'Signature id unchanged.');
+        Assert.AreEqual(Before.Signed, Visit.Signed, 'Signed unchanged.');
+        Assert.AreEqual(Before.Locked, Visit.Locked, 'Locked unchanged.');
+        Assert.AreEqual(Before."Hours Written", Visit."Hours Written", 'Hours unchanged.');
+        Assert.AreEqual(Before.SystemModifiedAt, Visit.SystemModifiedAt, 'Visit not modified.');
+        Response := TempArgument.GetResponseJson();
+        Assert.AreEqual(0, Response.Keys().Count(), 'No response: ' + Dump(Response));
+    end;
+
+    [Test]
+    procedure Scenario_AC03_I202_ReportThroughDispatcher()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        Response: JsonObject;
+        Token: JsonToken;
+        ContentType: Text[100];
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        // Issue #202 AC3 | Time: no date dependency | Risk: None
+        // [GIVEN] A completed visit owned by the caller.
+        Fixture.Seed(Visit);
+        ById(Visit).WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Commit();
+        // [WHEN] Projects.VisitReport.Get runs through Dispatcher ori (licensed caller path).
+        Dispatcher.Execute("Message Type ori"::"Projects.VisitReport.Get", "Message Version ori"::"1.0", '', 'XVISIT202', 'application/json', RequestContent, ResponseContent, ContentType);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+        // [THEN] The report answers for that visit.
+        Assert.AreEqual('Success', TextOf(Response, 'status'), Dump(Response));
+        Assert.IsTrue(Response.SelectToken('visit.visitId', Token), 'Visit object: ' + Dump(Response));
+        Assert.AreEqual(Visit."Entry No.", Token.AsValue().AsInteger(), 'Visit id.');
+    end;
+
     local procedure ById(Visit: Record "Proj. Field Visit ori") Request: JsonObject
     begin
         Request.Add('visitId', Visit."Entry No.");
@@ -762,6 +833,8 @@ codeunit 97194 "Proj. Visit Sign Tests ori"
     var
         TempArgument: Record "Message Argument ori" temporary;
         UsageManager: Codeunit "TS Usage Mgt ori";
+        SignManager: Codeunit "Proj. Visit Sign Mgt ori";
+        VisitManager: Codeunit "Proj. Visit Mgt ori";
         Handler: Interface "Msg Interface ori";
     begin
         TempArgument.ID := CreateGuid();
@@ -771,12 +844,22 @@ codeunit 97194 "Proj. Visit Sign Tests ori"
         TempArgument.SetRequestJson(Request);
         Handler := TempArgument.GetMessageTypeInterface();
         Commit();
-        // Usage license gating is outside this business-rule test (NOT_RUN per PR).
-        // Exercise the same native manager as the existing usage suite; no licensed flag is fabricated.
-        if MessageType = MessageType::"Projects.Usage.Register" then
-            UsageManager.Execute(TempArgument, 1)
-        else
-            Handler.ExecuteBifrostTask(TempArgument);
+        // Licence gating is outside these business-rule tests (#202, ruling on #217): the Impl carries the
+        // licensed-caller guard, so call the same internal native entry point as production; no licensed flag is fabricated.
+        case MessageType of
+            MessageType::"Projects.Usage.Register":
+                UsageManager.Execute(TempArgument, 1);
+            MessageType::"Projects.VisitReport.Get":
+                SignManager.Execute(TempArgument, false);
+            MessageType::"Projects.Visit.SignOff":
+                SignManager.Execute(TempArgument, true);
+            MessageType::"Projects.Visit.Complete":
+                VisitManager.ExecuteComplete(TempArgument);
+            MessageType::"Projects.Visit.Stop":
+                VisitManager.ExecuteStop(TempArgument);
+            else
+                Handler.ExecuteBifrostTask(TempArgument);
+        end;
         Response := TempArgument.GetResponseJson();
     end;
 
