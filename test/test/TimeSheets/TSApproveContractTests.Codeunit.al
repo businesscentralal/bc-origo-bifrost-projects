@@ -189,7 +189,6 @@ codeunit 97152 "TS Approve Contract Tests"
     local procedure Execute(Request: JsonObject): JsonObject
     var
         TempArgument: Record "Message Argument ori" temporary;
-        MessageImpl: Interface "Msg Interface ori";
     begin
         TempArgument.Init();
         TempArgument.ID := CreateGuid();
@@ -197,8 +196,8 @@ codeunit 97152 "TS Approve Contract Tests"
         TempArgument."Version" := TempArgument."Version"::"1.0";
         TempArgument.Insert();
         TempArgument.SetRequestJson(Request);
-        MessageImpl := TempArgument.GetMessageTypeInterface();
-        MessageImpl.ExecuteBifrostTask(TempArgument);
+        Commit();
+        Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
         exit(TempArgument.GetResponseJson());
     end;
 }
