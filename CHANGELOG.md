@@ -7,6 +7,9 @@
 - `Projects.MyTimeSheet.Create` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in codeunit 70013591 `TS My Sheet Create Impl ori` (audit bifrost-support#86). Calls through `Message Task ori` / `Dispatcher ori` are unchanged; a direct Impl call raises the Foundation licence error. No new object IDs.
 - Tests: the shared `Execute` helper in 97160 `TS Self Service Tests` runs `Projects.MyTimeSheet.Create` through the internal `TS Self Service Mgt ori.ExecuteMyCreate` (ruling 7870022395); other types keep the interface call. New `Scenario_AC02_221_DirectMyCreateImplCallIsRefused` (1033 and 1039) and `Scenario_AC03_221_DispatcherMyCreateSucceeds`. 97103 `Projects Permission Tests ori` expects the licence error for this type.
 
+### #199
+
+- `Projects.Visit.Complete`: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "Proj. Visit Complete Impl ori" (audit bifrost-support#86; it is the codeunit's only working public procedure besides the metadata getters, and no `AssertLicense` call existed). A direct call without a licensed caller is refused with "This operation requires a valid license." before any work. No new object IDs; tests in codeunits 97186 and the visit sign suite now run Complete through `Dispatcher ori`.
 ### #205
 
 - `Projects.TimeSheet.Approve` requires a licensed dispatcher caller before checking setup, permissions or input. Direct implementation calls fail before approving any line. Existing approval and rejection tests use the dispatcher; new regression coverage verifies the licence refusal leaves a submitted line unchanged. No new object IDs or public contract changes.
