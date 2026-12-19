@@ -4,6 +4,7 @@ using Microsoft.Projects.Resources.Resource;
 using Microsoft.Projects.TimeSheet;
 using Origo.Bifrost;
 using Origo.Bifrost.Projects;
+using System.Globalization;
 using System.TestLibraries.Utilities;
 
 /// <summary>Projects #49: caller isolation, typed selection, daily hours, paging and localized help.</summary>
@@ -14,6 +15,22 @@ codeunit 97164 "TS Sheet Get Tests"
 
     var
         Assert: Codeunit "Library Assert";
+
+    /// <summary>Issue #222 AC2: an unlicensed direct call refuses before reading or changing data in English.</summary>
+    [Test]
+    procedure Issue222_AC02_DirectUnlicensed1033()
+    begin
+        // Story #222, AC2 | Time: fixed 2099 fixture; Today/WorkDate ignored | Risk: None
+        AssertUnlicensedRefusal(1033, 'This operation requires a valid license.');
+    end;
+
+    /// <summary>Issue #222 AC2: the same refusal uses Foundation's Icelandic licence error.</summary>
+    [Test]
+    procedure Issue222_AC02_DirectUnlicensed1039()
+    begin
+        // Story #222, AC2 | Time: fixed 2099 fixture; Today/WorkDate ignored | Risk: None
+        AssertUnlicensedRefusal(1039, 'Þessi aðgerð krefst gilds leyfis.');
+    end;
 
     /// <summary>Owners read the header, all line statuses and daily hours in English.</summary>
     [Test]
@@ -286,7 +303,7 @@ codeunit 97164 "TS Sheet Get Tests"
         Request.Add('timeSheetNo', Header."No.");
         PreviousLanguage := GlobalLanguage();
         GlobalLanguage(LanguageId);
-        // [WHEN] Read through the registered message interface.
+        // [WHEN] Read through the licensed dispatcher (issue #222 AC3/AC4).
         Response := Execute(Request);
         GlobalLanguage(PreviousLanguage);
         // [THEN] All header, line and day values survive, without writes.
@@ -300,6 +317,10 @@ codeunit 97164 "TS Sheet Get Tests"
         Assert.AreEqual('2099-01-05', Day.AsObject().GetText('date'), 'ISO date.');
         Assert.AreEqual(3.5, Day.AsObject().GetDecimal('hours'), 'Daily hours.');
         Assert.AreEqual('Open', Day.AsObject().GetText('status'), 'Daily status.');
+        Sheet.GetArray('lines').Get(1, Line);
+        Assert.AreEqual('Submitted', Line.AsObject().GetText('status'), 'Submitted lines included.');
+        Sheet.GetArray('lines').Get(2, Line);
+        Assert.AreEqual('Rejected', Line.AsObject().GetText('status'), 'Rejected lines included.');
         Sheet.GetArray('lines').Get(3, Line);
         Assert.AreEqual('Approved', Line.AsObject().GetText('status'), 'Approved lines included.');
         Assert.IsFalse(Response.GetBoolean('hasMore'), 'Single result never paged.');
@@ -353,17 +374,113 @@ codeunit 97164 "TS Sheet Get Tests"
 
     local procedure Execute(Request: JsonObject): JsonObject
     var
-        TempArgument: Record "Message Argument ori" temporary;
-        Impl: Interface "Msg Interface ori";
+        UserSetup: Record "User Setup ori";
+        Dispatcher: Codeunit "Dispatcher ori";
+        Language: Codeunit Language;
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        RequestText: Text;
+        ResponseText: Text;
+        ContentType: Text[100];
+        Response: JsonObject;
+        PreviousLanguageCode: Code[10];
+        HadUserSetup: Boolean;
     begin
+        // Execute resolves the dispatch language from Foundation's user setup, not GlobalLanguage.
+        HadUserSetup := UserSetup.Get(UserSecurityId());
+        if not HadUserSetup then begin
+            UserSetup."User Security ID" := UserSecurityId();
+            UserSetup.Insert(false);
+        end;
+        PreviousLanguageCode := UserSetup."Language Code";
+        UserSetup."Language Code" := Language.GetLanguageCode(GlobalLanguage());
+        UserSetup.Modify(false);
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Dispatcher.Execute("Message Type ori"::"Projects.TimeSheet.Get", "Message Version ori"::"1.0", '', 'XGET222', 'application/json', RequestContent, ResponseContent, ContentType);
+        if HadUserSetup then begin
+            UserSetup."Language Code" := PreviousLanguageCode;
+            UserSetup.Modify(false);
+        end else
+            UserSetup.Delete(false);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+        exit(Response);
+    end;
+
+    local procedure AssertUnlicensedRefusal(LanguageId: Integer; ExpectedError: Text)
+    var
+        Resource: Record Resource;
+        Header: Record "Time Sheet Header";
+        Line: Record "Time Sheet Line";
+        Detail: Record "Time Sheet Detail";
+        TempArgument: Record "Message Argument ori" temporary;
+        Impl: Codeunit "TS Sheet Get Impl ori";
+        Request: JsonObject;
+        Sentinel: JsonObject;
+        Response: JsonObject;
+        ResourceNo: Code[20];
+        SheetNo: Code[20];
+        PreviousLanguage: Integer;
+        ActualError: Text;
+    begin
+        // [GIVEN] A valid owned sheet and a response that must survive refusal unchanged.
+        ResourceNo := NewResource();
+        CreateSheet(Header, ResourceNo, UserId(), 'XOTHER', 20990105D);
+        SheetNo := Header."No.";
+        CreateLine(Header, "Time Sheet Status"::Open, 0);
+        Request.Add('timeSheetNo', SheetNo);
+        Sentinel.Add('sentinel', 'XGET222');
         TempArgument.ID := CreateGuid();
         TempArgument.Type := "Message Type ori"::"Projects.TimeSheet.Get";
-        TempArgument.Version := TempArgument.Version::"1.0";
+        TempArgument.Version := "Message Version ori"::"1.0";
         TempArgument.Insert();
         TempArgument.SetRequestJson(Request);
-        Impl := TempArgument.GetMessageTypeInterface();
-        Impl.ExecuteBifrostTask(TempArgument);
-        exit(TempArgument.GetResponseJson());
+        TempArgument.SetResponseJson(Sentinel);
+        // asserterror rolls back the current transaction; keep the owned baseline outside it.
+        Commit();
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        // [WHEN] Bypass Dispatcher without marking the temporary argument licensed.
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        ActualError := GetLastErrorText();
+        GlobalLanguage(PreviousLanguage);
+        // [THEN] The exact Foundation error precedes response projection and business reads.
+        Assert.AreEqual(ExpectedError, ActualError, 'Unlicensed direct calls must fail at the caller guard.');
+        Response := TempArgument.GetResponseJson();
+        Assert.AreEqual(1, Response.Keys().Count(), 'The sentinel response is unchanged.');
+        Assert.AreEqual('XGET222', Response.GetText('sentinel'), 'No time sheet payload replaces the sentinel.');
+        Resource.SetRange("No.", ResourceNo);
+        Assert.RecordCount(Resource, 1);
+        Resource.FindFirst();
+        Assert.AreEqual(UpperCase(UserId()), Resource."Time Sheet Owner User ID", 'Resource owner unchanged.');
+        Header.SetRange("No.", SheetNo);
+        Assert.RecordCount(Header, 1);
+        Header.FindFirst();
+        Assert.AreEqual(ResourceNo, Header."Resource No.", 'Sheet resource unchanged.');
+        Assert.AreEqual(UpperCase(UserId()), Header."Owner User ID", 'Sheet owner unchanged.');
+        Assert.AreEqual('XOTHER', Header."Approver User ID", 'Sheet approver unchanged.');
+        Assert.AreEqual(20990105D, Header."Starting Date", 'Starting date unchanged.');
+        Assert.AreEqual(20990111D, Header."Ending Date", 'Ending date unchanged.');
+        Line.SetRange("Time Sheet No.", SheetNo);
+        Assert.RecordCount(Line, 1);
+        Line.FindFirst();
+        Assert.AreEqual(10000, Line."Line No.", 'Line identity unchanged.');
+        Assert.AreEqual(Line.Type::Resource, Line.Type, 'Line type unchanged.');
+        Assert.AreEqual("Time Sheet Status"::Open, Line.Status, 'Line status unchanged.');
+        Assert.AreEqual('X49 read fixture', Line.Description, 'Line description unchanged.');
+        Detail.SetRange("Time Sheet No.", SheetNo);
+        Assert.RecordCount(Detail, 1);
+        Detail.FindFirst();
+        Assert.AreEqual(10000, Detail."Time Sheet Line No.", 'Detail line unchanged.');
+        Assert.AreEqual(20990105D, Detail.Date, 'Detail date unchanged.');
+        Assert.AreEqual(3.5, Detail.Quantity, 'Detail hours unchanged.');
+        Assert.AreEqual("Time Sheet Status"::Open, Detail.Status, 'Detail status unchanged.');
+        Detail.DeleteAll(false);
+        Line.DeleteAll(false);
+        Header.DeleteAll(false);
+        Resource.DeleteAll(false);
+        Commit();
     end;
 
     local procedure NewResource(): Code[20]

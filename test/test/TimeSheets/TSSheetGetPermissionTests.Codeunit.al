@@ -14,20 +14,24 @@ codeunit 97165 "TS Sheet Get Permission Tests"
     [Test]
     procedure AC02_MissingNativeRead_Denied()
     var
-        TempArgument: Record "Message Argument ori" temporary;
         Impl: Codeunit "TS Sheet Get Impl ori";
+        Dispatcher: Codeunit "Dispatcher ori";
         LowerPermissions: Codeunit "Library - Lower Permissions";
         Assert: Codeunit "Library Assert";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ResponseText: Text;
+        ContentType: Text[100];
         Response: JsonObject;
     begin
         // [GIVEN] The caller has Foundation Read without native time-sheet read permissions.
         LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
-        TempArgument.ID := CreateGuid();
-        TempArgument.Insert();
         // [WHEN] Discovery and execution evaluate the native permissions.
         Assert.IsFalse(Impl.IsEnabled(), 'Discovery requires native reads.');
-        Impl.ExecuteBifrostTask(TempArgument);
-        Response := TempArgument.GetResponseJson();
+        RequestContent.AddText('{}');
+        Dispatcher.Execute("Message Type ori"::"Projects.TimeSheet.Get", "Message Version ori"::"1.0", '', 'XGET222PERM', 'application/json', RequestContent, ResponseContent, ContentType);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
         // [THEN] The error is typed, actionable and contains no data.
         Assert.AreEqual('PermissionDenied', Response.GetText('code'), 'Native permissions required.');
         Assert.AreNotEqual('', Response.GetText('nextStep'), 'Actionable refusal.');

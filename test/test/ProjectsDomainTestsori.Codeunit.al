@@ -3,6 +3,7 @@ namespace Origo.Bifrost.Projects.Test;
 using Origo.Bifrost;
 using Origo.Bifrost.Projects;
 using System.Environment.Configuration;
+using System.Globalization;
 using System.TestLibraries.Utilities;
 
 /// <summary>#113: Projects domains, setup guide and upgrade behaviour.</summary>
@@ -1260,10 +1261,18 @@ codeunit 97191 "Projects Domain Tests ori"
     var
         Setup: Record "Projects Setup ori";
         TempArgument: Record "Message Argument ori" temporary;
+        UserSetup: Record "User Setup ori";
+        Dispatcher: Codeunit "Dispatcher ori";
+        Language: Codeunit Language;
+        RequestContent: BigText;
+        ResponseContent: BigText;
         Impl: Interface "Msg Interface ori";
+        ContentType: Text[100];
         Response: JsonObject;
         ResponseText: Text;
         SavedLanguage: Integer;
+        PreviousLanguageCode: Code[10];
+        HadUserSetup: Boolean;
     begin
         Library.Initialize();
         Setup.Get();
@@ -1276,7 +1285,27 @@ codeunit 97191 "Projects Domain Tests ori"
         Assert.IsFalse(Impl.IsEnabled(), 'A type of a disabled domain must be hidden');
         SavedLanguage := GlobalLanguage();
         GlobalLanguage(LanguageId);
-        Impl.ExecuteBifrostTask(TempArgument);
+        if MessageType = "Message Type ori"::"Projects.TimeSheet.Get" then begin
+            HadUserSetup := UserSetup.Get(UserSecurityId());
+            if not HadUserSetup then begin
+                UserSetup."User Security ID" := UserSecurityId();
+                UserSetup.Insert(false);
+            end;
+            PreviousLanguageCode := UserSetup."Language Code";
+            UserSetup."Language Code" := Language.GetLanguageCode(LanguageId);
+            UserSetup.Modify(false);
+            RequestContent.AddText('{}');
+            Dispatcher.Execute(MessageType, "Message Version ori"::"1.0", '', 'XGET222DOMAIN', 'application/json', RequestContent, ResponseContent, ContentType);
+            if HadUserSetup then begin
+                UserSetup."Language Code" := PreviousLanguageCode;
+                UserSetup.Modify(false);
+            end else
+                UserSetup.Delete(false);
+            ResponseContent.GetSubText(ResponseText, 1);
+            Response.ReadFrom(ResponseText);
+            TempArgument.SetResponseJson(Response);
+        end else
+            Impl.ExecuteBifrostTask(TempArgument);
         GlobalLanguage(SavedLanguage);
         Response := TempArgument.GetResponseJson();
         Response.WriteTo(ResponseText);
