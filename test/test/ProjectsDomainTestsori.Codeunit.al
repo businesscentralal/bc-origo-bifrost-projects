@@ -1261,9 +1261,7 @@ codeunit 97191 "Projects Domain Tests ori"
     var
         Setup: Record "Projects Setup ori";
         TempArgument: Record "Message Argument ori" temporary;
-        UserSetup: Record "User Setup ori";
         Dispatcher: Codeunit "Dispatcher ori";
-        Language: Codeunit Language;
         RequestContent: BigText;
         ResponseContent: BigText;
         Impl: Interface "Msg Interface ori";
@@ -1271,8 +1269,9 @@ codeunit 97191 "Projects Domain Tests ori"
         Response: JsonObject;
         ResponseText: Text;
         SavedLanguage: Integer;
-        PreviousLanguageCode: Code[10];
-        HadUserSetup: Boolean;
+        TaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
     begin
         Library.Initialize();
         Setup.Get();
@@ -1286,21 +1285,8 @@ codeunit 97191 "Projects Domain Tests ori"
         SavedLanguage := GlobalLanguage();
         GlobalLanguage(LanguageId);
         if MessageType = "Message Type ori"::"Projects.TimeSheet.Get" then begin
-            HadUserSetup := UserSetup.Get(UserSecurityId());
-            if not HadUserSetup then begin
-                UserSetup."User Security ID" := UserSecurityId();
-                UserSetup.Insert(false);
-            end;
-            PreviousLanguageCode := UserSetup."Language Code";
-            UserSetup."Language Code" := Language.GetLanguageCode(LanguageId);
-            UserSetup.Modify(false);
             RequestContent.AddText('{}');
-            Dispatcher.Execute(MessageType, "Message Version ori"::"1.0", '', 'XGET222DOMAIN', 'application/json', RequestContent, ResponseContent, ContentType);
-            if HadUserSetup then begin
-                UserSetup."Language Code" := PreviousLanguageCode;
-                UserSetup.Modify(false);
-            end else
-                UserSetup.Delete(false);
+            Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", '', 'XGET222DOMAIN', 'application/json', RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ContentType, ResponseTime);
             ResponseContent.GetSubText(ResponseText, 1);
             Response.ReadFrom(ResponseText);
             TempArgument.SetResponseJson(Response);

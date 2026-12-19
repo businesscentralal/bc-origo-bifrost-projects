@@ -374,35 +374,20 @@ codeunit 97164 "TS Sheet Get Tests"
 
     local procedure Execute(Request: JsonObject): JsonObject
     var
-        UserSetup: Record "User Setup ori";
         Dispatcher: Codeunit "Dispatcher ori";
-        Language: Codeunit Language;
         RequestContent: BigText;
         ResponseContent: BigText;
         RequestText: Text;
         ResponseText: Text;
         ContentType: Text[100];
         Response: JsonObject;
-        PreviousLanguageCode: Code[10];
-        HadUserSetup: Boolean;
+        TaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
     begin
-        // Execute resolves the dispatch language from Foundation's user setup, not GlobalLanguage.
-        HadUserSetup := UserSetup.Get(UserSecurityId());
-        if not HadUserSetup then begin
-            UserSetup."User Security ID" := UserSecurityId();
-            UserSetup.Insert(false);
-        end;
-        PreviousLanguageCode := UserSetup."Language Code";
-        UserSetup."Language Code" := Language.GetLanguageCode(GlobalLanguage());
-        UserSetup.Modify(false);
         Request.WriteTo(RequestText);
         RequestContent.AddText(RequestText);
-        Dispatcher.Execute("Message Type ori"::"Projects.TimeSheet.Get", "Message Version ori"::"1.0", '', 'XGET222', 'application/json', RequestContent, ResponseContent, ContentType);
-        if HadUserSetup then begin
-            UserSetup."Language Code" := PreviousLanguageCode;
-            UserSetup.Modify(false);
-        end else
-            UserSetup.Delete(false);
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.TimeSheet.Get", "Message Version ori"::"1.0", '', 'XGET222', 'application/json', RequestContent, TaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
         ResponseContent.GetSubText(ResponseText, 1);
         Response.ReadFrom(ResponseText);
         exit(Response);
