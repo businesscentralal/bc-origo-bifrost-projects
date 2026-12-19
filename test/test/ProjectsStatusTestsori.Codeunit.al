@@ -5,6 +5,7 @@ using Origo.Bifrost.Projects;
 using Microsoft.Projects.Project.Job;
 using Microsoft.Projects.Project.Planning;
 using Microsoft.Projects.Project.Setup;
+using Microsoft.Projects.TimeSheet;
 using Microsoft.Sales.Customer;
 using System.TestLibraries.Utilities;
 
@@ -66,6 +67,36 @@ codeunit 97105 "Projects Status Tests ori"
         Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.SetStatus", ChangeRequest), 'Success');
         Project.Get(Request.GetText('projectNo'));
         Assert.AreEqual(Project.Blocked::" ", Project.Blocked, 'None must unblock');
+    end;
+
+    [Test]
+    procedure Scenario_PRJ20_CompleteWithUnpostedTimeSheetLine_RefusesBeforeChange()
+    var
+        Project: Record Job;
+        TimeSheetLine: Record "Time Sheet Line";
+        Request: JsonObject;
+        ChangeRequest: JsonObject;
+        Response: JsonObject;
+    begin
+        Request := Library.NewProjectRequest();
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.Create", Request), 'Success');
+        TimeSheetLine.Init();
+        TimeSheetLine."Time Sheet No." := 'TSX182';
+        TimeSheetLine."Line No." := 10000;
+        TimeSheetLine.Type := TimeSheetLine.Type::Job;
+        TimeSheetLine."Job No." := CopyStr(Request.GetText('projectNo'), 1, MaxStrLen(TimeSheetLine."Job No."));
+        TimeSheetLine.Posted := false;
+        TimeSheetLine.Insert(false);
+        ChangeRequest.Add('projectNo', Request.GetText('projectNo'));
+        ChangeRequest.Add('status', 'Completed');
+        Response := Library.ExecuteNative("Message Type ori"::"Projects.Project.SetStatus", ChangeRequest);
+        TimeSheetLine.Delete(false);
+        Library.AssertStatus(Response, 'Error');
+        Assert.AreEqual('PreconditionFailed', Response.GetText('code'), 'Open time sheet lines refuse completion');
+        Assert.AreEqual('status', Response.GetText('parameter'), 'Names the status parameter');
+        Assert.IsTrue(Response.GetText('nextStep').Contains('TSX182 / 10000'), 'Next step names time sheet no. and line no.');
+        Project.Get(Request.GetText('projectNo'));
+        Assert.AreNotEqual(Project.Status::Completed, Project.Status, 'Status unchanged');
     end;
 
     [Test]
@@ -172,6 +203,27 @@ codeunit 97105 "Projects Status Tests ori"
         Project.Get(Request.GetText('projectNo'));
         Assert.AreEqual(Project.Status::Open, Project.Status, 'Invalid blocking must not apply status');
         Assert.AreEqual(Project.Blocked::" ", Project.Blocked, 'Invalid blocking must preserve the block state');
+    end;
+
+    [Test]
+    procedure G6_SetStatusErrors_DoNotNameCopyParameters()
+    var
+        StatusImpl: Codeunit "Proj. Status Impl ori";
+        Errors: JsonArray;
+        ErrorsText: Text;
+    begin
+        // Issue #182 AC1 item 4 (G6) | Time: none | Risk: None
+        // [WHEN] The SetStatus contract declares its errors.
+        Assert.IsTrue(StatusImpl.GetErrors(Errors), 'SetStatus must declare errors');
+
+        // [THEN] Only projectNo, status and blocked are named; copy parameters are gone.
+        Errors.WriteTo(ErrorsText);
+        Assert.IsTrue(StrPos(ErrorsText, 'projectNo') > 0, 'Errors must name projectNo');
+        Assert.AreEqual(0, StrPos(ErrorsText, 'copyTasksFrom'), 'Errors must not name copyTasksFrom');
+        Assert.AreEqual(0, StrPos(ErrorsText, 'tasks'), 'Errors must not name tasks');
+        Assert.AreEqual(0, StrPos(ErrorsText, 'taskNo'), 'Errors must not name taskNo');
+        Assert.AreEqual(0, StrPos(ErrorsText, 'RecordNotFound'), 'Missing projects use the native BusinessCentralError, not RecordNotFound');
+        Assert.IsTrue(StrPos(ErrorsText, 'BusinessCentralError') > 0, 'Errors must cover native status and blocked validation failures');
     end;
 
     [MessageHandler]

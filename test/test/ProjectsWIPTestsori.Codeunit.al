@@ -110,7 +110,7 @@ codeunit 97106 "Projects WIP Tests ori"
     end;
 
     [Test]
-    procedure Scenario_AC01_MissingWIPMethod_ReturnsNativeError()
+    procedure Scenario_AC01_MissingWIPMethod_RefusesWithPrecondition()
     var
         Project: Record Job;
         Request: JsonObject;
@@ -129,7 +129,9 @@ codeunit 97106 "Projects WIP Tests ori"
         CalculateRequest.Add('documentNo', 'XCALC');
         Response := Library.ExecuteNative("Message Type ori"::"Projects.WIP.Calculate", CalculateRequest);
         Library.AssertStatus(Response, 'Error');
-        Assert.AreEqual('BusinessCentralError', Response.GetText('code'), 'Native missing-method validation must surface');
+        Assert.AreEqual('PreconditionFailed', Response.GetText('code'), 'Missing WIP method is refused before calculating');
+        Assert.AreEqual('projectNo', Response.GetText('parameter'), 'Names the project parameter');
+        Assert.AreEqual(Library.LocalizedText('Set the WIP Method on the project (Projects.WIPMethod.Get lists them) and retry.', 'Settu WIP-aðferð á verkefnið (Projects.WIPMethod.Get listar þær) og reyndu aftur.'), Response.GetText('nextStep'), 'Next step names the WIP method');
         CleanupOwnedJobDimensionFixture();
     end;
 

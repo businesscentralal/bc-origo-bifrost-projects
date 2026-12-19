@@ -5,6 +5,17 @@
 ### #184
 
 - `Projects.Report.Get` with `format: pdf` renders in the caller's language and Format Region for all four reports (actualToBudget, analysis, wipToGL, register): captions follow the message language (Foundation's resolved `lcid`), dates and numbers follow the user's Format Region in User Settings, else the culture of that language (1039 gives is-IS: 15.12.2026, 5.580,00). Language and region are set on the report instance, so the service session is never changed and nothing needs restoring, also when rendering fails. JSON output is unchanged (the dataset renders exactly as before). No new object IDs or public format; the response help text for `pdfBase64` is extended (is-IS in the XLF). Tests extend 97126.
+### #182
+
+- UAT round 1 polish. No new object IDs.
+- `Projects.Task.Indent` (G1): an End-Total without a Begin-Total, or a Begin-Total without an End-Total, is refused with the app's own PreconditionFailed text (is-IS: Frá-tala / Til-tala the right way round) instead of the native text.
+- `Projects.Project.Copy` (G2): an existing `targetProjectNo` is refused before copying (PreconditionFailed, parameter `targetProjectNo`, next step: choose a new number).
+- `Projects.PurchaseLine.Link` (G5): `lineType` also accepts `Budget`, `Billable` and `Both Budget and Billable` (case-insensitive); the short forms stay. Help lists both.
+- `Projects.Project.SetStatus` (G6): the Errors help names only `projectNo`, `status` and `blocked`. Missing projects remain native `BusinessCentralError` failures; help no longer advertises `RecordNotFound`. Setting `status` to Completed with unposted time sheet lines is refused (PreconditionFailed, parameter `status`, next step lists time sheet no. / line no.) before anything changes (PRJ-20).
+- `Projects.WIP.Calculate`: a project without a WIP method is refused (PreconditionFailed, parameter `projectNo`, next step names Projects.WIPMethod.Get) (PRJ-23).
+- `Projects.Report.Get` `register` (G8): `entryType` and `type` are English enum names (`Usage`, `Item`) in every language.
+- Help chapters stay English only (Gunnar 16.10.2026); runtime refusals and next steps are translated in the is-IS XLF.
+
 ### #180
 
 - `Projects.Visit.Stop` takes an optional boolean `discard` (default false; only JSON true or false, anything else is InvalidParameterFormat on `discard`). With `discard: true` the owner ends a running visit, travel or work, without writing hours: the same caller, resource, visitId and `at` checks run, but no travel setup, time sheet, line or 24-hour check, and no time sheet line is written. The visit is stored as Stopped with `Hours Written` 0 and no time sheet reference; the response carries `discarded: true`, `hours: 0` and a summary that no time was recorded. `clientRequestId` replays it like any other Stop. Without `discard` Stop is unchanged.
