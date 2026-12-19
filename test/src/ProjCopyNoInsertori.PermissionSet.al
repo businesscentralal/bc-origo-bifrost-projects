@@ -9,5 +9,6 @@ permissionset 97176 "ProjCopyNoInsert ori"
     Assignable = false;
     Permissions = tabledata Job = R,
         tabledata "Job Task" = RM,
-        tabledata "Job Planning Line" = RIMD;
+        tabledata "Job Planning Line" = RIMD,
+        codeunit "Proj. Task Copy Seed ori" = X;
 }
