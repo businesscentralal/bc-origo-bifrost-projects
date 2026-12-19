@@ -1261,6 +1261,7 @@ codeunit 97191 "Projects Domain Tests ori"
         Setup: Record "Projects Setup ori";
         TempArgument: Record "Message Argument ori" temporary;
         Impl: Interface "Msg Interface ori";
+        EmptyRequest: JsonObject;
         Response: JsonObject;
         ResponseText: Text;
         SavedLanguage: Integer;
@@ -1269,14 +1270,18 @@ codeunit 97191 "Projects Domain Tests ori"
         Setup.Get();
         Setup.SetDomain(Domain, false);
         Setup.Modify();
+        TempArgument.ID := CreateGuid();
         TempArgument.Type := MessageType;
         TempArgument.Version := "Message Version ori"::"1.0";
         TempArgument.Insert(true);
+        TempArgument.SetRequestJson(EmptyRequest);
         Impl := MessageType;
         Assert.IsFalse(Impl.IsEnabled(), 'A type of a disabled domain must be hidden');
         SavedLanguage := GlobalLanguage();
         GlobalLanguage(LanguageId);
-        Impl.ExecuteBifrostTask(TempArgument);
+        // #193: handlers require a licensed caller, so the refusal is read through Dispatcher ori (Projects Test Library ori).
+        Commit();
+        Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
         GlobalLanguage(SavedLanguage);
         Response := TempArgument.GetResponseJson();
         Response.WriteTo(ResponseText);

@@ -6,6 +6,7 @@
 
 - `Projects.FollowUp.Request` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "Proj. FU Req Impl ori" (audit bifrost-support#86). A direct call that does not come through `Message Task ori` is refused with Foundation's licence error before the domain gate, and nothing is written. Licensed callers see no change. No new object IDs, no new text.
 - Tests: `Run` in 97198 now goes through `Dispatcher ori` for every follow-up type, so 97198 and 97189 exercise the licensed route; new `Scenario_193_AC2_DirectRequestImplIsRefused` (97198) calls the Impl directly and checks that no request, request line, project task or planning line is written.
+- 97191 `AssertDomainRefusal` and the 97189 no-permission helper also go through the dispatcher; 97189 adds only Foundation's `BIFROST API ori` dispatch set to the empty test set, so PermissionDenied still comes from the handler.
 
 ### #184
 
