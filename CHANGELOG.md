@@ -9,6 +9,9 @@
 
 - `Projects.TimeSheet.Post` requires a licensed caller before domain checks, validation or posting. Licensed dispatcher behavior is unchanged. Tests cover direct-call refusal without ledger, time-sheet-posting or journal writes and preserve existing posting, validation and restricted-role assertions through the dispatcher. No new object IDs or user-facing text; no docs impact.
 
+### #226
+
+- Eleven existing test-only fixture message handlers check the trusted caller before any work. Raw setup/cleanup helpers are internal; unused runnable Pending Seed/Cleanup triggers are removed. Existing fixture variants remain available to component tests. No new objects, message types or user-facing text.
 ### #205
 
 - `Projects.TimeSheet.Approve` requires a licensed dispatcher caller before checking setup, permissions or input. Direct implementation calls fail before approving any line. Existing approval and rejection tests use the dispatcher; new regression coverage verifies the licence refusal leaves a submitted line unchanged. No new object IDs or public contract changes.

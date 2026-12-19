@@ -41,6 +41,7 @@ codeunit 97162 "TS Self Service Cleanup ori" implements "Msg Interface ori"
         Fixture: Codeunit "TS Self Service Fixture ori";
         Response: JsonObject;
     begin
+        Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         if not IsEnabled() then
             Error('This test fixture requires a CRONUS verification company and native write permissions.');
