@@ -104,8 +104,6 @@ codeunit 97187 "Proj. Visit Perm Tests ori"
 
     local procedure StartWithoutPermissions(var Lower: Codeunit "Library - Lower Permissions") Response: JsonObject
     var
-        TempArgument: Record "Message Argument ori" temporary;
-        MsgInterface: Interface "Msg Interface ori";
         Request: JsonObject;
         ResourceNo: Code[20];
         SheetNo: Code[20];
@@ -119,16 +117,9 @@ codeunit 97187 "Proj. Visit Perm Tests ori"
         Request.Add('taskNo', TaskNo);
         Request.Add('kind', 'work');
         Request.Add('resourceNo', ResourceNo);
-        TempArgument.Init();
-        TempArgument.ID := CreateGuid();
-        TempArgument.Type := "Message Type ori"::"Projects.Visit.Start";
-        TempArgument.Version := TempArgument.Version::"1.0";
-        TempArgument.Insert();
-        TempArgument.SetRequestJson(Request);
-        MsgInterface := TempArgument.GetMessageTypeInterface();
         Lower.PushPermissionSetWithoutDefaults('ProjVisit86None ori');
-        MsgInterface.ExecuteBifrostTask(TempArgument);
-        Response := TempArgument.GetResponseJson();
+        Lower.AddPermissionSet('BIFROST Read ori'); // Foundation dispatch reads the app list; no Projects visit grant
+        Response := Dispatch197("Message Type ori"::"Projects.Visit.Start", Request);
         Lower.SetO365Full();
         Lower.AddPermissionSet('PROJ VISIT ori');
     end;
@@ -200,22 +191,32 @@ codeunit 97187 "Proj. Visit Perm Tests ori"
 
     local procedure Run(MessageType: Enum "Message Type ori"; ProjectNo: Code[20]; TaskNo: Code[20]) Response: JsonObject
     var
-        TempArgument: Record "Message Argument ori" temporary;
-        MsgInterface: Interface "Msg Interface ori";
         Request: JsonObject;
     begin
         Request.Add('projectNo', ProjectNo);
         Request.Add('taskNo', TaskNo);
         Request.Add('kind', 'work');
-        TempArgument.Init();
-        TempArgument.ID := CreateGuid();
-        TempArgument.Type := MessageType;
-        TempArgument.Version := TempArgument.Version::"1.0";
-        TempArgument.Insert();
-        TempArgument.SetRequestJson(Request);
-        MsgInterface := TempArgument.GetMessageTypeInterface();
-        MsgInterface.ExecuteBifrostTask(TempArgument);
-        Response := TempArgument.GetResponseJson();
+        Response := Dispatch197(MessageType, Request);
+    end;
+
+    /// <summary>Issue #197: Visit.Start needs a licensed caller, so it runs through Foundation dispatch.</summary>
+    local procedure Dispatch197(MessageType: Enum "Message Type ori"; Request: JsonObject) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", '', 'XVISIT197', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
     end;
 
     local procedure MissingGrants() Reason: Text
