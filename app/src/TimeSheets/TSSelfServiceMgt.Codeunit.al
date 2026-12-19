@@ -118,10 +118,11 @@ codeunit 70013583 "TS Self Service Mgt ori"
             Refuse(Argument, "Bifrost Error Code ori"::PermissionDenied, UnmappedApproverMsg, '', UnmappedApproverNextTxt);
             exit;
         end;
-        if FindNamedSheet(Argument.GetRequestJson(), Header) and not SameUser(Header."Approver User ID") then begin
-            Refuse(Argument, "Bifrost Error Code ori"::PermissionDenied, NotApproverMsg, 'timeSheetNo', NotApproverNextTxt);
-            exit;
-        end;
+        if FindNamedSheet(Argument.GetRequestJson(), Header) then
+            if not SameUser(Header."Approver User ID") then begin
+                Refuse(Argument, "Bifrost Error Code ori"::PermissionDenied, NotApproverMsg, 'timeSheetNo', NotApproverNextTxt);
+                exit;
+            end;
         if IsReject then
             NativeMgt.ExecuteReject(Argument)
         else

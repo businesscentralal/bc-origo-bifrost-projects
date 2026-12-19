@@ -8,14 +8,13 @@ using Microsoft.Projects.Project.Setup;
 using Microsoft.Sales.Customer;
 using System.TestLibraries.Utilities;
 
-/// <summary>Restricted-role tests prove denial before licensing or native writes.</summary>
+/// <summary>Restricted-role tests prove caller and permission denial before native writes.</summary>
 codeunit 97103 "Projects Permission Tests ori"
 {
     Subtype = Test;
     TestPermissions = Restrictive;
     var
         Assert: Codeunit "Library Assert";
-        Library: Codeunit "Projects Test Library ori";
     [Test]
     procedure Scenario_AC01_NoNativeRights_AllTypesDenied()
     var
@@ -27,6 +26,7 @@ codeunit 97103 "Projects Permission Tests ori"
         Names: List of [Text];
         Ordinals: List of [Integer];
         Name: Text;
+        PreviousLanguage: Integer;
     begin
         // Story #1/#2, AC01 | Time: no date dependency | Risk: None
         // [GIVEN] The caller can inspect Projects setup and execute the catalogue, but has no native business-table rights.
@@ -44,15 +44,17 @@ codeunit 97103 "Projects Permission Tests ori"
                 Impl := MessageType;
                 // [WHEN] Each shipping implementation is called.
                 Assert.IsFalse(Impl.IsEnabled(), 'Without native rights the role must not advertise enabled operations: ' + Name);
-                if MessageType = "Message Type ori"::"Projects.TimeSheet.Create" then begin
-                    // #208: this handler refuses an unlicensed direct call first (the dispatcher cannot run with the lowered set), so the licence error is the expected refusal.
+                if MessageType in [MessageType::"Projects.TimeSheet.Approve", MessageType::"Projects.TimeSheet.Create"] then begin
+                    // Issues #205 and #208: the caller guard precedes permission and input processing.
+                    PreviousLanguage := GlobalLanguage();
+                    GlobalLanguage(1033);
                     asserterror Impl.ExecuteBifrostTask(TempArgument);
-                    Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
-                    ClearLastError();
+                    GlobalLanguage(PreviousLanguage);
+                    Assert.ExpectedError('This operation requires a valid license.');
                 end else begin
                     Impl.ExecuteBifrostTask(TempArgument);
                     Response := TempArgument.GetResponseJson();
-                    // [THEN] PermissionDenied is returned before licensing or input processing.
+                    // [THEN] Unguarded implementations still refuse missing native rights.
                     Assert.AreEqual('PermissionDenied', Response.GetText('code'), Name + ' must reject the native write');
                 end;
             end;
