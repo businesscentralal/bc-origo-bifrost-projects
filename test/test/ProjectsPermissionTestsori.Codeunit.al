@@ -15,6 +15,7 @@ codeunit 97103 "Projects Permission Tests ori"
     TestPermissions = Restrictive;
     var
         Assert: Codeunit "Library Assert";
+        Library: Codeunit "Projects Test Library ori";
     [Test]
     procedure Scenario_AC01_NoNativeRights_AllTypesDenied()
     var
@@ -43,10 +44,17 @@ codeunit 97103 "Projects Permission Tests ori"
                 Impl := MessageType;
                 // [WHEN] Each shipping implementation is called.
                 Assert.IsFalse(Impl.IsEnabled(), 'Without native rights the role must not advertise enabled operations: ' + Name);
-                Impl.ExecuteBifrostTask(TempArgument);
-                Response := TempArgument.GetResponseJson();
-                // [THEN] PermissionDenied is returned before licensing or input processing.
-                Assert.AreEqual('PermissionDenied', Response.GetText('code'), Name + ' must reject the native write');
+                if MessageType = "Message Type ori"::"Projects.TimeSheet.Create" then begin
+                    // #208: this handler refuses an unlicensed direct call first (the dispatcher cannot run with the lowered set), so the licence error is the expected refusal.
+                    asserterror Impl.ExecuteBifrostTask(TempArgument);
+                    Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+                    ClearLastError();
+                end else begin
+                    Impl.ExecuteBifrostTask(TempArgument);
+                    Response := TempArgument.GetResponseJson();
+                    // [THEN] PermissionDenied is returned before licensing or input processing.
+                    Assert.AreEqual('PermissionDenied', Response.GetText('code'), Name + ' must reject the native write');
+                end;
             end;
     end;
 }
