@@ -70,6 +70,7 @@ codeunit 97148 "TS Native Sheet Tests"
     var
         TempArgument: Record "Message Argument ori" temporary;
         Header: Record "Time Sheet Header";
+        Resource: Record Resource;
         TempBeforeHeader: Record "Time Sheet Header" temporary;
         Line: Record "Time Sheet Line";
         Detail: Record "Time Sheet Detail";
@@ -77,6 +78,7 @@ codeunit 97148 "TS Native Sheet Tests"
         Impl: Codeunit "TS Sheet Submit Impl ori";
         Request: JsonObject;
         SheetNo: Code[20];
+        ResourceNo: Code[20];
         PreviousLanguage: Integer;
         HeaderCount: Integer;
         LineCount: Integer;
@@ -84,7 +86,8 @@ codeunit 97148 "TS Native Sheet Tests"
         CommentCount: Integer;
         ErrorText: Text;
     begin
-        SheetNo := CreateSheet(CreateResource(true), WorkDate(), UserId());
+        ResourceNo := CreateResource(true);
+        SheetNo := CreateSheet(ResourceNo, WorkDate(), UserId());
         CreateLine(SheetNo, 10000, 'Open');
         Header.Get(SheetNo);
         Header.CalcFields("Open Exists", "Submitted Exists", "Approved Exists", "Rejected Exists");
@@ -99,6 +102,8 @@ codeunit 97148 "TS Native Sheet Tests"
         TempArgument.Insert();
         Request.Add('timeSheetNo', SheetNo);
         TempArgument.SetRequestJson(Request);
+        // asserterror rolls back uncommitted setup; persist the fixture before the refusal.
+        Commit();
         PreviousLanguage := GlobalLanguage();
         GlobalLanguage(LanguageId);
         asserterror Impl.ExecuteBifrostTask(TempArgument);
@@ -122,6 +127,10 @@ codeunit 97148 "TS Native Sheet Tests"
         Detail.Get(SheetNo, 10000, Header."Starting Date");
         Assert.AreEqual(8, Detail.Quantity, 'The refused detail must remain unchanged.');
         Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'No response may be written.');
+        Header.Delete(true);
+        Resource.Get(ResourceNo);
+        Resource.Delete(true);
+        Commit();
     end;
 
     [Test]
@@ -143,7 +152,7 @@ codeunit 97148 "TS Native Sheet Tests"
         Request.Add('timeSheetNo', 'TS');
         Request.Add('extra', 'x');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Submit", Request);
-        AssertRefusal(TempArgument, 'UnknownParameter', 'extra', Library.LocalizedText('Remove the unknown key.', 'Fjarlægðu óþekkta lykilinn.'));
+        AssertRefusal(TempArgument, 'UnknownParameter', 'extra', Library.LocalizedText('Remove this key or consult Help.Implementation.Get for the declared parameters.', 'Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get fyrir skilgreindar færibreytur.'));
     end;
 
     [Test]
