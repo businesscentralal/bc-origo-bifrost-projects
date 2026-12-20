@@ -15,6 +15,7 @@ codeunit 97103 "Projects Permission Tests ori"
     TestPermissions = Restrictive;
     var
         Assert: Codeunit "Library Assert";
+        Library: Codeunit "Projects Test Library ori";
     [Test]
     procedure Scenario_AC01_NoNativeRights_AllTypesDenied()
     var
@@ -62,15 +63,20 @@ codeunit 97103 "Projects Permission Tests ori"
                             // [THEN] PermissionDenied is returned before business reads, writes or input processing.
                             Assert.AreEqual('PermissionDenied', Response.GetText('code'), Name + ' must reject the native write');
                         end;
-                    "Message Type ori"::"Projects.TimeSheet.Approve":
-                        begin
-                            // Issue #205: the caller guard precedes permission and input processing.
-                            PreviousLanguage := GlobalLanguage();
-                            GlobalLanguage(1033);
-                            asserterror Impl.ExecuteBifrostTask(TempArgument);
-                            GlobalLanguage(PreviousLanguage);
-                            Assert.ExpectedError('This operation requires a valid license.');
-                        end;
+                    MessageType::"Projects.Absence.Register": begin
+                        // #214: this handler refuses an unlicensed direct call first (the dispatcher cannot run with the lowered set).
+                        asserterror Impl.ExecuteBifrostTask(TempArgument);
+                        Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+                        ClearLastError();
+                    end;
+                    MessageType::"Projects.TimeSheet.Approve": begin
+                        // Issue #205: the caller guard precedes permission and input processing.
+                        PreviousLanguage := GlobalLanguage();
+                        GlobalLanguage(1033);
+                        asserterror Impl.ExecuteBifrostTask(TempArgument);
+                        GlobalLanguage(PreviousLanguage);
+                        Assert.ExpectedError('This operation requires a valid license.');
+                    end;
                     else begin
                         Impl.ExecuteBifrostTask(TempArgument);
                         Response := TempArgument.GetResponseJson();
