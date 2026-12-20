@@ -14,6 +14,7 @@ using System.Security.AccessControl;
 using System.Security.User;
 using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
+using System.Utilities;
 
 /// <summary>
 /// projects#38 PR (a): own-only and approver-only time-sheet message types.
@@ -1287,8 +1288,7 @@ codeunit 97160 "TS Self Service Tests"
         Commit();
     end;
 
-    // Issue 218: Approve needs a licensed caller, so it runs through Foundation dispatch (no forged licence state).
-    /// <summary>Runs one type. Guarded types go to their internal TS Self Service Mgt entry point, the same native code as production, without fabricating licence state (#221, ruling 7870022395); other types keep the interface call.</summary>
+    /// <summary>Runs one type. Guarded types go to their internal TS Self Service Mgt entry point, the same native code as production, without fabricating licence state (#217, #221, ruling 7870022395). Approve needs a licensed caller, so it runs through Foundation dispatch (#218, no forged licence state). Other types keep the interface call.</summary>
     local procedure Execute(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
     begin
         if MessageType = "Message Type ori"::"Projects.MyTimeSheet.Get" then begin
@@ -1336,13 +1336,104 @@ codeunit 97160 "TS Self Service Tests"
         case MessageType of
             "Message Type ori"::"Projects.TimeSheet.Post":
                 DispatchPost(TempArgument, RequestJson);
+            "Message Type ori"::"Projects.MyTimeSheet.Get":
+                SelfMgt.ExecuteMyGet(TempArgument);
+            "Message Type ori"::"Projects.TimeSheetApproval.Get":
+                SelfMgt.ExecuteApprovalGet(TempArgument);
+            "Message Type ori"::"Projects.MyTimeSheet.Submit":
+                SelfMgt.ExecuteMySubmit(TempArgument);
             "Message Type ori"::"Projects.MyTimeSheet.Create":
                 SelfMgt.ExecuteMyCreate(TempArgument);
+            "Message Type ori"::"Projects.MyTimeSheetLine.Set":
+                SelfMgt.ExecuteMyLineSet(TempArgument);
             else begin
                 MsgInterface := TempArgument.GetMessageTypeInterface();
                 MsgInterface.ExecuteBifrostTask(TempArgument);
             end;
         end;
+    end;
+
+    // Issue 217 AC2: a direct Impl call without a licensed caller is refused before any work, and nothing is read out or changed.
+    [Test]
+    procedure Scenario_AC02_217_DirectApprovalGetImplCallIsRefused()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Header: Record "Time Sheet Header";
+        Line: Record "Time Sheet Line";
+        Impl: Codeunit "TS Approval Get Impl ori";
+        Request: JsonObject;
+        ResourceNo: Code[20];
+        SheetNo: Code[20];
+        HeaderCount: Integer;
+        LineCount: Integer;
+        PreviousLanguage: Integer;
+    begin
+        // Story #217 AC2 | Time: n/a | Risk: None
+        ResourceNo := CreateResource(OtherEmployeeTok, UserId());
+        SheetNo := CreateSheet(ResourceNo, UniqueWeek(), OtherEmployeeTok, UserId());
+        CreateLine(SheetNo, 10000, 'Submitted');
+        Commit(); // asserterror rolls back to the last commit: keep the fixture so the state check is real
+        HeaderCount := Header.Count();
+        LineCount := Line.Count();
+        Request.Add('timeSheetNo', SheetNo);
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument."Type" := "Message Type ori"::"Projects.TimeSheetApproval.Get";
+        TempArgument."Version" := TempArgument."Version"::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(Request);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        Assert.ExpectedError('This operation requires a valid license.');
+        GlobalLanguage(PreviousLanguage);
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call sends no response.');
+        Assert.AreEqual(HeaderCount, Header.Count(), 'A refused direct call writes no time sheet header.');
+        Assert.AreEqual(LineCount, Line.Count(), 'A refused direct call writes no time sheet line.');
+        Line.Get(SheetNo, 10000);
+        Assert.AreEqual(Line.Status::Submitted, Line.Status, 'The seeded line stays submitted.');
+        CleanupSheet(SheetNo);
+        CleanupResource(ResourceNo);
+    end;
+
+    // Issue 217 AC3: the licensed route through Dispatcher ori lists the sheet waiting for the caller.
+    [Test]
+    procedure Scenario_AC03_217_DispatcherApprovalGetSucceeds()
+    var
+        Header: Record "Time Sheet Header";
+        Dispatcher: Codeunit "Dispatcher ori";
+        ResponseBlob: Codeunit "Temp Blob";
+        RequestContent: BigText;
+        Request: JsonObject;
+        Response: JsonObject;
+        RequestText: Text;
+        ResponseText: Text;
+        ResponseContentType: Text[100];
+        ResponseStream: InStream;
+        ResponseTime: Duration;
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResourceNo: Code[20];
+        SheetNo: Code[20];
+    begin
+        // Story #217 AC3 | Time: n/a | Risk: None
+        ResourceNo := CreateResource(OtherEmployeeTok, UserId());
+        SheetNo := CreateSheet(ResourceNo, UniqueWeek(), OtherEmployeeTok, UserId());
+        CreateLine(SheetNo, 10000, 'Submitted');
+        Header.Get(SheetNo);
+        Assert.AreEqual(UpperCase(UserId()), Header."Approver User ID", 'The seeded sheet waits for the caller.');
+        Commit();
+        Request.Add('timeSheetNo', SheetNo);
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.TimeSheetApproval.Get", "Message Version ori"::"1.0", '', 'X217APPGET', 'application/json', RequestContent, EmptyTaskId, 1033, MessageId, ResponseBlob, ResponseContentType, ResponseTime, true);
+        ResponseBlob.CreateInStream(ResponseStream, TextEncoding::UTF8);
+        Response.ReadFrom(ResponseStream);
+        Response.WriteTo(ResponseText);
+        CleanupSheet(SheetNo);
+        CleanupResource(ResourceNo);
+        Assert.AreEqual('Success', ReadText(Response, 'status'), 'Dispatched Approval.Get succeeds: ' + ResponseText);
+        Assert.IsTrue(ReadText(Response, 'timeSheets').Contains(SheetNo), 'The seeded sheet is listed: ' + ResponseText);
     end;
 
     /// <summary>Issue 221 AC2: a direct Impl call without a licensed caller is refused in 1033 and 1039 before any sheet is created, and no response is produced.</summary>

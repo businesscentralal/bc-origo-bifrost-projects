@@ -139,6 +139,7 @@ codeunit 70013473 "Proj. VanStock Get Impl ori" implements "Msg Interface ori", 
         ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
         Mgt: Codeunit "Proj. Van Mgt ori";
     begin
+        Argument.AssertIsLicensed();
         if not ProjectsDomainGate.AssertTypeEnabled(Argument, "Message Type ori"::"Projects.VanStock.Get") then
             exit;
         Mgt.ExecuteStock(Argument);
