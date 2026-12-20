@@ -2873,9 +2873,9 @@ codeunit 97147 "TS Native Bulk Tests"
         Header: Record "Time Sheet Header";
         HeaderArchive: Record "Time Sheet Header Archive";
         Line: Record "Time Sheet Line";
-        MessageRef: RecordRef;
         RequestLog: Record "Request Log ori";
         Impl: Codeunit "TS Sheet Archive Impl ori";
+        MessageRef: RecordRef;
         Request: JsonObject;
         SheetNo: Code[20];
         HeaderCount: Integer;
