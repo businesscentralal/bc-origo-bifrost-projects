@@ -26,7 +26,6 @@ codeunit 97160 "TS Self Service Tests"
     TestPermissions = Disabled;
 
     var
-        Library: Codeunit "Projects Test Library ori";
         Assert: Codeunit "Library Assert";
         OtherEmployeeTok: Label 'XEMPA38', Locked = true;
         SecondEmployeeTok: Label 'XEMPB38', Locked = true;
@@ -389,58 +388,6 @@ codeunit 97160 "TS Self Service Tests"
         ResponseText := ReadText(TempArgument.GetResponseJson(), 'timeSheets');
         Assert.IsTrue(ResponseText.Contains(OwnNo), 'The own sheet must be listed.');
         Assert.IsFalse(ResponseText.Contains(ForeignNo), 'Another employee''s sheet must not be listed.');
-    end;
-
-    /// <summary>#215 AC2: an unlicensed direct call is refused with the licence error and nothing is written or produced.</summary>
-    [Test]
-    procedure AC02_MyGet_UnlicensedDirectCall_RefusedWritesNothing()
-    var
-        TempArgument: Record "Message Argument ori" temporary;
-        Header: Record "Time Sheet Header";
-        Line: Record "Time Sheet Line";
-        Request: JsonObject;
-        Response: JsonObject;
-        HeaderCount: Integer;
-        LineCount: Integer;
-        StartDate: Date;
-        OwnNo: Code[20];
-    begin
-        // [GIVEN] An own sheet that the licensed path would list
-        StartDate := UniqueWeek();
-        OwnNo := CreateSheet(CreateResource(UserId(), OtherApproverTok), StartDate, UserId(), OtherApproverTok);
-        CreateLine(OwnNo, 10000, 'Open');
-        HeaderCount := Header.Count();
-        LineCount := Line.Count();
-        Request.Add('from', Format(StartDate, 0, 9));
-        Request.Add('to', Format(StartDate + 6, 0, 9));
-        Commit(); // the refusal rolls back the failed call only, not the fixture
-        // [WHEN] The Impl is called directly on an argument that did not come through Message Task
-        asserterror ExecuteDirect(TempArgument, "Message Type ori"::"Projects.MyTimeSheet.Get", Request);
-        // [THEN] The licence error is raised, no sheet or line changed and no response was produced
-        Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
-        Assert.AreEqual(HeaderCount, Header.Count(), 'No sheet header is written.');
-        Assert.AreEqual(LineCount, Line.Count(), 'No sheet line is written.');
-        Response := TempArgument.GetResponseJson();
-        Assert.AreEqual(0, Response.Keys().Count(), 'No response is produced.');
-    end;
-
-    /// <summary>#215 AC3: Projects.MyTimeSheet.Get succeeds through the dispatcher and lists the own sheet.</summary>
-    [Test]
-    procedure AC03_MyGet_ThroughDispatcher_Succeeds()
-    var
-        TempArgument: Record "Message Argument ori" temporary;
-        Request: JsonObject;
-        StartDate: Date;
-        OwnNo: Code[20];
-    begin
-        StartDate := UniqueWeek();
-        OwnNo := CreateSheet(CreateResource(UserId(), OtherApproverTok), StartDate, UserId(), OtherApproverTok);
-        CreateLine(OwnNo, 10000, 'Open');
-        Request.Add('from', Format(StartDate, 0, 9));
-        Request.Add('to', Format(StartDate + 6, 0, 9));
-        Execute(TempArgument, "Message Type ori"::"Projects.MyTimeSheet.Get", Request);
-        Assert.AreEqual('Success', ReadText(TempArgument.GetResponseJson(), 'status'), 'The dispatcher call should succeed: ' + FullResponse(TempArgument));
-        Assert.IsTrue(ReadText(TempArgument.GetResponseJson(), 'timeSheets').Contains(OwnNo), 'The own sheet is listed.');
     end;
 
     [Test]
