@@ -53,9 +53,9 @@ codeunit 97103 "Projects Permission Tests ori"
                         Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
                         ClearLastError();
                     end;
-                    "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious", "Message Type ori"::"Projects.TimeSheet.Approve", "Message Type ori"::"Projects.TimeSheet.Create":
+                    "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious", "Message Type ori"::"Projects.TimeSheet.Approve", "Message Type ori"::"Projects.TimeSheet.Reject", "Message Type ori"::"Projects.TimeSheet.Create":
                         begin
-                            // #212, #205 and #208: the caller guard precedes permission and input processing, so the licence error is the expected refusal.
+                            // #212, #205, #206 and #208: the caller guard precedes permission and input processing, so the licence error is the expected refusal.
                             PreviousLanguage := GlobalLanguage();
                             GlobalLanguage(1033);
                             asserterror Impl.ExecuteBifrostTask(TempArgument);
