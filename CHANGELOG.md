@@ -10,12 +10,17 @@
 ### #200
 
 - `Projects.VisitItem.Register`: `ExecuteBifrostTask` now starts with `Argument.AssertIsLicensed()` (before the domain gate), so a call that did not come through Message Task is refused with Foundation's licence error and writes nothing. Licensed callers see no change. No new object IDs. Tests (97188): `Scenario_AC02_Licence_UnlicensedDirectCall_RefusedWritesNothing`; the existing dispatcher-free Register tests now run through the dispatcher (`Scenario_AC01_DescriptionResolves_WritesOpenLine_AndReplays` is the positive test).
+### #214
+
+- `Projects.Absence.Register`: `ExecuteBifrostTask` now starts with `Argument.AssertIsLicensed()` (before the domain gate and version check), so a call that did not come through Message Task is refused with Foundation's licence error and writes nothing. Licensed callers see no change. No new object IDs. Tests (97142): `Scenario_AC02_UnlicensedDirectCall_RefusedWritesNothing`; the type's tests now run through the dispatcher (`Absence_Weekday_RegistersLine` is the AC3 success test). Permission tests 97139 and 97103 expect the licence error for the direct call.
+
 ### #199
 
 - `Projects.Visit.Complete`: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "Proj. Visit Complete Impl ori" (audit bifrost-support#86; it is the codeunit's only working public procedure besides the metadata getters, and no `AssertLicense` call existed). A direct call without a licensed caller is refused with "This operation requires a valid license." before any work. No new object IDs; tests in codeunits 97186 and the visit sign suite now run Complete through `Dispatcher ori`.
 ### #226
 
 - Eleven existing test-only fixture message handlers check the trusted caller before any work. Raw setup/cleanup helpers are internal; unused runnable Pending Seed/Cleanup triggers are removed. Existing fixture variants remain available to component tests. No new objects, message types or user-facing text.
+
 ### #205
 
 - `Projects.TimeSheet.Approve` requires a licensed dispatcher caller before checking setup, permissions or input. Direct implementation calls fail before approving any line. Existing approval and rejection tests use the dispatcher; new regression coverage verifies the licence refusal leaves a submitted line unchanged. No new object IDs or public contract changes.
