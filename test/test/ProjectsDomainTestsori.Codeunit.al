@@ -1303,19 +1303,22 @@ codeunit 97191 "Projects Domain Tests ori"
         Assert.IsFalse(Impl.IsEnabled(), 'A type of a disabled domain must be hidden');
         SavedLanguage := GlobalLanguage();
         GlobalLanguage(LanguageId);
-        if MessageType = "Message Type ori"::"Projects.TimeSheet.Get" then begin
-            RequestContent.AddText('{}');
-            Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", '', 'XGET222DOMAIN', 'application/json', RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ContentType, ResponseTime);
-            ResponseContent.GetSubText(ResponseText, 1);
-            Response.ReadFrom(ResponseText);
-            TempArgument.SetResponseJson(Response);
-        end else
-            if MessageType = "Message Type ori"::"Projects.Visit.Start" then
-                Response := Dispatch197(MessageType)
+        case MessageType of
+            "Message Type ori"::"Projects.TimeSheet.Get":
+                begin
+                    RequestContent.AddText('{}');
+                    Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", '', 'XGET222DOMAIN', 'application/json', RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ContentType, ResponseTime);
+                    ResponseContent.GetSubText(ResponseText, 1);
+                    Response.ReadFrom(ResponseText);
+                    TempArgument.SetResponseJson(Response);
+                end;
+            "Message Type ori"::"Projects.Visit.Start":
+                Response := Dispatch197(MessageType);
             else begin
                 Impl.ExecuteBifrostTask(TempArgument);
                 Response := TempArgument.GetResponseJson();
             end;
+        end;
         GlobalLanguage(SavedLanguage);
         Response.WriteTo(ResponseText);
         Assert.AreEqual('PreconditionFailed', Response.GetText('code'), 'A disabled domain must refuse with PreconditionFailed');
