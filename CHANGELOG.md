@@ -13,6 +13,9 @@
 ### #207
 
 - `Projects.TimeSheet.Submit` requires a licensed caller before domain, permission, input or native processing. Direct implementation calls raise the Foundation licence error; dispatcher calls retain their behavior. Regression coverage extends existing test codeunits 97148, 97151 and 97103; no new object IDs or user-facing text.
+### #218
+
+- `Projects.TimeSheetApproval.Approve`: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "TS Approval Approve Impl ori" (audit bifrost-support#86). A direct call without a licensed caller is refused with "This operation requires a valid license." before any work. No new object IDs; tests in codeunit 97160 now run Approve through `Dispatcher ori`.
 ### #206
 
 - `Projects.TimeSheet.Reject` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `TS Sheet Reject Impl ori.ExecuteBifrostTask` (codeunit 70013573). Dispatcher calls are unchanged. No new object IDs.
