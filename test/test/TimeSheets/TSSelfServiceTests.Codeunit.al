@@ -293,9 +293,13 @@ codeunit 97160 "TS Self Service Tests"
         MsgInterface := MessageType;
         IsEnabled := MsgInterface.IsEnabled();
         if MessageType = "Message Type ori"::"Projects.TimeSheet.Post" then begin
+            // The request must live on an inserted temporary record: OnRun reads it back with GetRequestJson.
             Clear(TempArgument);
+            TempArgument.DeleteAll();
+            TempArgument.ID := CreateGuid();
             TempArgument.Type := MessageType;
             TempArgument.Version := "Message Version ori"::"1.0";
+            TempArgument.Insert();
             TempArgument.SetRequestJson(Request);
             Executed := Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
         end else if MessageType = "Message Type ori"::"Projects.TimeSheetApproval.Approve" then begin

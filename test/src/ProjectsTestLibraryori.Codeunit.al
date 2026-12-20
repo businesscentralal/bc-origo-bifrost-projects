@@ -90,7 +90,7 @@ codeunit 97102 "Projects Test Library ori"
             TempCountArgument.Insert(true);
             TempCountArgument.SetRequestJson(CountRequest);
             if ConfirmGate.Check(TempCountArgument, TempCountArgument.Type) then
-                ExpectedCount := 1000000000
+                ExpectedCount := 1000000000 // the gate passed this count, so it is the count the gate itself accepts
             else
                 Evaluate(ExpectedCount, TempCountArgument.GetResponseJson().GetText('expected'));
             Request.Add('expectedCount', ExpectedCount);
