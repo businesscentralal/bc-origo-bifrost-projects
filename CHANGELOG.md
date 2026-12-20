@@ -53,6 +53,10 @@
 ### #205
 
 - `Projects.TimeSheet.Approve` requires a licensed dispatcher caller before checking setup, permissions or input. Direct implementation calls fail before approving any line. Existing approval and rejection tests use the dispatcher; new regression coverage verifies the licence refusal leaves a submitted line unchanged. No new object IDs or public contract changes.
+### #204
+
+- `Projects.PendingApproval.Get` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in codeunit 70013568 `TS Pending Approval ori` (audit bifrost-support#86). Calls through `Message Task ori` / `Dispatcher ori` are unchanged; a direct Impl call raises the Foundation licence error. No new object IDs.
+- Tests: 97149 `TS Pending Approval Tests` and 97150 `TS Pending Permission Tests` now run through `Dispatcher ori` (same assertions, 1033 and 1039); new `Issue204_AC02_DirectUnlicensed1033` / `1039` check the direct-call refusal and that nothing is written.
 ### #198
 
 - `Projects.Visit.Stop` refuses callers that did not come through the licensed message task: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` (audit bifrost-support#86). No new object IDs. Tests: 97186 gains two scenarios; the Stop helper in 97186 and the sign tests now call the native manager.
