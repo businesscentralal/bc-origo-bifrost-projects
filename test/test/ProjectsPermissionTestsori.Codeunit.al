@@ -59,6 +59,13 @@ codeunit 97103 "Projects Permission Tests ori"
                         Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
                         ClearLastError();
                     end;
+                    MessageType::"Projects.VisitItem.Register": begin
+                        // #200: this handler refuses an unlicensed direct call first, so the licence error is the expected refusal here.
+                        // The permission refusal is covered through the dispatcher by Proj. Van Tests ori (Scenario_AC42/AC43).
+                        asserterror Impl.ExecuteBifrostTask(TempArgument);
+                        Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+                        ClearLastError();
+                    end;
                     MessageType::"Projects.MyTimeSheetLine.Set": begin
                         // #220: this handler refuses an unlicensed direct call first (the dispatcher cannot run with the lowered set), so the licence error is the expected refusal.
                         asserterror Impl.ExecuteBifrostTask(TempArgument);
