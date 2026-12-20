@@ -68,6 +68,12 @@ codeunit 97103 "Projects Permission Tests ori"
                         Assert.ExpectedError('This operation requires a valid license.');
                         ClearLastError();
                     end;
+                    MessageType::"Projects.TimeSheetLine.CreateFromPlanning": begin
+                        // #213: this handler refuses an unlicensed direct call first, so the licence error is the expected refusal.
+                        asserterror Impl.ExecuteBifrostTask(TempArgument);
+                        Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+                        ClearLastError();
+                    end;
                     MessageType::"Projects.TimeSheetLine.Set": begin
                         // #223: the caller guard precedes permission and input processing.
                         asserterror Impl.ExecuteBifrostTask(TempArgument);
