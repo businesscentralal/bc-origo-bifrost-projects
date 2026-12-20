@@ -42,6 +42,9 @@
 ### #214
 
 - `Projects.Absence.Register`: `ExecuteBifrostTask` now starts with `Argument.AssertIsLicensed()` (before the domain gate and version check), so a call that did not come through Message Task is refused with Foundation's licence error and writes nothing. Licensed callers see no change. No new object IDs. Tests (97142): `Scenario_AC02_UnlicensedDirectCall_RefusedWritesNothing`; the type's tests now run through the dispatcher (`Absence_Weekday_RegistersLine` is the AC3 success test). Permission tests 97139 and 97103 expect the licence error for the direct call.
+### #196
+
+- `Projects.FollowUp.Reject` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "Proj. FU Reject Impl ori" (bifrost-support#86). Behaviour for licensed callers is unchanged. Tests run Reject through `Dispatcher ori`; a new test checks the direct Impl call is refused and writes nothing. No new object IDs.
 
 ### #199
 
