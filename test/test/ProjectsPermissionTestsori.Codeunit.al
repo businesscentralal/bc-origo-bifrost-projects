@@ -45,25 +45,34 @@ codeunit 97103 "Projects Permission Tests ori"
                 Impl := MessageType;
                 // [WHEN] Each shipping implementation is called.
                 Assert.IsFalse(Impl.IsEnabled(), 'Without native rights the role must not advertise enabled operations: ' + Name);
-                if MessageType = MessageType::"Projects.TimeSheet.Approve" then begin
-                    // Issue #205: the caller guard precedes permission and input processing.
-                    PreviousLanguage := GlobalLanguage();
-                    GlobalLanguage(1033);
-                    asserterror Impl.ExecuteBifrostTask(TempArgument);
-                    GlobalLanguage(PreviousLanguage);
-                    Assert.ExpectedError('This operation requires a valid license.');
-                end else
-                    if MessageType = "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning" then begin
+                case MessageType of
+                    MessageType::"Projects.Absence.Register": begin
+                        // #214: this handler refuses an unlicensed direct call first (the dispatcher cannot run with the lowered set).
+                        asserterror Impl.ExecuteBifrostTask(TempArgument);
+                        Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+                        ClearLastError();
+                    end;
+                    MessageType::"Projects.TimeSheet.Approve": begin
+                        // Issue #205: the caller guard precedes permission and input processing.
+                        PreviousLanguage := GlobalLanguage();
+                        GlobalLanguage(1033);
+                        asserterror Impl.ExecuteBifrostTask(TempArgument);
+                        GlobalLanguage(PreviousLanguage);
+                        Assert.ExpectedError('This operation requires a valid license.');
+                    end;
+                    MessageType::"Projects.TimeSheetLine.CreateFromPlanning": begin
                         // #213: this handler refuses an unlicensed direct call first, so the licence error is the expected refusal.
                         asserterror Impl.ExecuteBifrostTask(TempArgument);
                         Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
                         ClearLastError();
-                    end else begin
+                    end;
+                    else begin
                         Impl.ExecuteBifrostTask(TempArgument);
                         Response := TempArgument.GetResponseJson();
                         // [THEN] Unguarded implementations still refuse missing native rights.
                         Assert.AreEqual('PermissionDenied', Response.GetText('code'), Name + ' must reject the native write');
                     end;
+                end;
             end;
     end;
 }
