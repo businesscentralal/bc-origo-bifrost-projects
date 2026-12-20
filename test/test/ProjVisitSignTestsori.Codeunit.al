@@ -798,6 +798,26 @@ codeunit 97194 "Proj. Visit Sign Tests ori"
     end;
 
     /// <summary>Issue 199: Projects.Visit.Complete needs a licensed caller, so it runs through Dispatcher ori (no forged licence state).</summary>
+    local procedure DispatchStop198(Request: JsonObject) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Commit();
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.Visit.Stop", "Message Version ori"::"1.0", '', 'XVISITSTOP198', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+    end;
+
     local procedure DispatchComplete199(Request: JsonObject) Response: JsonObject
     var
         Dispatcher: Codeunit "Dispatcher ori";
@@ -826,6 +846,8 @@ codeunit 97194 "Proj. Visit Sign Tests ori"
     begin
         if MessageType = "Message Type ori"::"Projects.Visit.Complete" then
             exit(DispatchComplete199(Request));
+        if MessageType = "Message Type ori"::"Projects.Visit.Stop" then
+            exit(DispatchStop198(Request));
         TempArgument.ID := CreateGuid();
         TempArgument.Type := MessageType;
         TempArgument.Version := TempArgument.Version::"1.0";
