@@ -28,44 +28,16 @@ codeunit 97186 "Proj. Visit Tests ori"
 
     [Test]
     procedure Scenario_AC02_197_DirectImplCallIsRefused()
-    var
-        TempArgument: Record "Message Argument ori" temporary;
-        Visit: Record "Proj. Field Visit ori";
-        Detail: Record "Time Sheet Detail";
-        Line: Record "Time Sheet Line";
-        Impl: Codeunit "Proj. Visit Start Impl ori";
-        ResourceNo: Code[20];
-        SheetNo: Code[20];
-        ProjectNo: Code[20];
-        TaskNo: Code[20];
-        Day: Date;
-        PreviousLanguage: Integer;
-        VisitsBefore: Integer;
-        DetailsBefore: Integer;
-        LinesBefore: Integer;
     begin
-        // Story #197 AC2: a direct Impl call without a licensed caller is refused and writes nothing.
-        Day := Today();
-        Prepare(ResourceNo, SheetNo, ProjectNo, TaskNo, Day, true, 1, false);
-        Commit(); // asserterror rolls back to the last commit: keep the fixture
-        VisitsBefore := Visit.Count();
-        DetailsBefore := Detail.Count();
-        LinesBefore := Line.Count();
-        TempArgument.Init();
-        TempArgument.ID := CreateGuid();
-        TempArgument.Type := "Message Type ori"::"Projects.Visit.Start";
-        TempArgument.Version := TempArgument.Version::"1.0";
-        TempArgument.Insert();
-        TempArgument.SetRequestJson(StartJson(ProjectNo, TaskNo, 'work', Clock(Day, 080000T), false, ''));
-        PreviousLanguage := GlobalLanguage();
-        GlobalLanguage(1033);
-        asserterror Impl.ExecuteBifrostTask(TempArgument);
-        Assert.ExpectedError('This operation requires a valid license.');
-        GlobalLanguage(PreviousLanguage);
-        Assert.AreEqual(VisitsBefore, Visit.Count(), 'A refused direct call writes no visit.');
-        Assert.AreEqual(DetailsBefore, Detail.Count(), 'A refused direct call writes no time.');
-        Assert.AreEqual(LinesBefore, Line.Count(), 'A refused direct call writes no time sheet line.');
-        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call sends no response.');
+        // Story #197 AC2, 1033: a direct Impl call without a licensed caller is refused and writes nothing.
+        RefuseDirectStart(1033);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_197_DirectImplCallIsRefused1039()
+    begin
+        // Story #197 AC2, clarify answer 2: 1039 compares Foundation's localized licence text, not hard-coded English.
+        RefuseDirectStart(1039);
     end;
 
     [Test]
@@ -945,6 +917,53 @@ codeunit 97186 "Proj. Visit Tests ori"
         Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.Visit.Complete", "Message Version ori"::"1.0", '', 'XVISITCOMPLETE199', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
         ResponseContent.GetSubText(ResponseText, 1);
         Response.ReadFrom(ResponseText);
+    end;
+
+    /// <summary>Issue #197 AC2: direct Visit.Start is refused in the given language and writes nothing.</summary>
+    local procedure RefuseDirectStart(LanguageId: Integer)
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Visit: Record "Proj. Field Visit ori";
+        Detail: Record "Time Sheet Detail";
+        Line: Record "Time Sheet Line";
+        Impl: Codeunit "Proj. Visit Start Impl ori";
+        ResourceNo: Code[20];
+        SheetNo: Code[20];
+        ProjectNo: Code[20];
+        TaskNo: Code[20];
+        Day: Date;
+        PreviousLanguage: Integer;
+        VisitsBefore: Integer;
+        DetailsBefore: Integer;
+        LinesBefore: Integer;
+        ExpectedLicenseError: Text;
+    begin
+        Day := Today();
+        Prepare(ResourceNo, SheetNo, ProjectNo, TaskNo, Day, true, 1, false);
+        Commit(); // asserterror rolls back to the last commit: keep the fixture
+        VisitsBefore := Visit.Count();
+        DetailsBefore := Detail.Count();
+        LinesBefore := Line.Count();
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := "Message Type ori"::"Projects.Visit.Start";
+        TempArgument.Version := TempArgument.Version::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(StartJson(ProjectNo, TaskNo, 'work', Clock(Day, 080000T), false, ''));
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        // Foundation owns the translated error; obtain it in the language under test.
+        asserterror TempArgument.AssertIsLicensed();
+        ExpectedLicenseError := GetLastErrorText();
+        Assert.AreEqual(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'), ExpectedLicenseError, 'Foundation licence text for this language.');
+        ClearLastError();
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        GlobalLanguage(PreviousLanguage);
+        Assert.ExpectedError(ExpectedLicenseError);
+        Assert.AreEqual(VisitsBefore, Visit.Count(), 'A refused direct call writes no visit.');
+        Assert.AreEqual(DetailsBefore, Detail.Count(), 'A refused direct call writes no time.');
+        Assert.AreEqual(LinesBefore, Line.Count(), 'A refused direct call writes no time sheet line.');
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call sends no response.');
     end;
 
     local procedure Run(MessageType: Enum "Message Type ori"; Request: JsonObject) Response: JsonObject
