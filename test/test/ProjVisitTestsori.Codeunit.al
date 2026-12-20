@@ -341,13 +341,23 @@ codeunit 97186 "Proj. Visit Tests ori"
         TaskNo: Code[20];
         Day: Date;
         VisitId: Integer;
+        TaskCountBefore: Integer;
+        QueueCountBefore: Integer;
+        StoppedAtBefore: DateTime;
+        MessageTask: Record "Message Argument ori";
+        QueuedMessage: RecordRef;
         CountBefore: Integer;
     begin
         // [GIVEN] A running visit and an argument that did not come through Message Task ori.
         Day := Today();
         Prepare(ResourceNo, SheetNo, ProjectNo, TaskNo, Day, true, 1, false);
         VisitId := StartedVisit(ProjectNo, TaskNo, 'work', Clock(Day, 090000T));
+        Visit.Get(VisitId);
+        StoppedAtBefore := Visit."Stopped At";
         CountBefore := Visit.Count();
+        TaskCountBefore := MessageTask.Count();
+        QueuedMessage.Open(10077897); // Foundation's internal Message ori queue; count only.
+        QueueCountBefore := QueuedMessage.Count();
         TempArgument.Init();
         TempArgument.ID := CreateGuid();
         TempArgument.Type := "Message Type ori"::"Projects.Visit.Stop";
@@ -367,19 +377,17 @@ codeunit 97186 "Proj. Visit Tests ori"
         Assert.AreEqual(Visit.Status::Running, Visit.Status, 'Visit is still running.');
         Assert.AreEqual(0, Visit."Hours Written", 'No hours written.');
         Assert.AreEqual(CountBefore, Visit.Count(), 'No visit added.');
+        Assert.AreEqual(StoppedAtBefore, Visit."Stopped At", 'Stopped At is unchanged.');
+        Assert.AreEqual(TaskCountBefore, MessageTask.Count(), 'No message task is written.');
+        Assert.AreEqual(QueueCountBefore, QueuedMessage.Count(), 'No outbound message is queued.');
+        QueuedMessage.Close();
         Assert.IsFalse(TempArgument.GetResponseJson().Contains('status'), 'No response was written.');
     end;
 
     [Test]
-    procedure Scenario_198_AC3_StopThroughDispatcher_PassesLicenceGuard()
+    procedure Scenario_198_AC3_StopThroughDispatcher_StopsVisit()
     var
         Visit: Record "Proj. Field Visit ori";
-        Dispatcher: Codeunit "Dispatcher ori";
-        RequestContent: BigText;
-        ResponseContent: BigText;
-        ContentType: Text[100];
-        RequestText: Text;
-        ResponseText: Text;
         Response: JsonObject;
         ResourceNo: Code[20];
         SheetNo: Code[20];
@@ -388,22 +396,17 @@ codeunit 97186 "Proj. Visit Tests ori"
         Day: Date;
         VisitId: Integer;
     begin
+        // [GIVEN] A running visit.
         Day := Today();
         Prepare(ResourceNo, SheetNo, ProjectNo, TaskNo, Day, true, 1, false);
         VisitId := StartedVisit(ProjectNo, TaskNo, 'work', Clock(Day, 090000T));
-        Commit();
-        StopJson(VisitId, Clock(Day, 100000T)).WriteTo(RequestText);
-        RequestContent.AddText(RequestText);
-        Dispatcher.Execute("Message Type ori"::"Projects.Visit.Stop", "Message Version ori"::"1.0", '', 'X198STOP', 'application/json', RequestContent, ResponseContent, ContentType);
-        ResponseContent.GetSubText(ResponseText, 1);
-        Response.ReadFrom(ResponseText);
-        // The dispatcher supplies the licensed caller: the licence guard passes and the work starts. A test transaction
-        // makes the dispatcher set Omit Commit, so the visit logic refuses with its own isolation error and writes nothing;
-        // the Success path of the same logic is covered by the native-manager scenarios above.
-        Assert.AreEqual('PreconditionFailed', TextOf(Response, 'code'), Dump(Response));
-        Assert.IsFalse(TextOf(Response, 'error').Contains('valid license'), 'No licence refusal through the dispatcher.');
+        // [WHEN] Projects.Visit.Stop goes through Dispatcher ori, which supplies the licensed caller.
+        Response := DispatchStop198(StopJson(VisitId, Clock(Day, 100000T)));
+        // [THEN] The guard passes and the visit is stopped.
+        Assert.AreEqual('Success', TextOf(Response, 'status'), Dump(Response));
         Visit.Get(VisitId);
-        Assert.AreEqual(Visit.Status::Running, Visit.Status, 'Isolation refusal leaves the visit running.');
+        Assert.AreEqual(Visit.Status::Stopped, Visit.Status, 'The dispatched stop stops the visit.');
+        Assert.AreNotEqual(0DT, Visit."Stopped At", 'Stopped At is set.');
     end;
 
     [Test]
@@ -962,6 +965,26 @@ codeunit 97186 "Proj. Visit Tests ori"
     end;
 
     /// <summary>Issue 199: Projects.Visit.Complete needs a licensed caller, so it runs through Dispatcher ori (no forged licence state).</summary>
+    local procedure DispatchStop198(Request: JsonObject) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Commit();
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.Visit.Stop", "Message Version ori"::"1.0", '', 'XVISITSTOP198', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+    end;
+
     local procedure DispatchComplete199(Request: JsonObject) Response: JsonObject
     var
         Dispatcher: Codeunit "Dispatcher ori";
@@ -986,10 +1009,11 @@ codeunit 97186 "Proj. Visit Tests ori"
     var
         TempArgument: Record "Message Argument ori" temporary;
         MsgInterface: Interface "Msg Interface ori";
-        VisitMgt: Codeunit "Proj. Visit Mgt ori";
     begin
         if MessageType = "Message Type ori"::"Projects.Visit.Complete" then
             exit(DispatchComplete199(Request));
+        if MessageType = "Message Type ori"::"Projects.Visit.Stop" then
+            exit(DispatchStop198(Request));
         TempArgument.Init();
         TempArgument.ID := CreateGuid();
         TempArgument.Type := MessageType;
@@ -998,11 +1022,7 @@ codeunit 97186 "Proj. Visit Tests ori"
         TempArgument.SetRequestJson(Request);
         MsgInterface := TempArgument.GetMessageTypeInterface();
         Commit();
-        // Stop requires a licensed caller (projects#198): exercise the native manager like the usage suites; no licence flag is fabricated.
-        if MessageType = MessageType::"Projects.Visit.Stop" then
-            VisitMgt.ExecuteStop(TempArgument)
-        else
-            MsgInterface.ExecuteBifrostTask(TempArgument);
+        MsgInterface.ExecuteBifrostTask(TempArgument);
         Response := TempArgument.GetResponseJson();
     end;
 
