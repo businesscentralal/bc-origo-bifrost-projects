@@ -4,6 +4,7 @@ using Microsoft.Projects.Resources.Resource;
 using Microsoft.Projects.TimeSheet;
 using Origo.Bifrost;
 using Origo.Bifrost.Projects;
+using System.Globalization;
 using System.TestLibraries.Utilities;
 
 /// <summary>Acceptance tests for caller isolation, read-only projection, filters and refusals.</summary>
@@ -16,6 +17,22 @@ codeunit 97149 "TS Pending Approval Tests"
         Library: Codeunit "Projects Test Library ori";
         Assert: Codeunit "Library Assert";
         IsInitialized: Boolean;
+
+    /// <summary>Issue #204 AC2: an unlicensed direct call refuses before reading data, in English.</summary>
+    [Test]
+    procedure Issue204_AC02_DirectUnlicensed1033()
+    begin
+        // Story #204, AC2 | Time: fixed fixtures; Today/WorkDate ignored | Risk: None
+        AssertUnlicensedRefusal(1033, 'This operation requires a valid license.');
+    end;
+
+    /// <summary>Issue #204 AC2: the same refusal uses Foundation's Icelandic licence error.</summary>
+    [Test]
+    procedure Issue204_AC02_DirectUnlicensed1039()
+    begin
+        // Story #204, AC2 | Time: fixed fixtures; Today/WorkDate ignored | Risk: None
+        AssertUnlicensedRefusal(1039, 'Þessi aðgerð krefst gilds leyfis.');
+    end;
 
     /// <summary>Verifies Scenario AC01 SubmittedForCaller ReturnsDailyHoursOnly.</summary>
     [Test]
@@ -315,15 +332,59 @@ codeunit 97149 "TS Pending Approval Tests"
 
     local procedure Execute(Request: JsonObject): JsonObject
     var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        RequestText: Text;
+        ResponseText: Text;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        Response: JsonObject;
+    begin
+        // The explicit language id drives the dispatch language; no Foundation user setup is touched (issue #204 AC3/AC4).
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.PendingApproval.Get", "Message Version ori"::"1.0", '', 'XGET204', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+        exit(Response);
+    end;
+
+    local procedure AssertUnlicensedRefusal(LanguageId: Integer; ExpectedError: Text)
+    var
         TempArgument: Record "Message Argument ori" temporary;
         Impl: Codeunit "TS Pending Approval ori";
+        Request: JsonObject;
+        Sentinel: JsonObject;
+        Response: JsonObject;
+        PreviousLanguage: Integer;
+        ActualError: Text;
     begin
+        // [GIVEN] Seeded submitted lines and a response that must survive refusal unchanged.
+        Initialize();
+        Sentinel.Add('sentinel', 'XGET204');
         TempArgument.ID := CreateGuid();
-        TempArgument."Type" := "Message Type ori"::"Projects.PendingApproval.Get";
+        TempArgument.Type := "Message Type ori"::"Projects.PendingApproval.Get";
+        TempArgument.Version := "Message Version ori"::"1.0";
         TempArgument.Insert();
         TempArgument.SetRequestJson(Request);
-        Impl.ExecuteBifrostTask(TempArgument);
-        exit(TempArgument.GetResponseJson());
+        TempArgument.SetResponseJson(Sentinel);
+        // asserterror rolls back the current transaction; keep the seeded baseline outside it.
+        Commit();
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        // [WHEN] Bypass Dispatcher without marking the temporary argument licensed.
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        ActualError := GetLastErrorText();
+        GlobalLanguage(PreviousLanguage);
+        // [THEN] The Foundation licence error precedes any read, and nothing was written or sent.
+        Assert.AreEqual(ExpectedError, ActualError, 'Unlicensed direct calls must fail at the caller guard.');
+        Response := TempArgument.GetResponseJson();
+        Assert.AreEqual(1, Response.Keys().Count(), 'The sentinel response is unchanged.');
+        Assert.AreEqual('XGET204', Response.GetText('sentinel'), 'No pending-approval payload replaces the sentinel.');
+        AssertUnchanged();
     end;
 
     local procedure AssertRefusal(RequestText: Text; ExpectedCode: Text; NextStep: Text)

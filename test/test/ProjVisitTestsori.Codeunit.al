@@ -27,6 +27,20 @@ codeunit 97186 "Proj. Visit Tests ori"
         LastTask: Code[20];
 
     [Test]
+    procedure Scenario_AC02_197_DirectImplCallIsRefused()
+    begin
+        // Story #197 AC2, 1033: a direct Impl call without a licensed caller is refused and writes nothing.
+        RefuseDirectStart(1033);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_197_DirectImplCallIsRefused1039()
+    begin
+        // Story #197 AC2, clarify answer 2: 1039 compares Foundation's localized licence text, not hard-coded English.
+        RefuseDirectStart(1039);
+    end;
+
+    [Test]
     procedure Scenario_AC01_TravelThenWork_WritesHours()
     var
         Detail: Record "Time Sheet Detail";
@@ -204,7 +218,7 @@ codeunit 97186 "Proj. Visit Tests ori"
         Response := Run("Message Type ori"::"Projects.Visit.Start", StartJson(ProjectNo, 'MISSING', 'work', Clock(Day, 080000T), false, ''));
         AssertRefusal(Response, 'RecordNotFound', 'taskNo', Library.LocalizedText('exists', 'er til'));
         Response := Run("Message Type ori"::"Projects.Visit.Start", UnknownStart(ProjectNo, TaskNo));
-        AssertRefusal(Response, 'UnknownParameter', 'extra', Library.LocalizedText('unknown key', 'óþekkta lykilinn'));
+        AssertRefusal(Response, 'UnknownParameter', 'extra', 'Help.Implementation.Get'); // dispatched: Foundation validates the keys, language-neutral next step
         Response := Run("Message Type ori"::"Projects.Visit.Stop", StopJson(0, Clock(Day, 090000T)));
         AssertRefusal(Response, 'RecordNotFound', 'visitId', Library.LocalizedText('exists', 'er til'));
         Visit.SetRange("Resource No.", ResourceNo);
@@ -327,6 +341,86 @@ codeunit 97186 "Proj. Visit Tests ori"
         Assert.IsTrue(TextOf(Response, 'nextStep').Contains('Projects.Visit.Start'), 'The hint names the visit types.');
         Visit.Get(Visit."Entry No.");
         Assert.AreEqual(Visit.Status::Running, Visit.Status, 'Status is unchanged.');
+    end;
+
+    [Test]
+    procedure Scenario_198_AC2_StopImplDirect_RefusedUnlicensed_NothingWritten()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        TempArgument: Record "Message Argument ori" temporary;
+        StopImpl: Codeunit "Proj. Visit Stop Impl ori";
+        ResourceNo: Code[20];
+        SheetNo: Code[20];
+        ProjectNo: Code[20];
+        TaskNo: Code[20];
+        Day: Date;
+        VisitId: Integer;
+        TaskCountBefore: Integer;
+        QueueCountBefore: Integer;
+        StoppedAtBefore: DateTime;
+        MessageTask: Record "Message Argument ori";
+        QueuedMessage: RecordRef;
+        CountBefore: Integer;
+    begin
+        // [GIVEN] A running visit and an argument that did not come through Message Task ori.
+        Day := Today();
+        Prepare(ResourceNo, SheetNo, ProjectNo, TaskNo, Day, true, 1, false);
+        VisitId := StartedVisit(ProjectNo, TaskNo, 'work', Clock(Day, 090000T));
+        Visit.Get(VisitId);
+        StoppedAtBefore := Visit."Stopped At";
+        CountBefore := Visit.Count();
+        TaskCountBefore := MessageTask.Count();
+        QueuedMessage.Open(10077897); // Foundation's internal Message ori queue; count only.
+        QueueCountBefore := QueuedMessage.Count();
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := "Message Type ori"::"Projects.Visit.Stop";
+        TempArgument.Version := TempArgument.Version::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(StopJson(VisitId, Clock(Day, 100000T)));
+        Commit();
+        // [WHEN] The implementation is called directly.
+        asserterror StopImpl.ExecuteBifrostTask(TempArgument);
+        // [THEN] The licence error is raised; 1033 asserts the exact Foundation text, 1039 only that an error is raised.
+        Assert.AreNotEqual('', GetLastErrorText(), 'An error is raised.');
+        if GlobalLanguage() = 1033 then
+            Assert.ExpectedError('This operation requires a valid license.');
+        ClearLastError();
+        // [THEN] The visit is unchanged and no response was produced.
+        Visit.Get(VisitId);
+        Assert.AreEqual(Visit.Status::Running, Visit.Status, 'Visit is still running.');
+        Assert.AreEqual(0, Visit."Hours Written", 'No hours written.');
+        Assert.AreEqual(CountBefore, Visit.Count(), 'No visit added.');
+        Assert.AreEqual(StoppedAtBefore, Visit."Stopped At", 'Stopped At is unchanged.');
+        Assert.AreEqual(TaskCountBefore, MessageTask.Count(), 'No message task is written.');
+        Assert.AreEqual(QueueCountBefore, QueuedMessage.Count(), 'No outbound message is queued.');
+        QueuedMessage.Close();
+        Assert.IsFalse(TempArgument.GetResponseJson().Contains('status'), 'No response was written.');
+    end;
+
+    [Test]
+    procedure Scenario_198_AC3_StopThroughDispatcher_StopsVisit()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Response: JsonObject;
+        ResourceNo: Code[20];
+        SheetNo: Code[20];
+        ProjectNo: Code[20];
+        TaskNo: Code[20];
+        Day: Date;
+        VisitId: Integer;
+    begin
+        // [GIVEN] A running visit.
+        Day := Today();
+        Prepare(ResourceNo, SheetNo, ProjectNo, TaskNo, Day, true, 1, false);
+        VisitId := StartedVisit(ProjectNo, TaskNo, 'work', Clock(Day, 090000T));
+        // [WHEN] Projects.Visit.Stop goes through Dispatcher ori, which supplies the licensed caller.
+        Response := DispatchStop198(StopJson(VisitId, Clock(Day, 100000T)));
+        // [THEN] The guard passes and the visit is stopped.
+        Assert.AreEqual('Success', TextOf(Response, 'status'), Dump(Response));
+        Visit.Get(VisitId);
+        Assert.AreEqual(Visit.Status::Stopped, Visit.Status, 'The dispatched stop stops the visit.');
+        Assert.AreNotEqual(0DT, Visit."Stopped At", 'Stopped At is set.');
     end;
 
     [Test]
@@ -885,6 +979,26 @@ codeunit 97186 "Proj. Visit Tests ori"
     end;
 
     /// <summary>Issue 199: Projects.Visit.Complete needs a licensed caller, so it runs through Dispatcher ori (no forged licence state).</summary>
+    local procedure DispatchStop198(Request: JsonObject) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Commit();
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.Visit.Stop", "Message Version ori"::"1.0", '', 'XVISITSTOP198', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+    end;
+
     local procedure DispatchComplete199(Request: JsonObject) Response: JsonObject
     var
         Dispatcher: Codeunit "Dispatcher ori";
@@ -905,13 +1019,64 @@ codeunit 97186 "Proj. Visit Tests ori"
         Response.ReadFrom(ResponseText);
     end;
 
+    /// <summary>Issue #197 AC2: direct Visit.Start is refused in the given language and writes nothing.</summary>
+    local procedure RefuseDirectStart(LanguageId: Integer)
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Visit: Record "Proj. Field Visit ori";
+        Detail: Record "Time Sheet Detail";
+        Line: Record "Time Sheet Line";
+        Impl: Codeunit "Proj. Visit Start Impl ori";
+        ResourceNo: Code[20];
+        SheetNo: Code[20];
+        ProjectNo: Code[20];
+        TaskNo: Code[20];
+        Day: Date;
+        PreviousLanguage: Integer;
+        VisitsBefore: Integer;
+        DetailsBefore: Integer;
+        LinesBefore: Integer;
+        ExpectedLicenseError: Text;
+    begin
+        Day := Today();
+        Prepare(ResourceNo, SheetNo, ProjectNo, TaskNo, Day, true, 1, false);
+        Commit(); // asserterror rolls back to the last commit: keep the fixture
+        VisitsBefore := Visit.Count();
+        DetailsBefore := Detail.Count();
+        LinesBefore := Line.Count();
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := "Message Type ori"::"Projects.Visit.Start";
+        TempArgument.Version := TempArgument.Version::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(StartJson(ProjectNo, TaskNo, 'work', Clock(Day, 080000T), false, ''));
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        // Foundation owns the translated error; obtain it in the language under test.
+        asserterror TempArgument.AssertIsLicensed();
+        ExpectedLicenseError := GetLastErrorText();
+        Assert.AreEqual(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'), ExpectedLicenseError, 'Foundation licence text for this language.');
+        ClearLastError();
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        GlobalLanguage(PreviousLanguage);
+        Assert.ExpectedError(ExpectedLicenseError);
+        Assert.AreEqual(VisitsBefore, Visit.Count(), 'A refused direct call writes no visit.');
+        Assert.AreEqual(DetailsBefore, Detail.Count(), 'A refused direct call writes no time.');
+        Assert.AreEqual(LinesBefore, Line.Count(), 'A refused direct call writes no time sheet line.');
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call sends no response.');
+    end;
+
     local procedure Run(MessageType: Enum "Message Type ori"; Request: JsonObject) Response: JsonObject
     var
         TempArgument: Record "Message Argument ori" temporary;
         MsgInterface: Interface "Msg Interface ori";
     begin
+        if MessageType = "Message Type ori"::"Projects.Visit.Start" then
+            exit(DispatchStart(Request));
         if MessageType = "Message Type ori"::"Projects.Visit.Complete" then
             exit(DispatchComplete199(Request));
+        if MessageType = "Message Type ori"::"Projects.Visit.Stop" then
+            exit(DispatchStop198(Request));
         TempArgument.Init();
         TempArgument.ID := CreateGuid();
         TempArgument.Type := MessageType;
@@ -922,6 +1087,27 @@ codeunit 97186 "Proj. Visit Tests ori"
         Commit();
         MsgInterface.ExecuteBifrostTask(TempArgument);
         Response := TempArgument.GetResponseJson();
+    end;
+
+    /// <summary>Issue #197: Visit.Start needs a licensed caller, so it runs through Foundation dispatch.</summary>
+    local procedure DispatchStart(Request: JsonObject) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Commit();
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.Visit.Start", "Message Version ori"::"1.0", '', 'XVISIT197', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
     end;
 
     local procedure StartJson(ProjectNo: Code[20]; TaskNo: Code[20]; Kind: Text; At: Text; AutoStop: Boolean; RequestId: Text) Request: JsonObject
