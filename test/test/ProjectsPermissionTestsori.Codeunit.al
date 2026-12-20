@@ -47,24 +47,20 @@ codeunit 97103 "Projects Permission Tests ori"
                 // [WHEN] Each shipping implementation is called.
                 Assert.IsFalse(Impl.IsEnabled(), 'Without native rights the role must not advertise enabled operations: ' + Name);
                 case MessageType of
-                    MessageType::"Projects.Absence.Register":
-                        begin
-                            // #214: this handler refuses an unlicensed direct call first (the dispatcher cannot run with the lowered set).
-                            asserterror Impl.ExecuteBifrostTask(TempArgument);
-                            Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
-                            ClearLastError();
-                        end;
-                    MessageType::"Projects.TimeSheet.Approve",
-                    MessageType::"Projects.TimeSheet.Create",
-                    MessageType::"Projects.PendingApproval.Get":
-                        begin
-                            // Issues #205, #208 and #204: the caller guard precedes permission and input processing.
-                            PreviousLanguage := GlobalLanguage();
-                            GlobalLanguage(1033);
-                            asserterror Impl.ExecuteBifrostTask(TempArgument);
-                            GlobalLanguage(PreviousLanguage);
-                            Assert.ExpectedError('This operation requires a valid license.');
-                        end;
+                    MessageType::"Projects.Absence.Register": begin
+                        // #214: this handler refuses an unlicensed direct call first (the dispatcher cannot run with the lowered set).
+                        asserterror Impl.ExecuteBifrostTask(TempArgument);
+                        Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+                        ClearLastError();
+                    end;
+                    MessageType::"Projects.TimeSheet.Approve", MessageType::"Projects.TimeSheet.Reject", MessageType::"Projects.TimeSheet.Create", MessageType::"Projects.PendingApproval.Get": begin
+                        // Issues #205, #206, #208 and #204: the caller guard precedes permission and input processing.
+                        PreviousLanguage := GlobalLanguage();
+                        GlobalLanguage(1033);
+                        asserterror Impl.ExecuteBifrostTask(TempArgument);
+                        GlobalLanguage(PreviousLanguage);
+                        Assert.ExpectedError('This operation requires a valid license.');
+                    end;
                     else begin
                         if MessageType = "Message Type ori"::"Projects.TimeSheet.Submit" then begin
                             asserterror Impl.ExecuteBifrostTask(TempArgument);
