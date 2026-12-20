@@ -21,6 +21,7 @@ codeunit 97103 "Projects Permission Tests ori"
     var
         TempArgument: Record "Message Argument ori" temporary;
         LowerPermissions: Codeunit "Library - Lower Permissions";
+        NativeMgt: Codeunit "TS Native Mgt ori";
         Impl: Interface "Msg Interface ori";
         MessageType: Enum "Message Type ori";
         Response: JsonObject;
@@ -63,7 +64,13 @@ codeunit 97103 "Projects Permission Tests ori"
                             ClearLastError();
                         end;
                     else begin
-                        Impl.ExecuteBifrostTask(TempArgument);
+                        if MessageType = "Message Type ori"::"Projects.TimeSheet.Submit" then begin
+                            asserterror Impl.ExecuteBifrostTask(TempArgument);
+                            Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+                            // Retain the native permission check behind the new caller boundary.
+                            NativeMgt.ExecuteSubmit(TempArgument);
+                        end else
+                            Impl.ExecuteBifrostTask(TempArgument);
                         Response := TempArgument.GetResponseJson();
                         // [THEN] Unguarded implementations still refuse missing native rights.
                         Assert.AreEqual('PermissionDenied', Response.GetText('code'), Name + ' must reject the native write');
