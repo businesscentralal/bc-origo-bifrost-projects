@@ -858,13 +858,14 @@ codeunit 97194 "Proj. Visit Sign Tests ori"
         // Usage license gating is outside this business-rule test (NOT_RUN per PR).
         // Exercise the same native manager as the existing usage suite; no licensed flag is fabricated.
         // Projects.Visit.SignOff has a licensed-caller guard (#203): it goes through the dispatcher, which marks the argument licensed.
-        if MessageType = MessageType::"Projects.Usage.Register" then
-            UsageManager.Execute(TempArgument, 1)
-        else
-            if MessageType = MessageType::"Projects.Visit.SignOff" then
-                Assert.IsTrue(Library.Run(TempArgument), 'Projects.Visit.SignOff runs through the dispatcher.')
+        case MessageType of
+            MessageType::"Projects.Usage.Register":
+                UsageManager.Execute(TempArgument, 1);
+            MessageType::"Projects.Visit.SignOff":
+                Assert.IsTrue(Library.Run(TempArgument), 'Projects.Visit.SignOff runs through the dispatcher.');
             else
                 Handler.ExecuteBifrostTask(TempArgument);
+        end;
         Response := TempArgument.GetResponseJson();
     end;
 
