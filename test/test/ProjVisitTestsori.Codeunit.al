@@ -348,7 +348,9 @@ codeunit 97186 "Proj. Visit Tests ori"
     var
         Visit: Record "Proj. Field Visit ori";
         TempArgument: Record "Message Argument ori" temporary;
+        TempMessageTask: Record "Message Argument ori";
         StopImpl: Codeunit "Proj. Visit Stop Impl ori";
+        QueuedMessage: RecordRef;
         ResourceNo: Code[20];
         SheetNo: Code[20];
         ProjectNo: Code[20];
@@ -358,8 +360,6 @@ codeunit 97186 "Proj. Visit Tests ori"
         TaskCountBefore: Integer;
         QueueCountBefore: Integer;
         StoppedAtBefore: DateTime;
-        MessageTask: Record "Message Argument ori";
-        QueuedMessage: RecordRef;
         CountBefore: Integer;
     begin
         // [GIVEN] A running visit and an argument that did not come through Message Task ori.
@@ -369,7 +369,7 @@ codeunit 97186 "Proj. Visit Tests ori"
         Visit.Get(VisitId);
         StoppedAtBefore := Visit."Stopped At";
         CountBefore := Visit.Count();
-        TaskCountBefore := MessageTask.Count();
+        TaskCountBefore := TempMessageTask.Count();
         QueuedMessage.Open(10077897); // Foundation's internal Message ori queue; count only.
         QueueCountBefore := QueuedMessage.Count();
         TempArgument.Init();
@@ -392,7 +392,7 @@ codeunit 97186 "Proj. Visit Tests ori"
         Assert.AreEqual(0, Visit."Hours Written", 'No hours written.');
         Assert.AreEqual(CountBefore, Visit.Count(), 'No visit added.');
         Assert.AreEqual(StoppedAtBefore, Visit."Stopped At", 'Stopped At is unchanged.');
-        Assert.AreEqual(TaskCountBefore, MessageTask.Count(), 'No message task is written.');
+        Assert.AreEqual(TaskCountBefore, TempMessageTask.Count(), 'No message task is written.');
         Assert.AreEqual(QueueCountBefore, QueuedMessage.Count(), 'No outbound message is queued.');
         QueuedMessage.Close();
         Assert.IsFalse(TempArgument.GetResponseJson().Contains('status'), 'No response was written.');
