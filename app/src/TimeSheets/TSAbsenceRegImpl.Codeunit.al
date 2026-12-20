@@ -161,6 +161,7 @@ codeunit 70013554 "TS Absence Reg Impl ori" implements "Msg Interface ori", "Msg
         ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
         NativeMgt: Codeunit "TS Absence Mgt ori";
     begin
+        Argument.AssertIsLicensed();
         if not ProjectsDomainGate.AssertTypeEnabled(Argument, "Message Type ori"::"Projects.Absence.Register") then
             exit;
         Argument.AssertVersion1();
