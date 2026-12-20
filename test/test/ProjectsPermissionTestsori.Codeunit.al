@@ -53,8 +53,8 @@ codeunit 97103 "Projects Permission Tests ori"
                         Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
                         ClearLastError();
                     end;
-                    MessageType::"Projects.MyTimeSheet.Submit", MessageType::"Projects.TimeSheet.Approve", MessageType::"Projects.TimeSheet.Reject", MessageType::"Projects.TimeSheet.Create": begin
-                        // #216 (MyTimeSheet.Submit), #205 (TimeSheet.Approve), #206 (TimeSheet.Reject) and #208 (TimeSheet.Create): the caller licence guard precedes permission and input processing.
+                    MessageType::"Projects.MyTimeSheet.Submit", MessageType::"Projects.TimeSheet.Approve", MessageType::"Projects.TimeSheet.Archive", MessageType::"Projects.TimeSheet.Reject", MessageType::"Projects.TimeSheet.Create": begin
+                        // #216 (MyTimeSheet.Submit), #205 (TimeSheet.Approve), #206 (TimeSheet.Reject), #208 (TimeSheet.Create) and #211 (TimeSheet.Archive): the caller licence guard precedes permission and input processing; Archive PermissionDenied is covered in TS Native Bulk Tests (97147).
                         PreviousLanguage := GlobalLanguage();
                         GlobalLanguage(1033);
                         asserterror Impl.ExecuteBifrostTask(TempArgument);
