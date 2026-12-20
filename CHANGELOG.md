@@ -10,6 +10,9 @@
 ### #207
 
 - `Projects.TimeSheet.Submit` requires a licensed caller before domain, permission, input or native processing. Direct implementation calls raise the Foundation licence error; dispatcher calls retain their behavior. Regression coverage extends existing test codeunits 97148, 97151 and 97103; no new object IDs or user-facing text.
+### #206
+
+- `Projects.TimeSheet.Reject` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `TS Sheet Reject Impl ori.ExecuteBifrostTask` (codeunit 70013573). Dispatcher calls are unchanged. No new object IDs.
 ### #203
 
 - `Projects.Visit.SignOff` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "Proj. Visit Sign Impl ori" (70013461). No new object IDs. Tests extend 97194: the local `Run` helper sends SignOff through the dispatcher (`Scenario_AC01_SignAndPreview` is the dispatcher positive test); new `Scenario_AC02_DirectCallWithoutLicensedCallerRefused`.
