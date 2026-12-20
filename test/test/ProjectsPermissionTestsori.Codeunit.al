@@ -47,6 +47,12 @@ codeunit 97103 "Projects Permission Tests ori"
                 // [WHEN] Each shipping implementation is called.
                 Assert.IsFalse(Impl.IsEnabled(), 'Without native rights the role must not advertise enabled operations: ' + Name);
                 case MessageType of
+                    MessageType::"Projects.MyTimeSheet.Get": begin
+                        // #215: this handler refuses an unlicensed direct call first (the dispatcher cannot run with the lowered set), so the licence error is the expected refusal.
+                        asserterror Impl.ExecuteBifrostTask(TempArgument);
+                        Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+                        ClearLastError();
+                    end;
                     MessageType::"Projects.Absence.Register": begin
                         // #214: this handler refuses an unlicensed direct call first (the dispatcher cannot run with the lowered set).
                         asserterror Impl.ExecuteBifrostTask(TempArgument);

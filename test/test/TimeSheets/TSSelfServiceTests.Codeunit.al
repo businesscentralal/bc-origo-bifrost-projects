@@ -1280,6 +1280,28 @@ codeunit 97160 "TS Self Service Tests"
     // Issue 218: Approve needs a licensed caller, so it runs through Foundation dispatch (no forged licence state).
     /// <summary>Runs one type. Guarded types go to their internal TS Self Service Mgt entry point, the same native code as production, without fabricating licence state (#221, ruling 7870022395); other types keep the interface call.</summary>
     local procedure Execute(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
+    begin
+        if MessageType = "Message Type ori"::"Projects.MyTimeSheet.Get" then begin
+            // #215: the licensed flag is set only on the dispatcher route (Message Task ori), so this type runs through it.
+            PrepareArgument(TempArgument, MessageType, RequestJson);
+            Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+            exit;
+        end;
+        ExecuteDirect(TempArgument, MessageType, RequestJson);
+    end;
+
+    local procedure PrepareArgument(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
+    begin
+        TempArgument.DeleteAll();
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument."Type" := MessageType;
+        TempArgument."Version" := TempArgument."Version"::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(RequestJson);
+    end;
+
+    local procedure ExecuteDirect(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
     var
         SelfMgt: Codeunit "TS Self Service Mgt ori";
         MsgInterface: Interface "Msg Interface ori";
