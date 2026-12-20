@@ -106,6 +106,10 @@
 ### #201
 
 - `Projects.VanStock.Get`: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "Proj. VanStock Get Impl ori" (audit bifrost-support#86); a direct call without a licensed caller is refused with "This operation requires a valid license." before any work. No new object IDs. Tests extend 97188.
+### #202
+
+- `Projects.VisitReport.Get` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in codeunit 70013460 "Proj. Visit Report Impl ori", before the domain gate. A direct call that does not come through `Message Task ori` gets Foundation's "This operation requires a valid license." and writes nothing. Licensed callers see no change. No new object IDs.
+- Tests (97194): the shared `Run` helper calls the internal native entry points for `Projects.VisitReport.Get`, `Projects.Visit.SignOff`, `Projects.Visit.Complete` and `Projects.Visit.Stop` (ruling on #217), new `Scenario_AC02_I202_ReportDirectCallUnlicensedRefused` and `Scenario_AC03_I202_ReportThroughDispatcher`.
 
 ### #184
 
