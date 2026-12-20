@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### #217
+
+- `Projects.TimeSheetApproval.Get` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in codeunit 70013586 `TS Approval Get Impl ori` (audit bifrost-support#86). Calls through `Message Task ori` / `Dispatcher ori` are unchanged; a direct Impl call raises the Foundation licence error. No new object IDs.
+- Tests (97160 `TS Self Service Tests`): the shared `Execute` helper runs six self-service types through the internal `TS Self Service Mgt ori` entry points (ruling 7870262447); `Projects.TimeSheetApproval.Approve` keeps the Foundation dispatch route from #218 (merge with main); `Projects.TimeSheetApproval.Reject` and `Projects.MyTimeSheet.Get` keep the dispatcher routes from #219 and #215, so their Mgt entries are not used (merge with main); other types keep the interface call. New `Scenario_AC02_217_DirectApprovalGetImplCallIsRefused` and `Scenario_AC03_217_DispatcherApprovalGetSucceeds`.
 ### #194
 
 - `Projects.FollowUp.List` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "Proj. FU List Impl ori" (bifrost-support#86). Behaviour for licensed callers is unchanged. Tests run List through `Dispatcher ori`; a new test checks the direct Impl call is refused. No new object IDs.
