@@ -17,6 +17,8 @@ codeunit 97194 "Proj. Visit Sign Tests ori"
         Fixture: Codeunit "Proj. Visit Sign Fixture ori";
 
     [Test]
+    // AC3 (issue #203, ruling 7871498985): this is the dispatcher-positive test. A licensed caller signs the visit through
+    // Projects.Visit.SignOff via Library.Run (Dispatcher.EnqueueAndProcess) and the visit is signed and locked.
     procedure Scenario_AC01_SignAndPreview()
     var
         Visit: Record "Proj. Field Visit ori";
