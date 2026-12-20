@@ -293,7 +293,12 @@ codeunit 97160 "TS Self Service Tests"
         PermissionsMock.Assign('All Objects'); // object execution only, no tabledata: separation is data rights + identity
         MsgInterface := MessageType;
         IsEnabled := MsgInterface.IsEnabled();
-        Executed := TryExecute(TempArgument, MessageType, Request);
+        if MessageType = "Message Type ori"::"Projects.TimeSheetApproval.Approve" then begin
+            // Issue 218: the dispatcher commits, which a TryFunction forbids; it turns raw errors into an Error response itself.
+            Execute(TempArgument, MessageType, Request);
+            Executed := true;
+        end else
+            Executed := TryExecute(TempArgument, MessageType, Request);
         PermissionsMock.Stop();
     end;
 
@@ -1257,6 +1262,7 @@ codeunit 97160 "TS Self Service Tests"
         end;
     end;
 
+    // Issue 218: Approve needs a licensed caller, so it runs through Foundation dispatch (no forged licence state).
     local procedure Execute(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
     begin
         if MessageType = "Message Type ori"::"Projects.MyTimeSheet.Get" then begin
@@ -1283,6 +1289,10 @@ codeunit 97160 "TS Self Service Tests"
     var
         MsgInterface: Interface "Msg Interface ori";
     begin
+        if MessageType = "Message Type ori"::"Projects.TimeSheetApproval.Approve" then begin
+            DispatchApprove218(TempArgument, RequestJson);
+            exit;
+        end;
         TempArgument.DeleteAll();
         TempArgument.Init();
         TempArgument.ID := CreateGuid();
@@ -1292,6 +1302,86 @@ codeunit 97160 "TS Self Service Tests"
         TempArgument.SetRequestJson(RequestJson);
         MsgInterface := TempArgument.GetMessageTypeInterface();
         MsgInterface.ExecuteBifrostTask(TempArgument);
+    end;
+
+    /// <summary>Issue 218: runs Projects.TimeSheetApproval.Approve through Dispatcher ori and keeps the response on TempArgument.</summary>
+    local procedure DispatchApprove218(var TempArgument: Record "Message Argument ori" temporary; RequestJson: JsonObject)
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        RequestText: Text;
+        ResponseText: Text;
+        Response: JsonObject;
+    begin
+        RequestJson.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Commit();
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.TimeSheetApproval.Approve", "Message Version ori"::"1.0", '', 'XTSAPPROVE218', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+        TempArgument.DeleteAll();
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument."Type" := "Message Type ori"::"Projects.TimeSheetApproval.Approve";
+        TempArgument."Version" := TempArgument."Version"::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetResponseJson(Response);
+    end;
+
+    // Issue 218 AC2: a direct Impl call without a licensed caller is refused before any work.
+    [Test]
+    procedure Scenario_AC02_218_DirectImplCallIsRefused()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Line: Record "Time Sheet Line";
+        Impl: Codeunit "TS Approval Approve Impl ori";
+        Request: JsonObject;
+        SheetNo: Code[20];
+        PreviousLanguage: Integer;
+    begin
+        // Story #218 AC2 | Time: n/a | Risk: None
+        SheetNo := CreateSheet(CreateResource(UserId(), UserId()), UniqueWeek(), UserId(), UserId());
+        CreateLine(SheetNo, 10000, 'Submitted');
+        Commit(); // asserterror rolls back to the last commit: keep the fixture so the state check is real
+        Request.Add('timeSheetNo', SheetNo);
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument."Type" := "Message Type ori"::"Projects.TimeSheetApproval.Approve";
+        TempArgument."Version" := TempArgument."Version"::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(Request);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        Assert.ExpectedError('This operation requires a valid license.');
+        GlobalLanguage(PreviousLanguage);
+        Line.Get(SheetNo, 10000);
+        Assert.AreEqual(Line.Status::Submitted, Line.Status, 'A refused direct call approves nothing.');
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call sends no response.');
+    end;
+
+    // Issue 218 AC3: the licensed route through Dispatcher ori succeeds.
+    [Test]
+    procedure Scenario_AC03_218_DispatcherApproveSucceeds()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Line: Record "Time Sheet Line";
+        Request: JsonObject;
+        SheetNo: Code[20];
+    begin
+        // Story #218 AC3 | Time: n/a | Risk: None
+        SheetNo := CreateSheet(CreateResource(UserId(), UserId()), UniqueWeek(), UserId(), UserId());
+        CreateLine(SheetNo, 10000, 'Submitted');
+        Request.Add('timeSheetNo', SheetNo);
+        DispatchApprove218(TempArgument, Request);
+        Assert.AreEqual('Success', ReadText(TempArgument.GetResponseJson(), 'status'), 'Dispatched approval succeeds: ' + FullResponse(TempArgument));
+        Line.Get(SheetNo, 10000);
+        Assert.AreEqual(Line.Status::Approved, Line.Status, 'The line is approved.');
     end;
 
     local procedure AssertCode(var TempArgument: Record "Message Argument ori" temporary; ExpectedCode: Text; ExpectedParameter: Text)
