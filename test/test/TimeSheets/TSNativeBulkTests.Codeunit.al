@@ -1897,7 +1897,10 @@ codeunit 97147 "TS Native Bulk Tests"
         Assert.AreEqual('Error', ReadText(Response, 'status'), 'The call should be refused.');
         Assert.AreEqual('UnknownParameter', ReadText(Response, 'code'), 'Refusal code.');
         Assert.AreEqual('extra', ReadText(Response, 'parameter'), 'Refusal parameter.');
-        Assert.AreNotEqual('', ReadText(Response, 'nextStep'), 'The dispatcher keeps a localized next step.');
+        if GlobalLanguage() = 1039 then
+            Assert.AreEqual('Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.', ReadText(Response, 'nextStep'), 'Localized refusal next step.')
+        else
+            Assert.AreEqual('Remove this key or consult Help.Implementation.Get for the declared parameters.', ReadText(Response, 'nextStep'), 'Refusal next step.');
     end;
 
     [Test]
@@ -2870,13 +2873,15 @@ codeunit 97147 "TS Native Bulk Tests"
         Header: Record "Time Sheet Header";
         HeaderArchive: Record "Time Sheet Header Archive";
         Line: Record "Time Sheet Line";
-        StoredArgument: Record "Message Argument ori";
+        MessageRef: RecordRef;
+        RequestLog: Record "Request Log ori";
         Impl: Codeunit "TS Sheet Archive Impl ori";
         Request: JsonObject;
         SheetNo: Code[20];
         HeaderCount: Integer;
         ArchiveCount: Integer;
         MessageCount: Integer;
+        RequestLogCount: Integer;
         PreviousLanguage: Integer;
     begin
         // Story #211 AC2 | Time: WorkDate minus two weeks meets archive cutoff | Risk: bulk archive
@@ -2888,7 +2893,10 @@ codeunit 97147 "TS Native Bulk Tests"
         Commit(); // asserterror rolls back to the last commit: keep the fixture so the counts compare real state
         HeaderCount := Header.Count();
         ArchiveCount := HeaderArchive.Count();
-        MessageCount := StoredArgument.Count();
+        MessageRef.Open(10077897); // Message ori (internal in Foundation, persistent outbound/queue messages)
+        MessageCount := MessageRef.Count();
+        MessageRef.Close();
+        RequestLogCount := RequestLog.Count();
         TempArgument.Init();
         TempArgument.ID := CreateGuid();
         TempArgument."Type" := "Message Type ori"::"Projects.TimeSheet.Archive";
@@ -2908,7 +2916,10 @@ codeunit 97147 "TS Native Bulk Tests"
         Assert.IsFalse(HeaderArchive.Get(SheetNo), 'Nothing is archived by a refused call.');
         Assert.AreEqual(HeaderCount, Header.Count(), 'Active sheet count is unchanged.');
         Assert.AreEqual(ArchiveCount, HeaderArchive.Count(), 'Archive count is unchanged.');
-        Assert.AreEqual(MessageCount, StoredArgument.Count(), 'No message argument row is created.');
+        MessageRef.Open(10077897);
+        Assert.AreEqual(MessageCount, MessageRef.Count(), 'No persistent message is created by a refused direct call.');
+        Assert.AreEqual(RequestLogCount, RequestLog.Count(), 'No request log entry is created by a refused direct call.');
+        MessageRef.Close();
         Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call sends no response.');
     end;
 
