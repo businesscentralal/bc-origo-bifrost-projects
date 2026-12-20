@@ -20,6 +20,7 @@ codeunit 97103 "Projects Permission Tests ori"
     procedure Scenario_AC01_NoNativeRights_AllTypesDenied()
     var
         TempArgument: Record "Message Argument ori" temporary;
+        Setup: Record "Projects Setup ori";
         Dispatcher: Codeunit "Dispatcher ori";
         LowerPermissions: Codeunit "Library - Lower Permissions";
         NativeMgt: Codeunit "TS Native Mgt ori";
@@ -37,6 +38,12 @@ codeunit 97103 "Projects Permission Tests ori"
     begin
         // Story #1/#2, AC01 | Time: no date dependency | Risk: None
         // [GIVEN] The caller can inspect Projects setup and execute the catalogue, but has no native business-table rights.
+        // The domains are switched on under an elevated set so that the domain gate cannot hide the native-permission refusal.
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
+        Setup.InsertIfNotExists();
+        Setup.Enabled := true;
+        Setup.SetAllDomains(true);
+        Setup.Modify(true);
         LowerPermissions.PushPermissionSetWithoutDefaults('ProjAllocTest ori');
         // The supported dispatcher needs Foundation Read; it grants no native Projects table rights.
         LowerPermissions.AddPermissionSet('BIFROST Read ori');
