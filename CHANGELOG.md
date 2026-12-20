@@ -17,6 +17,9 @@
 
 - `Projects.MyTimeSheetLine.Set` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "TS My Line Set Impl ori" (70013589), so a direct call that does not come through `Message Task ori` is refused with Foundation's licence error before anything is read or written. Licensed (dispatcher) callers see no change. No new object IDs, no new text.
 - Tests: 97132 runs the type through `Dispatcher ori` (Projects Test Library ori) and adds AC02_220_DirectImplCallIsRefused (1033 + 1039) and AC03_220_DispatcherLineSetSucceeds; 97160 dispatches this type; 97103 expects the licence refusal for it.
+### #218
+
+- `Projects.TimeSheetApproval.Approve`: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "TS Approval Approve Impl ori" (audit bifrost-support#86). A direct call without a licensed caller is refused with "This operation requires a valid license." before any work. No new object IDs; tests in codeunit 97160 now run Approve through `Dispatcher ori`.
 ### #206
 
 - `Projects.TimeSheet.Reject` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `TS Sheet Reject Impl ori.ExecuteBifrostTask` (codeunit 70013573). Dispatcher calls are unchanged. No new object IDs.
