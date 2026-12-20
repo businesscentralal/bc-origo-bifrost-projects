@@ -53,16 +53,15 @@ codeunit 97103 "Projects Permission Tests ori"
                         Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
                         ClearLastError();
                     end;
-                    "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious", "Message Type ori"::"Projects.TimeSheet.Approve", "Message Type ori"::"Projects.TimeSheet.Reject", "Message Type ori"::"Projects.TimeSheet.Create":
-                        begin
-                            // #212, #205, #206 and #208: the caller guard precedes permission and input processing, so the licence error is the expected refusal.
-                            PreviousLanguage := GlobalLanguage();
-                            GlobalLanguage(1033);
-                            asserterror Impl.ExecuteBifrostTask(TempArgument);
-                            GlobalLanguage(PreviousLanguage);
-                            Assert.ExpectedError('This operation requires a valid license.');
-                            ClearLastError();
-                        end;
+                    MessageType::"Projects.TimeSheetLine.CopyFromPrevious", MessageType::"Projects.TimeSheet.Approve", MessageType::"Projects.TimeSheet.Archive", MessageType::"Projects.TimeSheet.Reject", MessageType::"Projects.TimeSheet.Create": begin
+                        // Issues #212, #205, #206, #208 and #211: the caller guard precedes permission and input processing; Archive PermissionDenied is covered in TS Native Bulk Tests (97147).
+                        PreviousLanguage := GlobalLanguage();
+                        GlobalLanguage(1033);
+                        asserterror Impl.ExecuteBifrostTask(TempArgument);
+                        GlobalLanguage(PreviousLanguage);
+                        Assert.ExpectedError('This operation requires a valid license.');
+                        ClearLastError();
+                    end;
                     else begin
                         if MessageType = "Message Type ori"::"Projects.TimeSheet.Submit" then begin
                             asserterror Impl.ExecuteBifrostTask(TempArgument);
