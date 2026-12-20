@@ -27,6 +27,7 @@ codeunit 97103 "Projects Permission Tests ori"
         Names: List of [Text];
         Ordinals: List of [Integer];
         Name: Text;
+        PreviousLanguage: Integer;
     begin
         // Story #1/#2, AC01 | Time: no date dependency | Risk: None
         // [GIVEN] The caller can inspect Projects setup and execute the catalogue, but has no native business-table rights.
