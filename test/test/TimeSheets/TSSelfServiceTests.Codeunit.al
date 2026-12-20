@@ -618,10 +618,11 @@ codeunit 97160 "TS Self Service Tests"
         CreateLine(OwnNo, 10000, 'Submitted');
         Request.Add('timeSheetNo', OwnNo);
         Request.Add('comment', 'Please split the job.');
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetApproval.Reject", Request);
+        ExecuteLicensed(TempArgument, "Message Type ori"::"Projects.TimeSheetApproval.Reject", Request);
         Assert.AreEqual('Success', ReadText(TempArgument.GetResponseJson(), 'status'), 'Owner = approver rejects: ' + FullResponse(TempArgument));
         Line.Get(OwnNo, 10000);
         Assert.AreEqual(Line.Status::Rejected, Line.Status, 'The line is rejected.');
+        CleanupCommittedFixtures();
     end;
 
     [Test]
@@ -650,10 +651,11 @@ codeunit 97160 "TS Self Service Tests"
         SheetNo := CreateSheet(CreateResource(SecondEmployeeTok, OtherApproverTok), UniqueWeek(), SecondEmployeeTok, OtherApproverTok);
         CreateLine(SheetNo, 10000, 'Submitted');
         Request.Add('timeSheetNo', SheetNo);
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetApproval.Reject", Request);
+        ExecuteLicensed(TempArgument, "Message Type ori"::"Projects.TimeSheetApproval.Reject", Request);
         AssertCode(TempArgument, 'PermissionDenied', 'timeSheetNo');
         Line.Get(SheetNo, 10000);
         Assert.AreEqual(Line.Status::Submitted, Line.Status, 'A refused rejection must leave the line submitted.');
+        CleanupCommittedFixtures();
     end;
 
     [Test]
@@ -714,7 +716,7 @@ codeunit 97160 "TS Self Service Tests"
         // [WHEN] The approver rejects with a reason
         Request.Add('timeSheetNo', SheetNo);
         Request.Add('comment', 'Split the task, please.');
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetApproval.Reject", Request);
+        ExecuteLicensed(TempArgument, "Message Type ori"::"Projects.TimeSheetApproval.Reject", Request);
         Assert.AreEqual('Success', ReadText(TempArgument.GetResponseJson(), 'status'), 'Reject should succeed.');
         Line.Get(SheetNo, 10000);
         Assert.AreEqual(Line.Status::Rejected, Line.Status, 'The line is rejected.');
@@ -729,6 +731,29 @@ codeunit 97160 "TS Self Service Tests"
         Execute(TempArgument, "Message Type ori"::"Projects.MyTimeSheet.Get", Request);
         Assert.IsTrue(ReadText(TempArgument.GetResponseJson(), 'timeSheets').Contains('Split the task, please.'), 'The rejection reason must reach the employee''s Get.');
         Assert.IsTrue(ReadText(TempArgument.GetResponseJson(), 'timeSheets').Contains('"status":"Rejected"'), 'The line status must be Rejected.');
+        CleanupCommittedFixtures();
+    end;
+
+    [Test]
+    procedure AC02_Reject_DirectImplCall_RefusedWithoutLicensedCaller()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Line: Record "Time Sheet Line";
+        Request: JsonObject;
+        SheetNo: Code[20];
+    begin
+        // [GIVEN] A submitted sheet in the caller's approval queue
+        SheetNo := CreateSheet(CreateResource(OtherEmployeeTok, UserId()), UniqueWeek(), OtherEmployeeTok, UserId());
+        CreateLine(SheetNo, 10000, 'Submitted');
+        Request.Add('timeSheetNo', SheetNo);
+        // [WHEN] The Impl is called directly, not through the dispatcher
+        asserterror Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetApproval.Reject", Request);
+        // [THEN] The licence guard refuses, and nothing was written
+        Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+        ClearLastError();
+        // asserterror rolls the fixtures back, so nothing can have been written; the refused call also sent no response.
+        Assert.IsFalse(Line.Get(SheetNo, 10000), 'A refused direct call must not leave a changed line.');
+        Assert.AreEqual('', ReadText(TempArgument.GetResponseJson(), 'status'), 'A refused direct call must send no response.');
     end;
 
     [Test]
@@ -744,8 +769,9 @@ codeunit 97160 "TS Self Service Tests"
         LineNos.Add(10000);
         Request.Add('timeSheetNo', SheetNo);
         Request.Add('lineNos', LineNos);
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetApproval.Reject", Request);
+        ExecuteLicensed(TempArgument, "Message Type ori"::"Projects.TimeSheetApproval.Reject", Request);
         AssertCode(TempArgument, 'InvalidLine', 'lineNos');
+        CleanupCommittedFixtures();
     end;
 
     [Test]
@@ -1251,10 +1277,31 @@ codeunit 97160 "TS Self Service Tests"
         end;
     end;
 
+    local procedure ExecuteLicensed(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
+    begin
+        // The dispatcher is the licensed caller (Message Task marks the argument). It commits its queue writes,
+        // so the fixtures are committed first and removed by CleanupCommittedFixtures at the end of the test.
+        TempArgument.DeleteAll();
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument."Type" := MessageType;
+        TempArgument."Version" := TempArgument."Version"::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(RequestJson);
+        Commit();
+        Assert.IsTrue(Library.Run(TempArgument), 'The dispatcher call should complete: ' + GetLastErrorText());
+    end;
+
     // Issue 218: Approve needs a licensed caller, so it runs through Foundation dispatch (no forged licence state).
     /// <summary>Runs one type. Guarded types go to their internal TS Self Service Mgt entry point, the same native code as production, without fabricating licence state (#221, ruling 7870022395); other types keep the interface call.</summary>
     local procedure Execute(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
     begin
+        if MessageType = "Message Type ori"::"Projects.MyTimeSheet.Get" then begin
+            // #215: the licensed flag is set only on the dispatcher route (Message Task ori), so this type runs through it.
+            PrepareArgument(TempArgument, MessageType, RequestJson);
+            Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+            exit;
+        end;
         if IsDispatched(MessageType) then begin
             DispatchLicensed(TempArgument, MessageType, RequestJson);
             exit;
@@ -1271,6 +1318,13 @@ codeunit 97160 "TS Self Service Tests"
     /// <summary>Runs a type through Dispatcher ori (Projects Test Library ori: EnqueueAndProcess; Message Task ori marks the argument as licensed) and copies the response back onto TempArgument. The dispatcher commits, so the fixtures are committed first; the test removes them with CleanupCommittedFixtures.</summary>
     local procedure DispatchLicensed(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
     begin
+        PrepareArgument(TempArgument, MessageType, RequestJson);
+        Commit();
+        Assert.IsTrue(Library.Run(TempArgument), 'The dispatcher call should complete: ' + GetLastErrorText());
+    end;
+
+    local procedure PrepareArgument(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
+    begin
         TempArgument.DeleteAll();
         TempArgument.Init();
         TempArgument.ID := CreateGuid();
@@ -1278,8 +1332,6 @@ codeunit 97160 "TS Self Service Tests"
         TempArgument."Version" := TempArgument."Version"::"1.0";
         TempArgument.Insert();
         TempArgument.SetRequestJson(RequestJson);
-        Commit();
-        Assert.IsTrue(Library.Run(TempArgument), 'The dispatcher call should complete: ' + GetLastErrorText());
     end;
 
     /// <summary>Removes the fixtures a dispatched call committed and gives isolated resources back to the caller (#216).</summary>
