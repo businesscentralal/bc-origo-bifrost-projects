@@ -705,9 +705,9 @@ codeunit 97198 "Proj. Follow-up Tests ori"
     [Test]
     procedure Scenario_194_AC2_DirectListImplIsRefused()
     var
-        Request: JsonObject;
         TempArgument: Record "Message Argument ori" temporary;
         Impl: Codeunit "Proj. FU List Impl ori";
+        Request: JsonObject;
         Manifest: JsonObject;
         PreviousLanguage: Integer;
     begin

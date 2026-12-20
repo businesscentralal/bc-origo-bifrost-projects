@@ -2672,15 +2672,21 @@ codeunit 97147 "TS Native Bulk Tests"
             Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call writes no response.');
             exit;
         end;
-        if MessageType = "Message Type ori"::"Projects.TimeSheet.Post" then begin
-            InitArgument(TempArgument, TempArgument.GetRequestJson());
-            Executed := Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
-        end else if MessageType = "Message Type ori"::"Projects.TimeSheet.Reopen" then begin
-            // Issue #209: Reopen runs through Dispatcher ori, which commits and writes, so it cannot run inside a TryFunction.
-            Execute(TempArgument, MessageType, Request);
-            Executed := true;
-        end else
-            Executed := TryExecuteNativePermissionCall(TempArgument, MessageType);
+        case MessageType of
+            "Message Type ori"::"Projects.TimeSheet.Post":
+                begin
+                    InitArgument(TempArgument, TempArgument.GetRequestJson());
+                    Executed := Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+                end;
+            "Message Type ori"::"Projects.TimeSheet.Reopen":
+                begin
+                    // Issue #209: Reopen runs through Dispatcher ori, which commits and writes, so it cannot run inside a TryFunction.
+                    Execute(TempArgument, MessageType, Request);
+                    Executed := true;
+                end;
+            else
+                Executed := TryExecuteNativePermissionCall(TempArgument, MessageType);
+        end;
         PermissionsMock.Stop();
         // [THEN] Restore permissions before asserting either outcome.
         Assert.IsFalse(IsEnabled, 'Write types must be disabled for a caller without data permissions.');
