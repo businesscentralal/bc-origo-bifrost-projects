@@ -29,6 +29,10 @@
 ### #199
 
 - `Projects.Visit.Complete`: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "Proj. Visit Complete Impl ori" (audit bifrost-support#86; it is the codeunit's only working public procedure besides the metadata getters, and no `AssertLicense` call existed). A direct call without a licensed caller is refused with "This operation requires a valid license." before any work. No new object IDs; tests in codeunits 97186 and the visit sign suite now run Complete through `Dispatcher ori`.
+### #224
+
+- `Projects.TimeSheet.PreviewPost`: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "TS Preview Post Impl ori" (audit bifrost-support#86). A direct call without a licensed caller is refused. No new object IDs. Tests (97147) dispatch the preview through Dispatcher ori and add a direct-call refusal test and a dispatched success test.
+
 ### #226
 
 - Eleven existing test-only fixture message handlers check the trusted caller before any work. Raw setup/cleanup helpers are internal; unused runnable Pending Seed/Cleanup triggers are removed. Existing fixture variants remain available to component tests. No new objects, message types or user-facing text.
