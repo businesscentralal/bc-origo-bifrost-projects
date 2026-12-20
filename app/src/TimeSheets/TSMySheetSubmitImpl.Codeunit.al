@@ -164,12 +164,13 @@ codeunit 70013585 "TS My Sheet Submit Impl ori" implements "Msg Interface ori", 
         exit(true);
     end;
 
-    /// <summary>Runs the own-only or approver-only check, then the call.</summary>
+    /// <summary>Refuses an unlicensed caller, then runs the own-only or approver-only check and the call.</summary>
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
     var
         ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
         SelfMgt: Codeunit "TS Self Service Mgt ori";
     begin
+        Argument.AssertIsLicensed();
         if not ProjectsDomainGate.AssertTypeEnabled(Argument, "Message Type ori"::"Projects.MyTimeSheet.Submit") then
             exit;
         Argument.AssertVersion1();
