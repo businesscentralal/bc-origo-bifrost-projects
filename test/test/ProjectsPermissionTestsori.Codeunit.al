@@ -55,9 +55,10 @@ codeunit 97103 "Projects Permission Tests ori"
                             ClearLastError();
                         end;
                     MessageType::"Projects.TimeSheet.Approve",
+                    MessageType::"Projects.TimeSheet.Create",
                     MessageType::"Projects.PendingApproval.Get":
                         begin
-                            // Issues #205 and #204: the caller guard precedes permission and input processing.
+                            // Issues #205, #208 and #204: the caller guard precedes permission and input processing.
                             PreviousLanguage := GlobalLanguage();
                             GlobalLanguage(1033);
                             asserterror Impl.ExecuteBifrostTask(TempArgument);
