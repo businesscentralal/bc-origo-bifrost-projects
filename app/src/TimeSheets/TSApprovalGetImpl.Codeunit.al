@@ -173,6 +173,7 @@ codeunit 70013586 "TS Approval Get Impl ori" implements "Msg Interface ori", "Ms
         ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
         SelfMgt: Codeunit "TS Self Service Mgt ori";
     begin
+        Argument.AssertIsLicensed();
         if not ProjectsDomainGate.AssertTypeEnabled(Argument, "Message Type ori"::"Projects.TimeSheetApproval.Get") then
             exit;
         Argument.AssertVersion1();

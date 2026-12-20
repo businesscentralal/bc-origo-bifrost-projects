@@ -141,6 +141,7 @@ codeunit 70013472 "Proj. VisitItem Reg Impl ori" implements "Msg Interface ori",
         ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
         Mgt: Codeunit "Proj. Van Mgt ori";
     begin
+        Argument.AssertIsLicensed();
         if not ProjectsDomainGate.AssertTypeEnabled(Argument, "Message Type ori"::"Projects.VisitItem.Register") then
             exit;
         Mgt.ExecuteRegister(Argument);
