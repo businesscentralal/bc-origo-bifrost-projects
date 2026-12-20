@@ -245,7 +245,7 @@ codeunit 97146 "TS Fill Sheet Tests"
 
     /// <summary>#213 AC2: a direct Impl call without the licensed flag is refused and writes nothing.</summary>
     [Test]
-    procedure Scenario_AC02_UnlicensedDirectCall_RefusedWritesNothing()
+    procedure Scenario_AC02_Planning_UnlicensedDirectCall_RefusedWritesNothing()
     var
         TempArgument: Record "Message Argument ori" temporary;
         Job: Record Job;
@@ -273,7 +273,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         LinesBefore := Line.Count();
         DetailsBefore := Detail.Count();
         // [WHEN] The Impl is called directly on an argument that did not come through Message Task.
-        asserterror Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
+        asserterror ExecuteDirect(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
         // [THEN] The licence error is raised, nothing is written and no response is produced.
         Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
         Assert.AreEqual(LinesBefore, Line.Count(), 'No time sheet line is written.');
@@ -340,9 +340,89 @@ codeunit 97146 "TS Fill Sheet Tests"
             Execute(TempArgument, MessageType, RequestJson);
     end;
 
-    local procedure Execute(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
+    /// <summary>#212 AC2: a direct Impl call without the licensed flag is refused and writes nothing.</summary>
+    [Test]
+    procedure Scenario_AC02_Copy_UnlicensedDirectCall_RefusedWritesNothing()
     var
-        MsgInterface: Interface "Msg Interface ori";
+        TempArgument: Record "Message Argument ori" temporary;
+        Line: Record "Time Sheet Line";
+        Detail: Record "Time Sheet Detail";
+        Request: JsonObject;
+        ResourceNo: Code[20];
+        PreviousNo: Code[20];
+        CurrentNo: Code[20];
+        LinesBefore: Integer;
+        DetailsBefore: Integer;
+        PreviousLanguage: Integer;
+        ErrorText: Text;
+    begin
+        // [GIVEN] A previous sheet with a line (it would be copied on the licensed path) and an empty current sheet.
+        ResourceNo := CreateResource(true);
+        PreviousNo := CreateSheet(ResourceNo, WorkDate() - 14, UserId());
+        CreateLine(PreviousNo, 10000, 'Open');
+        CurrentNo := CreateSheet(ResourceNo, WorkDate(), UserId());
+        Request.Add('timeSheetNo', CurrentNo);
+        LinesBefore := Line.Count();
+        DetailsBefore := Detail.Count();
+        // [WHEN] The Impl is called directly on an argument that did not come through Message Task.
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror ExecuteDirect(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious", Request);
+        ErrorText := GetLastErrorText();
+        GlobalLanguage(PreviousLanguage);
+        // [THEN] The exact licence error is raised (English, pinned), no line or detail was written and no response was produced.
+        Assert.AreEqual('This operation requires a valid license.', ErrorText, 'The licence error text.');
+        Assert.AreEqual(LinesBefore, Line.Count(), 'No time sheet line is written.');
+        Assert.AreEqual(DetailsBefore, Detail.Count(), 'No time sheet detail is written.');
+        Line.SetRange("Time Sheet No.", CurrentNo);
+        Assert.IsTrue(Line.IsEmpty(), 'The current sheet stays empty.');
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'No response is produced.');
+    end;
+
+    /// <summary>#212 AC3: Projects.TimeSheetLine.CopyFromPrevious copies the previous line through the dispatcher.</summary>
+    [Test]
+    procedure Scenario_AC03_ThroughDispatcher_CopiesPreviousLine()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Line: Record "Time Sheet Line";
+        Request: JsonObject;
+        Response: JsonObject;
+        ResourceNo: Code[20];
+        PreviousNo: Code[20];
+        CurrentNo: Code[20];
+    begin
+        ResourceNo := CreateResource(true);
+        PreviousNo := CreateSheet(ResourceNo, WorkDate() - 14, UserId());
+        CreateLine(PreviousNo, 10000, 'Open');
+        Line.Get(PreviousNo, 10000);
+        Line.Description := 'W212 copy source';
+        Line.Modify(false);
+        CurrentNo := CreateSheet(ResourceNo, WorkDate(), UserId());
+        Request.Add('timeSheetNo', CurrentNo);
+        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious", Request);
+        Response := TempArgument.GetResponseJson();
+        Assert.AreEqual('Success', ReadText(Response, 'status'), 'The dispatcher call should succeed: ' + ReadText(Response, 'message'));
+        Assert.AreEqual('1', ReadText(Response, 'copied'), 'One line is copied.');
+        Line.Reset();
+        Line.SetRange("Time Sheet No.", CurrentNo);
+        Assert.AreEqual(1, Line.Count(), 'The previous line is on the current sheet.');
+        Line.FindFirst();
+        Assert.AreEqual('W212 copy source', Line.Description, 'The copied line keeps its description.');
+    end;
+
+    local procedure Execute(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
+    begin
+        if MessageType = "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious" then begin
+            // #212: the licensed flag is set only on the dispatcher route (Message Task ori), so this type is run through it.
+            PrepareArgument(TempArgument, MessageType, RequestJson);
+            Commit(); // Fixtures must be visible to the isolated native transaction.
+            Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+            exit;
+        end;
+        ExecuteDirect(TempArgument, MessageType, RequestJson);
+    end;
+
+    local procedure PrepareArgument(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
     begin
         TempArgument.DeleteAll();
         TempArgument.Init();
@@ -351,6 +431,13 @@ codeunit 97146 "TS Fill Sheet Tests"
         TempArgument."Version" := TempArgument."Version"::"1.0";
         TempArgument.Insert();
         TempArgument.SetRequestJson(RequestJson);
+    end;
+
+    local procedure ExecuteDirect(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
+    var
+        MsgInterface: Interface "Msg Interface ori";
+    begin
+        PrepareArgument(TempArgument, MessageType, RequestJson);
         MsgInterface := TempArgument.GetMessageTypeInterface();
         Commit(); // Fixtures must be visible to the isolated native transaction.
         MsgInterface.ExecuteBifrostTask(TempArgument);
@@ -753,7 +840,11 @@ codeunit 97146 "TS Fill Sheet Tests"
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetNo":"NO-SUCH-64","unknown":true}');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious", Request);
-        AssertRefusal(TempArgument, 'UnknownParameter', 'unknown', Library.LocalizedText('Remove the unknown key.', 'Fjarlægðu óþekkta lykilinn.'));
+        // #212: through the dispatcher the Foundation unknown-key check answers first; its next step is language-neutral at the help type name.
+        Assert.AreEqual('Error', TempArgument.GetResponseJson().GetText('status'), 'The call should be refused.');
+        Assert.AreEqual('UnknownParameter', TempArgument.GetResponseJson().GetText('code'), 'Refusal code.');
+        Assert.AreEqual('unknown', TempArgument.GetResponseJson().GetText('parameter'), 'Refusal parameter.');
+        Assert.IsTrue(TempArgument.GetResponseJson().GetText('nextStep').Contains('Help.Implementation.Get'), 'The next step names the help type.');
     end;
 
     /// <summary>Verifies the issue64 acceptance scenario named by this test.</summary>
