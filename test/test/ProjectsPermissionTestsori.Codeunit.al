@@ -15,6 +15,7 @@ codeunit 97103 "Projects Permission Tests ori"
     TestPermissions = Restrictive;
     var
         Assert: Codeunit "Library Assert";
+        Library: Codeunit "Projects Test Library ori";
     [Test]
     procedure Scenario_AC01_NoNativeRights_AllTypesDenied()
     var
@@ -44,20 +45,28 @@ codeunit 97103 "Projects Permission Tests ori"
                 Impl := MessageType;
                 // [WHEN] Each shipping implementation is called.
                 Assert.IsFalse(Impl.IsEnabled(), 'Without native rights the role must not advertise enabled operations: ' + Name);
-                // Approve (#205) and Reject (#219) have the licensed-caller guard as their first statement: a direct call is
-                // refused by the licence before any native-rights check or input processing.
-                if MessageType in ["Message Type ori"::"Projects.TimeSheet.Approve", "Message Type ori"::"Projects.TimeSheetApproval.Reject"] then begin
-                    PreviousLanguage := GlobalLanguage();
-                    GlobalLanguage(1033);
-                    asserterror Impl.ExecuteBifrostTask(TempArgument);
-                    GlobalLanguage(PreviousLanguage);
-                    Assert.ExpectedError('This operation requires a valid license.');
-                    ClearLastError();
-                end else begin
-                    Impl.ExecuteBifrostTask(TempArgument);
-                    Response := TempArgument.GetResponseJson();
-                    // [THEN] Unguarded implementations still refuse missing native rights.
-                    Assert.AreEqual('PermissionDenied', Response.GetText('code'), Name + ' must reject the native write');
+                case MessageType of
+                    MessageType::"Projects.Absence.Register": begin
+                        // #214: this handler refuses an unlicensed direct call first (the dispatcher cannot run with the lowered set).
+                        asserterror Impl.ExecuteBifrostTask(TempArgument);
+                        Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+                        ClearLastError();
+                    end;
+                    MessageType::"Projects.TimeSheet.Approve", MessageType::"Projects.TimeSheetApproval.Reject": begin
+                        // Issue #205 (Approve) and #219 (Reject): the caller guard precedes permission and input processing.
+                        PreviousLanguage := GlobalLanguage();
+                        GlobalLanguage(1033);
+                        asserterror Impl.ExecuteBifrostTask(TempArgument);
+                        GlobalLanguage(PreviousLanguage);
+                        Assert.ExpectedError('This operation requires a valid license.');
+                        ClearLastError();
+                    end;
+                    else begin
+                        Impl.ExecuteBifrostTask(TempArgument);
+                        Response := TempArgument.GetResponseJson();
+                        // [THEN] Unguarded implementations still refuse missing native rights.
+                        Assert.AreEqual('PermissionDenied', Response.GetText('code'), Name + ' must reject the native write');
+                    end;
                 end;
             end;
     end;

@@ -17,13 +17,12 @@ codeunit 97139 "TS Absence Reg Perm Tests"
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
 
     [Test]
-    procedure Absence_WithoutTimeSheetWrite_IsDisabledAndDenied()
+    procedure Absence_WithoutTimeSheetWrite_IsDisabledAndUnlicensedRefused()
     var
         TempArgument: Record "Message Argument ori" temporary;
         Header: Record "Time Sheet Header";
         AbsenceImpl: Codeunit "TS Absence Reg Impl ori";
         Request: JsonObject;
-        Token: JsonToken;
     begin
         // [GIVEN] a caller whose permissions do not include writing time sheets
         LibraryLowerPermissions.SetCustomerView();
@@ -39,12 +38,8 @@ codeunit 97139 "TS Absence Reg Perm Tests"
         Request.Add('timeSheetNo', 'TS-NONE');
         Request.Add('causeOfAbsenceCode', 'VAC');
         TempArgument.SetRequestJson(Request);
-        AbsenceImpl.ExecuteBifrostTask(TempArgument);
-
-        // [THEN] it answers PermissionDenied with a next step naming the permission set
-        TempArgument.GetResponseJson().Get('code', Token);
-        Assert.AreEqual('PermissionDenied', Token.AsValue().AsText(), 'Refusal code.');
-        TempArgument.GetResponseJson().Get('nextStep', Token);
-        Assert.AreEqual(Library.LocalizedText('Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', 'Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.'), Token.AsValue().AsText(), 'Refusal next step.');
+        // [THEN] the unlicensed direct call is refused with the licence error first (#214; the dispatcher cannot run with the lowered set)
+        asserterror AbsenceImpl.ExecuteBifrostTask(TempArgument);
+        Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
     end;
 }
