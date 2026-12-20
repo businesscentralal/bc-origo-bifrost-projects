@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### #194
+
+- `Projects.FollowUp.List` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "Proj. FU List Impl ori" (bifrost-support#86). Behaviour for licensed callers is unchanged. Tests run List through `Dispatcher ori`; a new test checks the direct Impl call is refused. No new object IDs.
 ### #219
 
 - `Projects.TimeSheetApproval.Reject`: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "TS Approval Reject Impl ori" (caller guard, audit bifrost-support#86). A direct call without a licensed caller is refused with "This operation requires a valid license." No new object IDs.
