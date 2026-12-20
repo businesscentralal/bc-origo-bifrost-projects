@@ -699,6 +699,56 @@ codeunit 97198 "Proj. Follow-up Tests ori"
         Commit();
     end;
 
+    // Issue 194 AC2: a direct Impl call without a licensed caller is refused before any work and sends no response.
+    // Issue 194 AC3: the licensed route is Scenario_AC01_AC02_RequestPreviewConvert and the other list tests, which now run Projects.FollowUp.List through Dispatcher ori (Run) and assert Success.
+    // Issue 194 AC4: Run routes List through the dispatcher; no test is skipped or weakened.
+    [Test]
+    procedure Scenario_194_AC2_DirectListImplIsRefused()
+    var
+        Request: JsonObject;
+        TempArgument: Record "Message Argument ori" temporary;
+        Impl: Codeunit "Proj. FU List Impl ori";
+        Manifest: JsonObject;
+        PreviousLanguage: Integer;
+    begin
+        Manifest := Fixture.Seed();
+        Commit(); // asserterror rolls back to the last commit: keep the fixture so the check is real
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := "Message Type ori"::"Projects.FollowUp.List";
+        TempArgument.Version := TempArgument.Version::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(Request);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        Assert.ExpectedError('This operation requires a valid license.');
+        GlobalLanguage(PreviousLanguage);
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call sends no response.');
+        Fixture.Cleanup(Manifest);
+    end;
+
+    /// <summary>Issue 194: Projects.FollowUp.List needs a licensed caller, so it runs through Dispatcher ori (no forged licence state).</summary>
+    local procedure DispatchList194(Request: JsonObject) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Commit();
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.FollowUp.List", "Message Version ori"::"1.0", '', 'XFOLLOWUPLIST194', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+    end;
+
     // Issue 196 AC2: a direct Impl call without a licensed caller is refused before any work and writes nothing.
     // Issue 196 AC3: the licensed route is Scenario_AC03_RejectRetainsReason, which runs Projects.FollowUp.Reject through Dispatcher ori and asserts Success.
     [Test]
@@ -764,6 +814,8 @@ codeunit 97198 "Proj. Follow-up Tests ori"
     var
         TempArgument: Record "Message Argument ori" temporary;
     begin
+        if MessageType = "Message Type ori"::"Projects.FollowUp.List" then
+            exit(DispatchList194(Request));
         if MessageType = "Message Type ori"::"Projects.FollowUp.Reject" then
             exit(DispatchReject196(Request));
         TempArgument.ID := CreateGuid();
