@@ -2649,6 +2649,7 @@ codeunit 97147 "TS Native Bulk Tests"
         TempArgument: Record "Message Argument ori" temporary;
         PermissionsMock: Codeunit "Permissions Mock";
         MsgInterface: Interface "Msg Interface ori";
+        Request: JsonObject;
         IsEnabled: Boolean;
         Executed: Boolean;
     begin
@@ -2661,9 +2662,23 @@ codeunit 97147 "TS Native Bulk Tests"
         // [WHEN] Discovery and execution check this caller's real effective permissions.
         MsgInterface := MessageType;
         IsEnabled := MsgInterface.IsEnabled();
+        if (MessageType = "Message Type ori"::"Projects.TimeSheet.Reopen") and (UpperCase(RoleId) = 'ALL OBJECTS') then begin
+            // Issue #209: with object rights only, the dispatcher cannot read Foundation's licence tables, so the licensed route is
+            // refused earlier. The direct call is refused by the caller guard before any permission check or write.
+            asserterror MsgInterface.ExecuteBifrostTask(TempArgument);
+            PermissionsMock.Stop();
+            Assert.IsFalse(IsEnabled, 'Write types must be disabled for a caller without data permissions.');
+            Assert.ExpectedError('This operation requires a valid license.');
+            Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call writes no response.');
+            exit;
+        end;
         if MessageType = "Message Type ori"::"Projects.TimeSheet.Post" then begin
             InitArgument(TempArgument, TempArgument.GetRequestJson());
             Executed := Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+        end else if MessageType = "Message Type ori"::"Projects.TimeSheet.Reopen" then begin
+            // Issue #209: Reopen runs through Dispatcher ori, which commits and writes, so it cannot run inside a TryFunction.
+            Execute(TempArgument, MessageType, Request);
+            Executed := true;
         end else
             Executed := TryExecuteNativePermissionCall(TempArgument, MessageType);
         PermissionsMock.Stop();
@@ -3134,8 +3149,38 @@ codeunit 97147 "TS Native Bulk Tests"
         TempArgument."Version" := TempArgument."Version"::"1.0";
         TempArgument.Insert();
         TempArgument.SetRequestJson(RequestJson);
+        if MessageType = "Message Type ori"::"Projects.TimeSheet.Reopen" then begin
+            // Issue #209: Reopen needs a licensed caller, so it runs through Dispatcher ori (no forged licence state).
+            Commit();
+            Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+            exit;
+        end;
         MsgInterface := TempArgument.GetMessageTypeInterface();
         MsgInterface.ExecuteBifrostTask(TempArgument);
+    end;
+
+    /// <summary>Issue 209 AC2: a direct Impl call without a licensed caller is refused and writes nothing.</summary>
+    [Test]
+    procedure Scenario_209_AC02_DirectReopenImplIsRefused()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Impl: Codeunit "TS Sheet Reopen Impl ori";
+        Request: JsonObject;
+        PreviousLanguage: Integer;
+    begin
+        // Story #209, AC02 | Time: no date dependency | Risk: None
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := "Message Type ori"::"Projects.TimeSheet.Reopen";
+        TempArgument.Version := TempArgument.Version::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(Request);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        GlobalLanguage(PreviousLanguage);
+        Assert.ExpectedError('This operation requires a valid license.');
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call writes no response and sends nothing.');
     end;
 
     local procedure AssertRefusal(var TempArgument: Record "Message Argument ori" temporary; ExpectedCode: Text; ExpectedParameter: Text; ExpectedNext: Text)

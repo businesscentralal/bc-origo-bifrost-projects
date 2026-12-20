@@ -72,8 +72,8 @@ codeunit 97103 "Projects Permission Tests ori"
                         Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
                         ClearLastError();
                     end;
-                    MessageType::"Projects.MyTimeSheet.Submit", MessageType::"Projects.TimeSheetLine.CopyFromPrevious", MessageType::"Projects.TimeSheet.Approve", MessageType::"Projects.TimeSheetApproval.Approve", MessageType::"Projects.TimeSheet.Archive", MessageType::"Projects.TimeSheet.Reject", MessageType::"Projects.TimeSheetApproval.Reject", MessageType::"Projects.TimeSheet.Create", MessageType::"Projects.TimeSheetApproval.Get", MessageType::"Projects.TimeSheet.Post", MessageType::"Projects.MyTimeSheet.Create", MessageType::"Projects.PendingApproval.Get": begin
-                        // Issues #216 (MyTimeSheet.Submit), #212, #205, #206, #208, #210, #211, #217, #218, #219, #221 and #204: the caller guard precedes permission and input processing; Archive PermissionDenied is covered in TS Native Bulk Tests (97147).
+                    MessageType::"Projects.MyTimeSheet.Submit", MessageType::"Projects.TimeSheetLine.CopyFromPrevious", MessageType::"Projects.TimeSheet.Approve", MessageType::"Projects.TimeSheetApproval.Approve", MessageType::"Projects.TimeSheet.Archive", MessageType::"Projects.TimeSheet.Reject", MessageType::"Projects.TimeSheetApproval.Reject", MessageType::"Projects.TimeSheet.Reopen", MessageType::"Projects.TimeSheet.Create", MessageType::"Projects.TimeSheetApproval.Get", MessageType::"Projects.TimeSheet.Post", MessageType::"Projects.MyTimeSheet.Create", MessageType::"Projects.PendingApproval.Get": begin
+                        // Issues #216 (MyTimeSheet.Submit), #212, #205, #206, #208, #209, #210, #211, #217, #218, #219, #221 and #204: the caller guard precedes permission and input processing; Archive PermissionDenied is covered in TS Native Bulk Tests (97147).
                         PreviousLanguage := GlobalLanguage();
                         GlobalLanguage(1033);
                         asserterror Impl.ExecuteBifrostTask(TempArgument);
