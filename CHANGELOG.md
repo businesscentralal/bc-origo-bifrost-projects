@@ -13,6 +13,9 @@
 ### #207
 
 - `Projects.TimeSheet.Submit` requires a licensed caller before domain, permission, input or native processing. Direct implementation calls raise the Foundation licence error; dispatcher calls retain their behavior. Regression coverage extends existing test codeunits 97148, 97151 and 97103; no new object IDs or user-facing text.
+### #212
+
+- `Projects.TimeSheetLine.CopyFromPrevious`: `ExecuteBifrostTask` now starts with `Argument.AssertIsLicensed()` (before the domain gate and version check), so a call that did not come through Message Task is refused with Foundation's licence error and writes nothing. Licensed callers see no change. No new object IDs. Tests (97146): `Scenario_AC02_UnlicensedDirectCall_RefusedWritesNothing`, `Scenario_AC03_ThroughDispatcher_CopiesPreviousLine`; the type's tests now run through the dispatcher.
 ### #221
 
 - `Projects.MyTimeSheet.Create` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in codeunit 70013591 `TS My Sheet Create Impl ori` (audit bifrost-support#86). Calls through `Message Task ori` / `Dispatcher ori` are unchanged; a direct Impl call raises the Foundation licence error. No new object IDs.
