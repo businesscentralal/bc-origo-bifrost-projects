@@ -53,6 +53,12 @@ codeunit 97103 "Projects Permission Tests ori"
                         Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
                         ClearLastError();
                     end;
+                    MessageType::"Projects.MyTimeSheetLine.Set": begin
+                        // #220: this handler refuses an unlicensed direct call first (the dispatcher cannot run with the lowered set), so the licence error is the expected refusal.
+                        asserterror Impl.ExecuteBifrostTask(TempArgument);
+                        Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+                        ClearLastError();
+                    end;
                     MessageType::"Projects.TimeSheetLine.CopyFromPrevious", MessageType::"Projects.TimeSheet.Approve", MessageType::"Projects.TimeSheetApproval.Approve", MessageType::"Projects.TimeSheet.Archive", MessageType::"Projects.TimeSheet.Reject", MessageType::"Projects.TimeSheet.Create", MessageType::"Projects.TimeSheet.Post", MessageType::"Projects.MyTimeSheet.Create", MessageType::"Projects.PendingApproval.Get": begin
                         // Issues #212, #205, #206, #208, #210, #211, #218, #221 and #204: the caller guard precedes permission and input processing; Archive PermissionDenied is covered in TS Native Bulk Tests (97147).
                         PreviousLanguage := GlobalLanguage();
@@ -60,6 +66,12 @@ codeunit 97103 "Projects Permission Tests ori"
                         asserterror Impl.ExecuteBifrostTask(TempArgument);
                         GlobalLanguage(PreviousLanguage);
                         Assert.ExpectedError('This operation requires a valid license.');
+                        ClearLastError();
+                    end;
+                    MessageType::"Projects.TimeSheetLine.Set": begin
+                        // #223: the caller guard precedes permission and input processing.
+                        asserterror Impl.ExecuteBifrostTask(TempArgument);
+                        Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
                         ClearLastError();
                     end;
                     else begin
