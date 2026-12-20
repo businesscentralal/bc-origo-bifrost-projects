@@ -1210,7 +1210,7 @@ codeunit 97160 "TS Self Service Tests"
         end;
     end;
 
-    /// <summary>Runs one type through the internal TS Self Service Mgt entry point, the same native code as production, without fabricating licence state (#217). Approve needs a licensed caller, so it runs through Foundation dispatch (#218). Types without a Mgt entry keep the interface call.</summary>
+    /// <summary>Runs one type. Guarded types go to their internal TS Self Service Mgt entry point, the same native code as production, without fabricating licence state (#217, #221, ruling 7870022395). Approve needs a licensed caller, so it runs through Foundation dispatch (#218, no forged licence state). Other types keep the interface call.</summary>
     local procedure Execute(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
     var
         SelfMgt: Codeunit "TS Self Service Mgt ori";
@@ -1328,6 +1328,106 @@ codeunit 97160 "TS Self Service Tests"
         CleanupResource(ResourceNo);
         Assert.AreEqual('Success', ReadText(Response, 'status'), 'Dispatched Approval.Get succeeds: ' + ResponseText);
         Assert.IsTrue(ReadText(Response, 'timeSheets').Contains(SheetNo), 'The seeded sheet is listed: ' + ResponseText);
+    end;
+
+    /// <summary>Issue 221 AC2: a direct Impl call without a licensed caller is refused in 1033 and 1039 before any sheet is created, and no response is produced.</summary>
+    [Test]
+    procedure Scenario_AC02_221_DirectMyCreateImplCallIsRefused()
+    begin
+        // Story #221 AC2 | Time: far-future unique week | Risk: None
+        DirectMyCreateRefused(1033);
+        DirectMyCreateRefused(1039);
+    end;
+
+    local procedure DirectMyCreateRefused(LanguageId: Integer)
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Header: Record "Time Sheet Header";
+        Line: Record "Time Sheet Line";
+        Detail: Record "Time Sheet Detail";
+        Impl: Codeunit "TS My Sheet Create Impl ori";
+        Library: Codeunit "Projects Test Library ori";
+        Request: JsonObject;
+        ResourceNo: Code[20];
+        StartDate: Date;
+        PreviousLanguage: Integer;
+        LineCount: Integer;
+        ExpectedError: Text;
+    begin
+        // [GIVEN] A resource the caller owns and a period with no sheet: the licensed route would create one.
+        ResourceNo := CreateResource(UserId(), OtherApproverTok);
+        StartDate := FirstWeekdayWeek();
+        Commit(); // asserterror rolls back to the last commit: keep the fixture so the state check is real
+        Header.SetRange("Resource No.", ResourceNo);
+        Detail.SetRange("Resource No.", ResourceNo);
+        Assert.AreEqual(0, Header.Count() + Detail.Count(), 'The fixture resource starts without sheets.');
+        LineCount := Line.Count(); // Time Sheet Line has no resource field: compare the whole table
+        Request.Add('startingDate', Format(StartDate, 0, 9));
+        Request.Add('resourceNo', ResourceNo);
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument."Type" := "Message Type ori"::"Projects.MyTimeSheet.Create";
+        TempArgument."Version" := TempArgument."Version"::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(Request);
+        // [WHEN] The Impl is called directly, not through Message Task ori / Dispatcher ori.
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        ExpectedError := Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.');
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        GlobalLanguage(PreviousLanguage);
+        // [THEN] The licence error is raised; no sheet or detail exists for the resource, the line count is unchanged; no response.
+        Assert.ExpectedError(ExpectedError);
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call produces no response.');
+        Assert.AreEqual(0, Header.Count(), 'A refused direct call creates no time sheet header.');
+        Assert.AreEqual(LineCount, Line.Count(), 'A refused direct call creates no time sheet line.');
+        Assert.AreEqual(0, Detail.Count(), 'A refused direct call creates no time sheet detail.');
+        CleanupResource(ResourceNo);
+    end;
+
+    /// <summary>Issue 221 AC3: Projects.MyTimeSheet.Create through Dispatcher ori (licensed route) creates the caller's own sheet.</summary>
+    [Test]
+    procedure Scenario_AC03_221_DispatcherMyCreateSucceeds()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Header: Record "Time Sheet Header";
+        Request: JsonObject;
+        ResourceNo: Code[20];
+        SheetNo: Code[20];
+        StartDate: Date;
+        Status: Text;
+        Created: Text;
+        SheetCount: Integer;
+    begin
+        // Story #221 AC3 | Time: far-future unique week | Risk: None
+        // [GIVEN] A resource the caller owns and a period with no sheet.
+        ResourceNo := CreateResource(UserId(), OtherApproverTok);
+        StartDate := FirstWeekdayWeek();
+        Request.Add('startingDate', Format(StartDate, 0, 9));
+        Request.Add('resourceNo', ResourceNo);
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument."Type" := "Message Type ori"::"Projects.MyTimeSheet.Create";
+        TempArgument."Version" := TempArgument."Version"::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(Request);
+        Commit();
+        // [WHEN] The type runs through the test library, whose OnRun calls Dispatcher ori.EnqueueAndProcess.
+        Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+        // [THEN] The call succeeds and exactly one own sheet exists for the resource and period.
+        Status := ReadText(TempArgument.GetResponseJson(), 'status');
+        Created := ReadText(TempArgument.GetResponseJson(), 'created');
+        Header.SetRange("Resource No.", ResourceNo);
+        Header.SetRange("Starting Date", StartDate);
+        SheetCount := Header.Count();
+        if Header.FindFirst() then
+            SheetNo := Header."No.";
+        if SheetNo <> '' then
+            CleanupSheet(SheetNo);
+        CleanupResource(ResourceNo);
+        Assert.AreEqual('Success', Status, 'Dispatched MyTimeSheet.Create succeeds: ' + FullResponse(TempArgument));
+        Assert.AreEqual('true', Created, 'The dispatched call creates the sheet.');
+        Assert.AreEqual(1, SheetCount, 'Exactly one own sheet is created.');
     end;
 
     local procedure CleanupResource(ResourceNo: Code[20])
