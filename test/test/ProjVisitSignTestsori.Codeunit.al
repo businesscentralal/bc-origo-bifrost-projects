@@ -17,6 +17,8 @@ codeunit 97194 "Proj. Visit Sign Tests ori"
         Fixture: Codeunit "Proj. Visit Sign Fixture ori";
 
     [Test]
+    // AC3 (issue #203, ruling 7871498985): this is the dispatcher-positive test. A licensed caller signs the visit through
+    // Projects.Visit.SignOff via Library.Run (Dispatcher.EnqueueAndProcess) and the visit is signed and locked.
     procedure Scenario_AC01_SignAndPreview()
     var
         Visit: Record "Proj. Field Visit ori";
@@ -471,7 +473,7 @@ codeunit 97194 "Proj. Visit Sign Tests ori"
         Fixture.Seed(Visit);
         Request := SignRequest(Visit, CreateGuid());
         Commit();
-        Lower.PushPermissionSetWithoutDefaults('ProjVisit86None ori');
+        Lower.PushPermissionSetWithoutDefaults('BIFROST Read ori'); // dispatcher queue access, no Projects visit rights (#203)
         Refusal(Run("Message Type ori"::"Projects.Visit.SignOff", Request), 'PermissionDenied');
         Refusal(Run("Message Type ori"::"Projects.VisitReport.Get", ById(Visit)), 'PermissionDenied');
     end;
@@ -634,7 +636,7 @@ codeunit 97194 "Proj. Visit Sign Tests ori"
         Request := SignRequest(Visit, CreateGuid());
         Request.Add('resourceNo', Visit."Resource No.");
         Commit();
-        Lower.PushPermissionSetWithoutDefaults('ProjVisit86None ori');
+        Lower.PushPermissionSetWithoutDefaults('BIFROST Read ori'); // dispatcher queue access, no Projects visit rights (#203)
         NoPermRefusal(Run("Message Type ori"::"Projects.Visit.SignOff", Request));
     end;
 
@@ -648,7 +650,7 @@ codeunit 97194 "Proj. Visit Sign Tests ori"
         Fixture.Seed(Visit);
         Request := SignRequest(Visit, CreateGuid());
         Commit();
-        Lower.PushPermissionSetWithoutDefaults('ProjVisit86None ori');
+        Lower.PushPermissionSetWithoutDefaults('BIFROST Read ori'); // dispatcher queue access, no Projects visit rights (#203)
         Run("Message Type ori"::"Projects.Visit.SignOff", Request);
         Lower.SetO365Full();
         Lower.AddPermissionSet('PROJ VISIT ori');
@@ -745,6 +747,45 @@ codeunit 97194 "Proj. Visit Sign Tests ori"
         Assert.IsFalse(Staging.Exists(Id), 'PDF one-shot staging consumed.');
     end;
 
+    [Test]
+    procedure Scenario_AC02_DirectCallWithoutLicensedCallerRefused()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        TempArgument: Record "Message Argument ori" temporary;
+        Impl: Codeunit "Proj. Visit Sign Impl ori";
+        Staging: Codeunit "Blob Staging ori";
+        Id: Guid;
+        NullGuid: Guid;
+        Response: JsonObject;
+    begin
+        // [GIVEN] A visit and a staged signature.
+        Fixture.Seed(Visit);
+        Id := Fixture.StageImage('image/png', true);
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := "Message Type ori"::"Projects.Visit.SignOff";
+        TempArgument.Version := TempArgument.Version::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(SignRequest(Visit, Id));
+        Commit();
+        // [WHEN] The Impl is called directly (not through the dispatcher), so the argument is not licensed.
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        // [THEN] The licence error is raised (1033 exact text; 1039 text is Foundation's) and nothing changed.
+        // Nothing can be "sent": Projects does not send e-mail (NotesLbl of the Impl).
+        if GlobalLanguage() = 1033 then
+            Assert.ExpectedError('This operation requires a valid license.')
+        else
+            Assert.IsTrue(GetLastErrorText() <> '', 'A licence error is raised.');
+        Visit.Get(Visit."Entry No.");
+        Assert.IsFalse(Visit.Signed, 'Not signed.');
+        Assert.IsFalse(Visit.Locked, 'Not locked.');
+        Assert.AreEqual('', Visit."Signer Name", 'No signer.');
+        Assert.AreEqual(NullGuid, Visit."Signature Id", 'No signature id.');
+        Assert.AreEqual(0DT, Visit."Signed At", 'No sign time.');
+        Assert.IsTrue(Staging.Exists(Id), 'Staged signature not consumed.');
+        Response := TempArgument.GetResponseJson();
+        Assert.AreEqual(0, Response.Keys().Count(), 'Empty response.');
+    end;
+
     local procedure ById(Visit: Record "Proj. Field Visit ori") Request: JsonObject
     begin
         Request.Add('visitId', Visit."Entry No.");
@@ -818,10 +859,15 @@ codeunit 97194 "Proj. Visit Sign Tests ori"
         Commit();
         // Usage license gating is outside this business-rule test (NOT_RUN per PR).
         // Exercise the same native manager as the existing usage suite; no licensed flag is fabricated.
-        if MessageType = MessageType::"Projects.Usage.Register" then
-            UsageManager.Execute(TempArgument, 1)
-        else
-            Handler.ExecuteBifrostTask(TempArgument);
+        // Projects.Visit.SignOff has a licensed-caller guard (#203): it goes through the dispatcher, which marks the argument licensed.
+        case MessageType of
+            MessageType::"Projects.Usage.Register":
+                UsageManager.Execute(TempArgument, 1);
+            MessageType::"Projects.Visit.SignOff":
+                Assert.IsTrue(Library.Run(TempArgument), 'Projects.Visit.SignOff runs through the dispatcher.');
+            else
+                Handler.ExecuteBifrostTask(TempArgument);
+        end;
         Response := TempArgument.GetResponseJson();
     end;
 
