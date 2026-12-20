@@ -39,7 +39,10 @@ codeunit 97143 "TS Create Permission Tests"
         Request.Add('startingDate', '2030-01-07');
         Request.Add('resourceNo', 'X-MISSING');
         TempArgument.SetRequestJson(Request);
-        CreateImpl.ExecuteBifrostTask(TempArgument);
+        // #208: the execute step runs through the dispatcher (the licensed route); the dispatcher needs the BIFROST role, not time sheet write rights.
+        LibraryLowerPermissions.AddPermissionSet('BIFROST Full ori');
+        Assert.IsFalse(Header.WritePermission(), 'The BIFROST role must not grant time sheet header writes.');
+        Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
 
         // [THEN] it answers PermissionDenied with a next step naming the permission set
         TempArgument.GetResponseJson().Get('code', Token);
