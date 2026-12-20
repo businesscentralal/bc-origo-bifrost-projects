@@ -2,6 +2,7 @@ namespace Origo.Bifrost.Projects.Test;
 
 using Origo.Bifrost;
 using Origo.Bifrost.Projects;
+using System.Globalization;
 using System.TestLibraries.Utilities;
 
 /// <summary>Exercises the real native permission refusal under restrictive permissions.</summary>
@@ -28,24 +29,27 @@ codeunit 97150 "TS Pending Permission Tests"
 
     local procedure AssertPermissionHint(LanguageId: Integer; ExpectedHint: Text)
     var
-        TempArgument: Record "Message Argument ori" temporary;
         Impl: Codeunit "TS Pending Approval ori";
+        Dispatcher: Codeunit "Dispatcher ori";
         LowerPermissions: Codeunit "Library - Lower Permissions";
         Assert: Codeunit "Library Assert";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ResponseText: Text;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
         Response: JsonObject;
-        OriginalLanguage: Integer;
     begin
-        // [GIVEN] The Foundation Read role without Projects native time-sheet data grants.
-        OriginalLanguage := GlobalLanguage();
-        GlobalLanguage(LanguageId);
+        // [GIVEN] The Foundation roles without Projects native time-sheet data grants.
         LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
-        TempArgument.ID := CreateGuid();
-        TempArgument.Insert();
         // [WHEN] Discovery and execution check all native read permissions.
         Assert.IsFalse(Impl.IsEnabled(), 'Missing native reads disable discovery.');
-        Impl.ExecuteBifrostTask(TempArgument);
-        Response := TempArgument.GetResponseJson();
-        GlobalLanguage(OriginalLanguage);
+        RequestContent.AddText('{}');
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.PendingApproval.Get", "Message Version ori"::"1.0", '', 'XGET204PERM', 'application/json', RequestContent, EmptyTaskId, LanguageId, MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
         // [THEN] Refusal precedes data access and identifies the assignable Projects role.
         Assert.AreEqual('PermissionDenied', Response.GetText('code'), 'Permission denial.');
         Assert.AreEqual(ExpectedHint, Response.GetText('nextStep'), 'Localized Projects permission hint.');
