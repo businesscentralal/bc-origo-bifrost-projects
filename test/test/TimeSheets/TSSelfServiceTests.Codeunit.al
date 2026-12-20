@@ -710,7 +710,7 @@ codeunit 97160 "TS Self Service Tests"
         // [WHEN] The Impl is called directly, not through the dispatcher
         asserterror Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetApproval.Reject", Request);
         // [THEN] The licence guard refuses, and nothing was written
-        Assert.ExpectedError('This operation requires a valid license.');
+        Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
         ClearLastError();
         // asserterror rolls the fixtures back, so nothing can have been written; the refused call also sent no response.
         Assert.IsFalse(Line.Get(SheetNo, 10000), 'A refused direct call must not leave a changed line.');
