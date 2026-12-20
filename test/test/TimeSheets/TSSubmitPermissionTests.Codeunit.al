@@ -18,6 +18,7 @@ codeunit 97151 "TS Submit Permission Tests"
         LowerPermissions: Codeunit "Library - Lower Permissions";
         Assert: Codeunit "Library Assert";
         Impl: Codeunit "TS Sheet Submit Impl ori";
+        NativeMgt: Codeunit "TS Native Mgt ori";
         Response: JsonObject;
     begin
         // [GIVEN] The read role has read rights but no line write permission.
@@ -28,7 +29,9 @@ codeunit 97151 "TS Submit Permission Tests"
         TempArgument.Insert();
         // [WHEN] Discovery and execution check the actual restricted caller.
         Assert.IsFalse(Impl.IsEnabled(), 'Read-only caller must not see Submit enabled.');
-        Impl.ExecuteBifrostTask(TempArgument);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+        NativeMgt.ExecuteSubmit(TempArgument);
         Response := TempArgument.GetResponseJson();
         // [THEN] The refusal identifies the permission set, before resolving any input.
         Assert.AreEqual('PermissionDenied', Response.GetText('code'), 'Read role must be denied.');
@@ -42,6 +45,7 @@ codeunit 97151 "TS Submit Permission Tests"
         LowerPermissions: Codeunit "Library - Lower Permissions";
         Assert: Codeunit "Library Assert";
         Impl: Codeunit "TS Sheet Submit Impl ori";
+        NativeMgt: Codeunit "TS Native Mgt ori";
         Response: JsonObject;
     begin
         // [GIVEN] Line write rights but only read rights on the details modified by BC's line trigger.
@@ -52,7 +56,9 @@ codeunit 97151 "TS Submit Permission Tests"
         TempArgument.Insert();
         // [WHEN] The transitive native write check runs before input resolution.
         Assert.IsFalse(Impl.IsEnabled(), 'Missing detail writes must disable Submit even with line writes.');
-        Impl.ExecuteBifrostTask(TempArgument);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+        NativeMgt.ExecuteSubmit(TempArgument);
         Response := TempArgument.GetResponseJson();
         // [THEN] The refusal is PermissionDenied, never InvalidLine after a partial write.
         Assert.AreEqual('PermissionDenied', Response.GetText('code'), 'Native detail write permission must be checked.');
