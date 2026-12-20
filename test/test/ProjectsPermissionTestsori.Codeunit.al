@@ -53,8 +53,8 @@ codeunit 97103 "Projects Permission Tests ori"
                         Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
                         ClearLastError();
                     end;
-                    MessageType::"Projects.TimeSheet.Approve", MessageType::"Projects.TimeSheet.Reopen", MessageType::"Projects.TimeSheet.Create": begin
-                        // Issues #205, #209 and #208: caller guards precede permission and input processing.
+                    MessageType::"Projects.TimeSheet.Approve", MessageType::"Projects.TimeSheet.Reject", MessageType::"Projects.TimeSheet.Reopen", MessageType::"Projects.TimeSheet.Create": begin
+                        // Issues #205, #206, #209 and #208: caller guards precede permission and input processing.
                         PreviousLanguage := GlobalLanguage();
                         GlobalLanguage(1033);
                         asserterror Impl.ExecuteBifrostTask(TempArgument);
