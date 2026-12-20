@@ -1771,12 +1771,10 @@ codeunit 97147 "TS Native Bulk Tests"
     [Test]
     procedure NativeArchive_HasNoLegacyWarning()
     var
-        TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
         Response: JsonObject;
     begin
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Archive", Request);
-        Response := TempArgument.GetResponseJson();
+        Response := DispatchArchive211(Request);
         Assert.AreEqual('Success', ReadText(Response, 'status'), 'The native archive name should succeed.');
         Assert.AreEqual('', ReadText(Response, 'warnings'), 'The native name should not add the legacy warning.');
     end;
@@ -1963,16 +1961,22 @@ codeunit 97147 "TS Native Bulk Tests"
     [Test]
     procedure Scenario_AC04_ArchiveUnknownKey_RefusesWithoutWriting()
     var
-        TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
+        Response: JsonObject;
     begin
         // Story #67, AC04 | Time: no date-dependent setup | Risk: None
         // [GIVEN] Archive has no supported parameters.
         Request.Add('extra', 'unexpected');
         // [WHEN] An unknown parameter is sent.
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Archive", Request);
         // [THEN] Execution stops with the removable key named.
-        AssertRefusal(TempArgument, 'UnknownParameter', 'extra', 'Remove the unknown key.');
+        Response := DispatchArchive211(Request);
+        Assert.AreEqual('Error', ReadText(Response, 'status'), 'The call should be refused.');
+        Assert.AreEqual('UnknownParameter', ReadText(Response, 'code'), 'Refusal code.');
+        Assert.AreEqual('extra', ReadText(Response, 'parameter'), 'Refusal parameter.');
+        if GlobalLanguage() = 1039 then
+            Assert.AreEqual('Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.', ReadText(Response, 'nextStep'), 'Localized refusal next step.')
+        else
+            Assert.AreEqual('Remove this key or consult Help.Implementation.Get for the declared parameters.', ReadText(Response, 'nextStep'), 'Refusal next step.');
     end;
 
     [Test]
@@ -2153,7 +2157,6 @@ codeunit 97147 "TS Native Bulk Tests"
     [Test]
     procedure Scenario_AC01_ArchivePostedSheet_MovesOwnedRecord()
     var
-        TempArgument: Record "Message Argument ori" temporary;
         Header: Record "Time Sheet Header";
         HeaderArchive: Record "Time Sheet Header Archive";
         Line: Record "Time Sheet Line";
@@ -2169,9 +2172,8 @@ codeunit 97147 "TS Native Bulk Tests"
         Line.Posted := true;
         Line.Modify(false);
         // [WHEN] The native alias calls the standard archive engine.
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Archive", Request);
+        Response := DispatchArchive211(Request);
         // [THEN] The fixture is archived through the BC codeunit.
-        Response := TempArgument.GetResponseJson();
         Assert.AreEqual('Success', ReadText(Response, 'status'), 'Archive should succeed.');
         Assert.IsFalse(Header.Get(SheetNo), 'Active sheet must be removed.');
         Assert.IsTrue(HeaderArchive.Get(SheetNo), 'Archive must contain the owned sheet.');
@@ -2180,9 +2182,9 @@ codeunit 97147 "TS Native Bulk Tests"
     [Test]
     procedure Scenario_AC05_ArchiveOpenSheet_LeavesOwnedRecord()
     var
-        TempArgument: Record "Message Argument ori" temporary;
         Header: Record "Time Sheet Header";
         Request: JsonObject;
+        Response: JsonObject;
         SheetNo: Code[20];
     begin
         // Story #67, AC05 | Time: WorkDate minus two weeks | Risk: bulk archive
@@ -2190,10 +2192,10 @@ codeunit 97147 "TS Native Bulk Tests"
         SheetNo := CreateSheet(CreateResource(true), WorkDate() - 14, UserId());
         CreateLine(SheetNo, 10000, 'Open');
         // [WHEN] Archiving eligible sheets.
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Archive", Request);
+        Response := DispatchArchive211(Request);
         // [THEN] The open fixture is preserved.
         Assert.IsTrue(Header.Get(SheetNo), 'Open sheet must remain active.');
-        Assert.IsTrue(TempArgument.GetResponseJson().Contains('archived'), 'Keep the old count field.');
+        Assert.IsTrue(Response.Contains('archived'), 'Keep the old count field.');
     end;
 
     [Test]
@@ -2773,8 +2775,21 @@ codeunit 97147 "TS Native Bulk Tests"
     [TryFunction]
     local procedure TryExecuteNativePermissionCall(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori")
     var
+        NativeMgt: Codeunit "TS Native Mgt ori";
         Request: JsonObject;
     begin
+        if MessageType = "Message Type ori"::"Projects.TimeSheet.Archive" then begin
+            // #211: the Archive Impl now refuses unlicensed direct calls before any check, and the Foundation dispatcher cannot run under the mocked role. The permission decision lives in TS Native Mgt ori, so it is exercised there.
+            TempArgument.DeleteAll();
+            TempArgument.Init();
+            TempArgument.ID := CreateGuid();
+            TempArgument."Type" := MessageType;
+            TempArgument."Version" := TempArgument."Version"::"1.0";
+            TempArgument.Insert();
+            TempArgument.SetRequestJson(Request);
+            NativeMgt.ExecuteArchive(TempArgument);
+            exit;
+        end;
         Execute(TempArgument, MessageType, Request);
     end;
 
@@ -2926,6 +2941,109 @@ codeunit 97147 "TS Native Bulk Tests"
         Request.Add('journalBatch', Batch.Name);
     end;
 
+    // Issue 211: caller guard. A direct Impl call without a licensed caller is refused before any work.
+    [Test]
+    procedure Scenario_AC02_211_DirectArchiveCallIsRefused()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Header: Record "Time Sheet Header";
+        HeaderArchive: Record "Time Sheet Header Archive";
+        Line: Record "Time Sheet Line";
+        RequestLog: Record "Request Log ori";
+        Impl: Codeunit "TS Sheet Archive Impl ori";
+        MessageRef: RecordRef;
+        Request: JsonObject;
+        SheetNo: Code[20];
+        HeaderCount: Integer;
+        ArchiveCount: Integer;
+        MessageCount: Integer;
+        RequestLogCount: Integer;
+        PreviousLanguage: Integer;
+    begin
+        // Story #211 AC2 | Time: WorkDate minus two weeks meets archive cutoff | Risk: bulk archive
+        SheetNo := CreateSheet(CreateResource(true), WorkDate() - 14, UserId());
+        CreateLine(SheetNo, 10000, 'Approved');
+        Line.Get(SheetNo, 10000);
+        Line.Posted := true;
+        Line.Modify(false);
+        Commit(); // asserterror rolls back to the last commit: keep the fixture so the counts compare real state
+        HeaderCount := Header.Count();
+        ArchiveCount := HeaderArchive.Count();
+        MessageRef.Open(10077897); // Message ori (internal in Foundation, persistent outbound/queue messages)
+        MessageCount := MessageRef.Count();
+        MessageRef.Close();
+        RequestLogCount := RequestLog.Count();
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument."Type" := "Message Type ori"::"Projects.TimeSheet.Archive";
+        TempArgument."Version" := TempArgument."Version"::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(Request);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        Assert.ExpectedError('This operation requires a valid license.');
+        GlobalLanguage(1039);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        Assert.AreNotEqual('', GetLastErrorText(), 'The refusal also raises the Foundation error in 1039.');
+        Assert.IsFalse(GetLastErrorText().Contains('requires a valid license'), 'The 1039 refusal is localized by Foundation.');
+        GlobalLanguage(PreviousLanguage);
+        Assert.IsTrue(Header.Get(SheetNo), 'The archivable sheet stays active.');
+        Assert.IsFalse(HeaderArchive.Get(SheetNo), 'Nothing is archived by a refused call.');
+        Assert.AreEqual(HeaderCount, Header.Count(), 'Active sheet count is unchanged.');
+        Assert.AreEqual(ArchiveCount, HeaderArchive.Count(), 'Archive count is unchanged.');
+        MessageRef.Open(10077897);
+        Assert.AreEqual(MessageCount, MessageRef.Count(), 'No persistent message is created by a refused direct call.');
+        Assert.AreEqual(RequestLogCount, RequestLog.Count(), 'No request log entry is created by a refused direct call.');
+        MessageRef.Close();
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call sends no response.');
+    end;
+
+    // Issue 211 AC3: the licensed route through Dispatcher ori archives the sheet (also covered by Scenario_AC01 archive test at the same type).
+    [Test]
+    procedure Scenario_AC03_211_DispatcherArchiveSucceeds()
+    var
+        Header: Record "Time Sheet Header";
+        HeaderArchive: Record "Time Sheet Header Archive";
+        Line: Record "Time Sheet Line";
+        Request: JsonObject;
+        Response: JsonObject;
+        SheetNo: Code[20];
+    begin
+        // Story #211 AC3 | Time: WorkDate minus two weeks meets archive cutoff | Risk: bulk archive
+        SheetNo := CreateSheet(CreateResource(true), WorkDate() - 14, UserId());
+        CreateLine(SheetNo, 10000, 'Approved');
+        Line.Get(SheetNo, 10000);
+        Line.Posted := true;
+        Line.Modify(false);
+        Response := DispatchArchive211(Request);
+        Assert.AreEqual('Success', ReadText(Response, 'status'), 'Dispatched archive succeeds.');
+        Assert.IsFalse(Header.Get(SheetNo), 'Active sheet must be removed.');
+        Assert.IsTrue(HeaderArchive.Get(SheetNo), 'Archive must contain the sheet.');
+    end;
+
+    /// <summary>Issue #211: Archive needs a licensed caller, so it runs through Foundation dispatch (no forged licence state).</summary>
+    local procedure DispatchArchive211(Request: JsonObject) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Commit();
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.TimeSheet.Archive", "Message Version ori"::"1.0", '', 'XTSARCHIVE211', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        if not Response.ReadFrom(ResponseText) then
+            Error('Archive dispatch returned no JSON: %1 / %2', CopyStr(ResponseText, 1, 300), ContentType);
+    end;
+
     local procedure Execute(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
     var
         MsgInterface: Interface "Msg Interface ori";
@@ -2942,10 +3060,12 @@ codeunit 97147 "TS Native Bulk Tests"
     end;
 
     local procedure AssertRefusal(var TempArgument: Record "Message Argument ori" temporary; ExpectedCode: Text; ExpectedParameter: Text; ExpectedNext: Text)
-    var
-        Response: JsonObject;
     begin
-        Response := TempArgument.GetResponseJson();
+        AssertRefusalResponse(TempArgument.GetResponseJson(), ExpectedCode, ExpectedParameter, ExpectedNext);
+    end;
+
+    local procedure AssertRefusalResponse(Response: JsonObject; ExpectedCode: Text; ExpectedParameter: Text; ExpectedNext: Text)
+    begin
         Assert.AreEqual('Error', ReadText(Response, 'status'), 'The call should be refused.');
         Assert.AreEqual(ExpectedCode, ReadText(Response, 'code'), 'Refusal code.');
         Assert.AreEqual(ExpectedParameter, ReadText(Response, 'parameter'), 'Refusal parameter.');
