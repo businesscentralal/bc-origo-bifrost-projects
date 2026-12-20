@@ -16,6 +16,9 @@
 ### #209
 
 - `Projects.TimeSheet.Reopen`: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "TS Sheet Reopen Impl ori" (audit bifrost-support#86); a direct call without a licensed caller is refused with "This operation requires a valid license." before any work. No new object IDs. Tests extend 97147 "TS Native Bulk Tests" and 97103; existing Reopen tests now run through `Dispatcher ori`.
+### #218
+
+- `Projects.TimeSheetApproval.Approve`: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "TS Approval Approve Impl ori" (audit bifrost-support#86). A direct call without a licensed caller is refused with "This operation requires a valid license." before any work. No new object IDs; tests in codeunit 97160 now run Approve through `Dispatcher ori`.
 ### #206
 
 - `Projects.TimeSheet.Reject` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `TS Sheet Reject Impl ori.ExecuteBifrostTask` (codeunit 70013573). Dispatcher calls are unchanged. No new object IDs.
