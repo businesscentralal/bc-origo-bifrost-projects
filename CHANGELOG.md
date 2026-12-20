@@ -64,6 +64,9 @@
 ### #196
 
 - `Projects.FollowUp.Reject` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "Proj. FU Reject Impl ori" (bifrost-support#86). Behaviour for licensed callers is unchanged. Tests run Reject through `Dispatcher ori`; a new test checks the direct Impl call is refused and writes nothing. No new object IDs.
+### #225
+
+- `Projects.TimeSheet.TransferToJournal`: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "TS Transfer Journal Impl ori" (audit bifrost-support#86). A direct call without a licensed caller is refused. No new object IDs. Tests (97147) dispatch the transfer through Dispatcher ori and add a direct-call refusal test and a dispatched success test.
 
 ### #199
 
