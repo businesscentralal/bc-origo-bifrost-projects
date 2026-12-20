@@ -13,6 +13,9 @@
 ### #207
 
 - `Projects.TimeSheet.Submit` requires a licensed caller before domain, permission, input or native processing. Direct implementation calls raise the Foundation licence error; dispatcher calls retain their behavior. Regression coverage extends existing test codeunits 97148, 97151 and 97103; no new object IDs or user-facing text.
+### #212
+
+- `Projects.TimeSheetLine.CopyFromPrevious`: `ExecuteBifrostTask` now starts with `Argument.AssertIsLicensed()` (before the domain gate and version check), so a call that did not come through Message Task is refused with Foundation's licence error and writes nothing. Licensed callers see no change. No new object IDs. Tests (97146): `Scenario_AC02_UnlicensedDirectCall_RefusedWritesNothing`, `Scenario_AC03_ThroughDispatcher_CopiesPreviousLine`; the type's tests now run through the dispatcher.
 ### #221
 
 - `Projects.MyTimeSheet.Create` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in codeunit 70013591 `TS My Sheet Create Impl ori` (audit bifrost-support#86). Calls through `Message Task ori` / `Dispatcher ori` are unchanged; a direct Impl call raises the Foundation licence error. No new object IDs.
@@ -20,6 +23,9 @@
 ### #218
 
 - `Projects.TimeSheetApproval.Approve`: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "TS Approval Approve Impl ori" (audit bifrost-support#86). A direct call without a licensed caller is refused with "This operation requires a valid license." before any work. No new object IDs; tests in codeunit 97160 now run Approve through `Dispatcher ori`.
+### #197
+
+- `Projects.Visit.Start`: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "Proj. Visit Start Impl ori" (audit bifrost-support#86). A direct call without a licensed caller is refused. No new object IDs. Tests (97186, 97187) dispatch Start through Dispatcher ori and add a direct-call refusal test. The refusal runs in 1033 and in 1039, where the error is compared to Foundation's localized licence text.
 ### #206
 
 - `Projects.TimeSheet.Reject` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `TS Sheet Reject Impl ori.ExecuteBifrostTask` (codeunit 70013573). Dispatcher calls are unchanged. No new object IDs.
@@ -49,6 +55,9 @@
 - `Projects.FollowUp.Request` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "Proj. FU Req Impl ori" (audit bifrost-support#86). A direct call that does not come through `Message Task ori` is refused with Foundation's licence error before the domain gate, and nothing is written. Licensed callers see no change. No new object IDs, no new text.
 - Tests: `Run` in 97198 now goes through `Dispatcher ori` for every follow-up type, so 97198 and 97189 exercise the licensed route; new `Scenario_193_AC2_DirectRequestImplIsRefused` (97198) calls the Impl directly and checks that no request, request line, project task or planning line is written.
 - 97191 `AssertDomainRefusal` and the 97189 no-permission helper also go through the dispatcher; 97189 adds only Foundation's `BIFROST API ori` dispatch set to the empty test set, so PermissionDenied still comes from the handler.
+### #198
+
+- `Projects.Visit.Stop` refuses callers that did not come through the licensed message task: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` (audit bifrost-support#86). No new object IDs. Tests: 97186 gains two scenarios; the Stop helper in 97186 and the sign tests now call the native manager.
 
 ### #184
 

@@ -1256,6 +1256,25 @@ codeunit 97191 "Projects Domain Tests ori"
         Wizard.Close();
     end;
 
+    /// <summary>Issue #197: Visit.Start needs a licensed caller, so the refusal is read through Foundation dispatch.</summary>
+    local procedure Dispatch197(MessageType: Enum "Message Type ori") Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        ResponseText: Text;
+    begin
+        RequestContent.AddText('{}');
+        Commit();
+        Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", '', 'XDOMAIN197', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+    end;
+
     local procedure AssertDomainRefusal(Domain: Enum "Projects Domain ori"; MessageType: Enum "Message Type ori"; DomainCaption: Text; LanguageId: Integer)
     var
         Setup: Record "Projects Setup ori";
@@ -1279,11 +1298,15 @@ codeunit 97191 "Projects Domain Tests ori"
         Assert.IsFalse(Impl.IsEnabled(), 'A type of a disabled domain must be hidden');
         SavedLanguage := GlobalLanguage();
         GlobalLanguage(LanguageId);
-        // #193: handlers require a licensed caller, so the refusal is read through Dispatcher ori (Projects Test Library ori).
-        Commit();
-        Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+        if MessageType = "Message Type ori"::"Projects.Visit.Start" then
+            Response := Dispatch197(MessageType)
+        else begin
+            // #193: handlers require a licensed caller, so the refusal is read through Projects Test Library ori.
+            Commit();
+            Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+            Response := TempArgument.GetResponseJson();
+        end;
         GlobalLanguage(SavedLanguage);
-        Response := TempArgument.GetResponseJson();
         Response.WriteTo(ResponseText);
         Assert.AreEqual('PreconditionFailed', Response.GetText('code'), 'A disabled domain must refuse with PreconditionFailed');
         Assert.IsTrue(ResponseText.Contains('nextStep'), 'The refusal must carry a nextStep');
