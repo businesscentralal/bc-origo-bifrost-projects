@@ -47,6 +47,9 @@
 ### #205
 
 - `Projects.TimeSheet.Approve` requires a licensed dispatcher caller before checking setup, permissions or input. Direct implementation calls fail before approving any line. Existing approval and rejection tests use the dispatcher; new regression coverage verifies the licence refusal leaves a submitted line unchanged. No new object IDs or public contract changes.
+### #198
+
+- `Projects.Visit.Stop` refuses callers that did not come through the licensed message task: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` (audit bifrost-support#86). No new object IDs. Tests: 97186 gains two scenarios; the Stop helper in 97186 and the sign tests now call the native manager.
 
 ### #184
 
