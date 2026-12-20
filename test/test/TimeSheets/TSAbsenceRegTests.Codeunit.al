@@ -26,6 +26,39 @@ codeunit 97142 "TS Absence Reg Tests"
         Library: Codeunit "Projects Test Library ori";
         Assert: Codeunit "Library Assert";
 
+    /// <summary>#214 AC2: an unlicensed direct call is refused with the licence error and writes nothing.</summary>
+    [Test]
+    procedure Scenario_AC02_UnlicensedDirectCall_RefusedWritesNothing()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Detail: Record "Time Sheet Detail";
+        Line: Record "Time Sheet Line";
+        Request: JsonObject;
+        Response: JsonObject;
+        ResourceNo: Code[20];
+        SheetNo: Code[20];
+    begin
+        // [GIVEN] An open sheet and a valid request (it would write on the licensed path).
+        EnsureHrSetup();
+        ResourceNo := CreateResource(true);
+        LinkEmployee(ResourceNo);
+        SheetNo := CreateSheet(ResourceNo, WorkDate(), UserId());
+        EnsureAccountingPeriod(WorkDate());
+        Request.Add('timeSheetNo', SheetNo);
+        Request.Add('causeOfAbsenceCode', CreateCause());
+        AddHour(Request, DateInSheet(WorkDate(), false), 4);
+        // [WHEN] The Impl is called directly on an argument that did not come through Message Task.
+        asserterror ExecuteDirect(TempArgument, "Message Type ori"::"Projects.Absence.Register", Request);
+        // [THEN] The licence error is raised, no line or detail exists and no response was produced.
+        Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+        Line.SetRange("Time Sheet No.", SheetNo);
+        Assert.AreEqual(0, Line.Count(), 'No line is written.');
+        Detail.SetRange("Time Sheet No.", SheetNo);
+        Assert.AreEqual(0, Detail.Count(), 'No detail is written.');
+        Response := TempArgument.GetResponseJson();
+        Assert.AreEqual(0, Response.Keys().Count(), 'No response is produced.');
+    end;
+
     [Test]
     procedure Absence_MissingCause_IsMissingParameter()
     var
@@ -415,8 +448,13 @@ codeunit 97142 "TS Absence Reg Tests"
     end;
 
     local procedure Execute(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
-    var
-        MsgInterface: Interface "Msg Interface ori";
+    begin
+        // The licensed flag is set only on the dispatcher route (Message Task ori), so the type is run through it (#214).
+        PrepareArgument(TempArgument, MessageType, RequestJson);
+        Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+    end;
+
+    local procedure PrepareArgument(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
     begin
         TempArgument.DeleteAll();
         TempArgument.Init();
@@ -425,6 +463,13 @@ codeunit 97142 "TS Absence Reg Tests"
         TempArgument."Version" := TempArgument."Version"::"1.0";
         TempArgument.Insert();
         TempArgument.SetRequestJson(RequestJson);
+    end;
+
+    local procedure ExecuteDirect(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
+    var
+        MsgInterface: Interface "Msg Interface ori";
+    begin
+        PrepareArgument(TempArgument, MessageType, RequestJson);
         MsgInterface := TempArgument.GetMessageTypeInterface();
         MsgInterface.ExecuteBifrostTask(TempArgument);
     end;

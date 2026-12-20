@@ -15,12 +15,12 @@ codeunit 97103 "Projects Permission Tests ori"
     TestPermissions = Restrictive;
     var
         Assert: Codeunit "Library Assert";
+        Library: Codeunit "Projects Test Library ori";
     [Test]
     procedure Scenario_AC01_NoNativeRights_AllTypesDenied()
     var
         TempArgument: Record "Message Argument ori" temporary;
         LowerPermissions: Codeunit "Library - Lower Permissions";
-        Library: Codeunit "Projects Test Library ori";
         NativeMgt: Codeunit "TS Native Mgt ori";
         Impl: Interface "Msg Interface ori";
         MessageType: Enum "Message Type ori";
@@ -46,24 +46,33 @@ codeunit 97103 "Projects Permission Tests ori"
                 Impl := MessageType;
                 // [WHEN] Each shipping implementation is called.
                 Assert.IsFalse(Impl.IsEnabled(), 'Without native rights the role must not advertise enabled operations: ' + Name);
-                if MessageType = "Message Type ori"::"Projects.TimeSheet.Approve" then begin
-                    // Issue #205: the caller guard precedes permission and input processing.
-                    PreviousLanguage := GlobalLanguage();
-                    GlobalLanguage(1033);
-                    asserterror Impl.ExecuteBifrostTask(TempArgument);
-                    GlobalLanguage(PreviousLanguage);
-                    Assert.ExpectedError('This operation requires a valid license.');
-                end else begin
-                    if MessageType = "Message Type ori"::"Projects.TimeSheet.Submit" then begin
+                case MessageType of
+                    MessageType::"Projects.Absence.Register": begin
+                        // #214: this handler refuses an unlicensed direct call first (the dispatcher cannot run with the lowered set).
                         asserterror Impl.ExecuteBifrostTask(TempArgument);
                         Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
-                        // Retain the native permission check behind the new caller boundary.
-                        NativeMgt.ExecuteSubmit(TempArgument);
-                    end else
-                        Impl.ExecuteBifrostTask(TempArgument);
-                    Response := TempArgument.GetResponseJson();
-                    // [THEN] Unguarded implementations still refuse missing native rights.
-                    Assert.AreEqual('PermissionDenied', Response.GetText('code'), Name + ' must reject the native write');
+                        ClearLastError();
+                    end;
+                    MessageType::"Projects.TimeSheet.Approve": begin
+                        // Issue #205: the caller guard precedes permission and input processing.
+                        PreviousLanguage := GlobalLanguage();
+                        GlobalLanguage(1033);
+                        asserterror Impl.ExecuteBifrostTask(TempArgument);
+                        GlobalLanguage(PreviousLanguage);
+                        Assert.ExpectedError('This operation requires a valid license.');
+                    end;
+                    else begin
+                        if MessageType = "Message Type ori"::"Projects.TimeSheet.Submit" then begin
+                            asserterror Impl.ExecuteBifrostTask(TempArgument);
+                            Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+                            // Retain the native permission check behind the new caller boundary.
+                            NativeMgt.ExecuteSubmit(TempArgument);
+                        end else
+                            Impl.ExecuteBifrostTask(TempArgument);
+                        Response := TempArgument.GetResponseJson();
+                        // [THEN] Unguarded implementations still refuse missing native rights.
+                        Assert.AreEqual('PermissionDenied', Response.GetText('code'), Name + ' must reject the native write');
+                    end;
                 end;
             end;
     end;
