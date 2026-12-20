@@ -161,6 +161,7 @@ codeunit 70013572 "TS Sheet Post Impl ori" implements "Msg Interface ori", "Msg 
         ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
         NativeMgt: Codeunit "TS Native Mgt ori";
     begin
+        Argument.AssertIsLicensed();
         if not ProjectsDomainGate.AssertTypeEnabled(Argument, "Message Type ori"::"Projects.TimeSheet.Post") then
             exit;
         Argument.AssertVersion1();

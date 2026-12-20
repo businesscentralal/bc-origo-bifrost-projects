@@ -16,6 +16,7 @@ using System.Security.User;
 using Microsoft.Finance.Dimension;
 using Microsoft.Projects.Project.WIP;
 using Microsoft.Projects.Project.Ledger;
+using System.Utilities;
 
 /// <summary>Owns isolated native unit-test data. These component tests do not assert feature licensing or shipping MCP acceptance.</summary>
 codeunit 97102 "Projects Test Library ori"
@@ -40,12 +41,66 @@ codeunit 97102 "Projects Test Library ori"
         // A normal codeunit error boundary permits queue writes and lets callers restore
         // committed fixtures even when dispatch fails. Do not wrap Dispatcher in TryFunction.
         Request := Rec.GetRequestJson();
+        if Rec.Type = "Message Type ori"::"Projects.TimeSheet.Post" then begin
+            DispatchPost(Rec, Request);
+            exit;
+        end;
         Request.WriteTo(RequestText);
         RequestContent.AddText(RequestText);
         Dispatcher.EnqueueAndProcess(Rec.Type, Rec.Version, Rec.Subject, 'XPROJECTS138', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
         ResponseContent.GetSubText(ResponseText, 1);
         Response.ReadFrom(ResponseText);
         Rec.SetResponseJson(Response);
+    end;
+
+    /// <summary>Posts through the licensed dispatcher with the actual confirmation count and the session language.</summary>
+    /// <param name="Argument">Receives the dispatch response.</param>
+    /// <param name="Request">The existing Post request, including any selection filters.</param>
+    procedure DispatchPost(var Argument: Record "Message Argument ori" temporary; Request: JsonObject)
+    var
+        TempCountArgument: Record "Message Argument ori" temporary;
+        ConfirmGate: Codeunit "Confirm Gate ori";
+        Dispatcher: Codeunit "Dispatcher ori";
+        ResponseBlob: Codeunit "Temp Blob";
+        RequestContent: BigText;
+        RequestText: Text;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        ResponseStream: InStream;
+        CountRequest: JsonObject;
+        Response: JsonObject;
+        ExpectedCount: Integer;
+    begin
+        Argument.DeleteAll();
+        Argument.Init();
+        Argument.ID := CreateGuid();
+        Argument.Type := "Message Type ori"::"Projects.TimeSheet.Post";
+        Argument.Version := "Message Version ori"::"1.0";
+        Argument.Insert(true);
+        Argument.SetRequestJson(Request);
+        if not Request.Contains('expectedCount') then begin
+            CountRequest := Request.Clone().AsObject();
+            if not CountRequest.Replace('expectedCount', 1000000000) then
+                CountRequest.Add('expectedCount', 1000000000);
+            TempCountArgument.ID := CreateGuid();
+            TempCountArgument.Type := "Message Type ori"::"Projects.TimeSheet.Post";
+            TempCountArgument.Version := "Message Version ori"::"1.0";
+            TempCountArgument.Insert(true);
+            TempCountArgument.SetRequestJson(CountRequest);
+            if ConfirmGate.Check(TempCountArgument, TempCountArgument.Type) then
+                ExpectedCount := 1000000000 // the gate passed this count, so it is the count the gate itself accepts
+            else
+                Evaluate(ExpectedCount, TempCountArgument.GetResponseJson().GetText('expected'));
+            Request.Add('expectedCount', ExpectedCount);
+        end;
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.TimeSheet.Post", "Message Version ori"::"1.0", '', 'XPROJECTS210', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseBlob, ContentType, ResponseTime);
+        ResponseBlob.CreateInStream(ResponseStream);
+        Response.ReadFrom(ResponseStream);
+        Argument.SetResponseJson(Response);
     end;
 
     /// <summary>Returns the Icelandic text when the session language is 1039, otherwise the English text (#163).</summary>

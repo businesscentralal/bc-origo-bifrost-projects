@@ -301,7 +301,17 @@ codeunit 97160 "TS Self Service Tests"
         PermissionsMock.Assign('All Objects'); // object execution only, no tabledata: separation is data rights + identity
         MsgInterface := MessageType;
         IsEnabled := MsgInterface.IsEnabled();
-        if IsDispatched(MessageType) or (MessageType = "Message Type ori"::"Projects.TimeSheetApproval.Approve") then begin
+        if MessageType = "Message Type ori"::"Projects.TimeSheet.Post" then begin
+            // The request must live on an inserted temporary record: OnRun reads it back with GetRequestJson.
+            Clear(TempArgument);
+            TempArgument.DeleteAll();
+            TempArgument.ID := CreateGuid();
+            TempArgument.Type := MessageType;
+            TempArgument.Version := "Message Version ori"::"1.0";
+            TempArgument.Insert();
+            TempArgument.SetRequestJson(Request);
+            Executed := Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+        end else if IsDispatched(MessageType) or (MessageType = "Message Type ori"::"Projects.TimeSheetApproval.Approve") then begin
             // #216 and issue 218: the dispatcher commits, which a TryFunction forbids; it turns raw errors into an Error response itself.
             Execute(TempArgument, MessageType, Request);
             Executed := true;
@@ -1417,6 +1427,8 @@ codeunit 97160 "TS Self Service Tests"
                 SelfMgt.ExecuteMyGet(TempArgument);
             "Message Type ori"::"Projects.TimeSheetApproval.Get":
                 SelfMgt.ExecuteApprovalGet(TempArgument);
+            "Message Type ori"::"Projects.TimeSheet.Post":
+                DispatchPost(TempArgument, RequestJson);
             "Message Type ori"::"Projects.MyTimeSheet.Create":
                 SelfMgt.ExecuteMyCreate(TempArgument);
             "Message Type ori"::"Projects.MyTimeSheetLine.Set":
@@ -1618,6 +1630,13 @@ codeunit 97160 "TS Self Service Tests"
         if Resource.Get(ResourceNo) then
             Resource.Delete(false);
         Commit();
+    end;
+
+    local procedure DispatchPost(var TempArgument: Record "Message Argument ori" temporary; Request: JsonObject)
+    var
+        Library: Codeunit "Projects Test Library ori";
+    begin
+        Library.DispatchPost(TempArgument, Request);
     end;
 
     /// <summary>Issue 218: runs Projects.TimeSheetApproval.Approve through Dispatcher ori and keeps the response on TempArgument.</summary>

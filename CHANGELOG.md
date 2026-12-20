@@ -77,6 +77,9 @@
 ### #224
 
 - `Projects.TimeSheet.PreviewPost`: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "TS Preview Post Impl ori" (audit bifrost-support#86). A direct call without a licensed caller is refused. No new object IDs. Tests (97147) dispatch the preview through Dispatcher ori and add a direct-call refusal test and a dispatched success test.
+### [28.1.4.0] — #210
+
+- `Projects.TimeSheet.Post` requires a licensed caller before domain checks, validation or posting. Licensed dispatcher behavior is unchanged. Tests cover direct-call refusal without ledger, time-sheet-posting or journal writes and preserve existing posting, validation and restricted-role assertions through the dispatcher. No new object IDs or user-facing text; no docs impact.
 
 ### #226
 
