@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### #219
+
+- `Projects.TimeSheetApproval.Reject`: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "TS Approval Reject Impl ori" (caller guard, audit bifrost-support#86). A direct call without a licensed caller is refused with "This operation requires a valid license." No new object IDs.
 ### #211
 
 - `Projects.TimeSheet.Archive`: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "TS Sheet Archive Impl ori" (audit bifrost-support#86). A direct call without a licensed caller is refused. No `AssertLicense` call was present. No new object IDs. Tests in 97147 dispatch the archive through Dispatcher ori and add a direct-call refusal test and a dispatched success test.
