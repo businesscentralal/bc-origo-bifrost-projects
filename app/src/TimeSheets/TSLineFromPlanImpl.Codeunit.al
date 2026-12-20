@@ -161,6 +161,7 @@ codeunit 70013564 "TS Line FromPlan Impl ori" implements "Msg Interface ori", "M
         ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
         NativeMgt: Codeunit "TS Fill Mgt ori";
     begin
+        Argument.AssertIsLicensed();
         if not ProjectsDomainGate.AssertTypeEnabled(Argument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning") then
             exit;
         Argument.AssertVersion1();
