@@ -935,7 +935,7 @@ codeunit 97147 "TS Native Bulk Tests"
         TempArgument: Record "Message Argument ori" temporary;
     begin
         if Preview then
-            Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.PreviewPost", Request)
+            exit(DispatchPreview224(Request))
         else
             Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.TransferToJournal", Request);
         exit(TempArgument.GetResponseJson());
@@ -975,6 +975,83 @@ codeunit 97147 "TS Native Bulk Tests"
             until Series.Next() = 0;
         Result.Add('series', SeriesState);
         exit(Format(Result));
+    end;
+
+    // Issue 224: caller guard. Direct Impl call without a licensed caller is refused before any work.
+    [Test]
+    procedure Scenario_AC02_224_DirectPreviewImplCallIsRefused()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Impl: Codeunit "TS Preview Post Impl ori";
+        Request: JsonObject;
+        Before: Text;
+        PreviousLanguage: Integer;
+        OriginalDate: Date;
+    begin
+        // Story #224 AC2 | Time: controlled WorkDate fixture | Risk: None
+        OriginalDate := WorkDate();
+        WorkDate(CalcDate('<-CW>', OriginalDate));
+        Fixture172(Request, true, 1);
+        Commit(); // asserterror rolls back to the last commit: keep the fixture so the snapshot compares real state
+        Before := Snapshot172();
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument."Type" := "Message Type ori"::"Projects.TimeSheet.PreviewPost";
+        TempArgument."Version" := TempArgument."Version"::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(Request);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        Assert.ExpectedError('This operation requires a valid license.');
+        GlobalLanguage(PreviousLanguage);
+        WorkDate(OriginalDate);
+        Assert.AreEqual(Before, Snapshot172(), 'A refused direct preview writes nothing.');
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct preview sends no response.');
+    end;
+
+    // Issue 224: licensed route through Dispatcher ori succeeds, returns the preview and writes nothing.
+    [Test]
+    procedure Scenario_AC03_224_DispatcherPreviewSucceeds()
+    var
+        Request: JsonObject;
+        Result: JsonObject;
+        Before: Text;
+        OriginalDate: Date;
+    begin
+        // Story #224 AC3 | Time: controlled WorkDate fixture | Risk: None
+        OriginalDate := WorkDate();
+        WorkDate(CalcDate('<-CW>', OriginalDate));
+        Fixture172(Request, true, 3);
+        Commit();
+        Before := Snapshot172();
+        Result := DispatchPreview224(Request);
+        WorkDate(OriginalDate);
+        Assert.AreEqual('Success', Result.GetText('status'), 'Dispatched preview succeeds: ' + Format(Result));
+        Assert.AreEqual(3, Result.GetInteger('expectedCount'), 'Dispatched preview counts the three approved days.');
+        Assert.AreEqual(3, Result.GetArray('lines').Count(), 'Dispatched preview lists the three lines.');
+        Assert.AreEqual(Before, Snapshot172(), 'Dispatched preview writes nothing.');
+    end;
+
+    /// <summary>Issue #224: PreviewPost needs a licensed caller, so it runs through Foundation dispatch (no forged licence state).</summary>
+    local procedure DispatchPreview224(Request: JsonObject) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Commit();
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.TimeSheet.PreviewPost", "Message Version ori"::"1.0", '', 'XTSPREVIEW224', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
     end;
 
     local procedure HasEntry172(Entries: JsonArray; TableName: Text): Boolean
