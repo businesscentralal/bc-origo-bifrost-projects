@@ -1417,8 +1417,6 @@ codeunit 97160 "TS Self Service Tests"
                 SelfMgt.ExecuteMyGet(TempArgument);
             "Message Type ori"::"Projects.TimeSheetApproval.Get":
                 SelfMgt.ExecuteApprovalGet(TempArgument);
-            "Message Type ori"::"Projects.MyTimeSheet.Submit":
-                SelfMgt.ExecuteMySubmit(TempArgument);
             "Message Type ori"::"Projects.MyTimeSheet.Create":
                 SelfMgt.ExecuteMyCreate(TempArgument);
             "Message Type ori"::"Projects.MyTimeSheetLine.Set":
