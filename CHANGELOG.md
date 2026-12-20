@@ -7,6 +7,9 @@
 - `Projects.Report.Get` accepts optional `output`: `inline` (default; a missing key or JSON null also means inline; any letter case, no trimming) or `staged`. With `format: pdf` and `output: staged` the response carries `staged: true`, `stagingId` (lowercase GUID), `contentType`, `fileName` (`ProjectActualToBudget-<projectNo>.pdf`, `ProjectAnalysis-...`, `ProjectWipToGL-...`, `ProjectRegister-<registerNo>.pdf`) and `byteSize` (raw PDF bytes) and no `pdfBase64`; chain it as `@N.stagingId`. The row is created through `Blob Staging ori` with Source `Projects.Report.Get`.
 - Any other `output` string is InvalidParameter on `output`; a non-string is InvalidParameterFormat; `output: staged` with `format: json` is InvalidParameter (next step: use staged only with pdf). All checks run before any render or write. Inline responses are unchanged.
 - Contract (parameters, response fields, errors, notes) and is-IS XLF updated; effect stays `read` but `idempotent` is now false. No new object IDs. Tests extend 97126.
+### #207
+
+- `Projects.TimeSheet.Submit` requires a licensed caller before domain, permission, input or native processing. Direct implementation calls raise the Foundation licence error; dispatcher calls retain their behavior. Regression coverage extends existing test codeunits 97148, 97151 and 97103; no new object IDs or user-facing text.
 ### #209
 
 - `Projects.TimeSheet.Reopen`: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "TS Sheet Reopen Impl ori" (audit bifrost-support#86); a direct call without a licensed caller is refused with "This operation requires a valid license." before any work. No new object IDs. Tests extend 97147 "TS Native Bulk Tests" and 97103; existing Reopen tests now run through `Dispatcher ori`.
