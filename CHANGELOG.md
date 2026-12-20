@@ -5,6 +5,9 @@
 ### #211
 
 - `Projects.TimeSheet.Archive`: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "TS Sheet Archive Impl ori" (audit bifrost-support#86). A direct call without a licensed caller is refused. No `AssertLicense` call was present. No new object IDs. Tests in 97147 dispatch the archive through Dispatcher ori and add a direct-call refusal test and a dispatched success test.
+### #223
+
+- `Projects.TimeSheetLine.Set`: `ExecuteBifrostTask` now starts with `Argument.AssertIsLicensed()` (before the domain gate and version check), so a call that did not come through Message Task is refused with Foundation's licence error and writes nothing. Licensed callers see no change. No new object IDs. Tests (97163): `Scenario_AC02_UnlicensedDirectCall_RefusedWritesNothing`, `Scenario_AC03_ThroughDispatcher_Succeeds`; the type's tests now run through the dispatcher.
 ### #191
 
 - `Projects.Report.Get` accepts optional `output`: `inline` (default; a missing key or JSON null also means inline; any letter case, no trimming) or `staged`. With `format: pdf` and `output: staged` the response carries `staged: true`, `stagingId` (lowercase GUID), `contentType`, `fileName` (`ProjectActualToBudget-<projectNo>.pdf`, `ProjectAnalysis-...`, `ProjectWipToGL-...`, `ProjectRegister-<registerNo>.pdf`) and `byteSize` (raw PDF bytes) and no `pdfBase64`; chain it as `@N.stagingId`. The row is created through `Blob Staging ori` with Source `Projects.Report.Get`.
