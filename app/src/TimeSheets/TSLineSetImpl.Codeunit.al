@@ -156,6 +156,7 @@ codeunit 70013599 "TS Line Set Impl ori" implements "Msg Interface ori", "Msg Co
         ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
         LineSetMgt: Codeunit "TS Line Set Mgt ori";
     begin
+        Argument.AssertIsLicensed();
         if not ProjectsDomainGate.AssertTypeEnabled(Argument, "Message Type ori"::"Projects.TimeSheetLine.Set") then
             exit;
         Argument.AssertVersion1();
