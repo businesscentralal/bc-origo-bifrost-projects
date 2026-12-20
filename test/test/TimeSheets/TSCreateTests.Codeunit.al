@@ -24,7 +24,7 @@ codeunit 97144 "TS Create Tests"
         Library: Codeunit "Projects Test Library ori";
         Assert: Codeunit "Library Assert";
 
-    /// <summary>Defaults create one sheet with native owner and approver fields.</summary>
+    /// <summary>Defaults create one sheet with native owner and approver fields. #208 AC3: this call runs through Dispatcher ori and succeeds.</summary>
     [Test]
     procedure Scenario_AC01_Defaults_CreateNativeHeader()
     var
@@ -37,7 +37,7 @@ codeunit 97144 "TS Create Tests"
         Initialize();
         ResourceNo := CreateResource(true);
         Request := RequestFor(ResourceNo);
-        Response := Execute(Request, true);
+        Response := Execute(Request);
         AssertSuccess(Response, 1, 0);
         Header.SetRange("Resource No.", ResourceNo);
         Header.FindFirst();
@@ -61,7 +61,7 @@ codeunit 97144 "TS Create Tests"
         Request.Add('startingDate', '2030-01-07');
         Request.Add('resourceNos', Resources);
         Request.Add('numberOfPeriods', 2);
-        AssertSuccess(Execute(Request, true), 4, 0);
+        AssertSuccess(Execute(Request), 4, 0);
     end;
 
     /// <summary>A resource group selects only its own members.</summary>
@@ -84,7 +84,7 @@ codeunit 97144 "TS Create Tests"
         OtherResource := CreateResource(true);
         Request.Add('startingDate', '2030-01-07');
         Request.Add('resourceGroup', ResourceGroup."No.");
-        AssertSuccess(Execute(Request, true), 1, 0);
+        AssertSuccess(Execute(Request), 1, 0);
         Header.SetRange("Resource No.", OtherResource);
         Assert.IsTrue(Header.IsEmpty(), 'Unselected resource must remain untouched.');
     end;
@@ -111,7 +111,7 @@ codeunit 97144 "TS Create Tests"
         LibraryTimeSheet.CreateJobPlanningLine(PlanningLine, Job."No.", JobTask."Job Task No.", ResourceNo, 20300108D);
         Request := RequestFor(ResourceNo);
         Request.Add('createLinesFromPlanning', true);
-        AssertSuccess(Execute(Request, true), 1, 0);
+        AssertSuccess(Execute(Request), 1, 0);
         Header.SetRange("Resource No.", ResourceNo);
         Header.FindFirst();
         Line.SetRange("Time Sheet No.", Header."No.");
@@ -119,6 +119,58 @@ codeunit 97144 "TS Create Tests"
         Assert.AreEqual(Line.Type::Job, Line.Type, 'Native line type.');
         Assert.AreEqual(Job."No.", Line."Job No.", 'Native job.');
         Assert.AreEqual(JobTask."Job Task No.", Line."Job Task No.", 'Native job task.');
+    end;
+
+    /// <summary>#208 AC2: an unlicensed direct call is refused with the licence error and writes nothing.</summary>
+    [Test]
+    procedure Scenario_208_AC02_UnlicensedDirectCall_RefusedWritesNothing()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Job: Record Job;
+        JobTask: Record "Job Task";
+        PlanningLine: Record "Job Planning Line";
+        Header: Record "Time Sheet Header";
+        Line: Record "Time Sheet Line";
+        Detail: Record "Time Sheet Detail";
+        LibraryJob: Codeunit "Library - Job";
+        LibraryTimeSheet: Codeunit "Library - Time Sheet";
+        Request: JsonObject;
+        Response: JsonObject;
+        ResourceNo: Code[20];
+        HeaderCount: Integer;
+        LineCount: Integer;
+        DetailCount: Integer;
+        PlanningLineCount: Integer;
+    begin
+        // [GIVEN] A valid request with the planning option that would create a sheet and lines on the licensed path.
+        Initialize();
+        ResourceNo := CreateResource(true);
+        LibraryJob.CreateJob(Job);
+        LibraryJob.CreateJobTask(Job, JobTask);
+        LibraryTimeSheet.CreateJobPlanningLine(PlanningLine, Job."No.", JobTask."Job Task No.", ResourceNo, 20300108D);
+        Request := RequestFor(ResourceNo);
+        Request.Add('createLinesFromPlanning', true);
+        Header.SetRange("Resource No.", ResourceNo);
+        HeaderCount := Header.Count();
+        Line.SetRange("Job No.", Job."No.");
+        LineCount := Line.Count();
+        Detail.SetRange("Job No.", Job."No.");
+        DetailCount := Detail.Count();
+        PlanningLine.Reset();
+        PlanningLine.SetRange("Job No.", Job."No.");
+        PlanningLineCount := PlanningLine.Count();
+        // asserterror rolls back every write since the last commit, so the fixtures are committed first to keep the counts meaningful.
+        Commit();
+        // [WHEN] The Impl is called directly on a temporary argument that did not come through Message Task.
+        asserterror ExecuteDirect(TempArgument, Request);
+        // [THEN] The licence error is raised, nothing is written and no response is produced.
+        Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+        Assert.AreEqual(HeaderCount, Header.Count(), 'No time sheet header is written.');
+        Assert.AreEqual(LineCount, Line.Count(), 'No time sheet line is written.');
+        Assert.AreEqual(DetailCount, Detail.Count(), 'No time sheet detail is written.');
+        Assert.AreEqual(PlanningLineCount, PlanningLine.Count(), 'No project planning line is created.');
+        Response := TempArgument.GetResponseJson();
+        Assert.AreEqual(0, Response.Keys().Count(), 'No response is produced.');
     end;
 
     /// <summary>The configured weekday is named and no sheet is inserted.</summary>
@@ -133,7 +185,7 @@ codeunit 97144 "TS Create Tests"
         ResourceNo := CreateResource(true);
         Request := RequestFor(ResourceNo);
         Request.Replace('startingDate', '2030-01-08');
-        AssertRefusal(Execute(Request, true), 'PreconditionFailed', Library.LocalizedText('Use the first weekday named in the refusal.', 'Notaðu fyrsta vikudaginn sem höfnunin nefnir.'));
+        AssertRefusal(Execute(Request), 'PreconditionFailed', Library.LocalizedText('Use the first weekday named in the refusal.', 'Notaðu fyrsta vikudaginn sem höfnunin nefnir.'));
         AssertNoSheet(ResourceNo);
     end;
 
@@ -152,7 +204,7 @@ codeunit 97144 "TS Create Tests"
         Resources.Add('X-MISSING-61');
         Request.Add('startingDate', '2030-01-07');
         Request.Add('resourceNos', Resources);
-        AssertRefusal(Execute(Request, true), 'RecordNotFound', Library.LocalizedText('Turn on Use Time Sheet on the resource.', 'Kveiktu á Notaðu tímaskýrslu á forðanum.'));
+        AssertRefusal(Execute(Request), 'RecordNotFound', Library.LocalizedText('Turn on Use Time Sheet on the resource.', 'Kveiktu á Notaðu tímaskýrslu á forðanum.'));
         AssertNoSheet(ResourceNo);
     end;
 
@@ -165,7 +217,7 @@ codeunit 97144 "TS Create Tests"
         // Story #61 AC03 | Time: fixed Monday | Risk: None.
         Initialize();
         ResourceNo := CreateResource(false);
-        AssertRefusal(Execute(RequestFor(ResourceNo), true), 'RecordNotFound', Library.LocalizedText('Turn on Use Time Sheet on the resource.', 'Kveiktu á Notaðu tímaskýrslu á forðanum.'));
+        AssertRefusal(Execute(RequestFor(ResourceNo)), 'RecordNotFound', Library.LocalizedText('Turn on Use Time Sheet on the resource.', 'Kveiktu á Notaðu tímaskýrslu á forðanum.'));
         AssertNoSheet(ResourceNo);
     end;
 
@@ -178,7 +230,7 @@ codeunit 97144 "TS Create Tests"
         // Story #61 AC03 | Time: fixed Monday | Risk: historical SetFilter injection.
         Initialize();
         ResourceNo := CreateResource(true);
-        AssertRefusal(Execute(RequestFor('*'), true), 'RecordNotFound', Library.LocalizedText('Turn on Use Time Sheet on the resource.', 'Kveiktu á Notaðu tímaskýrslu á forðanum.'));
+        AssertRefusal(Execute(RequestFor('*')), 'RecordNotFound', Library.LocalizedText('Turn on Use Time Sheet on the resource.', 'Kveiktu á Notaðu tímaskýrslu á forðanum.'));
         AssertNoSheet(ResourceNo);
     end;
 
@@ -194,10 +246,10 @@ codeunit 97144 "TS Create Tests"
         ResourceNo := CreateResource(true);
         Request := RequestFor(ResourceNo);
         Request.Add('numberOfPeriods', 53);
-        AssertRefusal(Execute(Request, true), 'LimitExceeded', Library.LocalizedText('Split the call.', 'Skiptu kallinu.'));
+        AssertRefusal(Execute(Request), 'LimitExceeded', Library.LocalizedText('Split the call.', 'Skiptu kallinu.'));
         AssertNoSheet(ResourceNo);
         Request.Replace('numberOfPeriods', 52);
-        AssertSuccess(Execute(Request, true), 52, 0);
+        AssertSuccess(Execute(Request), 52, 0);
     end;
 
     /// <summary>Numbers outside Integer do not overflow before the upper limit refusal.</summary>
@@ -209,7 +261,7 @@ codeunit 97144 "TS Create Tests"
         // Story #61 AC04 | Time: fixed Monday | Risk: integer conversion overflow.
         Initialize();
         Request.ReadFrom('{"startingDate":"2030-01-07","resourceNo":"X","numberOfPeriods":2147483648}');
-        AssertRefusal(Execute(Request, true), 'LimitExceeded', Library.LocalizedText('Split the call.', 'Skiptu kallinu.'));
+        AssertRefusal(Execute(Request), 'LimitExceeded', Library.LocalizedText('Split the call.', 'Skiptu kallinu.'));
     end;
 
     /// <summary>Common refusal contract includes actionable next steps.</summary>
@@ -221,17 +273,18 @@ codeunit 97144 "TS Create Tests"
     begin
         // Story #61 AC05 | Time: fixed Monday | Risk: None.
         Initialize();
-        AssertRefusal(Execute(Request, true), 'MissingParameter', Library.LocalizedText('Send the missing key.', 'Sendu lykilinn sem vantar.'));
+        AssertRefusal(Execute(Request), 'MissingParameter', Library.LocalizedText('Send the missing key.', 'Sendu lykilinn sem vantar.'));
         ResourceNo := CreateResource(true);
         Request := RequestFor(ResourceNo);
         Request.Replace('startingDate', 123);
-        AssertRefusal(Execute(Request, true), 'InvalidParameterFormat', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
+        AssertRefusal(Execute(Request), 'InvalidParameterFormat', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
         Request := RequestFor(ResourceNo);
         Request.Add('unknown', true);
-        AssertRefusal(Execute(Request, true), 'UnknownParameter', Library.LocalizedText('Remove the unknown key.', 'Fjarlægðu óþekkta lykilinn.'));
+        // #208: on the licensed dispatcher route Foundation's contract check refuses the undeclared key before the handler, with its own next step.
+        AssertRefusal(Execute(Request), 'UnknownParameter', Library.LocalizedText('Remove this key or consult Help.Implementation.Get for the declared parameters.', 'Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.'));
         Request := RequestFor(ResourceNo);
         Request.Add('resourceGroup', 'XGROUP');
-        AssertRefusal(Execute(Request, true), 'ConflictingIdentifiers', Library.LocalizedText('Send only one of resourceNo, resourceNos or resourceGroup.', 'Sendu aðeins eitt af resourceNo, resourceNos eða resourceGroup.'));
+        AssertRefusal(Execute(Request), 'ConflictingIdentifiers', Library.LocalizedText('Send only one of resourceNo, resourceNos or resourceGroup.', 'Sendu aðeins eitt af resourceNo, resourceNos eða resourceGroup.'));
         AssertNoSheet(ResourceNo);
     end;
 
@@ -247,14 +300,14 @@ codeunit 97144 "TS Create Tests"
         ResourceNo := CreateResource(true);
         Request := RequestFor(ResourceNo);
         Request.Add('createLinesFromPlanning', 'true');
-        AssertRefusal(Execute(Request, true), 'InvalidParameterFormat', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
+        AssertRefusal(Execute(Request), 'InvalidParameterFormat', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
         Request := RequestFor(ResourceNo);
         Request.Add('numberOfPeriods', 1.5);
-        AssertRefusal(Execute(Request, true), 'InvalidParameterFormat', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
+        AssertRefusal(Execute(Request), 'InvalidParameterFormat', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
         Request.Replace('numberOfPeriods', 0);
-        AssertRefusal(Execute(Request, true), 'InvalidParameter', Library.LocalizedText('Send a number from 1 to 52.', 'Sendu tölu frá 1 til 52.'));
+        AssertRefusal(Execute(Request), 'InvalidParameter', Library.LocalizedText('Send a number from 1 to 52.', 'Sendu tölu frá 1 til 52.'));
         Request := RequestFor('');
-        AssertRefusal(Execute(Request, true), 'InvalidParameterFormat', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
+        AssertRefusal(Execute(Request), 'InvalidParameterFormat', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
         AssertNoSheet(ResourceNo);
     end;
 
@@ -270,12 +323,12 @@ codeunit 97144 "TS Create Tests"
         Initialize();
         ResourceNo := CreateResource(true);
         Request := RequestFor(ResourceNo);
-        AssertSuccess(Execute(Request, true), 1, 0);
+        AssertSuccess(Execute(Request), 1, 0);
         Header.SetRange("Resource No.", ResourceNo);
         Header.FindFirst();
         Header.Description := 'X-keep existing description';
         Header.Modify();
-        AssertSuccess(Execute(Request, true), 0, 1);
+        AssertSuccess(Execute(Request), 0, 1);
         Header.FindFirst();
         Assert.AreEqual('X-keep existing description', Header.Description, 'Existing sheets stay unchanged.');
         Assert.AreEqual(1, Header.Count(), 'Only one sheet.');
@@ -296,7 +349,7 @@ codeunit 97144 "TS Create Tests"
         Resources.Add(ResourceNo);
         Request.Add('startingDate', '2030-01-07');
         Request.Add('resourceNos', Resources);
-        AssertSuccess(Execute(Request, true), 1, 0);
+        AssertSuccess(Execute(Request), 1, 0);
     end;
 
     /// <summary>Foundation events restrict generic writes and default generic reads.</summary>
@@ -675,7 +728,7 @@ codeunit 97144 "TS Create Tests"
         Request.Add('startingDate', '2030-01-07');
         Request.Add('resourceNos', Resources);
         Commit();
-        AssertRefusal(Execute(Request, false), 'BusinessCentralError', Library.LocalizedText('Check the resource owners, approvers, numbering and open accounting periods, then retry.', 'Athugaðu eigendur forða, samþykktaraðila, númeraröð og opin reikningstímabil og reyndu aftur.'));
+        AssertRefusal(Execute(Request), 'BusinessCentralError', Library.LocalizedText('Check the resource owners, approvers, numbering and open accounting periods, then retry.', 'Athugaðu eigendur forða, samþykktaraðila, númeraröð og opin reikningstímabil og reyndu aftur.'));
         AssertNoSheet(FirstResource);
         AssertNoSheet(SecondResource);
         Resource.Get(FirstResource);
@@ -793,21 +846,35 @@ codeunit 97144 "TS Create Tests"
         Request.Add('resourceNo', ResourceNo);
     end;
 
-    local procedure Execute(Request: JsonObject; OmitCommit: Boolean): JsonObject
+    local procedure Execute(Request: JsonObject): JsonObject
     var
         TempArgument: Record "Message Argument ori" temporary;
+    begin
+        // #208: the licensed flag is set only on the dispatcher route (Message Task ori), so the type runs through it.
+        PrepareArgument(TempArgument, Request);
+        Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+        exit(TempArgument.GetResponseJson());
+    end;
+
+    local procedure ExecuteDirect(var TempArgument: Record "Message Argument ori" temporary; Request: JsonObject)
+    var
         Implementation: Interface "Msg Interface ori";
     begin
-        // This is an API feature: exercise its registered interface, not an internal manager.
+        // Calls the registered interface directly, without Message Task ori (#208 AC2 refusal path only).
+        PrepareArgument(TempArgument, Request);
+        Implementation := TempArgument.GetMessageTypeInterface();
+        Implementation.ExecuteBifrostTask(TempArgument);
+    end;
+
+    local procedure PrepareArgument(var TempArgument: Record "Message Argument ori" temporary; Request: JsonObject)
+    begin
+        TempArgument.DeleteAll();
+        TempArgument.Init();
         TempArgument.ID := CreateGuid();
         TempArgument.Type := "Message Type ori"::"Projects.TimeSheet.Create";
         TempArgument.Version := TempArgument.Version::"1.0";
-        TempArgument."Omit Commit" := OmitCommit;
         TempArgument.Insert();
         TempArgument.SetRequestJson(Request);
-        Implementation := TempArgument.GetMessageTypeInterface();
-        Implementation.ExecuteBifrostTask(TempArgument);
-        exit(TempArgument.GetResponseJson());
     end;
 
     local procedure AssertSuccess(Response: JsonObject; Created: Integer; Skipped: Integer)
