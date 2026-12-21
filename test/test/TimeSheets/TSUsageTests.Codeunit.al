@@ -817,7 +817,6 @@ codeunit 97153 "TS Usage Tests"
     local procedure IsFieldRestricted(FieldNumber: Integer; RestrictionName: Text): Boolean
     var
         TempArgument: Record "Message Argument ori" temporary;
-        MessageImplementation: Interface "Msg Interface ori";
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
         FieldJson: JsonObject;
@@ -833,8 +832,7 @@ codeunit 97153 "TS Usage Tests"
         FieldNumbers.Add(FieldNumber);
         RequestJson.Add('fieldNumbers', FieldNumbers);
         TempArgument.SetRequestJson(RequestJson);
-        MessageImplementation := TempArgument.GetMessageTypeInterface();
-        MessageImplementation.ExecuteBifrostTask(TempArgument);
+        Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
         ResponseJson := TempArgument.GetResponseJson();
         ResponseJson.Get('result', Token);
         Fields := Token.AsArray();

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### #265
+
+- Route Help.Fields.Get and Help.Implementation.Get test requests through the licensed dispatcher using Projects Test Library ori. Existing assertions in test codeunits 97145, 97153 and 97163 are unchanged; no Commit or licence mock is added. No product changes or new object IDs; no docs impact.
+
 ### #195
 
 - `Projects.FollowUp.Convert` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "Proj. FU Conv Impl ori" (caller guard, audit bifrost-support#86). No `AssertLicense` call was present. Licensed calls through `Message Task ori` / `Dispatcher ori` are unchanged; a direct Impl call is refused with "This operation requires a valid license." and writes nothing. New test `Scenario_195_AC2_DirectConvertImplIsRefused` (97198); the licensed route is covered by `Scenario_AC01_AC02_RequestPreviewConvert`. No new object IDs.

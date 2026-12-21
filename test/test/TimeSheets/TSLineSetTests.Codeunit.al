@@ -490,7 +490,7 @@ codeunit 97163 "TS Line Set Tests"
 
     local procedure ExecuteType(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
     begin
-        if MessageType = "Message Type ori"::"Projects.TimeSheetLine.Set" then begin
+        if MessageType in ["Message Type ori"::"Projects.TimeSheetLine.Set", "Message Type ori"::"Help.Implementation.Get"] then begin
             // The licensed flag is set only on the dispatcher route (Message Task ori), so the type is run through it.
             PrepareArgument(TempArgument, MessageType, RequestJson);
             Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);

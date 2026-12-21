@@ -957,7 +957,6 @@ codeunit 97145 "TS Decision Tests"
     local procedure IsFieldRestricted(FieldNumber: Integer; RestrictionName: Text): Boolean
     var
         TempArgument: Record "Message Argument ori" temporary;
-        MessageImplementation: Interface "Msg Interface ori";
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
         FieldJson: JsonObject;
@@ -966,7 +965,7 @@ codeunit 97145 "TS Decision Tests"
         Token: JsonToken;
     begin
         // Help.Fields.Get uses the same field-access checks as Data.Records.Get/Set.
-        // Invoke the public interface to exercise Foundation's private checks and our subscriber.
+        // Dispatch the prepared argument to exercise Foundation's licensed path and our subscriber.
         TempArgument.Init();
         TempArgument."Type" := TempArgument."Type"::"Help.Fields.Get";
         TempArgument."Version" := TempArgument."Version"::"1.0";
@@ -984,8 +983,7 @@ codeunit 97145 "TS Decision Tests"
         Assert.AreEqual(1, FieldNumbers.Count(), 'Stored request must select exactly one field.');
         FieldNumbers.Get(0, Token);
         Assert.AreEqual(FieldNumber, Token.AsValue().AsInteger(), 'Stored request must select the requested field.');
-        MessageImplementation := TempArgument.GetMessageTypeInterface();
-        MessageImplementation.ExecuteBifrostTask(TempArgument);
+        Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
         ResponseJson := TempArgument.GetResponseJson();
         Assert.IsTrue(ResponseJson.Get('status', Token), 'Field metadata response must include status.');
         Assert.AreEqual('Success', Token.AsValue().AsText(), 'Field metadata request must succeed.');
