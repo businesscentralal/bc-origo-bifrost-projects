@@ -788,6 +788,48 @@ codeunit 97198 "Proj. Follow-up Tests ori"
         Fixture.Cleanup(Manifest);
     end;
 
+    // Issue 195 AC2: a direct Impl call without a licensed caller is refused before any work and writes nothing.
+    // Convert has no send path (contract notes: no email is sent), so no send spy is needed (ruling 7873190409 point 2).
+    // Issue 195 AC3: the licensed route is Scenario_AC01_AC02_RequestPreviewConvert, which runs Projects.FollowUp.Convert through Dispatcher ori (Run), as preview and as a real conversion, and asserts Success.
+    [Test]
+    procedure Scenario_195_AC2_DirectConvertImplIsRefused()
+    var
+        Header: Record "Proj. Follow-up Request ori";
+        Task: Record "Job Task";
+        Planning: Record "Job Planning Line";
+        TempArgument: Record "Message Argument ori" temporary;
+        Manifest: JsonObject;
+        Response: JsonObject;
+        Id: Integer;
+        PlanningCount: Integer;
+        PreviousLanguage: Integer;
+    begin
+        // [GIVEN] An open follow-up request on a raw project, committed so the no-write check is real.
+        Manifest := Fixture.Seed();
+        Response := Run("Message Type ori"::"Projects.FollowUp.Request", RequestJson(Manifest));
+        Success(Response);
+        Id := Response.GetInteger('requestId');
+        Planning.SetRange("Job No.", Manifest.GetText('projectNo'));
+        PlanningCount := Planning.Count();
+        Commit(); // asserterror rolls back to the last commit: keep the fixture so the state check is real
+
+        // [WHEN] The Convert implementation is called directly, without Dispatcher ori.
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror RunDirect("Message Type ori"::"Projects.FollowUp.Convert", ConvertJson(Id, false), TempArgument);
+        Assert.ExpectedError('This operation requires a valid license.');
+        GlobalLanguage(PreviousLanguage);
+
+        // [THEN] Nothing was converted, created or returned.
+        Header.Get(Id);
+        Assert.AreEqual(Header.Status::Open, Header.Status, 'A refused direct call converts nothing.');
+        Assert.AreEqual('', Header."Converted Task No.", 'No converted task number is written.');
+        Assert.IsFalse(Task.Get(Manifest.GetText('projectNo'), '1100'), 'A refused direct call creates no project task.');
+        Assert.AreEqual(PlanningCount, Planning.Count(), 'A refused direct call creates no planning line.');
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call sends no response.');
+        Fixture.Cleanup(Manifest);
+    end;
+
     /// <summary>Issue 196: Projects.FollowUp.Reject needs a licensed caller, so it runs through Dispatcher ori (no forged licence state).</summary>
     local procedure DispatchReject196(Request: JsonObject) Response: JsonObject
     var

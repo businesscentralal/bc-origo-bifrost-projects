@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### #195
+
+- `Projects.FollowUp.Convert` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "Proj. FU Conv Impl ori" (caller guard, audit bifrost-support#86). No `AssertLicense` call was present. Licensed calls through `Message Task ori` / `Dispatcher ori` are unchanged; a direct Impl call is refused with "This operation requires a valid license." and writes nothing. New test `Scenario_195_AC2_DirectConvertImplIsRefused` (97198); the licensed route is covered by `Scenario_AC01_AC02_RequestPreviewConvert`. No new object IDs.
 ### #217
 
 - `Projects.TimeSheetApproval.Get` requires a licensed caller: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in codeunit 70013586 `TS Approval Get Impl ori` (audit bifrost-support#86). Calls through `Message Task ori` / `Dispatcher ori` are unchanged; a direct Impl call raises the Foundation licence error. No new object IDs.
