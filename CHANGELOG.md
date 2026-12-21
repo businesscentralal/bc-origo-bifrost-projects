@@ -15,6 +15,9 @@
 ### #211
 
 - `Projects.TimeSheet.Archive`: `Argument.AssertIsLicensed()` is the first statement of `ExecuteBifrostTask` in "TS Sheet Archive Impl ori" (audit bifrost-support#86). A direct call without a licensed caller is refused. No `AssertLicense` call was present. No new object IDs. Tests in 97147 dispatch the archive through Dispatcher ori and add a direct-call refusal test and a dispatched success test.
+### #222 — [28.1.4.0], 2026-12-19
+
+- `Projects.TimeSheet.Get` requires a licensed caller before checking the domain, validating input or reading business data. Existing licensed dispatcher calls retain their behavior. Tests extend codeunit 97164 with bilingual direct-call refusal, unchanged response and fixture checks, and dispatcher coverage; disabled-domain tests retain their assertions. No new object IDs or user-facing text; no docs impact.
 ### #213
 
 - `Projects.TimeSheetLine.CreateFromPlanning`: `ExecuteBifrostTask` now starts with `Argument.AssertIsLicensed()`, so a call that did not come through Message Task is refused with the licence error and writes nothing. No change for licensed callers. No new objects.
