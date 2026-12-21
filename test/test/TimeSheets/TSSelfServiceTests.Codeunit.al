@@ -314,7 +314,7 @@ codeunit 97160 "TS Self Service Tests"
                     TempArgument.SetRequestJson(Request);
                     Executed := Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
                 end;
-            IsDispatched(MessageType), MessageType = "Message Type ori"::"Projects.TimeSheetApproval.Approve":
+            MessageType in ["Message Type ori"::"Projects.MyTimeSheet.Submit", "Message Type ori"::"Projects.TimeSheetApproval.Approve"]:
                 begin
                     // #216 and issue 218: the dispatcher commits, which a TryFunction forbids; it turns raw errors into an Error response itself.
                     Execute(TempArgument, MessageType, Request);
@@ -1313,31 +1313,13 @@ codeunit 97160 "TS Self Service Tests"
     /// <summary>Runs one type. Guarded types go to their internal TS Self Service Mgt entry point, the same native code as production, without fabricating licence state (#217, #221, ruling 7870022395); other types keep the interface call.</summary>
     local procedure Execute(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
     begin
-        if MessageType = "Message Type ori"::"Projects.MyTimeSheet.Get" then begin
-            // #215: the licensed flag is set only on the dispatcher route (Message Task ori), so this type runs through it.
+        if MessageType in ["Message Type ori"::"Projects.MyTimeSheet.Get", "Message Type ori"::"Projects.MyTimeSheet.Submit"] then begin
+            // #215, #216: the licensed flag is set only on the dispatcher route (Message Task ori), so these types run through it (main's route, ruling 7895811095: no Commit).
             PrepareArgument(TempArgument, MessageType, RequestJson);
             Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
             exit;
         end;
-        if IsDispatched(MessageType) then begin
-            DispatchLicensed(TempArgument, MessageType, RequestJson);
-            exit;
-        end;
         ExecuteDirect(TempArgument, MessageType, RequestJson);
-    end;
-
-    /// <summary>Types whose Impl refuses an unlicensed caller run through Dispatcher ori (#216).</summary>
-    local procedure IsDispatched(MessageType: Enum "Message Type ori"): Boolean
-    begin
-        exit(MessageType in ["Message Type ori"::"Projects.MyTimeSheet.Submit"]);
-    end;
-
-    /// <summary>Runs a type through Dispatcher ori (Projects Test Library ori: EnqueueAndProcess; Message Task ori marks the argument as licensed) and copies the response back onto TempArgument. The dispatcher commits, so the fixtures are committed first; the test removes them with CleanupCommittedFixtures.</summary>
-    local procedure DispatchLicensed(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
-    begin
-        PrepareArgument(TempArgument, MessageType, RequestJson);
-        Commit();
-        Assert.IsTrue(Library.Run(TempArgument), 'The dispatcher call should complete: ' + GetLastErrorText());
     end;
 
     local procedure PrepareArgument(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
