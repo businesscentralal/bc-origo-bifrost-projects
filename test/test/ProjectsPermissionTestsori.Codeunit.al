@@ -20,19 +20,33 @@ codeunit 97103 "Projects Permission Tests ori"
     procedure Scenario_AC01_NoNativeRights_AllTypesDenied()
     var
         TempArgument: Record "Message Argument ori" temporary;
+        Setup: Record "Projects Setup ori";
+        Dispatcher: Codeunit "Dispatcher ori";
         LowerPermissions: Codeunit "Library - Lower Permissions";
         NativeMgt: Codeunit "TS Native Mgt ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
         Impl: Interface "Msg Interface ori";
         MessageType: Enum "Message Type ori";
         Response: JsonObject;
         Names: List of [Text];
         Ordinals: List of [Integer];
         Name: Text;
+        ResponseText: Text;
+        ContentType: Text[100];
         PreviousLanguage: Integer;
     begin
         // Story #1/#2, AC01 | Time: no date dependency | Risk: None
         // [GIVEN] The caller can inspect Projects setup and execute the catalogue, but has no native business-table rights.
+        // The domains are switched on under an elevated set so that the domain gate cannot hide the native-permission refusal.
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
+        Setup.InsertIfNotExists();
+        Setup.Enabled := true;
+        Setup.SetAllDomains(true);
+        Setup.Modify(true);
         LowerPermissions.PushPermissionSetWithoutDefaults('ProjAllocTest ori');
+        // The supported dispatcher needs Foundation Read; it grants no native Projects table rights.
+        LowerPermissions.AddPermissionSet('BIFROST Read ori');
         Names := MessageType.Names();
         Ordinals := MessageType.Ordinals();
         foreach Name in Names do
@@ -47,6 +61,16 @@ codeunit 97103 "Projects Permission Tests ori"
                 // [WHEN] Each shipping implementation is called.
                 Assert.IsFalse(Impl.IsEnabled(), 'Without native rights the role must not advertise enabled operations: ' + Name);
                 case MessageType of
+                    "Message Type ori"::"Projects.TimeSheet.Get":
+                        begin
+                            Clear(RequestContent);
+                            RequestContent.AddText('{}');
+                            Dispatcher.Execute(MessageType, "Message Version ori"::"1.0", '', 'XGET222ALLPERM', 'application/json', RequestContent, ResponseContent, ContentType);
+                            ResponseContent.GetSubText(ResponseText, 1);
+                            Response.ReadFrom(ResponseText);
+                            // [THEN] PermissionDenied is returned before business reads, writes or input processing.
+                            Assert.AreEqual('PermissionDenied', Response.GetText('code'), Name + ' must reject the native write');
+                        end;
                     MessageType::"Projects.MyTimeSheet.Get": begin
                         // #215: this handler refuses an unlicensed direct call first (the dispatcher cannot run with the lowered set), so the licence error is the expected refusal.
                         asserterror Impl.ExecuteBifrostTask(TempArgument);

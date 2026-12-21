@@ -3,6 +3,7 @@ namespace Origo.Bifrost.Projects.Test;
 using Origo.Bifrost;
 using Origo.Bifrost.Projects;
 using System.Environment.Configuration;
+using System.Globalization;
 using System.TestLibraries.Utilities;
 
 /// <summary>#113: Projects domains, setup guide and upgrade behaviour.</summary>
@@ -1279,11 +1280,18 @@ codeunit 97191 "Projects Domain Tests ori"
     var
         Setup: Record "Projects Setup ori";
         TempArgument: Record "Message Argument ori" temporary;
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
         Impl: Interface "Msg Interface ori";
         EmptyRequest: JsonObject;
+        ContentType: Text[100];
         Response: JsonObject;
         ResponseText: Text;
         SavedLanguage: Integer;
+        TaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
     begin
         Library.Initialize();
         Setup.Get();
@@ -1298,13 +1306,23 @@ codeunit 97191 "Projects Domain Tests ori"
         Assert.IsFalse(Impl.IsEnabled(), 'A type of a disabled domain must be hidden');
         SavedLanguage := GlobalLanguage();
         GlobalLanguage(LanguageId);
-        if MessageType = "Message Type ori"::"Projects.Visit.Start" then
-            Response := Dispatch197(MessageType)
-        else begin
-            // #193: handlers require a licensed caller, so the refusal is read through Projects Test Library ori.
-            Commit();
-            Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
-            Response := TempArgument.GetResponseJson();
+        case MessageType of
+            "Message Type ori"::"Projects.TimeSheet.Get":
+                begin
+                    RequestContent.AddText('{}');
+                    Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", '', 'XGET222DOMAIN', 'application/json', RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ContentType, ResponseTime);
+                    ResponseContent.GetSubText(ResponseText, 1);
+                    Response.ReadFrom(ResponseText);
+                    TempArgument.SetResponseJson(Response);
+                end;
+            "Message Type ori"::"Projects.Visit.Start":
+                Response := Dispatch197(MessageType);
+            else begin
+                // #193: handlers require a licensed caller, so the refusal is read through Projects Test Library ori.
+                Commit();
+                Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+                Response := TempArgument.GetResponseJson();
+            end;
         end;
         GlobalLanguage(SavedLanguage);
         Response.WriteTo(ResponseText);

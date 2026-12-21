@@ -161,6 +161,7 @@ codeunit 70013488 "TS Transfer Journal Impl ori" implements "Msg Interface ori",
         ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
         NativeMgt: Codeunit "TS Journal Mgt ori";
     begin
+        Argument.AssertIsLicensed();
         if not ProjectsDomainGate.AssertTypeEnabled(Argument, "Message Type ori"::"Projects.TimeSheet.TransferToJournal") then
             exit;
         Argument.AssertVersion1();
