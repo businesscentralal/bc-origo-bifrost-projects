@@ -146,6 +146,9 @@ codeunit 97189 "Proj. Follow-up Perm Tests ori"
         Request.Add('resourceNo', Manifest.GetText('resourceNo'));
         Commit();
         Lower.PushPermissionSetWithoutDefaults('ProjVisit86None ori');
+        // #193: Run goes through Dispatcher ori (licensed caller). Add only Foundation's dispatch set so the queue can run;
+        // the project and follow-up tables stay restricted, so PermissionDenied still comes from the handler.
+        Lower.AddPermissionSet('BIFROST API ori');
         Response := Tests.Run("Message Type ori"::"Projects.FollowUp.Request", Request);
         Lower.SetO365Full();
     end;
