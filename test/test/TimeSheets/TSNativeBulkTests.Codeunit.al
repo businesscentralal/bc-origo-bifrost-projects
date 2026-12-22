@@ -2146,6 +2146,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Response: JsonObject;
         SheetNo: Code[20];
     begin
+        RemovePendingFixtureLeftovers();
         // Story #67, AC01 | Time: WorkDate minus two weeks isolates the cutoff | Risk: bulk reopen
         // [GIVEN] An owned submitted line before the cutoff.
         SheetNo := CreateSheet(CreateResource(true), WorkDate() - 14, UserId());
@@ -2169,6 +2170,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Request: JsonObject;
         SheetNo: Code[20];
     begin
+        RemovePendingFixtureLeftovers();
         // Story #33, AC04 | Time: WorkDate minus two weeks | Risk: posted lines abort the bulk run
         // [GIVEN] A posted line and an unposted submitted line before the cutoff.
         SheetNo := CreateSheet(CreateResource(true), WorkDate() - 14, UserId());
@@ -2196,6 +2198,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Request: JsonObject;
         SheetNo: Code[20];
     begin
+        RemovePendingFixtureLeftovers();
         // Story #67, AC05 | Time: WorkDate minus two weeks | Risk: bulk reopen
         // [GIVEN] A line already in the target status.
         SheetNo := CreateSheet(CreateResource(true), WorkDate() - 14, UserId());
@@ -2217,6 +2220,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Request: JsonObject;
         SheetNo: Code[20];
     begin
+        RemovePendingFixtureLeftovers();
         // Story #47, AC01 | Time: WorkDate minus two weeks isolates the cutoff | Risk: approved lines need two reopen steps
         // [GIVEN] An approved line before the cutoff and no other pending line on sheets ending before it.
         SheetNo := CreateSheet(CreateResource(true), WorkDate() - 14, UserId());
@@ -2244,6 +2248,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Request: JsonObject;
         SheetNo: Code[20];
     begin
+        RemovePendingFixtureLeftovers();
         // Story #47, AC02 | Time: WorkDate minus two weeks isolates the cutoff | Risk: open lines counted as reopened
         // [GIVEN] An open line before the cutoff and no pending line on other sheets.
         SheetNo := CreateSheet(CreateResource(true), WorkDate() - 14, UserId());
@@ -2269,6 +2274,8 @@ codeunit 97147 "TS Native Bulk Tests"
         // Story #67, AC01 | Time: WorkDate | Risk: existing bulk posting semantics
         // [GIVEN] An owned journal template and batch.
         CreateNativeJournal(Request);
+        // A new resource keeps approved rows of an earlier run out of the selection (#268).
+        Request.Add('resourceNo', CreateResource(true));
         // [WHEN] The native alias invokes the existing posting engine.
         DispatchPost(TempArgument, Request);
         // [THEN] Even an empty operation uses the old success shape.
@@ -3310,6 +3317,14 @@ codeunit 97147 "TS Native Bulk Tests"
             exit(Token.AsValue().AsText());
         Token.WriteTo(Nested);
         exit(Nested);
+    end;
+
+    local procedure RemovePendingFixtureLeftovers()
+    var
+        PendingFixture: Codeunit "TS Pending Fixture ori";
+    begin
+        // The bulk reopen visits every sheet before the cutoff, also the TS62 sheets an interrupted run left behind (#268).
+        PendingFixture.Cleanup();
     end;
 
     local procedure IsolateFromOtherPendingLines(OwnSheetNo: Code[20]; EndingDateTo: Date)

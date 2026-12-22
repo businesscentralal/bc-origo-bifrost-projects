@@ -12,6 +12,7 @@ using Microsoft.Inventory.Item;
 using Microsoft.Projects.Resources.Resource;
 using Microsoft.Finance.GeneralLedger.Account;
 using Microsoft.Finance.GeneralLedger.Setup;
+using System.Diagnostics;
 using System.Security.User;
 using Microsoft.Finance.Dimension;
 using Microsoft.Projects.Project.WIP;
@@ -101,6 +102,48 @@ codeunit 97102 "Projects Test Library ori"
         ResponseBlob.CreateInStream(ResponseStream);
         Response.ReadFrom(ResponseStream);
         Argument.SetResponseJson(Response);
+    end;
+
+    /// <summary>Remembers the change log choice of one table, so a test can put it back (#268).</summary>
+    /// <param name="TableNo">The table whose Change Log Setup (Table) row is remembered.</param>
+    /// <param name="TempSavedLogTable">Receives the row; stays empty when the table has no row.</param>
+    procedure SaveChangeLogTable(TableNo: Integer; var TempSavedLogTable: Record "Change Log Setup (Table)" temporary)
+    var
+        LogTable: Record "Change Log Setup (Table)";
+    begin
+        TempSavedLogTable.Reset();
+        TempSavedLogTable.DeleteAll(false);
+        if not LogTable.Get(TableNo) then
+            exit;
+        TempSavedLogTable := LogTable;
+        TempSavedLogTable.Insert(false);
+    end;
+
+    /// <summary>Removes the change log choice of one table and the copy the session keeps of it (#268).</summary>
+    /// <param name="TableNo">The table whose Change Log Setup (Table) row is removed.</param>
+    procedure RemoveChangeLogTable(TableNo: Integer)
+    var
+        LogTable: Record "Change Log Setup (Table)";
+        ChangeLogManagement: Codeunit "Change Log Management";
+    begin
+        if LogTable.Get(TableNo) then
+            LogTable.Delete(false);
+        // Change Log Management is single-instance and keeps the setup it has read for the session.
+        ChangeLogManagement.InitChangeLog();
+    end;
+
+    /// <summary>Puts the change log choice of one table back to what SaveChangeLogTable found (#268).</summary>
+    /// <param name="TableNo">The table whose Change Log Setup (Table) row is restored.</param>
+    /// <param name="TempSavedLogTable">The remembered row; empty when the table had no row.</param>
+    procedure RestoreChangeLogTable(TableNo: Integer; var TempSavedLogTable: Record "Change Log Setup (Table)" temporary)
+    var
+        LogTable: Record "Change Log Setup (Table)";
+    begin
+        RemoveChangeLogTable(TableNo);
+        if not TempSavedLogTable.Get(TableNo) then
+            exit;
+        LogTable := TempSavedLogTable;
+        LogTable.Insert(false);
     end;
 
     /// <summary>Returns the Icelandic text when the session language is 1039, otherwise the English text (#163).</summary>
