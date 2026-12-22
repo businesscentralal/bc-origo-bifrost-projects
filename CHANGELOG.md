@@ -4,7 +4,7 @@
 
 ### #268
 
-- Test codeunits 97100, 97147, 97153 and 97154 pass again on a company where an earlier run left rows behind. 97100 removes leftover TS62 and X38M fixture rows before its snapshot, 97147 removes TS62 rows before its reopen tests and limits its empty Post test to a new resource, 97153 restores the Change Log Setup (Table) row for `TS Usage Line ori` before it asserts, and 97154 sets the change log state it needs and puts it back. Helpers are in `Projects Test Library ori`. Test app only; no product changes or new object IDs; no docs impact.
+- Test codeunits 97100, 97147, 97153 and 97154 pass again on a company where an earlier run left rows behind. 97100 removes leftover TS62 and X38M fixture rows before its snapshot, 97147 removes TS62 rows before its reopen tests and limits its empty Post test to a new resource, one refusal test there also accepts the Icelandic licence text, 97153 restores the Change Log Setup (Table) row for `TS Usage Line ori` before it asserts, and 97154 sets the change log state it needs and puts it back. Helpers are in `Projects Test Library ori`. Test app only; no product changes or new object IDs; no docs impact.
 
 ### #265
 

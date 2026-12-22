@@ -2731,6 +2731,7 @@ codeunit 97147 "TS Native Bulk Tests"
     var
         TempArgument: Record "Message Argument ori" temporary;
         PermissionsMock: Codeunit "Permissions Mock";
+        Library: Codeunit "Projects Test Library ori";
         MsgInterface: Interface "Msg Interface ori";
         Request: JsonObject;
         IsEnabled: Boolean;
@@ -2751,7 +2752,7 @@ codeunit 97147 "TS Native Bulk Tests"
             asserterror MsgInterface.ExecuteBifrostTask(TempArgument);
             PermissionsMock.Stop();
             Assert.IsFalse(IsEnabled, 'Write types must be disabled for a caller without data permissions.');
-            Assert.ExpectedError('This operation requires a valid license.');
+            Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
             Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call writes no response.');
             exit;
         end;
