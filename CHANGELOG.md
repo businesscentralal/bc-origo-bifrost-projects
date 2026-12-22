@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### #264
+
+- Projects registers with Foundation using the `AddApp` overload with `HttpRequired = false`: `app/src` has no `HttpClient` (Foundation's licensing calls do not count). The Foundation setup wizard shows the app as Not needed and does not block Next.
+- The Projects setup guide shows Not needed (Ekki þörf) when HTTP is off, keeps Enabled when an administrator enabled it, no longer prompts to enable HTTP and no longer says Projects needs HTTP for licensing.
+- Foundation dependency floor raised to 28.0.26.0 in both manifests. No new object IDs.
+
 ### #265
 
 - Route Help.Fields.Get and Help.Implementation.Get test requests through the licensed dispatcher using Projects Test Library ori. Existing assertions in test codeunits 97145, 97153 and 97163 are unchanged; no Commit or licence mock is added. No product changes or new object IDs; no docs impact.
