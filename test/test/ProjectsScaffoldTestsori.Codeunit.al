@@ -503,6 +503,9 @@ codeunit 97100 "Projects Scaffold Tests ori"
         PreviousDate := WorkDate();
         GlobalLanguage(LanguageId);
         // Baseline is committed before the rejected call: cleanup handlers have owned rows to preserve.
+        // Rows an earlier interrupted run left behind go first, so GuardRestore does not bring them back (#268).
+        SelfService.Cleanup();
+        Pending.Cleanup();
         GuardCapture();
         Pending.Seed();
         SelfService.Seed();
@@ -547,6 +550,9 @@ codeunit 97100 "Projects Scaffold Tests ori"
         PreviousLanguage := GlobalLanguage();
         PreviousDate := WorkDate();
         GlobalLanguage(LanguageId);
+        // Rows an earlier interrupted run left behind go first, so GuardRestore does not bring them back (#268).
+        SelfService.Cleanup();
+        Pending.Cleanup();
         GuardCapture();
         if MessageType = MessageType::"Test.PendingFixture.Cleanup" then
             Pending.Seed();
