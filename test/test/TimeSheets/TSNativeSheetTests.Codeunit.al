@@ -109,9 +109,7 @@ codeunit 97148 "TS Native Sheet Tests"
         asserterror Impl.ExecuteBifrostTask(TempArgument);
         ErrorText := GetLastErrorText();
         GlobalLanguage(PreviousLanguage);
-        if LanguageId = 1033 then
-            Assert.AreEqual('This operation requires a valid license.', ErrorText, 'Direct calls require the licensed caller.');
-        Assert.IsTrue(ErrorText <> '', 'Direct calls must raise an error in both languages.');
+        Assert.AreEqual(Library.LicenceRefusalText(LanguageId), ErrorText, 'Direct calls require the licensed caller.');
         Assert.AreEqual(HeaderCount, Header.Count(), 'No sheet header may be created or removed.');
         Assert.AreEqual(LineCount, Line.Count(), 'No sheet line may be created or removed.');
         Assert.AreEqual(DetailCount, Detail.Count(), 'No detail may be created or removed.');
@@ -148,11 +146,17 @@ codeunit 97148 "TS Native Sheet Tests"
     var
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
+        Response: JsonObject;
     begin
         Request.Add('timeSheetNo', 'TS');
         Request.Add('extra', 'x');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Submit", Request);
-        AssertRefusal(TempArgument, 'UnknownParameter', 'extra', Library.LocalizedText('Remove this key or consult Help.Implementation.Get for the declared parameters.', 'Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get fyrir skilgreindar færibreytur.'));
+        Response := TempArgument.GetResponseJson();
+        Assert.AreEqual('Error', ReadText(Response, 'status'), 'The call should be refused.');
+        Assert.AreEqual('UnknownParameter', ReadText(Response, 'code'), 'Refusal code.');
+        Assert.AreEqual('extra', ReadText(Response, 'parameter'), 'Refusal parameter.');
+        // Foundation owns the sentence; only the message type it names is a contract (#268).
+        Assert.IsTrue(ReadText(Response, 'nextStep').Contains('Help.Implementation.Get'), 'The next step must name Help.Implementation.Get.');
     end;
 
     [Test]
