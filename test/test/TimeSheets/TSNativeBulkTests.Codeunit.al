@@ -58,6 +58,7 @@ codeunit 97147 "TS Native Bulk Tests"
         JournalLine: Record "Job Journal Line";
         Line: Record "Time Sheet Line";
         PostImpl: Codeunit "TS Sheet Post Impl ori";
+        Library: Codeunit "Projects Test Library ori";
         Subscriber: Codeunit "TS Native Bulk Tests";
         Request: JsonObject;
         LedgerCount: Integer;
@@ -86,7 +87,7 @@ codeunit 97147 "TS Native Bulk Tests"
         LicenceError := GetLastErrorText();
         GlobalLanguage(PreviousLanguage);
         // [THEN] Foundation refuses before the domain gate, journal writes or posting.
-        Assert.AreEqual('This operation requires a valid license.', LicenceError, 'The unlicensed caller is refused.');
+        Assert.AreEqual(Library.LicenceRefusalText(1033), LicenceError, 'The unlicensed caller is refused.');
         Assert.AreEqual(LedgerCount, LedgerEntry.Count(), 'No project ledger entry was written.');
         Assert.AreEqual(PostingCount, PostingEntry.Count(), 'No time sheet posting entry was written.');
         Line.Get(Request.GetText('timeSheetNo'), 10000);
@@ -937,11 +938,13 @@ codeunit 97147 "TS Native Bulk Tests"
     procedure Scenario_AC02_225_DirectImplCallIsRefused()
     var
         TempArgument: Record "Message Argument ori" temporary;
+        Library: Codeunit "Projects Test Library ori";
         Impl: Codeunit "TS Transfer Journal Impl ori";
         Request: JsonObject;
         Before: Text;
         PreviousLanguage: Integer;
         OriginalDate: Date;
+        LicenceError: Text;
     begin
         // Story #225 AC2 | Time: controlled WorkDate fixture | Risk: None
         OriginalDate := WorkDate();
@@ -958,9 +961,10 @@ codeunit 97147 "TS Native Bulk Tests"
         PreviousLanguage := GlobalLanguage();
         GlobalLanguage(1033);
         asserterror Impl.ExecuteBifrostTask(TempArgument);
-        Assert.ExpectedError('This operation requires a valid license.');
+        LicenceError := GetLastErrorText();
         GlobalLanguage(PreviousLanguage);
         WorkDate(OriginalDate);
+        Assert.AreEqual(Library.LicenceRefusalText(1033), LicenceError, 'The unlicensed caller is refused.');
         Assert.AreEqual(Before, Snapshot172(), 'A refused direct call writes nothing.');
         Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call sends no response.');
     end;
@@ -1123,11 +1127,13 @@ codeunit 97147 "TS Native Bulk Tests"
     procedure Scenario_AC02_224_DirectPreviewImplCallIsRefused()
     var
         TempArgument: Record "Message Argument ori" temporary;
+        Library: Codeunit "Projects Test Library ori";
         Impl: Codeunit "TS Preview Post Impl ori";
         Request: JsonObject;
         Before: Text;
         PreviousLanguage: Integer;
         OriginalDate: Date;
+        LicenceError: Text;
     begin
         // Story #224 AC2 | Time: controlled WorkDate fixture | Risk: None
         OriginalDate := WorkDate();
@@ -1144,9 +1150,10 @@ codeunit 97147 "TS Native Bulk Tests"
         PreviousLanguage := GlobalLanguage();
         GlobalLanguage(1033);
         asserterror Impl.ExecuteBifrostTask(TempArgument);
-        Assert.ExpectedError('This operation requires a valid license.');
+        LicenceError := GetLastErrorText();
         GlobalLanguage(PreviousLanguage);
         WorkDate(OriginalDate);
+        Assert.AreEqual(Library.LicenceRefusalText(1033), LicenceError, 'The unlicensed caller is refused.');
         Assert.AreEqual(Before, Snapshot172(), 'A refused direct preview writes nothing.');
         Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct preview sends no response.');
     end;
@@ -2115,10 +2122,8 @@ codeunit 97147 "TS Native Bulk Tests"
         Assert.AreEqual('Error', ReadText(Response, 'status'), 'The call should be refused.');
         Assert.AreEqual('UnknownParameter', ReadText(Response, 'code'), 'Refusal code.');
         Assert.AreEqual('extra', ReadText(Response, 'parameter'), 'Refusal parameter.');
-        if GlobalLanguage() = 1039 then
-            Assert.AreEqual('Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.', ReadText(Response, 'nextStep'), 'Localized refusal next step.')
-        else
-            Assert.AreEqual('Remove this key or consult Help.Implementation.Get for the declared parameters.', ReadText(Response, 'nextStep'), 'Refusal next step.');
+        // Foundation owns the sentence; only the message type it names is a contract (#268).
+        Assert.IsTrue(ReadText(Response, 'nextStep').Contains('Help.Implementation.Get'), 'The next step must name Help.Implementation.Get.');
     end;
 
     [Test]
@@ -2736,6 +2741,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Request: JsonObject;
         IsEnabled: Boolean;
         Executed: Boolean;
+        LicenceError: Text;
     begin
         // [GIVEN] Object execution permission without the native time-sheet table data grants.
         PermissionsMock.Start();
@@ -2750,9 +2756,10 @@ codeunit 97147 "TS Native Bulk Tests"
             // Issue #209: with object rights only, the dispatcher cannot read Foundation's licence tables, so the licensed route is
             // refused earlier. The direct call is refused by the caller guard before any permission check or write.
             asserterror MsgInterface.ExecuteBifrostTask(TempArgument);
+            LicenceError := GetLastErrorText();
             PermissionsMock.Stop();
             Assert.IsFalse(IsEnabled, 'Write types must be disabled for a caller without data permissions.');
-            Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+            Assert.AreEqual(Library.LicenceRefusalText(GlobalLanguage()), LicenceError, 'The unlicensed caller is refused.');
             Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call writes no response.');
             exit;
         end;
@@ -3134,6 +3141,7 @@ codeunit 97147 "TS Native Bulk Tests"
         HeaderArchive: Record "Time Sheet Header Archive";
         Line: Record "Time Sheet Line";
         RequestLog: Record "Request Log ori";
+        Library: Codeunit "Projects Test Library ori";
         Impl: Codeunit "TS Sheet Archive Impl ori";
         MessageRef: RecordRef;
         Request: JsonObject;
@@ -3143,6 +3151,8 @@ codeunit 97147 "TS Native Bulk Tests"
         MessageCount: Integer;
         RequestLogCount: Integer;
         PreviousLanguage: Integer;
+        LicenceError: Text;
+        LicenceErrorIcelandic: Text;
     begin
         // Story #211 AC2 | Time: WorkDate minus two weeks meets archive cutoff | Risk: bulk archive
         SheetNo := CreateSheet(CreateResource(true), WorkDate() - 14, UserId());
@@ -3166,12 +3176,14 @@ codeunit 97147 "TS Native Bulk Tests"
         PreviousLanguage := GlobalLanguage();
         GlobalLanguage(1033);
         asserterror Impl.ExecuteBifrostTask(TempArgument);
-        Assert.ExpectedError('This operation requires a valid license.');
+        LicenceError := GetLastErrorText();
         GlobalLanguage(1039);
         asserterror Impl.ExecuteBifrostTask(TempArgument);
-        Assert.AreNotEqual('', GetLastErrorText(), 'The refusal also raises the Foundation error in 1039.');
-        Assert.IsFalse(GetLastErrorText().Contains('requires a valid license'), 'The 1039 refusal is localized by Foundation.');
+        LicenceErrorIcelandic := GetLastErrorText();
         GlobalLanguage(PreviousLanguage);
+        Assert.AreEqual(Library.LicenceRefusalText(1033), LicenceError, 'The unlicensed caller is refused in 1033.');
+        Assert.AreEqual(Library.LicenceRefusalText(1039), LicenceErrorIcelandic, 'The unlicensed caller is refused in 1039.');
+        Assert.AreNotEqual(LicenceError, LicenceErrorIcelandic, 'The 1039 refusal is localized by Foundation.');
         Assert.IsTrue(Header.Get(SheetNo), 'The archivable sheet stays active.');
         Assert.IsFalse(HeaderArchive.Get(SheetNo), 'Nothing is archived by a refused call.');
         Assert.AreEqual(HeaderCount, Header.Count(), 'Active sheet count is unchanged.');
@@ -3254,9 +3266,11 @@ codeunit 97147 "TS Native Bulk Tests"
     procedure Scenario_209_AC02_DirectReopenImplIsRefused()
     var
         TempArgument: Record "Message Argument ori" temporary;
+        Library: Codeunit "Projects Test Library ori";
         Impl: Codeunit "TS Sheet Reopen Impl ori";
         Request: JsonObject;
         PreviousLanguage: Integer;
+        LicenceError: Text;
     begin
         // Story #209, AC02 | Time: no date dependency | Risk: None
         TempArgument.Init();
@@ -3268,8 +3282,9 @@ codeunit 97147 "TS Native Bulk Tests"
         PreviousLanguage := GlobalLanguage();
         GlobalLanguage(1033);
         asserterror Impl.ExecuteBifrostTask(TempArgument);
+        LicenceError := GetLastErrorText();
         GlobalLanguage(PreviousLanguage);
-        Assert.ExpectedError('This operation requires a valid license.');
+        Assert.AreEqual(Library.LicenceRefusalText(1033), LicenceError, 'The unlicensed caller is refused.');
         Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call writes no response and sends nothing.');
     end;
 

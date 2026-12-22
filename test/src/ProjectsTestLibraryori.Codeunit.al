@@ -154,6 +154,33 @@ codeunit 97102 "Projects Test Library ori"
         exit(EnglishText);
     end;
 
+    /// <summary>
+    /// Returns Foundation's own refusal of an unlicensed caller in the given language, so tests do not copy its wording (#268).
+    /// Read the actual error text first: this call replaces the last error.
+    /// </summary>
+    procedure LicenceRefusalText(LanguageId: Integer) RefusalText: Text
+    var
+        Assert: Codeunit "Library Assert";
+        IsLicensed: Boolean;
+        PreviousLanguage: Integer;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        IsLicensed := TryAssertIsLicensed();
+        RefusalText := GetLastErrorText();
+        GlobalLanguage(PreviousLanguage);
+        Assert.IsFalse(IsLicensed, 'Foundation must refuse a new argument without a licensed caller.');
+        Assert.AreNotEqual('', RefusalText, 'Foundation must refuse an unlicensed caller with a text.');
+    end;
+
+    [TryFunction]
+    local procedure TryAssertIsLicensed()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+    begin
+        TempArgument.AssertIsLicensed();
+    end;
+
     /// <summary>Initializes only the owned test company's missing project setup.</summary>
     procedure Initialize()
     var

@@ -205,6 +205,7 @@ codeunit 97154 "TS Usage Perm Tests"
         Mgt.Execute(TempArgument, 5);
         Response := TempArgument.GetResponseJson();
         // Restore the change log choice before the assertions; the commit keeps it when one fails (#268).
+        // Leave the lowered permission scope first: the reduced role may not write the change log setup.
         Lower.SetOutsideO365Scope();
         Library.RestoreChangeLogTable(Database::"TS Usage Line ori", TempSavedLogTable);
         Commit();
