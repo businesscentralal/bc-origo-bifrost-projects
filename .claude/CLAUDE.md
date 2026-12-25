@@ -117,4 +117,4 @@
 
 ## Issue #176 object ledger
 
-- Codeunit 70013494 `Proj. Caller Resource ori` (internal): shared caller-resource rule (Bifröst user setup Resource No., else the single owned resource). Execute grants in Read/Full extensions and `PROJ VISIT ori`. Tests extend 97184. The setup step waits for the public Foundation getter (ruling 7838244553 point 1).
+- Codeunit 70013494 `Proj. Caller Resource ori` (internal): shared caller-resource rule (Bifröst user setup Resource No., else the single owned resource). Execute grants in Read/Full extensions and `PROJ VISIT ori`. Tests extend 97184, 97186, 97188, 97198 and 97160. The setup step reads the public Foundation getter `"Caller User Setup ori".GetCallerResourceNo()` (Foundation 28.0.26.0).
