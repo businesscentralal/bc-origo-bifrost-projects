@@ -653,6 +653,45 @@ codeunit 97198 "Proj. Follow-up Tests ori"
         Assert.AreEqual('resourceNo', Response.GetText('parameter'), 'The refusal names resourceNo.');
     end;
 
+    // Issue 193 AC2: a direct Impl call without a licensed caller is refused before any work and writes nothing.
+    // The handler makes no outbound send (contract notes: no email is sent), so no send mock is needed; the counts cover every write.
+    // Issue 193 AC3: the licensed route is Scenario_AC01_AC02_RequestPreviewConvert, which runs Projects.FollowUp.Request through Dispatcher ori (Run) and asserts Success and the stored row.
+    [Test]
+    procedure Scenario_193_AC2_DirectRequestImplIsRefused()
+    var
+        Header: Record "Proj. Follow-up Request ori";
+        Line: Record "Proj. Follow-up Req. Line ori";
+        Task: Record "Job Task";
+        Planning: Record "Job Planning Line";
+        TempArgument: Record "Message Argument ori" temporary;
+        Library: Codeunit "Projects Test Library ori";
+        Manifest: JsonObject;
+        ProjectNo: Code[20];
+        HeaderCount: Integer;
+        LineCount: Integer;
+        TaskCount: Integer;
+        PlanningCount: Integer;
+    begin
+        Manifest := Fixture.Seed();
+        ProjectNo := CopyStr(Manifest.GetText('projectNo'), 1, MaxStrLen(ProjectNo));
+        Task.SetRange("Job No.", ProjectNo);
+        Planning.SetRange("Job No.", ProjectNo);
+        HeaderCount := Header.Count();
+        LineCount := Line.Count();
+        TaskCount := Task.Count();
+        PlanningCount := Planning.Count();
+        Commit(); // asserterror rolls back to the last commit: keep the fixture so the state check is real
+
+        asserterror RunDirect("Message Type ori"::"Projects.FollowUp.Request", RequestJson(Manifest), TempArgument);
+
+        Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+        Assert.AreEqual(HeaderCount, Header.Count(), 'A refused direct call writes no follow-up request.');
+        Assert.AreEqual(LineCount, Line.Count(), 'A refused direct call writes no follow-up request line.');
+        Assert.AreEqual(TaskCount, Task.Count(), 'A refused direct call writes no project task.');
+        Assert.AreEqual(PlanningCount, Planning.Count(), 'A refused direct call writes no planning line.');
+        Fixture.Cleanup(Manifest);
+    end;
+
     [Test]
     procedure Z_CleanupLastFixture()
     begin
@@ -660,21 +699,190 @@ codeunit 97198 "Proj. Follow-up Tests ori"
         Commit();
     end;
 
-    /// <summary>Runs the public implementation boundary after committing only test setup.</summary>
+    // Issue 194 AC2: a direct Impl call without a licensed caller is refused before any work and sends no response.
+    // Issue 194 AC3: the licensed route is Scenario_AC01_AC02_RequestPreviewConvert and the other list tests, which now run Projects.FollowUp.List through Dispatcher ori (Run) and assert Success.
+    // Issue 194 AC4: Run routes List through the dispatcher; no test is skipped or weakened.
+    [Test]
+    procedure Scenario_194_AC2_DirectListImplIsRefused()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Impl: Codeunit "Proj. FU List Impl ori";
+        Request: JsonObject;
+        Manifest: JsonObject;
+        PreviousLanguage: Integer;
+    begin
+        Manifest := Fixture.Seed();
+        Commit(); // asserterror rolls back to the last commit: keep the fixture so the check is real
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := "Message Type ori"::"Projects.FollowUp.List";
+        TempArgument.Version := TempArgument.Version::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(Request);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        Assert.ExpectedError('This operation requires a valid license.');
+        GlobalLanguage(PreviousLanguage);
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call sends no response.');
+        Fixture.Cleanup(Manifest);
+    end;
+
+    /// <summary>Issue 194: Projects.FollowUp.List needs a licensed caller, so it runs through Dispatcher ori (no forged licence state).</summary>
+    local procedure DispatchList194(Request: JsonObject) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Commit();
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.FollowUp.List", "Message Version ori"::"1.0", '', 'XFOLLOWUPLIST194', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+    end;
+
+    // Issue 196 AC2: a direct Impl call without a licensed caller is refused before any work and writes nothing.
+    // Issue 196 AC3: the licensed route is Scenario_AC03_RejectRetainsReason, which runs Projects.FollowUp.Reject through Dispatcher ori and asserts Success.
+    [Test]
+    procedure Scenario_196_AC2_DirectRejectImplIsRefused()
+    var
+        Header: Record "Proj. Follow-up Request ori";
+        TempArgument: Record "Message Argument ori" temporary;
+        Impl: Codeunit "Proj. FU Reject Impl ori";
+        Manifest: JsonObject;
+        Request: JsonObject;
+        Response: JsonObject;
+        Id: Integer;
+        PreviousLanguage: Integer;
+    begin
+        Manifest := Fixture.Seed();
+        Response := Run("Message Type ori"::"Projects.FollowUp.Request", RequestJson(Manifest));
+        Success(Response);
+        Id := Response.GetInteger('requestId');
+        Commit(); // asserterror rolls back to the last commit: keep the fixture so the state check is real
+        Request.Add('requestId', Id);
+        Request.Add('reason', 'Already covered');
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := "Message Type ori"::"Projects.FollowUp.Reject";
+        TempArgument.Version := TempArgument.Version::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(Request);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        Assert.ExpectedError('This operation requires a valid license.');
+        GlobalLanguage(PreviousLanguage);
+        Header.Get(Id);
+        Assert.AreEqual(Header.Status::Open, Header.Status, 'A refused direct call rejects nothing.');
+        Assert.AreEqual('', Header."Rejection Reason", 'No reason is written.');
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call sends no response.');
+        Fixture.Cleanup(Manifest);
+    end;
+
+    // Issue 195 AC2: a direct Impl call without a licensed caller is refused before any work and writes nothing.
+    // Convert has no send path (contract notes: no email is sent), so no send spy is needed (ruling 7873190409 point 2).
+    // Issue 195 AC3: the licensed route is Scenario_AC01_AC02_RequestPreviewConvert, which runs Projects.FollowUp.Convert through Dispatcher ori (Run), as preview and as a real conversion, and asserts Success.
+    [Test]
+    procedure Scenario_195_AC2_DirectConvertImplIsRefused()
+    var
+        Header: Record "Proj. Follow-up Request ori";
+        Task: Record "Job Task";
+        Planning: Record "Job Planning Line";
+        TempArgument: Record "Message Argument ori" temporary;
+        Manifest: JsonObject;
+        Response: JsonObject;
+        Id: Integer;
+        PlanningCount: Integer;
+        PreviousLanguage: Integer;
+    begin
+        // [GIVEN] An open follow-up request on a raw project, committed so the no-write check is real.
+        Manifest := Fixture.Seed();
+        Response := Run("Message Type ori"::"Projects.FollowUp.Request", RequestJson(Manifest));
+        Success(Response);
+        Id := Response.GetInteger('requestId');
+        Planning.SetRange("Job No.", Manifest.GetText('projectNo'));
+        PlanningCount := Planning.Count();
+        Commit(); // asserterror rolls back to the last commit: keep the fixture so the state check is real
+
+        // [WHEN] The Convert implementation is called directly, without Dispatcher ori.
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror RunDirect("Message Type ori"::"Projects.FollowUp.Convert", ConvertJson(Id, false), TempArgument);
+        Assert.ExpectedError('This operation requires a valid license.');
+        GlobalLanguage(PreviousLanguage);
+
+        // [THEN] Nothing was converted, created or returned.
+        Header.Get(Id);
+        Assert.AreEqual(Header.Status::Open, Header.Status, 'A refused direct call converts nothing.');
+        Assert.AreEqual('', Header."Converted Task No.", 'No converted task number is written.');
+        Assert.IsFalse(Task.Get(Manifest.GetText('projectNo'), '1100'), 'A refused direct call creates no project task.');
+        Assert.AreEqual(PlanningCount, Planning.Count(), 'A refused direct call creates no planning line.');
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call sends no response.');
+        Fixture.Cleanup(Manifest);
+    end;
+
+    /// <summary>Issue 196: Projects.FollowUp.Reject needs a licensed caller, so it runs through Dispatcher ori (no forged licence state).</summary>
+    local procedure DispatchReject196(Request: JsonObject) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Commit();
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.FollowUp.Reject", "Message Version ori"::"1.0", '', 'XFOLLOWUPREJECT196', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+    end;
+
+    /// <summary>Runs a message type through Dispatcher ori (licensed caller, #193) after committing only test setup.</summary>
     procedure Run(MessageType: Enum "Message Type ori"; Request: JsonObject) Response: JsonObject
     var
         TempArgument: Record "Message Argument ori" temporary;
+    begin
+        if MessageType = "Message Type ori"::"Projects.FollowUp.List" then
+            exit(DispatchList194(Request));
+        if MessageType = "Message Type ori"::"Projects.FollowUp.Reject" then
+            exit(DispatchReject196(Request));
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := MessageType;
+        TempArgument.Version := TempArgument.Version::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(Request);
+        Commit();
+        Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+        exit(TempArgument.GetResponseJson());
+    end;
+
+    /// <summary>Calls the implementation directly on a temporary argument, without the dispatcher (no licensed caller, #193 AC2).</summary>
+    local procedure RunDirect(MessageType: Enum "Message Type ori"; Request: JsonObject; var TempArgument: Record "Message Argument ori" temporary)
+    var
         Impl: Interface "Msg Interface ori";
     begin
+        TempArgument.Init();
         TempArgument.ID := CreateGuid();
         TempArgument.Type := MessageType;
         TempArgument.Version := TempArgument.Version::"1.0";
         TempArgument.Insert();
         TempArgument.SetRequestJson(Request);
         Impl := TempArgument.GetMessageTypeInterface();
-        Commit();
         Impl.ExecuteBifrostTask(TempArgument);
-        exit(TempArgument.GetResponseJson());
     end;
 
     /// <summary>Builds a request with one item and three resource hours.</summary>

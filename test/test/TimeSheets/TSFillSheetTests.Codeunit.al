@@ -179,7 +179,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // Story #64, AC01/AC02/AC03/AC04/AC06 | Time: WorkDate defines fixture weeks | Risk: None
         SheetNo := CreateSheet(CreateResource(true), WorkDate(), 'OTHER');
         Request.Add('timeSheetNo', SheetNo);
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
+        ExecuteLicensed(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
         AssertRefusal(TempArgument, 'PermissionDenied', 'timeSheetNo', Library.LocalizedText('Ask the owner.', 'Biddu eigandann.'));
         Line.SetRange("Time Sheet No.", SheetNo);
         Assert.IsTrue(Line.IsEmpty(), 'A refused planning call must not add lines.');
@@ -199,7 +199,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // Story #64, AC01/AC02/AC03/AC04/AC06 | Time: WorkDate defines fixture weeks | Risk: None
         SheetNo := CreateSheet(CreateResource(true), WorkDate(), UserId());
         Request.Add('timeSheetNo', SheetNo);
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
+        ExecuteLicensed(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
         Response := TempArgument.GetResponseJson();
         Assert.AreEqual('Success', ReadText(Response, 'status'), 'No planning lines should still succeed.');
         Assert.AreEqual('0', ReadText(Response, 'created'), 'No planning lines should create zero lines.');
@@ -233,7 +233,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         PlanningLine.Validate("Line Type", PlanningLine."Line Type"::"Both Budget and Billable");
         PlanningLine.Modify(true);
         Request.Add('timeSheetNo', SheetNo);
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
+        ExecuteLicensed(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
         Response := TempArgument.GetResponseJson();
         Assert.AreEqual('Success', ReadText(Response, 'status'), 'Create from planning should succeed.');
         Line.SetRange("Time Sheet No.", SheetNo);
@@ -243,9 +243,82 @@ codeunit 97146 "TS Fill Sheet Tests"
     end;
 
 
-    local procedure Execute(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
+    /// <summary>#213 AC2: a direct Impl call without the licensed flag is refused and writes nothing.</summary>
+    [Test]
+    procedure Scenario_AC02_Planning_UnlicensedDirectCall_RefusedWritesNothing()
     var
-        MsgInterface: Interface "Msg Interface ori";
+        TempArgument: Record "Message Argument ori" temporary;
+        Job: Record Job;
+        JobTask: Record "Job Task";
+        PlanningLine: Record "Job Planning Line";
+        Line: Record "Time Sheet Line";
+        Detail: Record "Time Sheet Detail";
+        LibraryJob: Codeunit "Library - Job";
+        LibraryTimeSheet: Codeunit "Library - Time Sheet";
+        Request: JsonObject;
+        ResourceNo: Code[20];
+        SheetNo: Code[20];
+        LinesBefore: Integer;
+        DetailsBefore: Integer;
+    begin
+        // [GIVEN] A planning line that would become a time sheet line on the licensed path.
+        ResourceNo := CreateResource(true);
+        LibraryJob.CreateJob(Job);
+        LibraryJob.CreateJobTask(Job, JobTask);
+        SheetNo := CreateSheet(ResourceNo, WorkDate(), UserId());
+        LibraryTimeSheet.CreateJobPlanningLine(PlanningLine, Job."No.", JobTask."Job Task No.", ResourceNo, WorkDate());
+        PlanningLine.Validate("Line Type", PlanningLine."Line Type"::"Both Budget and Billable");
+        PlanningLine.Modify(true);
+        Request.Add('timeSheetNo', SheetNo);
+        LinesBefore := Line.Count();
+        DetailsBefore := Detail.Count();
+        // [WHEN] The Impl is called directly on an argument that did not come through Message Task.
+        asserterror ExecuteDirect(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
+        // [THEN] The licence error is raised, nothing is written and no response is produced.
+        Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+        Assert.AreEqual(LinesBefore, Line.Count(), 'No time sheet line is written.');
+        Assert.AreEqual(DetailsBefore, Detail.Count(), 'No time sheet detail is written.');
+        Line.SetRange("Time Sheet No.", SheetNo);
+        Assert.IsTrue(Line.IsEmpty(), 'The sheet stays empty.');
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'No response is produced.');
+    end;
+
+    /// <summary>#213 AC3: Projects.TimeSheetLine.CreateFromPlanning creates the planning line through the dispatcher.</summary>
+    [Test]
+    procedure Scenario_AC03_ThroughDispatcher_CreatesPlanningLine()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Job: Record Job;
+        JobTask: Record "Job Task";
+        PlanningLine: Record "Job Planning Line";
+        Line: Record "Time Sheet Line";
+        LibraryJob: Codeunit "Library - Job";
+        LibraryTimeSheet: Codeunit "Library - Time Sheet";
+        Request: JsonObject;
+        Response: JsonObject;
+        ResourceNo: Code[20];
+        SheetNo: Code[20];
+    begin
+        ResourceNo := CreateResource(true);
+        LibraryJob.CreateJob(Job);
+        LibraryJob.CreateJobTask(Job, JobTask);
+        SheetNo := CreateSheet(ResourceNo, WorkDate(), UserId());
+        LibraryTimeSheet.CreateJobPlanningLine(PlanningLine, Job."No.", JobTask."Job Task No.", ResourceNo, WorkDate());
+        PlanningLine.Validate("Line Type", PlanningLine."Line Type"::"Both Budget and Billable");
+        PlanningLine.Modify(true);
+        Request.Add('timeSheetNo', SheetNo);
+        ExecuteLicensed(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
+        Response := TempArgument.GetResponseJson();
+        Assert.AreEqual('Success', ReadText(Response, 'status'), 'The dispatcher call should succeed: ' + ReadText(Response, 'message'));
+        Assert.AreEqual('1', ReadText(Response, 'created'), 'One line is created.');
+        Line.SetRange("Time Sheet No.", SheetNo);
+        Line.SetRange(Type, Line.Type::Job);
+        Line.SetRange("Job No.", Job."No.");
+        Assert.AreEqual(1, Line.Count(), 'The planning line is on the sheet.');
+    end;
+
+    /// <summary>#213: runs the type through Dispatcher ori (Message Task sets the licensed flag).</summary>
+    local procedure ExecuteLicensed(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
     begin
         TempArgument.DeleteAll();
         TempArgument.Init();
@@ -254,6 +327,117 @@ codeunit 97146 "TS Fill Sheet Tests"
         TempArgument."Version" := TempArgument."Version"::"1.0";
         TempArgument.Insert();
         TempArgument.SetRequestJson(RequestJson);
+        Commit(); // Fixtures must be visible to the isolated native transaction.
+        Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+    end;
+
+    /// <summary>#213: CreateFromPlanning runs through the dispatcher; other types keep the direct call.</summary>
+    local procedure ExecuteByType(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
+    begin
+        if MessageType = "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning" then
+            ExecuteLicensed(TempArgument, MessageType, RequestJson)
+        else
+            Execute(TempArgument, MessageType, RequestJson);
+    end;
+
+    /// <summary>#212 AC2: a direct Impl call without the licensed flag is refused and writes nothing.</summary>
+    [Test]
+    procedure Scenario_AC02_Copy_UnlicensedDirectCall_RefusedWritesNothing()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Line: Record "Time Sheet Line";
+        Detail: Record "Time Sheet Detail";
+        Request: JsonObject;
+        ResourceNo: Code[20];
+        PreviousNo: Code[20];
+        CurrentNo: Code[20];
+        LinesBefore: Integer;
+        DetailsBefore: Integer;
+        PreviousLanguage: Integer;
+        ErrorText: Text;
+    begin
+        // [GIVEN] A previous sheet with a line (it would be copied on the licensed path) and an empty current sheet.
+        ResourceNo := CreateResource(true);
+        PreviousNo := CreateSheet(ResourceNo, WorkDate() - 14, UserId());
+        CreateLine(PreviousNo, 10000, 'Open');
+        CurrentNo := CreateSheet(ResourceNo, WorkDate(), UserId());
+        Request.Add('timeSheetNo', CurrentNo);
+        LinesBefore := Line.Count();
+        DetailsBefore := Detail.Count();
+        // [WHEN] The Impl is called directly on an argument that did not come through Message Task.
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror ExecuteDirect(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious", Request);
+        ErrorText := GetLastErrorText();
+        GlobalLanguage(PreviousLanguage);
+        // [THEN] The exact licence error is raised (English, pinned), no line or detail was written and no response was produced.
+        Assert.AreEqual('This operation requires a valid license.', ErrorText, 'The licence error text.');
+        Assert.AreEqual(LinesBefore, Line.Count(), 'No time sheet line is written.');
+        Assert.AreEqual(DetailsBefore, Detail.Count(), 'No time sheet detail is written.');
+        Line.SetRange("Time Sheet No.", CurrentNo);
+        Assert.IsTrue(Line.IsEmpty(), 'The current sheet stays empty.');
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'No response is produced.');
+    end;
+
+    /// <summary>#212 AC3: Projects.TimeSheetLine.CopyFromPrevious copies the previous line through the dispatcher.</summary>
+    [Test]
+    procedure Scenario_AC03_ThroughDispatcher_CopiesPreviousLine()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Line: Record "Time Sheet Line";
+        Request: JsonObject;
+        Response: JsonObject;
+        ResourceNo: Code[20];
+        PreviousNo: Code[20];
+        CurrentNo: Code[20];
+    begin
+        ResourceNo := CreateResource(true);
+        PreviousNo := CreateSheet(ResourceNo, WorkDate() - 14, UserId());
+        CreateLine(PreviousNo, 10000, 'Open');
+        Line.Get(PreviousNo, 10000);
+        Line.Description := 'W212 copy source';
+        Line.Modify(false);
+        CurrentNo := CreateSheet(ResourceNo, WorkDate(), UserId());
+        Request.Add('timeSheetNo', CurrentNo);
+        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious", Request);
+        Response := TempArgument.GetResponseJson();
+        Assert.AreEqual('Success', ReadText(Response, 'status'), 'The dispatcher call should succeed: ' + ReadText(Response, 'message'));
+        Assert.AreEqual('1', ReadText(Response, 'copied'), 'One line is copied.');
+        Line.Reset();
+        Line.SetRange("Time Sheet No.", CurrentNo);
+        Assert.AreEqual(1, Line.Count(), 'The previous line is on the current sheet.');
+        Line.FindFirst();
+        Assert.AreEqual('W212 copy source', Line.Description, 'The copied line keeps its description.');
+    end;
+
+    local procedure Execute(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
+    begin
+        if MessageType = "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious" then begin
+            // #212: the licensed flag is set only on the dispatcher route (Message Task ori), so this type is run through it.
+            PrepareArgument(TempArgument, MessageType, RequestJson);
+            Commit(); // Fixtures must be visible to the isolated native transaction.
+            Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+            exit;
+        end;
+        ExecuteDirect(TempArgument, MessageType, RequestJson);
+    end;
+
+    local procedure PrepareArgument(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
+    begin
+        TempArgument.DeleteAll();
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument."Type" := MessageType;
+        TempArgument."Version" := TempArgument."Version"::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(RequestJson);
+    end;
+
+    local procedure ExecuteDirect(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
+    var
+        MsgInterface: Interface "Msg Interface ori";
+    begin
+        PrepareArgument(TempArgument, MessageType, RequestJson);
         MsgInterface := TempArgument.GetMessageTypeInterface();
         Commit(); // Fixtures must be visible to the isolated native transaction.
         MsgInterface.ExecuteBifrostTask(TempArgument);
@@ -481,11 +665,11 @@ codeunit 97146 "TS Fill Sheet Tests"
         LibraryTimeSheet.CreateJobPlanningLine(Planning, Job."No.", Task."Job Task No.", OtherResource, WorkDate());
         Request.Add('timeSheetNo', SheetNo);
         // [WHEN] The same request runs twice.
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
+        ExecuteLicensed(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
         Response := TempArgument.GetResponseJson();
         Assert.AreEqual('Success', ReadText(Response, 'status'), 'Planning should succeed.');
         Assert.AreEqual('1', ReadText(Response, 'created'), 'Only the matching resource and period is included.');
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
+        ExecuteLicensed(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
         Response := TempArgument.GetResponseJson();
         // [THEN] Native duplicate detection creates nothing a second time; hours are empty.
         Assert.AreEqual('0', ReadText(Response, 'created'), 'Existing project/task must not be duplicated.');
@@ -515,7 +699,7 @@ codeunit 97146 "TS Fill Sheet Tests"
             Impl := MessageType;
             // [WHEN/THEN] Discovery and direct execution both refuse the write.
             Assert.IsFalse(Impl.IsEnabled(), 'Read role must not enable a write.');
-            Execute(TempArgument, MessageType, Request);
+            ExecuteByType(TempArgument, MessageType, Request);
             AssertRefusal(TempArgument, 'PermissionDenied', '', Library.LocalizedText('Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', 'Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.'));
         end;
     end;
@@ -540,7 +724,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         GlobalLanguage(1039);
         foreach MessageType in Types do begin
             // [WHEN] The write is executed directly.
-            Execute(TempArgument, MessageType, Request);
+            ExecuteByType(TempArgument, MessageType, Request);
             // [THEN] The localized next step names both permission sets.
             AssertRefusal(TempArgument, 'PermissionDenied', '', 'Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.');
         end;
@@ -553,11 +737,12 @@ codeunit 97146 "TS Fill Sheet Tests"
     var
         TempArgument: Record "Message Argument ori" temporary;
         Line: Record "Time Sheet Line";
-        Impl: Interface "Msg Interface ori";
+        NativeMgt: Codeunit "TS Fill Mgt ori";
         Request: JsonObject;
         SheetNo: Code[20];
     begin
         // Story #64, AC08 | Time: WorkDate | Risk: caller transaction must never be committed
+        // #213: the licensed flag cannot be set on a direct Impl call, so the native manager the Impl delegates to is called.
         SheetNo := CreateSheet(CreateResource(true), WorkDate(), UserId());
         Request.Add('timeSheetNo', SheetNo);
         TempArgument.ID := CreateGuid();
@@ -567,8 +752,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         TempArgument.Insert();
         TempArgument.SetRequestJson(Request);
         Commit();
-        Impl := TempArgument.Type;
-        Impl.ExecuteBifrostTask(TempArgument);
+        NativeMgt.ExecutePlanning(TempArgument);
         AssertRefusal(TempArgument, 'PreconditionFailed', 'omitCommit', Library.LocalizedText('Run this action outside an uncommitted batch.', 'Keyrðu þessa aðgerð utan óstaðfestrar lotu.'));
         Line.SetRange("Time Sheet No.", SheetNo);
         Assert.IsTrue(Line.IsEmpty(), 'Refusal must not write lines.');
@@ -656,7 +840,11 @@ codeunit 97146 "TS Fill Sheet Tests"
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetNo":"NO-SUCH-64","unknown":true}');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CopyFromPrevious", Request);
-        AssertRefusal(TempArgument, 'UnknownParameter', 'unknown', Library.LocalizedText('Remove the unknown key.', 'Fjarlægðu óþekkta lykilinn.'));
+        // #212: through the dispatcher the Foundation unknown-key check answers first; its next step is language-neutral at the help type name.
+        Assert.AreEqual('Error', TempArgument.GetResponseJson().GetText('status'), 'The call should be refused.');
+        Assert.AreEqual('UnknownParameter', TempArgument.GetResponseJson().GetText('code'), 'Refusal code.');
+        Assert.AreEqual('unknown', TempArgument.GetResponseJson().GetText('parameter'), 'Refusal parameter.');
+        Assert.IsTrue(TempArgument.GetResponseJson().GetText('nextStep').Contains('Help.Implementation.Get'), 'The next step names the help type.');
     end;
 
     /// <summary>Verifies the issue64 acceptance scenario named by this test.</summary>
@@ -725,7 +913,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // Story #64, AC05 | Time: none | Risk: None
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{}');
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
+        ExecuteLicensed(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
         AssertRefusal(TempArgument, 'MissingParameter', 'timeSheetNo', Library.LocalizedText('Send the missing key.', 'Sendu lykilinn sem vantar.'));
     end;
 
@@ -739,7 +927,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // Story #64, AC05 | Time: none | Risk: None
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetNo":7}');
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
+        ExecuteLicensed(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
         AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
 
@@ -753,7 +941,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // Story #64, AC05 | Time: none | Risk: None
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetNo":null}');
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
+        ExecuteLicensed(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
         AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
 
@@ -767,7 +955,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // Story #64, AC05 | Time: none | Risk: None
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetNo":{}}');
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
+        ExecuteLicensed(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
         AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
 
@@ -781,8 +969,11 @@ codeunit 97146 "TS Fill Sheet Tests"
         // Story #64, AC05 | Time: none | Risk: None
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetNo":"NO-SUCH-64","unknown":true}');
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
-        AssertRefusal(TempArgument, 'UnknownParameter', 'unknown', Library.LocalizedText('Remove the unknown key.', 'Fjarlægðu óþekkta lykilinn.'));
+        ExecuteLicensed(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
+        // #213: through the dispatcher the Foundation unknown-key check answers first; its next step names the help type.
+        Assert.AreEqual('UnknownParameter', TempArgument.GetResponseJson().GetText('code'), 'Refusal code.');
+        Assert.AreEqual('unknown', TempArgument.GetResponseJson().GetText('parameter'), 'Refusal parameter.');
+        Assert.IsTrue(TempArgument.GetResponseJson().GetText('nextStep').Contains('Help.Implementation.Get'), 'The next step names the help type.');
     end;
 
     /// <summary>Verifies the issue64 acceptance scenario named by this test.</summary>
@@ -795,7 +986,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // Story #64, AC05 | Time: none | Risk: None
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetNo":"NO-SUCH-64"}');
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
+        ExecuteLicensed(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
         AssertRefusal(TempArgument, 'RecordNotFound', 'timeSheetNo', Library.LocalizedText('Use an identifier that exists.', 'Notaðu auðkenni sem er til.'));
     end;
 
@@ -809,7 +1000,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // Story #64, AC05 | Time: none | Risk: None
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetNo":"NO-SUCH-64","timeSheetId":"00000000-0000-0000-0000-000000000000"}');
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
+        ExecuteLicensed(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
         AssertRefusal(TempArgument, 'ConflictingIdentifiers', 'timeSheetNo', Library.LocalizedText('Send only one identifier for the time sheet.', 'Sendu aðeins eitt auðkenni fyrir tímaskýrsluna.'));
     end;
 
@@ -823,7 +1014,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // Story #64, AC05 | Time: none | Risk: None
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetId":"not-a-guid"}');
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
+        ExecuteLicensed(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
         AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetId', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
 
@@ -837,7 +1028,7 @@ codeunit 97146 "TS Fill Sheet Tests"
         // Story #64, AC05 | Time: none | Risk: None
         // [GIVEN/WHEN] Invalid request; [THEN] actionable structured refusal.
         Request.ReadFrom('{"timeSheetNo":"123456789012345678901"}');
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
+        ExecuteLicensed(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.CreateFromPlanning", Request);
         AssertRefusal(TempArgument, 'InvalidParameterFormat', 'timeSheetNo', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
     end;
     /// <summary>Creates isolated, uniquely named fixtures for shipping MCP/UI verification in an owned test company.</summary>

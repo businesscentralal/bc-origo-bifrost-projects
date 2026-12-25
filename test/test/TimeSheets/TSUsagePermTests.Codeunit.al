@@ -14,6 +14,7 @@ using Microsoft.Projects.Resources.Resource;
 using Microsoft.Projects.TimeSheet;
 using Origo.Bifrost;
 using Origo.Bifrost.Projects;
+using System.Diagnostics;
 using System.Security.AccessControl;
 using System.TestLibraries.Utilities;
 
@@ -139,6 +140,7 @@ codeunit 97154 "TS Usage Perm Tests"
         JobTemplate: Record "Job Journal Template";
         Batch: Record "Job Journal Batch";
         JournalLine: Record "Job Journal Line";
+        TempSavedLogTable: Record "Change Log Setup (Table)" temporary;
         TempArgument: Record "Message Argument ori" temporary;
         Mgt: Codeunit "TS Usage Mgt ori";
         Lower: Codeunit "Library - Lower Permissions";
@@ -187,6 +189,9 @@ codeunit 97154 "TS Usage Perm Tests"
         Request.Add('timeSheetNo', Header."No.");
         Request.Add('jobTemplate', JobTemplate.Name);
         Request.Add('jobBatch', Batch.Name);
+        // A logged usage line would need Change Log Entry rights, which the reduced role leaves out on purpose (#268).
+        Library.SaveChangeLogTable(Database::"TS Usage Line ori", TempSavedLogTable);
+        Library.RemoveChangeLogTable(Database::"TS Usage Line ori");
         if CanWriteLine then
             Lower.PushPermissionSetWithoutDefaults('TSUsageJobLine ori')
         else
@@ -199,6 +204,11 @@ codeunit 97154 "TS Usage Perm Tests"
         // [WHEN] The reduced-permission caller transfers through the message manager.
         Mgt.Execute(TempArgument, 5);
         Response := TempArgument.GetResponseJson();
+        // Restore the change log choice before the assertions; the commit keeps it when one fails (#268).
+        // Leave the lowered permission scope first: the reduced role may not write the change log setup.
+        Lower.SetOutsideO365Scope();
+        Library.RestoreChangeLogTable(Database::"TS Usage Line ori", TempSavedLogTable);
+        Commit();
         Usage.Get(Usage."Entry No.");
         // [THEN] Template write is neither required nor sufficient for journal line creation.
         if CanWriteLine then begin

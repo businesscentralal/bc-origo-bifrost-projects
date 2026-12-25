@@ -12,10 +12,12 @@ using Microsoft.Inventory.Item;
 using Microsoft.Projects.Resources.Resource;
 using Microsoft.Finance.GeneralLedger.Account;
 using Microsoft.Finance.GeneralLedger.Setup;
+using System.Diagnostics;
 using System.Security.User;
 using Microsoft.Finance.Dimension;
 using Microsoft.Projects.Project.WIP;
 using Microsoft.Projects.Project.Ledger;
+using System.Utilities;
 
 /// <summary>Owns isolated native unit-test data. These component tests do not assert feature licensing or shipping MCP acceptance.</summary>
 codeunit 97102 "Projects Test Library ori"
@@ -40,6 +42,10 @@ codeunit 97102 "Projects Test Library ori"
         // A normal codeunit error boundary permits queue writes and lets callers restore
         // committed fixtures even when dispatch fails. Do not wrap Dispatcher in TryFunction.
         Request := Rec.GetRequestJson();
+        if Rec.Type = "Message Type ori"::"Projects.TimeSheet.Post" then begin
+            DispatchPost(Rec, Request);
+            exit;
+        end;
         Request.WriteTo(RequestText);
         RequestContent.AddText(RequestText);
         Dispatcher.EnqueueAndProcess(Rec.Type, Rec.Version, Rec.Subject, 'XPROJECTS138', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
@@ -48,12 +54,131 @@ codeunit 97102 "Projects Test Library ori"
         Rec.SetResponseJson(Response);
     end;
 
+    /// <summary>Posts through the licensed dispatcher with the actual confirmation count and the session language.</summary>
+    /// <param name="Argument">Receives the dispatch response.</param>
+    /// <param name="Request">The existing Post request, including any selection filters.</param>
+    procedure DispatchPost(var Argument: Record "Message Argument ori" temporary; Request: JsonObject)
+    var
+        TempCountArgument: Record "Message Argument ori" temporary;
+        ConfirmGate: Codeunit "Confirm Gate ori";
+        Dispatcher: Codeunit "Dispatcher ori";
+        ResponseBlob: Codeunit "Temp Blob";
+        RequestContent: BigText;
+        RequestText: Text;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        ResponseStream: InStream;
+        CountRequest: JsonObject;
+        Response: JsonObject;
+        ExpectedCount: Integer;
+    begin
+        Argument.DeleteAll();
+        Argument.Init();
+        Argument.ID := CreateGuid();
+        Argument.Type := "Message Type ori"::"Projects.TimeSheet.Post";
+        Argument.Version := "Message Version ori"::"1.0";
+        Argument.Insert(true);
+        Argument.SetRequestJson(Request);
+        if not Request.Contains('expectedCount') then begin
+            CountRequest := Request.Clone().AsObject();
+            if not CountRequest.Replace('expectedCount', 1000000000) then
+                CountRequest.Add('expectedCount', 1000000000);
+            TempCountArgument.ID := CreateGuid();
+            TempCountArgument.Type := "Message Type ori"::"Projects.TimeSheet.Post";
+            TempCountArgument.Version := "Message Version ori"::"1.0";
+            TempCountArgument.Insert(true);
+            TempCountArgument.SetRequestJson(CountRequest);
+            if ConfirmGate.Check(TempCountArgument, TempCountArgument.Type) then
+                ExpectedCount := 1000000000 // the gate passed this count, so it is the count the gate itself accepts
+            else
+                Evaluate(ExpectedCount, TempCountArgument.GetResponseJson().GetText('expected'));
+            Request.Add('expectedCount', ExpectedCount);
+        end;
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.TimeSheet.Post", "Message Version ori"::"1.0", '', 'XPROJECTS210', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseBlob, ContentType, ResponseTime);
+        ResponseBlob.CreateInStream(ResponseStream);
+        Response.ReadFrom(ResponseStream);
+        Argument.SetResponseJson(Response);
+    end;
+
+    /// <summary>Remembers the change log choice of one table, so a test can put it back (#268).</summary>
+    /// <param name="TableNo">The table whose Change Log Setup (Table) row is remembered.</param>
+    /// <param name="TempSavedLogTable">Receives the row; stays empty when the table has no row.</param>
+    procedure SaveChangeLogTable(TableNo: Integer; var TempSavedLogTable: Record "Change Log Setup (Table)" temporary)
+    var
+        LogTable: Record "Change Log Setup (Table)";
+    begin
+        TempSavedLogTable.Reset();
+        TempSavedLogTable.DeleteAll(false);
+        if not LogTable.Get(TableNo) then
+            exit;
+        TempSavedLogTable := LogTable;
+        TempSavedLogTable.Insert(false);
+    end;
+
+    /// <summary>Removes the change log choice of one table and the copy the session keeps of it (#268).</summary>
+    /// <param name="TableNo">The table whose Change Log Setup (Table) row is removed.</param>
+    procedure RemoveChangeLogTable(TableNo: Integer)
+    var
+        LogTable: Record "Change Log Setup (Table)";
+        ChangeLogManagement: Codeunit "Change Log Management";
+    begin
+        if LogTable.Get(TableNo) then
+            LogTable.Delete(false);
+        // Change Log Management is single-instance and keeps the setup it has read for the session.
+        ChangeLogManagement.InitChangeLog();
+    end;
+
+    /// <summary>Puts the change log choice of one table back to what SaveChangeLogTable found (#268).</summary>
+    /// <param name="TableNo">The table whose Change Log Setup (Table) row is restored.</param>
+    /// <param name="TempSavedLogTable">The remembered row; empty when the table had no row.</param>
+    procedure RestoreChangeLogTable(TableNo: Integer; var TempSavedLogTable: Record "Change Log Setup (Table)" temporary)
+    var
+        LogTable: Record "Change Log Setup (Table)";
+    begin
+        RemoveChangeLogTable(TableNo);
+        if not TempSavedLogTable.Get(TableNo) then
+            exit;
+        LogTable := TempSavedLogTable;
+        LogTable.Insert(false);
+    end;
+
     /// <summary>Returns the Icelandic text when the session language is 1039, otherwise the English text (#163).</summary>
     procedure LocalizedText(EnglishText: Text; IcelandicText: Text): Text
     begin
         if GlobalLanguage() = 1039 then
             exit(IcelandicText);
         exit(EnglishText);
+    end;
+
+    /// <summary>
+    /// Returns Foundation's own refusal of an unlicensed caller in the given language, so tests do not copy its wording (#268).
+    /// Read the actual error text first: this call replaces the last error.
+    /// </summary>
+    procedure LicenceRefusalText(LanguageId: Integer) RefusalText: Text
+    var
+        Assert: Codeunit "Library Assert";
+        IsLicensed: Boolean;
+        PreviousLanguage: Integer;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        IsLicensed := TryAssertIsLicensed();
+        RefusalText := GetLastErrorText();
+        GlobalLanguage(PreviousLanguage);
+        Assert.IsFalse(IsLicensed, 'Foundation must refuse a new argument without a licensed caller.');
+        Assert.AreNotEqual('', RefusalText, 'Foundation must refuse an unlicensed caller with a text.');
+    end;
+
+    [TryFunction]
+    local procedure TryAssertIsLicensed()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+    begin
+        TempArgument.AssertIsLicensed();
     end;
 
     /// <summary>Initializes only the owned test company's missing project setup.</summary>

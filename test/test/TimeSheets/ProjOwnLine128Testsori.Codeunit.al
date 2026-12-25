@@ -330,6 +330,73 @@ codeunit 97132 "Proj. Own Line 128 Tests ori"
         Fixture.Cleanup();
     end;
 
+    // Issue 220: caller guard. A direct Impl call without a licensed caller is refused before any work.
+    [Test]
+    procedure AC02_220_DirectImplCallIsRefused()
+    begin
+        // Story #220 AC2 | Time: fixture week 2099 | Risk: None
+        AssertDirectCallRefused(1033);
+        AssertDirectCallRefused(1039);
+    end;
+
+    // Issue 220: the licensed route through Dispatcher ori writes the line (AC3; AC01_NewLine_ChargeableFalse and AC05_LegacyAndAlignedProjectKeys also dispatch).
+    [Test]
+    procedure AC03_220_DispatcherLineSetSucceeds()
+    var
+        Detail: Record "Time Sheet Detail";
+        Line: Record "Time Sheet Line";
+        Response: JsonObject;
+    begin
+        // Story #220 AC3 | Time: fixture week 2099 | Risk: None
+        Seed();
+        Response := Run('{"type":"resource","hours":[{"date":"2099-11-02","quantity":2}]}');
+        AssertSuccess(Response);
+        Line.SetRange("Time Sheet No.", 'X38M-OWN1');
+        Assert.AreEqual(3, Line.Count(), 'Dispatched Line.Set adds one line.');
+        Detail.Get('X38M-OWN1', 30000, 20991102D);
+        Assert.AreEqual(2, Detail.Quantity, 'Dispatched Line.Set writes the hours.');
+        Fixture.Cleanup();
+    end;
+
+    local procedure AssertDirectCallRefused(Language: Integer)
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Detail: Record "Time Sheet Detail";
+        Line: Record "Time Sheet Line";
+        Impl: Codeunit "TS My Line Set Impl ori";
+        Request: JsonObject;
+        LineCount: Integer;
+        DetailCount: Integer;
+        PreviousLanguage: Integer;
+    begin
+        Seed();
+        Commit(); // asserterror rolls back to the last commit: keep the fixture so the counts compare real state
+        Line.SetRange("Time Sheet No.", 'X38M-OWN1');
+        Detail.SetRange("Time Sheet No.", 'X38M-OWN1');
+        LineCount := Line.Count();
+        DetailCount := Detail.Count();
+        Request.ReadFrom('{"timeSheetNo":"X38M-OWN1","lines":[{"type":"resource","hours":[{"date":"2099-11-02","quantity":3}]}]}');
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument."Type" := "Message Type ori"::"Projects.MyTimeSheetLine.Set";
+        TempArgument."Version" := TempArgument."Version"::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(Request);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(Language);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        GlobalLanguage(PreviousLanguage);
+        // Foundation owns the licence text (no Projects label); 1039 is Foundation's is-IS translation.
+        if Language = 1033 then
+            Assert.ExpectedError('This operation requires a valid license.')
+        else
+            Assert.ExpectedError('Þessi aðgerð krefst gilds leyfis.');
+        Assert.AreEqual(LineCount, Line.Count(), 'A refused direct call writes no time sheet line.');
+        Assert.AreEqual(DetailCount, Detail.Count(), 'A refused direct call writes no time sheet detail.');
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call sends no response.');
+        Fixture.Cleanup();
+    end;
+
     local procedure Seed()
     begin
         // Assumption: CRONUS own tenant; this fixture owns every X38M record it touches.
@@ -452,7 +519,6 @@ codeunit 97132 "Proj. Own Line 128 Tests ori"
     var
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
-        MsgInterface: Interface "Msg Interface ori";
     begin
         Request.ReadFrom('{"timeSheetNo":"X38M-OWN1","lines":' + Entries + '}');
         TempArgument.Init();
@@ -461,8 +527,9 @@ codeunit 97132 "Proj. Own Line 128 Tests ori"
         TempArgument."Version" := TempArgument."Version"::"1.0";
         TempArgument.Insert();
         TempArgument.SetRequestJson(Request);
-        MsgInterface := TempArgument.GetMessageTypeInterface();
-        MsgInterface.ExecuteBifrostTask(TempArgument);
+        // #220: the type needs a licensed caller, so the call runs through Dispatcher ori (Projects Test Library ori).
+        Commit();
+        Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
         exit(TempArgument.GetResponseJson());
     end;
 

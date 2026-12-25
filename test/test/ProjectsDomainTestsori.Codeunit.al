@@ -3,6 +3,7 @@ namespace Origo.Bifrost.Projects.Test;
 using Origo.Bifrost;
 using Origo.Bifrost.Projects;
 using System.Environment.Configuration;
+using System.Globalization;
 using System.TestLibraries.Utilities;
 
 /// <summary>#113: Projects domains, setup guide and upgrade behaviour.</summary>
@@ -1256,29 +1257,74 @@ codeunit 97191 "Projects Domain Tests ori"
         Wizard.Close();
     end;
 
+    /// <summary>Issue #197: Visit.Start needs a licensed caller, so the refusal is read through Foundation dispatch.</summary>
+    local procedure Dispatch197(MessageType: Enum "Message Type ori") Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        ResponseText: Text;
+    begin
+        RequestContent.AddText('{}');
+        Commit();
+        Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", '', 'XDOMAIN197', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+    end;
+
     local procedure AssertDomainRefusal(Domain: Enum "Projects Domain ori"; MessageType: Enum "Message Type ori"; DomainCaption: Text; LanguageId: Integer)
     var
         Setup: Record "Projects Setup ori";
         TempArgument: Record "Message Argument ori" temporary;
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
         Impl: Interface "Msg Interface ori";
+        EmptyRequest: JsonObject;
+        ContentType: Text[100];
         Response: JsonObject;
         ResponseText: Text;
         SavedLanguage: Integer;
+        TaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
     begin
         Library.Initialize();
         Setup.Get();
         Setup.SetDomain(Domain, false);
         Setup.Modify();
+        TempArgument.ID := CreateGuid();
         TempArgument.Type := MessageType;
         TempArgument.Version := "Message Version ori"::"1.0";
         TempArgument.Insert(true);
+        TempArgument.SetRequestJson(EmptyRequest);
         Impl := MessageType;
         Assert.IsFalse(Impl.IsEnabled(), 'A type of a disabled domain must be hidden');
         SavedLanguage := GlobalLanguage();
         GlobalLanguage(LanguageId);
-        Impl.ExecuteBifrostTask(TempArgument);
+        case MessageType of
+            "Message Type ori"::"Projects.TimeSheet.Get":
+                begin
+                    RequestContent.AddText('{}');
+                    Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", '', 'XGET222DOMAIN', 'application/json', RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ContentType, ResponseTime);
+                    ResponseContent.GetSubText(ResponseText, 1);
+                    Response.ReadFrom(ResponseText);
+                    TempArgument.SetResponseJson(Response);
+                end;
+            "Message Type ori"::"Projects.Visit.Start":
+                Response := Dispatch197(MessageType);
+            else begin
+                // #193: handlers require a licensed caller, so the refusal is read through Projects Test Library ori.
+                Commit();
+                Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+                Response := TempArgument.GetResponseJson();
+            end;
+        end;
         GlobalLanguage(SavedLanguage);
-        Response := TempArgument.GetResponseJson();
         Response.WriteTo(ResponseText);
         Assert.AreEqual('PreconditionFailed', Response.GetText('code'), 'A disabled domain must refuse with PreconditionFailed');
         Assert.IsTrue(ResponseText.Contains('nextStep'), 'The refusal must carry a nextStep');

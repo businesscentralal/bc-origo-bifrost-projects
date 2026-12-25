@@ -278,6 +278,7 @@ codeunit 97188 "Proj. Van Tests ori"
         Reference: Record "Item Reference";
         Setup: Record "Proj. Technician Setup ori";
         Request: JsonObject;
+        Response: JsonObject;
         Entry: JsonObject;
         Van: Code[10];
         ProjectNo: Code[20];
@@ -308,7 +309,9 @@ codeunit 97188 "Proj. Van Tests ori"
         // UnknownParameter
         Request := Register(ProjectNo, TaskNo, ItemJson(ItemNo, '', 1), '');
         Request.Add('bogus', 1);
-        AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Request), 'UnknownParameter', 'bogus', Library.LocalizedText('unknown', 'óþekkta'));
+        Response := Run("Message Type ori"::"Projects.VisitItem.Register", Request);
+        // #200: through the dispatcher Foundation's unknown-key check answers first; its next step names the help type.
+        AssertRefusal(Response, 'UnknownParameter', 'bogus', 'Help.Implementation.Get');
         // InvalidParameterFormat: quantity <= 0 and serial quantity > 1
         AssertRefusal(Run("Message Type ori"::"Projects.VisitItem.Register", Register(ProjectNo, TaskNo, ItemJson(ItemNo, '', 0), '')), 'InvalidParameterFormat', 'quantity', Library.LocalizedText('documented', 'skráð'));
         Entry := ItemJson(ItemNo, '', 2);
@@ -604,9 +607,44 @@ codeunit 97188 "Proj. Van Tests ori"
         Request := Register(ProjectNo, TaskNo, ItemJson(ItemNo, '', 1), '');
         Request.Add('resourceNo', Setup."Resource No.");
         Commit();
-        Lower.PushPermissionSetWithoutDefaults('ProjVisit86None ori');
+        // #200: the dispatcher route needs Foundation's own rights; no Projects or native business rights.
+        Lower.PushPermissionSetWithoutDefaults('BIFROST Full ori');
         Response := Run("Message Type ori"::"Projects.VisitItem.Register", Request);
         Lower.SetO365Full();
+    end;
+
+    /// <summary>#200 AC2: a direct Impl call without the licensed flag is refused and writes nothing.</summary>
+    [Test]
+    procedure Scenario_AC02_Licence_UnlicensedDirectCall_RefusedWritesNothing()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Usage: Record "TS Usage Line ori";
+        MsgInterface: Interface "Msg Interface ori";
+        Van: Code[10];
+        SheetNo: Code[20];
+        ProjectNo: Code[20];
+        TaskNo: Code[20];
+        ItemNo: Code[20];
+        UsageBefore: Integer;
+    begin
+        // [GIVEN] A technician with a van, stock and a valid request that would write a usage line when licensed.
+        Prepare(Van, SheetNo, ProjectNo, TaskNo);
+        ItemNo := StockedItem(Van, 'Licence ' + Unique(), 10, false);
+        UsageBefore := Usage.Count();
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := "Message Type ori"::"Projects.VisitItem.Register";
+        TempArgument.Version := TempArgument.Version::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(Register(ProjectNo, TaskNo, ItemJson(ItemNo, '', 1), ''));
+        MsgInterface := TempArgument.GetMessageTypeInterface();
+        Commit();
+        // [WHEN] The Impl is called directly (not through Message Task ori).
+        asserterror MsgInterface.ExecuteBifrostTask(TempArgument);
+        // [THEN] The licence error is raised, no usage line is written and no response is produced.
+        Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+        Assert.AreEqual(UsageBefore, Usage.Count(), 'No usage line is written.');
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'No response is produced.');
     end;
 
     local procedure Unique(): Text
@@ -812,12 +850,60 @@ codeunit 97188 "Proj. Van Tests ori"
         GlobalLanguage(Previous);
     end;
 
+    // Issue 201 AC2: a direct Impl call without a licensed caller is refused before any work and sends nothing.
+    // Issue 201 AC3: the licensed route is Scenario_AC04_VanStock_SubtractsPending_FlagsBelowMinimum, which dispatches Projects.VanStock.Get through Dispatcher ori and asserts Success.
+    [Test]
+    procedure Scenario_201_AC2_DirectVanStockImplIsRefused()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Impl: Codeunit "Proj. VanStock Get Impl ori";
+        Request: JsonObject;
+        PreviousLanguage: Integer;
+    begin
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := "Message Type ori"::"Projects.VanStock.Get";
+        TempArgument.Version := TempArgument.Version::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(Request);
+        Commit();
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        Assert.ExpectedError('This operation requires a valid license.');
+        GlobalLanguage(PreviousLanguage);
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call sends no response.');
+    end;
+
+    /// <summary>Issue 201: Projects.VanStock.Get needs a licensed caller, so it runs through Dispatcher ori (no forged licence state).</summary>
+    local procedure DispatchVanStock201(Request: JsonObject) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Commit();
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.VanStock.Get", "Message Version ori"::"1.0", '', 'XVANSTOCK201', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+    end;
+
     local procedure Run(MessageType: Enum "Message Type ori"; Request: JsonObject) Response: JsonObject
     var
         TempArgument: Record "Message Argument ori" temporary;
         UsageMgt: Codeunit "TS Usage Mgt ori";
         MsgInterface: Interface "Msg Interface ori";
     begin
+        if MessageType = "Message Type ori"::"Projects.VanStock.Get" then
+            exit(DispatchVanStock201(Request));
         TempArgument.Init();
         TempArgument.ID := CreateGuid();
         TempArgument.Type := MessageType;
@@ -826,6 +912,12 @@ codeunit 97188 "Proj. Van Tests ori"
         TempArgument.SetRequestJson(Request);
         MsgInterface := TempArgument.GetMessageTypeInterface();
         Commit();
+        if MessageType = "Message Type ori"::"Projects.VisitItem.Register" then begin
+            // #200: the licensed flag is set only on the dispatcher route (Message Task ori), so this type runs through it.
+            Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+            Response := TempArgument.GetResponseJson();
+            exit;
+        end;
         // Usage messages are called through the manager: the licence check sits in ExecuteBifrostTask (NOT_RUN per PR).
         case MessageType of
             "Message Type ori"::"Projects.Usage.Register":

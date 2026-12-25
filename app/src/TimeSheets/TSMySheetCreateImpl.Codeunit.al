@@ -167,6 +167,7 @@ codeunit 70013591 "TS My Sheet Create Impl ori" implements "Msg Interface ori", 
         ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
         SelfMgt: Codeunit "TS Self Service Mgt ori";
     begin
+        Argument.AssertIsLicensed();
         if not ProjectsDomainGate.AssertTypeEnabled(Argument, "Message Type ori"::"Projects.MyTimeSheet.Create") then
             exit;
         Argument.AssertVersion1();

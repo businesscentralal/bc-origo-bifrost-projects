@@ -19,6 +19,7 @@ using Microsoft.Projects.Resources.Ledger;
 using Microsoft.Projects.Resources.Resource;
 using Microsoft.Projects.Resources.Setup;
 using Microsoft.Projects.TimeSheet;
+using Microsoft.Sales.Customer;
 using Microsoft.Service.Document;
 using Microsoft.Utilities;
 using Origo.Bifrost;
@@ -43,8 +44,73 @@ codeunit 97147 "TS Native Bulk Tests"
         Discount172: Decimal;
         FailAtLedgerEntry173: Integer;
         LedgerEntries173: Integer;
+        OwnCustomer210: Boolean;
         GrantTok: Label '%1 %2 %3', Locked = true, Comment = '%1 = object type, %2 = object ID, %3 = granted levels';
         MovedTablesTok: Label '%1|%2|%3|%4|%5|%6|%7|%8|%9|%10|%11|%12', Locked = true, Comment = '%1..%12 = table IDs';
+
+    /// <summary>Issue 210: an otherwise valid direct Post call is refused before any posting work.</summary>
+    [Test]
+    procedure Scenario_AC02_210_UnlicensedPostWritesNothing()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        LedgerEntry: Record "Job Ledger Entry";
+        PostingEntry: Record "Time Sheet Posting Entry";
+        JournalLine: Record "Job Journal Line";
+        Line: Record "Time Sheet Line";
+        PostImpl: Codeunit "TS Sheet Post Impl ori";
+        Library: Codeunit "Projects Test Library ori";
+        Subscriber: Codeunit "TS Native Bulk Tests";
+        Request: JsonObject;
+        LedgerCount: Integer;
+        PostingCount: Integer;
+        PreviousLanguage: Integer;
+        LicenceError: Text;
+    begin
+        // [GIVEN] A valid approved project day and an empty series-backed journal.
+        // The runner's codeunit transaction owns and rolls back the entire fixture.
+        // Give only this fixture's customer an owned number; do not depend on the
+        // standard library's shared GLOBAL customer-number series surviving rollback.
+        Subscriber.SetOwnCustomer210();
+        BindSubscription(Subscriber);
+        Fixture172(Request, true, 1);
+        UnbindSubscription(Subscriber);
+        Line.Get(Request.GetText('timeSheetNo'), 10000);
+        Assert.AreEqual(Line.Status::Approved, Line.Status, 'The direct call has a postable fixture.');
+        LedgerCount := LedgerEntry.Count();
+        PostingCount := PostingEntry.Count();
+        InitArgument(TempArgument, Request);
+        Commit();
+        // [WHEN] An unlicensed temporary argument reaches the implementation directly.
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror PostImpl.ExecuteBifrostTask(TempArgument);
+        LicenceError := GetLastErrorText();
+        GlobalLanguage(PreviousLanguage);
+        // [THEN] Foundation refuses before the domain gate, journal writes or posting.
+        Assert.AreEqual(Library.LicenceRefusalText(1033), LicenceError, 'The unlicensed caller is refused.');
+        Assert.AreEqual(LedgerCount, LedgerEntry.Count(), 'No project ledger entry was written.');
+        Assert.AreEqual(PostingCount, PostingEntry.Count(), 'No time sheet posting entry was written.');
+        Line.Get(Request.GetText('timeSheetNo'), 10000);
+        Assert.AreEqual(Line.Status::Approved, Line.Status, 'The approved line is unchanged.');
+        JournalLine.SetRange("Journal Template Name", Request.GetText('journalTemplate'));
+        JournalLine.SetRange("Journal Batch Name", Request.GetText('journalBatch'));
+        Assert.IsTrue(JournalLine.IsEmpty(), 'No journal lines were written.');
+        Assert.AreEqual('{}', Format(TempArgument.GetResponseJson()), 'No response was written.');
+        // No outbound path exists in Post, so no send mock is required.
+    end;
+
+    /// <summary>Scopes explicit customer numbering to the direct-call guard fixture.</summary>
+    procedure SetOwnCustomer210()
+    begin
+        OwnCustomer210 := true;
+    end;
+
+    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Library - Sales", 'OnCreateCustomerOnBeforeInsertCustomer', '', false, false)]
+    local procedure SetCustomerNumber210(var Customer: Record Customer)
+    begin
+        if OwnCustomer210 then
+            Customer."No." := CopyStr('X210' + DelChr(Format(CreateGuid(), 0, 4), '=', '{}-'), 1, MaxStrLen(Customer."No."));
+    end;
 
     // Issue 172: execute the public message interfaces and standard posting, never simulated effects.
     [Test]
@@ -867,6 +933,64 @@ codeunit 97147 "TS Native Bulk Tests"
         Discount172 := Value;
     end;
 
+    // Issue 225: caller guard. Direct Impl call without a licensed caller is refused before any work.
+    [Test]
+    procedure Scenario_AC02_225_DirectImplCallIsRefused()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Library: Codeunit "Projects Test Library ori";
+        Impl: Codeunit "TS Transfer Journal Impl ori";
+        Request: JsonObject;
+        Before: Text;
+        PreviousLanguage: Integer;
+        OriginalDate: Date;
+        LicenceError: Text;
+    begin
+        // Story #225 AC2 | Time: controlled WorkDate fixture | Risk: None
+        OriginalDate := WorkDate();
+        WorkDate(CalcDate('<-CW>', OriginalDate));
+        Fixture172(Request, true, 1);
+        Commit(); // asserterror rolls back to the last commit: keep the fixture so the snapshot compares real state
+        Before := Snapshot172();
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument."Type" := "Message Type ori"::"Projects.TimeSheet.TransferToJournal";
+        TempArgument."Version" := TempArgument."Version"::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(Request);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        LicenceError := GetLastErrorText();
+        GlobalLanguage(PreviousLanguage);
+        WorkDate(OriginalDate);
+        Assert.AreEqual(Library.LicenceRefusalText(1033), LicenceError, 'The unlicensed caller is refused.');
+        Assert.AreEqual(Before, Snapshot172(), 'A refused direct call writes nothing.');
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call sends no response.');
+    end;
+
+    // Issue 225: licensed route through Dispatcher ori succeeds and creates the journal lines.
+    [Test]
+    procedure Scenario_AC03_225_DispatcherTransferSucceeds()
+    var
+        Journal: Record "Job Journal Line";
+        Request: JsonObject;
+        Result: JsonObject;
+        OriginalDate: Date;
+    begin
+        // Story #225 AC3 | Time: controlled WorkDate fixture | Risk: None
+        OriginalDate := WorkDate();
+        WorkDate(CalcDate('<-CW>', OriginalDate));
+        Fixture172(Request, true, 3);
+        Result := DispatchTransfer225(Request);
+        WorkDate(OriginalDate);
+        Assert.AreEqual('Success', Result.GetText('status'), 'Dispatched transfer succeeds.');
+        Assert.AreEqual(3, Result.GetInteger('created'), 'Response counts the created lines.');
+        Journal.SetRange("Journal Template Name", Request.GetText('journalTemplate'));
+        Journal.SetRange("Journal Batch Name", Request.GetText('journalBatch'));
+        Assert.AreEqual(3, Journal.Count(), 'The expected job journal lines exist.');
+    end;
+
     local procedure Fixture172(var Request: JsonObject; Chargeable: Boolean; Days: Integer)
     var
         Project: Record Job;
@@ -935,10 +1059,31 @@ codeunit 97147 "TS Native Bulk Tests"
         TempArgument: Record "Message Argument ori" temporary;
     begin
         if Preview then
-            Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.PreviewPost", Request)
+            exit(DispatchPreview224(Request))
         else
-            Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.TransferToJournal", Request);
+            exit(DispatchTransfer225(Request));
         exit(TempArgument.GetResponseJson());
+    end;
+
+    /// <summary>Issue #225: TransferToJournal needs a licensed caller, so it runs through Foundation dispatch (no forged licence state).</summary>
+    local procedure DispatchTransfer225(Request: JsonObject) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Commit();
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.TimeSheet.TransferToJournal", "Message Version ori"::"1.0", '', 'XTSTRANSFER225', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
     end;
 
     local procedure Snapshot172(): Text
@@ -975,6 +1120,86 @@ codeunit 97147 "TS Native Bulk Tests"
             until Series.Next() = 0;
         Result.Add('series', SeriesState);
         exit(Format(Result));
+    end;
+
+    // Issue 224: caller guard. Direct Impl call without a licensed caller is refused before any work.
+    [Test]
+    procedure Scenario_AC02_224_DirectPreviewImplCallIsRefused()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Library: Codeunit "Projects Test Library ori";
+        Impl: Codeunit "TS Preview Post Impl ori";
+        Request: JsonObject;
+        Before: Text;
+        PreviousLanguage: Integer;
+        OriginalDate: Date;
+        LicenceError: Text;
+    begin
+        // Story #224 AC2 | Time: controlled WorkDate fixture | Risk: None
+        OriginalDate := WorkDate();
+        WorkDate(CalcDate('<-CW>', OriginalDate));
+        Fixture172(Request, true, 1);
+        Commit(); // asserterror rolls back to the last commit: keep the fixture so the snapshot compares real state
+        Before := Snapshot172();
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument."Type" := "Message Type ori"::"Projects.TimeSheet.PreviewPost";
+        TempArgument."Version" := TempArgument."Version"::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(Request);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        LicenceError := GetLastErrorText();
+        GlobalLanguage(PreviousLanguage);
+        WorkDate(OriginalDate);
+        Assert.AreEqual(Library.LicenceRefusalText(1033), LicenceError, 'The unlicensed caller is refused.');
+        Assert.AreEqual(Before, Snapshot172(), 'A refused direct preview writes nothing.');
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct preview sends no response.');
+    end;
+
+    // Issue 224: licensed route through Dispatcher ori succeeds, returns the preview and writes nothing.
+    [Test]
+    procedure Scenario_AC03_224_DispatcherPreviewSucceeds()
+    var
+        Request: JsonObject;
+        Result: JsonObject;
+        Before: Text;
+        OriginalDate: Date;
+    begin
+        // Story #224 AC3 | Time: controlled WorkDate fixture | Risk: None
+        OriginalDate := WorkDate();
+        WorkDate(CalcDate('<-CW>', OriginalDate));
+        Fixture172(Request, true, 3);
+        Commit();
+        Before := Snapshot172();
+        Result := DispatchPreview224(Request);
+        WorkDate(OriginalDate);
+        Assert.AreEqual('Success', Result.GetText('status'), 'Dispatched preview succeeds: ' + Format(Result));
+        Assert.AreEqual(3, Result.GetInteger('expectedCount'), 'Dispatched preview counts the three approved days.');
+        Assert.AreEqual(3, Result.GetArray('lines').Count(), 'Dispatched preview lists the three lines.');
+        Assert.AreEqual(Before, Snapshot172(), 'Dispatched preview writes nothing.');
+    end;
+
+    /// <summary>Issue #224: PreviewPost needs a licensed caller, so it runs through Foundation dispatch (no forged licence state).</summary>
+    local procedure DispatchPreview224(Request: JsonObject) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Commit();
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.TimeSheet.PreviewPost", "Message Version ori"::"1.0", '', 'XTSPREVIEW224', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
     end;
 
     local procedure HasEntry172(Entries: JsonArray; TableName: Text): Boolean
@@ -1695,12 +1920,10 @@ codeunit 97147 "TS Native Bulk Tests"
     [Test]
     procedure NativeArchive_HasNoLegacyWarning()
     var
-        TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
         Response: JsonObject;
     begin
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Archive", Request);
-        Response := TempArgument.GetResponseJson();
+        Response := DispatchArchive211(Request);
         Assert.AreEqual('Success', ReadText(Response, 'status'), 'The native archive name should succeed.');
         Assert.AreEqual('', ReadText(Response, 'warnings'), 'The native name should not add the legacy warning.');
     end;
@@ -1730,7 +1953,7 @@ codeunit 97147 "TS Native Bulk Tests"
         // [GIVEN] A numeric journal template.
         Request.Add('journalTemplate', 42);
         // [WHEN] The native message is executed.
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post", Request);
+        DispatchPost(TempArgument, Request);
         // [THEN] The numeric value is refused rather than coerced or truncated.
         AssertRefusal(TempArgument, 'InvalidParameterFormat', 'journalTemplate', 'Send the key with the documented type.');
     end;
@@ -1745,7 +1968,7 @@ codeunit 97147 "TS Native Bulk Tests"
         // [GIVEN] A batch without a template; Projects has no setup fallback.
         Request.Add('journalBatch', 'DEFAULT');
         // [WHEN] The native message is executed.
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post", Request);
+        DispatchPost(TempArgument, Request);
         // [THEN] The missing template is named.
         AssertRefusal(TempArgument, 'MissingParameter', 'journalTemplate', 'Send the missing key.');
     end;
@@ -1760,7 +1983,7 @@ codeunit 97147 "TS Native Bulk Tests"
         // [GIVEN] A template without a batch.
         Request.Add('journalTemplate', 'JOB');
         // [WHEN] The native message is executed.
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post", Request);
+        DispatchPost(TempArgument, Request);
         // [THEN] The missing batch is named.
         AssertRefusal(TempArgument, 'MissingParameter', 'journalBatch', 'Send the missing key.');
     end;
@@ -1887,16 +2110,20 @@ codeunit 97147 "TS Native Bulk Tests"
     [Test]
     procedure Scenario_AC04_ArchiveUnknownKey_RefusesWithoutWriting()
     var
-        TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
+        Response: JsonObject;
     begin
         // Story #67, AC04 | Time: no date-dependent setup | Risk: None
         // [GIVEN] Archive has no supported parameters.
         Request.Add('extra', 'unexpected');
         // [WHEN] An unknown parameter is sent.
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Archive", Request);
         // [THEN] Execution stops with the removable key named.
-        AssertRefusal(TempArgument, 'UnknownParameter', 'extra', 'Remove the unknown key.');
+        Response := DispatchArchive211(Request);
+        Assert.AreEqual('Error', ReadText(Response, 'status'), 'The call should be refused.');
+        Assert.AreEqual('UnknownParameter', ReadText(Response, 'code'), 'Refusal code.');
+        Assert.AreEqual('extra', ReadText(Response, 'parameter'), 'Refusal parameter.');
+        // Foundation owns the sentence; only the message type it names is a contract (#268).
+        Assert.IsTrue(ReadText(Response, 'nextStep').Contains('Help.Implementation.Get'), 'The next step must name Help.Implementation.Get.');
     end;
 
     [Test]
@@ -1910,7 +2137,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Request.Add('journalTemplate', CopyStr(DelChr(Format(CreateGuid(), 0, 4), '=', '{}-'), 1, 10));
         Request.Add('journalBatch', 'MISSING');
         // [WHEN] Posting resolves the journal identifiers.
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post", Request);
+        DispatchPost(TempArgument, Request);
         // [THEN] No raw Get failure escapes to the caller.
         AssertRefusal(TempArgument, 'RecordNotFound', 'journalTemplate', 'Use an identifier that exists.');
     end;
@@ -1924,6 +2151,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Response: JsonObject;
         SheetNo: Code[20];
     begin
+        RemovePendingFixtureLeftovers();
         // Story #67, AC01 | Time: WorkDate minus two weeks isolates the cutoff | Risk: bulk reopen
         // [GIVEN] An owned submitted line before the cutoff.
         SheetNo := CreateSheet(CreateResource(true), WorkDate() - 14, UserId());
@@ -1947,6 +2175,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Request: JsonObject;
         SheetNo: Code[20];
     begin
+        RemovePendingFixtureLeftovers();
         // Story #33, AC04 | Time: WorkDate minus two weeks | Risk: posted lines abort the bulk run
         // [GIVEN] A posted line and an unposted submitted line before the cutoff.
         SheetNo := CreateSheet(CreateResource(true), WorkDate() - 14, UserId());
@@ -1974,6 +2203,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Request: JsonObject;
         SheetNo: Code[20];
     begin
+        RemovePendingFixtureLeftovers();
         // Story #67, AC05 | Time: WorkDate minus two weeks | Risk: bulk reopen
         // [GIVEN] A line already in the target status.
         SheetNo := CreateSheet(CreateResource(true), WorkDate() - 14, UserId());
@@ -1995,6 +2225,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Request: JsonObject;
         SheetNo: Code[20];
     begin
+        RemovePendingFixtureLeftovers();
         // Story #47, AC01 | Time: WorkDate minus two weeks isolates the cutoff | Risk: approved lines need two reopen steps
         // [GIVEN] An approved line before the cutoff and no other pending line on sheets ending before it.
         SheetNo := CreateSheet(CreateResource(true), WorkDate() - 14, UserId());
@@ -2022,6 +2253,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Request: JsonObject;
         SheetNo: Code[20];
     begin
+        RemovePendingFixtureLeftovers();
         // Story #47, AC02 | Time: WorkDate minus two weeks isolates the cutoff | Risk: open lines counted as reopened
         // [GIVEN] An open line before the cutoff and no pending line on other sheets.
         SheetNo := CreateSheet(CreateResource(true), WorkDate() - 14, UserId());
@@ -2047,8 +2279,10 @@ codeunit 97147 "TS Native Bulk Tests"
         // Story #67, AC01 | Time: WorkDate | Risk: existing bulk posting semantics
         // [GIVEN] An owned journal template and batch.
         CreateNativeJournal(Request);
+        // A new resource keeps approved rows of an earlier run out of the selection (#268).
+        Request.Add('resourceNo', CreateResource(true));
         // [WHEN] The native alias invokes the existing posting engine.
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post", Request);
+        DispatchPost(TempArgument, Request);
         // [THEN] Even an empty operation uses the old success shape.
         Response := TempArgument.GetResponseJson();
         Assert.AreEqual('Success', ReadText(Response, 'status'), 'Empty posting should succeed.');
@@ -2069,7 +2303,7 @@ codeunit 97147 "TS Native Bulk Tests"
         CreateNativeJournal(Request);
         Request.Replace('journalBatch', 'MISSING');
         // [WHEN] The native message resolves the batch.
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post", Request);
+        DispatchPost(TempArgument, Request);
         // [THEN] The caller receives a corrective next step.
         AssertRefusal(TempArgument, 'RecordNotFound', 'journalBatch', 'Use an identifier that exists.');
     end;
@@ -2077,7 +2311,6 @@ codeunit 97147 "TS Native Bulk Tests"
     [Test]
     procedure Scenario_AC01_ArchivePostedSheet_MovesOwnedRecord()
     var
-        TempArgument: Record "Message Argument ori" temporary;
         Header: Record "Time Sheet Header";
         HeaderArchive: Record "Time Sheet Header Archive";
         Line: Record "Time Sheet Line";
@@ -2093,9 +2326,8 @@ codeunit 97147 "TS Native Bulk Tests"
         Line.Posted := true;
         Line.Modify(false);
         // [WHEN] The native alias calls the standard archive engine.
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Archive", Request);
+        Response := DispatchArchive211(Request);
         // [THEN] The fixture is archived through the BC codeunit.
-        Response := TempArgument.GetResponseJson();
         Assert.AreEqual('Success', ReadText(Response, 'status'), 'Archive should succeed.');
         Assert.IsFalse(Header.Get(SheetNo), 'Active sheet must be removed.');
         Assert.IsTrue(HeaderArchive.Get(SheetNo), 'Archive must contain the owned sheet.');
@@ -2104,9 +2336,9 @@ codeunit 97147 "TS Native Bulk Tests"
     [Test]
     procedure Scenario_AC05_ArchiveOpenSheet_LeavesOwnedRecord()
     var
-        TempArgument: Record "Message Argument ori" temporary;
         Header: Record "Time Sheet Header";
         Request: JsonObject;
+        Response: JsonObject;
         SheetNo: Code[20];
     begin
         // Story #67, AC05 | Time: WorkDate minus two weeks | Risk: bulk archive
@@ -2114,10 +2346,10 @@ codeunit 97147 "TS Native Bulk Tests"
         SheetNo := CreateSheet(CreateResource(true), WorkDate() - 14, UserId());
         CreateLine(SheetNo, 10000, 'Open');
         // [WHEN] Archiving eligible sheets.
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Archive", Request);
+        Response := DispatchArchive211(Request);
         // [THEN] The open fixture is preserved.
         Assert.IsTrue(Header.Get(SheetNo), 'Open sheet must remain active.');
-        Assert.IsTrue(TempArgument.GetResponseJson().Contains('archived'), 'Keep the old count field.');
+        Assert.IsTrue(Response.Contains('archived'), 'Keep the old count field.');
     end;
 
     [Test]
@@ -2178,7 +2410,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Batch.Validate("No. Series", Series.Code);
         Batch.Modify(true);
         // [WHEN] The native name invokes the actual project posting engine.
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post", Request);
+        DispatchPost(TempArgument, Request);
         // [THEN] A real posted entry and the corresponding time sheet posting exist.
         Response := TempArgument.GetResponseJson();
         Assert.AreEqual('Success', ReadText(Response, 'status'), 'Posting must succeed through the BC engine. ' + ReadText(Response, 'error') + ' ' + ReadText(Response, 'nextStep') + ' ' + GetLastErrorText());
@@ -2381,7 +2613,7 @@ codeunit 97147 "TS Native Bulk Tests"
         Request.Get('journalTemplate', JournalToken);
         Request.Replace('journalTemplate', JournalToken.AsValue().AsText() + 'X');
         // [WHEN] The overlong identifier is submitted.
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post", Request);
+        DispatchPost(TempArgument, Request);
         // [THEN] It is refused rather than silently resolving to the existing prefix.
         AssertRefusal(TempArgument, 'InvalidParameterFormat', 'journalTemplate', 'Send the key with the documented type.');
     end;
@@ -2504,18 +2736,48 @@ codeunit 97147 "TS Native Bulk Tests"
     var
         TempArgument: Record "Message Argument ori" temporary;
         PermissionsMock: Codeunit "Permissions Mock";
+        Library: Codeunit "Projects Test Library ori";
         MsgInterface: Interface "Msg Interface ori";
+        Request: JsonObject;
         IsEnabled: Boolean;
         Executed: Boolean;
+        LicenceError: Text;
     begin
         // [GIVEN] Object execution permission without the native time-sheet table data grants.
         PermissionsMock.Start();
         PermissionsMock.ClearAssignments();
         PermissionsMock.Assign(RoleId);
+        if MessageType = "Message Type ori"::"Projects.TimeSheet.Post" then
+            PermissionsMock.Assign('BIFROST Read ori');
         // [WHEN] Discovery and execution check this caller's real effective permissions.
         MsgInterface := MessageType;
         IsEnabled := MsgInterface.IsEnabled();
-        Executed := TryExecuteNativePermissionCall(TempArgument, MessageType);
+        if (MessageType = "Message Type ori"::"Projects.TimeSheet.Reopen") and (UpperCase(RoleId) = 'ALL OBJECTS') then begin
+            // Issue #209: with object rights only, the dispatcher cannot read Foundation's licence tables, so the licensed route is
+            // refused earlier. The direct call is refused by the caller guard before any permission check or write.
+            asserterror MsgInterface.ExecuteBifrostTask(TempArgument);
+            LicenceError := GetLastErrorText();
+            PermissionsMock.Stop();
+            Assert.IsFalse(IsEnabled, 'Write types must be disabled for a caller without data permissions.');
+            Assert.AreEqual(Library.LicenceRefusalText(GlobalLanguage()), LicenceError, 'The unlicensed caller is refused.');
+            Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call writes no response.');
+            exit;
+        end;
+        case MessageType of
+            "Message Type ori"::"Projects.TimeSheet.Post":
+                begin
+                    InitArgument(TempArgument, TempArgument.GetRequestJson());
+                    Executed := Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+                end;
+            "Message Type ori"::"Projects.TimeSheet.Reopen":
+                begin
+                    // Issue #209: Reopen runs through Dispatcher ori, which commits and writes, so it cannot run inside a TryFunction.
+                    Execute(TempArgument, MessageType, Request);
+                    Executed := true;
+                end;
+            else
+                Executed := TryExecuteNativePermissionCall(TempArgument, MessageType);
+        end;
         PermissionsMock.Stop();
         // [THEN] Restore permissions before asserting either outcome.
         Assert.IsFalse(IsEnabled, 'Write types must be disabled for a caller without data permissions.');
@@ -2697,8 +2959,21 @@ codeunit 97147 "TS Native Bulk Tests"
     [TryFunction]
     local procedure TryExecuteNativePermissionCall(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori")
     var
+        NativeMgt: Codeunit "TS Native Mgt ori";
         Request: JsonObject;
     begin
+        if MessageType = "Message Type ori"::"Projects.TimeSheet.Archive" then begin
+            // #211: the Archive Impl now refuses unlicensed direct calls before any check, and the Foundation dispatcher cannot run under the mocked role. The permission decision lives in TS Native Mgt ori, so it is exercised there.
+            TempArgument.DeleteAll();
+            TempArgument.Init();
+            TempArgument.ID := CreateGuid();
+            TempArgument."Type" := MessageType;
+            TempArgument."Version" := TempArgument."Version"::"1.0";
+            TempArgument.Insert();
+            TempArgument.SetRequestJson(Request);
+            NativeMgt.ExecuteArchive(TempArgument);
+            exit;
+        end;
         Execute(TempArgument, MessageType, Request);
     end;
 
@@ -2850,6 +3125,121 @@ codeunit 97147 "TS Native Bulk Tests"
         Request.Add('journalBatch', Batch.Name);
     end;
 
+    local procedure DispatchPost(var TempArgument: Record "Message Argument ori" temporary; Request: JsonObject)
+    var
+        Library: Codeunit "Projects Test Library ori";
+    begin
+        Library.DispatchPost(TempArgument, Request);
+    end;
+
+    // Issue 211: caller guard. A direct Impl call without a licensed caller is refused before any work.
+    [Test]
+    procedure Scenario_AC02_211_DirectArchiveCallIsRefused()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Header: Record "Time Sheet Header";
+        HeaderArchive: Record "Time Sheet Header Archive";
+        Line: Record "Time Sheet Line";
+        RequestLog: Record "Request Log ori";
+        Library: Codeunit "Projects Test Library ori";
+        Impl: Codeunit "TS Sheet Archive Impl ori";
+        MessageRef: RecordRef;
+        Request: JsonObject;
+        SheetNo: Code[20];
+        HeaderCount: Integer;
+        ArchiveCount: Integer;
+        MessageCount: Integer;
+        RequestLogCount: Integer;
+        PreviousLanguage: Integer;
+        LicenceError: Text;
+        LicenceErrorIcelandic: Text;
+    begin
+        // Story #211 AC2 | Time: WorkDate minus two weeks meets archive cutoff | Risk: bulk archive
+        SheetNo := CreateSheet(CreateResource(true), WorkDate() - 14, UserId());
+        CreateLine(SheetNo, 10000, 'Approved');
+        Line.Get(SheetNo, 10000);
+        Line.Posted := true;
+        Line.Modify(false);
+        Commit(); // asserterror rolls back to the last commit: keep the fixture so the counts compare real state
+        HeaderCount := Header.Count();
+        ArchiveCount := HeaderArchive.Count();
+        MessageRef.Open(10077897); // Message ori (internal in Foundation, persistent outbound/queue messages)
+        MessageCount := MessageRef.Count();
+        MessageRef.Close();
+        RequestLogCount := RequestLog.Count();
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument."Type" := "Message Type ori"::"Projects.TimeSheet.Archive";
+        TempArgument."Version" := TempArgument."Version"::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(Request);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        LicenceError := GetLastErrorText();
+        GlobalLanguage(1039);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        LicenceErrorIcelandic := GetLastErrorText();
+        GlobalLanguage(PreviousLanguage);
+        Assert.AreEqual(Library.LicenceRefusalText(1033), LicenceError, 'The unlicensed caller is refused in 1033.');
+        Assert.AreEqual(Library.LicenceRefusalText(1039), LicenceErrorIcelandic, 'The unlicensed caller is refused in 1039.');
+        Assert.AreNotEqual(LicenceError, LicenceErrorIcelandic, 'The 1039 refusal is localized by Foundation.');
+        Assert.IsTrue(Header.Get(SheetNo), 'The archivable sheet stays active.');
+        Assert.IsFalse(HeaderArchive.Get(SheetNo), 'Nothing is archived by a refused call.');
+        Assert.AreEqual(HeaderCount, Header.Count(), 'Active sheet count is unchanged.');
+        Assert.AreEqual(ArchiveCount, HeaderArchive.Count(), 'Archive count is unchanged.');
+        MessageRef.Open(10077897);
+        Assert.AreEqual(MessageCount, MessageRef.Count(), 'No persistent message is created by a refused direct call.');
+        Assert.AreEqual(RequestLogCount, RequestLog.Count(), 'No request log entry is created by a refused direct call.');
+        MessageRef.Close();
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call sends no response.');
+    end;
+
+    // Issue 211 AC3: the licensed route through Dispatcher ori archives the sheet (also covered by Scenario_AC01 archive test at the same type).
+    [Test]
+    procedure Scenario_AC03_211_DispatcherArchiveSucceeds()
+    var
+        Header: Record "Time Sheet Header";
+        HeaderArchive: Record "Time Sheet Header Archive";
+        Line: Record "Time Sheet Line";
+        Request: JsonObject;
+        Response: JsonObject;
+        SheetNo: Code[20];
+    begin
+        // Story #211 AC3 | Time: WorkDate minus two weeks meets archive cutoff | Risk: bulk archive
+        SheetNo := CreateSheet(CreateResource(true), WorkDate() - 14, UserId());
+        CreateLine(SheetNo, 10000, 'Approved');
+        Line.Get(SheetNo, 10000);
+        Line.Posted := true;
+        Line.Modify(false);
+        Response := DispatchArchive211(Request);
+        Assert.AreEqual('Success', ReadText(Response, 'status'), 'Dispatched archive succeeds.');
+        Assert.IsFalse(Header.Get(SheetNo), 'Active sheet must be removed.');
+        Assert.IsTrue(HeaderArchive.Get(SheetNo), 'Archive must contain the sheet.');
+    end;
+
+    /// <summary>Issue #211: Archive needs a licensed caller, so it runs through Foundation dispatch (no forged licence state).</summary>
+    local procedure DispatchArchive211(Request: JsonObject) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Commit();
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.TimeSheet.Archive", "Message Version ori"::"1.0", '', 'XTSARCHIVE211', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        if not Response.ReadFrom(ResponseText) then
+            Error('Archive dispatch returned no JSON: %1 / %2', CopyStr(ResponseText, 1, 300), ContentType);
+    end;
+
     local procedure Execute(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
     var
         MsgInterface: Interface "Msg Interface ori";
@@ -2861,15 +3251,50 @@ codeunit 97147 "TS Native Bulk Tests"
         TempArgument."Version" := TempArgument."Version"::"1.0";
         TempArgument.Insert();
         TempArgument.SetRequestJson(RequestJson);
+        if MessageType = "Message Type ori"::"Projects.TimeSheet.Reopen" then begin
+            // Issue #209: Reopen needs a licensed caller, so it runs through Dispatcher ori (no forged licence state).
+            Commit();
+            Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+            exit;
+        end;
         MsgInterface := TempArgument.GetMessageTypeInterface();
         MsgInterface.ExecuteBifrostTask(TempArgument);
     end;
 
-    local procedure AssertRefusal(var TempArgument: Record "Message Argument ori" temporary; ExpectedCode: Text; ExpectedParameter: Text; ExpectedNext: Text)
+    /// <summary>Issue 209 AC2: a direct Impl call without a licensed caller is refused and writes nothing.</summary>
+    [Test]
+    procedure Scenario_209_AC02_DirectReopenImplIsRefused()
     var
-        Response: JsonObject;
+        TempArgument: Record "Message Argument ori" temporary;
+        Library: Codeunit "Projects Test Library ori";
+        Impl: Codeunit "TS Sheet Reopen Impl ori";
+        Request: JsonObject;
+        PreviousLanguage: Integer;
+        LicenceError: Text;
     begin
-        Response := TempArgument.GetResponseJson();
+        // Story #209, AC02 | Time: no date dependency | Risk: None
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := "Message Type ori"::"Projects.TimeSheet.Reopen";
+        TempArgument.Version := TempArgument.Version::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(Request);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        LicenceError := GetLastErrorText();
+        GlobalLanguage(PreviousLanguage);
+        Assert.AreEqual(Library.LicenceRefusalText(1033), LicenceError, 'The unlicensed caller is refused.');
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call writes no response and sends nothing.');
+    end;
+
+    local procedure AssertRefusal(var TempArgument: Record "Message Argument ori" temporary; ExpectedCode: Text; ExpectedParameter: Text; ExpectedNext: Text)
+    begin
+        AssertRefusalResponse(TempArgument.GetResponseJson(), ExpectedCode, ExpectedParameter, ExpectedNext);
+    end;
+
+    local procedure AssertRefusalResponse(Response: JsonObject; ExpectedCode: Text; ExpectedParameter: Text; ExpectedNext: Text)
+    begin
         Assert.AreEqual('Error', ReadText(Response, 'status'), 'The call should be refused.');
         Assert.AreEqual(ExpectedCode, ReadText(Response, 'code'), 'Refusal code.');
         Assert.AreEqual(ExpectedParameter, ReadText(Response, 'parameter'), 'Refusal parameter.');
@@ -2908,6 +3333,14 @@ codeunit 97147 "TS Native Bulk Tests"
             exit(Token.AsValue().AsText());
         Token.WriteTo(Nested);
         exit(Nested);
+    end;
+
+    local procedure RemovePendingFixtureLeftovers()
+    var
+        PendingFixture: Codeunit "TS Pending Fixture ori";
+    begin
+        // The bulk reopen visits every sheet before the cutoff, also the TS62 sheets an interrupted run left behind (#268).
+        PendingFixture.Cleanup();
     end;
 
     local procedure IsolateFromOtherPendingLines(OwnSheetNo: Code[20]; EndingDateTo: Date)
@@ -3355,9 +3788,9 @@ codeunit 97147 "TS Native Bulk Tests"
         PermissionsMock.Start();
         PermissionsMock.ClearAssignments();
         PermissionsMock.Assign('TSPostNoArchive ori');
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post", Request);
+        DispatchPost(TempArgument, Request);
         Response := TempArgument.GetResponseJson();
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post", Empty);
+        DispatchPost(TempArgument, Empty);
         EmptyResponse := TempArgument.GetResponseJson();
         PermissionsMock.Stop();
         Assert.AreEqual('PermissionDenied', ReadText(Response, 'code'), 'Postable selection refused. ' + ReadText(Response, 'error'));
@@ -3374,7 +3807,7 @@ codeunit 97147 "TS Native Bulk Tests"
     var
         TempArgument: Record "Message Argument ori" temporary;
     begin
-        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post", Request);
+        DispatchPost(TempArgument, Request);
         exit(TempArgument.GetResponseJson());
     end;
 

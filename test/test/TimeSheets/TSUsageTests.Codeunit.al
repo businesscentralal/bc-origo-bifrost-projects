@@ -584,7 +584,11 @@ codeunit 97153 "TS Usage Tests"
         Usage: Record "TS Usage Line ori";
         Original: Record "TS Usage Line ori";
         LogTable: Record "Change Log Setup (Table)";
+        TempSavedLogTable: Record "Change Log Setup (Table)" temporary;
+        Library: Codeunit "Projects Test Library ori";
         Fields: JsonObject;
+        ControlResponse: JsonObject;
+        Responses: JsonObject;
         Response: JsonObject;
         Token: JsonToken;
         FieldName: Text;
@@ -596,6 +600,7 @@ codeunit 97153 "TS Usage Tests"
         SheetNo := NewSheet(Owned);
         EntryNo := NewUsage(SheetNo, 'Item', NewItem(), Status);
         Original.Get(EntryNo);
+        Library.SaveChangeLogTable(Database::"TS Usage Line ori", TempSavedLogTable);
         if not LogTable.Get(Database::"TS Usage Line ori") then begin
             LogTable."Table No." := Database::"TS Usage Line ori";
             LogTable.Insert();
@@ -603,8 +608,7 @@ codeunit 97153 "TS Usage Tests"
         LogTable."Log Modification" := LogTable."Log Modification"::"All Fields";
         LogTable.Modify();
         Fields.Add('Description', 'X generic write control');
-        Response := GenericWrite(EntryNo, Fields);
-        Assert.AreEqual('Success', Text(Response, 'status'), 'A covered description write reaches the actual generic writer.');
+        ControlResponse := GenericWrite(EntryNo, Fields);
         Clear(Fields);
         Fields.Add('Quantity', 99);
         Fields.Add('Type', 'Resource');
@@ -619,7 +623,14 @@ codeunit 97153 "TS Usage Tests"
             Fields.Get(FieldName, Token);
             Clear(Response);
             Response.Add(FieldName, Token);
-            Response := GenericWrite(EntryNo, Response);
+            Responses.Add(FieldName, GenericWrite(EntryNo, Response));
+        end;
+        // Restore the change log choice before the first assertion. The commit keeps it when an assertion fails (#268).
+        Library.RestoreChangeLogTable(Database::"TS Usage Line ori", TempSavedLogTable);
+        Commit();
+        Assert.AreEqual('Success', Text(ControlResponse, 'status'), 'A covered description write reaches the actual generic writer.');
+        foreach FieldName in Fields.Keys() do begin
+            Response := Responses.GetObject(FieldName);
             // [THEN] The dedicated-path restriction, rather than the change-log guard, refuses it.
             Assert.AreEqual('Error', Text(Response, 'status'), FieldName + ' must be refused.');
             Assert.AreEqual('PermissionDenied', Text(Response, 'code'), FieldName + ' is a managed field.');
@@ -817,7 +828,6 @@ codeunit 97153 "TS Usage Tests"
     local procedure IsFieldRestricted(FieldNumber: Integer; RestrictionName: Text): Boolean
     var
         TempArgument: Record "Message Argument ori" temporary;
-        MessageImplementation: Interface "Msg Interface ori";
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
         FieldJson: JsonObject;
@@ -833,8 +843,7 @@ codeunit 97153 "TS Usage Tests"
         FieldNumbers.Add(FieldNumber);
         RequestJson.Add('fieldNumbers', FieldNumbers);
         TempArgument.SetRequestJson(RequestJson);
-        MessageImplementation := TempArgument.GetMessageTypeInterface();
-        MessageImplementation.ExecuteBifrostTask(TempArgument);
+        Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
         ResponseJson := TempArgument.GetResponseJson();
         ResponseJson.Get('result', Token);
         Fields := Token.AsArray();
