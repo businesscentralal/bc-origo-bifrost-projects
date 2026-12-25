@@ -10,6 +10,13 @@
 
 - Test codeunits 97100, 97147, 97148, 97153 and 97154 pass again on a company where an earlier run left rows behind, in en-US and is-IS sessions. 97100 removes leftover TS62 and X38M fixture rows before its snapshot, 97147 removes TS62 rows before its reopen tests and limits its empty Post test to a new resource, 97147 and 97148 read the Foundation licence refusal at run time and no longer copy Foundation's unknown-key sentence, 97153 restores the Change Log Setup (Table) row for `TS Usage Line ori` before it asserts, and 97154 sets the change log state it needs and puts it back. Helpers are in `Projects Test Library ori`. Test app only; no product changes or new object IDs; no docs impact.
 
+### #264
+
+- Projects registers with Foundation using the `AddApp` overload with `HttpRequired = false`: `app/src` has no `HttpClient` (Foundation's licensing calls do not count). The Foundation setup wizard shows the app as Not needed and does not block Next.
+- The Projects setup guide shows Not needed (Ekki þörf) when HTTP is off, keeps Enabled when an administrator enabled it, no longer prompts to enable HTTP and no longer says Projects needs HTTP for licensing.
+- Foundation dependency floor raised to 28.0.26.0 in both manifests. No new object IDs.
+- Until this app is released, the build takes Foundation from the latest build of core `main`. The release work returns it to the published Foundation 28.0.26 (core #1880).
+
 ### #265
 
 - Route Help.Fields.Get and Help.Implementation.Get test requests through the licensed dispatcher using Projects Test Library ori. Existing assertions in test codeunits 97145, 97153 and 97163 are unchanged; no Commit or licence mock is added. No product changes or new object IDs; no docs impact.

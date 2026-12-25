@@ -16,8 +16,9 @@ The action uses the same setup page and permissions as search.
 
 Open **Set up Bifrost Projects** from Assisted Setup, from the action on **Projects Setup**
 or from Foundation's registered applications (#113). The guide has five steps: Welcome,
-HTTP (shows and, for an administrator, enables Allow HttpClient Requests for Bifrost
-Projects), Access (the Projects role sets), Domains, Field service (only when that domain
+HTTP (status only: Projects calls no external service and is registered with Foundation
+as not needing outbound HTTP, so the step shows Not needed, or Enabled if an administrator
+turned Allow HttpClient Requests on; it never prompts or changes the setting), Access (the Projects role sets), Domains, Field service (only when that domain
 is on) and Finish. Finish saves the domains and field service settings; closing the guide
 saves nothing.
 

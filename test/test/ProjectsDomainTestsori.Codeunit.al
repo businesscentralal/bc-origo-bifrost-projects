@@ -1241,20 +1241,70 @@ codeunit 97191 "Projects Domain Tests ori"
     end;
 
     [Test]
-    procedure Issue113_AC2_HttpStep_PointsToBifrostSetupWizardWhenOff()
-    var
-        WizardMgt: Codeunit "Projects Wizard Mgt ori";
-        Wizard: TestPage "Projects Setup Wizard ori";
-        Enabled: Boolean;
+    procedure Issue264_HttpStep_NotNeededWhenOff_NoPrompt1033()
     begin
+        AssertHttpStep(1033, false, 'Not needed');
+    end;
+
+    [Test]
+    procedure Issue264_HttpStep_NotNeededWhenOff_NoPrompt1039()
+    begin
+        AssertHttpStep(1039, false, 'Ekki þörf');
+    end;
+
+    [Test]
+    procedure Issue264_HttpStep_KeepsEnabledWhenAdministratorEnabledIt1033()
+    begin
+        AssertHttpStep(1033, true, 'Enabled');
+    end;
+
+    [Test]
+    procedure Issue264_HttpStep_KeepsEnabledWhenAdministratorEnabledIt1039()
+    begin
+        AssertHttpStep(1039, true, 'Virkt');
+    end;
+
+    local procedure AssertHttpStep(LanguageId: Integer; AllowHttp: Boolean; ExpectedStatus: Text)
+    var
+        AppSetting: Record "NAV App Setting";
+        SavedSetting: Record "NAV App Setting";
+        Wizard: TestPage "Projects Setup Wizard ori";
+        ProjectsAppId: Guid;
+        RowExisted: Boolean;
+        SavedLanguage: Integer;
+    begin
+        // [GIVEN] The app's own HTTP setting is on or off, restored afterwards.
         Library.Initialize();
-        WizardMgt.ReadHttpStatus(Enabled);
+        Evaluate(ProjectsAppId, 'c847bab7-2525-4ff5-93c4-15512b3be1e5');
+        RowExisted := AppSetting.Get(ProjectsAppId);
+        if RowExisted then
+            SavedSetting := AppSetting
+        else begin
+            AppSetting.Init();
+            AppSetting."App ID" := ProjectsAppId;
+            AppSetting.Insert();
+        end;
+        AppSetting."Allow HttpClient Requests" := AllowHttp;
+        AppSetting.Modify();
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
         // [WHEN] The guide shows the HTTP step.
         Wizard.OpenEdit();
         Wizard.NextStep.Invoke();
-        // [THEN] The only HTTP action is the pointer to Foundation's Bifrost Setup Wizard, shown while HTTP is off.
-        Assert.AreEqual(not Enabled, Wizard.OpenBifrostSetupWizard.Visible(), 'Open Bifrost Setup Wizard must show exactly when HTTP is off');
+        // [THEN] It shows the status, offers no enable-HTTP action, and Next continues without changing the setting.
+        Assert.AreEqual(ExpectedStatus, Wizard.HttpStatus.Value(), 'HTTP status');
+        Assert.IsFalse(Wizard.OpenBifrostSetupWizard.Visible(), 'A not-required app must not prompt to enable HTTP');
+        Assert.IsTrue(Wizard.NextStep.Visible(), 'Next must stay available');
+        Wizard.NextStep.Invoke();
         Wizard.Close();
+        AppSetting.Get(ProjectsAppId);
+        Assert.AreEqual(AllowHttp, AppSetting."Allow HttpClient Requests", 'The guide must not change the HTTP setting');
+        GlobalLanguage(SavedLanguage);
+        if RowExisted then begin
+            AppSetting."Allow HttpClient Requests" := SavedSetting."Allow HttpClient Requests";
+            AppSetting.Modify();
+        end else
+            AppSetting.Delete();
     end;
 
     /// <summary>Issue #197: Visit.Start needs a licensed caller, so the refusal is read through Foundation dispatch.</summary>

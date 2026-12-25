@@ -257,6 +257,34 @@ codeunit 97100 "Projects Scaffold Tests ori"
     end;
 
     [Test]
+    procedure Issue264_AC1_AC2_AC3_Registry_HttpNotRequired_1033And1039()
+    var
+        TempApps: Record "Registered App ori" temporary;
+        Registry: Codeunit "App Registry ori";
+        Languages: List of [Integer];
+        ProjectsAppId: Guid;
+        LanguageId: Integer;
+        SavedLanguage: Integer;
+    begin
+        // [GIVEN] Projects calls no external service.
+        Evaluate(ProjectsAppId, 'c847bab7-2525-4ff5-93c4-15512b3be1e5');
+        Languages.Add(1033);
+        Languages.Add(1039);
+        SavedLanguage := GlobalLanguage();
+        foreach LanguageId in Languages do begin
+            // [WHEN] Foundation builds the registry in each language.
+            GlobalLanguage(LanguageId);
+            TempApps.Reset();
+            TempApps.DeleteAll();
+            Registry.GetApps(TempApps);
+            // [THEN] Projects is registered as not needing outbound HTTP.
+            Assert.IsTrue(TempApps.Get(ProjectsAppId), 'Projects must register with Foundation');
+            Assert.IsFalse(TempApps."Http Required", 'Projects must register HttpRequired = false in ' + Format(LanguageId));
+        end;
+        GlobalLanguage(SavedLanguage);
+    end;
+
+    [Test]
     procedure Scenario_Issue31_RegistryEvent_WithoutProjectsRole_DoesNotFailAndListsProjects()
     var
         TempApps: Record "Registered App ori" temporary;

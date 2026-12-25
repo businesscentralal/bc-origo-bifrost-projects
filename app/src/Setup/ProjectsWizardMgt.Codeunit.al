@@ -46,6 +46,21 @@ codeunit 70013483 "Projects Wizard Mgt ori"
         exit(true);
     end;
 
+    /// <summary>Returns whether this app is registered with Foundation as needing outbound HTTP.</summary>
+    procedure ReadHttpRequired(): Boolean
+    var
+        TempApps: Record "Registered App ori" temporary;
+        Registry: Codeunit "App Registry ori";
+        Module: ModuleInfo;
+    begin
+        NavApp.GetCurrentModuleInfo(Module);
+        Registry.GetApps(TempApps);
+        TempApps.SetRange("App Id", Module.Id());
+        if TempApps.FindFirst() then
+            exit(TempApps."Http Required");
+        exit(false);
+    end;
+
     /// <summary>Opens the Bifrost Setup Wizard of Bifrost Foundation, which owns the HTTP step.</summary>
     procedure OpenBifrostSetupWizard()
     begin
