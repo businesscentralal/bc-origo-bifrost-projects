@@ -12,6 +12,8 @@ codeunit 70013494 "Proj. Caller Resource ori"
 
     var
         SetupNextLbl: Label 'Fix Resource No. in your Bifröst user setup, or send resourceNo.', Comment = 'is-IS=Lagaðu forðanúmerið í Bifröst-notandauppsetningunni þinni, eða sendu resourceNo.';
+        ChooseWhenLbl: Label 'resourceNo is missing, you own more than one time sheet resource and your Bifröst user setup names none of them; expected lists them.', Locked = true;
+        SetupWhenLbl: Label 'resourceNo is missing and your Bifröst user setup names a resource you do not own or that does not use time sheets.', Locked = true;
 
     /// <summary>Resolves the caller's resource without an explicit resourceNo. Returns true with ResourceNo set.
     /// Returns false with a refusal written (setup resource not usable, or several owned resources), or with NoneOwned = true and no refusal written: the caller then keeps its own "no resource" refusal.</summary>
@@ -61,6 +63,15 @@ codeunit 70013494 "Proj. Caller Resource ori"
         until Resource.Next() = 0;
         Argument.RespondWithError("Bifrost Error Code ori"::ConflictingIdentifiers, RefusalText, 'resourceNo', '', Owned, ChooseNext());
         exit(false);
+    end;
+
+    /// <summary>Documents both refusals of the rule for the types that need a time sheet resource. The fix texts are the next steps served in the refusals.</summary>
+    procedure AddErrors(var Errors: JsonArray)
+    var
+        Contract: Codeunit "Msg Contract Mgt ori";
+    begin
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, SetupWhenLbl, SetupNextLbl));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, ChooseWhenLbl, ChooseNext()));
     end;
 
     /// <summary>Next step of the several-resources refusal.</summary>

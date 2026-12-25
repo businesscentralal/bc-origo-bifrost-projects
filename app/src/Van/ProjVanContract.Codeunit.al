@@ -25,7 +25,6 @@ codeunit 70013476 "Proj. Van Contract ori"
         PreconditionNextLbl: Label 'Check the item, the lot or serial number, the time sheet line and that your van location is set up.', Comment = 'is-IS=Athugaðu vöruna, lotu- eða raðnúmerið, tímaskýrslulínuna og að bílstaðsetning þín sé skráð.';
         IsolatedNextLbl: Label 'Run this action outside an uncommitted batch.', Comment = 'is-IS=Keyrðu þessa aðgerð utan óstaðfestrar lotu.';
         RetryNextLbl: Label 'Correct the Business Central error and retry. Nothing was changed.', Comment = 'is-IS=Leiðréttu Business Central villuna og reyndu aftur. Engu var breytt.';
-        UnmappedNextLbl: Label 'Ask an administrator to set you as the time sheet owner of your resource.', Comment = 'is-IS=Biddu stjórnanda að skrá þig sem eiganda tímaskýrslu á forðanum þínum.';
         NoVanNextLbl: Label 'Ask an administrator to set your van location on the Technician Setup page.', Comment = 'is-IS=Biddu stjórnanda að skrá bílstaðsetningu þína á síðunni Uppsetning tæknimanna.';
         NoSheetNextLbl: Label 'Create the week with Projects.MyTimeSheet.Create.', Comment = 'is-IS=Stofnaðu vikuna með Projects.MyTimeSheet.Create.';
         LockedLineNextLbl: Label 'Use a task whose time sheet line is open or rejected.', Comment = 'is-IS=Notaðu verkþátt þar sem tímaskýrslulínan er opin eða hafnað.';
@@ -61,9 +60,11 @@ codeunit 70013476 "Proj. Van Contract ori"
     procedure AddStockParameters(var Parameters: JsonArray)
     var
         Contract: Codeunit "Msg Contract Mgt ori";
+        VisitTexts: Codeunit "Proj. Visit Contract ori";
     begin
         Parameters.Add(Contract.Parameter('itemFilter', 'string', false, ItemFilterLbl));
         Parameters.Add(Contract.Parameter('belowMinimumOnly', 'boolean', false, BelowMinimumLbl));
+        Parameters.Add(Contract.Parameter('resourceNo', 'string', false, VisitTexts.ResourceNoText()));
     end;
 
     /// <summary>Declares the VisitItem.Register response.</summary>
@@ -100,6 +101,7 @@ codeunit 70013476 "Proj. Van Contract ori"
     procedure AddErrors(var Errors: JsonArray)
     var
         Contract: Codeunit "Msg Contract Mgt ori";
+        CallerResource: Codeunit "Proj. Caller Resource ori";
     begin
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, RefusedLbl, PermissionNextLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, RefusedLbl, MissingNextLbl));
@@ -109,6 +111,7 @@ codeunit 70013476 "Proj. Van Contract ori"
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, RefusedLbl, ConflictNextLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, RefusedLbl, PreconditionNextLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, RefusedLbl, RetryNextLbl));
+        CallerResource.AddErrors(Errors);
     end;
 
     procedure RefusedText(): Text
@@ -159,11 +162,6 @@ codeunit 70013476 "Proj. Van Contract ori"
     procedure RetryNext(): Text
     begin
         exit(RetryNextLbl);
-    end;
-
-    procedure UnmappedNext(): Text
-    begin
-        exit(UnmappedNextLbl);
     end;
 
     procedure NoVanNext(): Text

@@ -1563,12 +1563,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Ekki tókst að vinna úr eftirfylgnibeiðninni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Follow-up Contract ori - NamedType RefusedLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 340884522 - NamedType 3219801116" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Technician resource. List defaults to your resource for technicians; Convert defaults to the request resource.</source>
-          <target>Forði tæknimanns. List notar sjálfgefið eigin forða tæknimanns; Convert notar forða beiðninnar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Forði tæknimanns. List notar sjálfgefið eigin forða tæknimanns; Convert notar forða beiðninnar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Follow-up Contract ori - NamedType ResourceLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 340884522 - NamedType 1096104557" size-unit="char" translate="yes" xml:space="preserve">
           <source>Number to skip, default zero.</source>
           <target>Fjöldi sem á að sleppa, sjálfgefið núll.</target>
@@ -2505,6 +2499,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Les staðlaðar verkefnaskýrslur um rauntölur og áætlun, greiningu, verk í vinnslu í fjárhag eða færsluskrá sem gagnaðar línur eða base64 PDF.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Report Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3987711189 - Method 3255554567 - NamedType 2597927606" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Stage a project analysis PDF for the next playbook step</source>
+          <target>Settu PDF-verkefnagreiningu í bið fyrir næsta skref verkflæðis</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Settu PDF-verkefnagreiningu í bið fyrir næsta skref verkflæðis</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Report Impl ori - Method GetExamples - NamedType StagedTitleLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3987711189 - Method 3255554567 - NamedType 264502993" size-unit="char" translate="yes" xml:space="preserve">
+          <source>In playbook step N, request output staged. In the next Email.Draft.Set step, use attachments: [{"stagingId": "@N.stagingId"}]. The attachment consumes the staged PDF; no pdfBase64 is passed between steps.</source>
+          <target>Í skrefi N í verkflæði skaltu biðja um output staged. Í næsta Email.Draft.Set skrefi skaltu nota attachments: [{"stagingId": "@N.stagingId"}]. Viðhengið tekur PDF-skjalið úr bið; ekkert pdfBase64 er sent á milli skrefa.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Í skrefi N í verkflæði skaltu biðja um output staged. Í næsta Email.Draft.Set skrefi skaltu nota attachments: [{"stagingId": "@N.stagingId"}]. Viðhengið tekur PDF-skjalið úr bið; ekkert pdfBase64 er sent á milli skrefa.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Report Impl ori - Method GetExamples - NamedType ChainLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3987711189 - Method 3255554567 - NamedType 1582893390" size-unit="char" translate="yes" xml:space="preserve">
           <source>Project analysis in local currency</source>
           <target>Verkefnagreining í staðbundnum gjaldmiðli</target>
@@ -3062,12 +3068,6 @@
           <target>Fjarlægðu óþekkta lykilinn.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu óþekkta lykilinn.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Van Contract ori - NamedType UnknownNextLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2948011578 - NamedType 4060602037" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to set you as the time sheet owner of your resource.</source>
-          <target>Biddu stjórnanda að skrá þig sem eiganda tímaskýrslu á forðanum þínum.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda að skrá þig sem eiganda tímaskýrslu á forðanum þínum.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Van Contract ori - NamedType UnmappedNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1831915158 - NamedType 1167596282" size-unit="char" translate="yes" xml:space="preserve">
           <source>%1 items at %2.</source>
@@ -10538,18 +10538,6 @@
           <target>Verkefni - vettvangsheimsókn</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Verkefni - vettvangsheimsókn</note>
           <note from="Xliff Generator" annotates="general" priority="3">PermissionSet PROJ VISIT ori - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3987711189 - Method 3255554567 - NamedType 2597927606" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Stage a project analysis PDF for the next playbook step</source>
-          <target>Settu PDF-verkefnagreiningu í bið fyrir næsta skref verkflæðis</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Settu PDF-verkefnagreiningu í bið fyrir næsta skref verkflæðis</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Report Impl ori - Method GetExamples - NamedType StagedTitleLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3987711189 - Method 3255554567 - NamedType 264502993" size-unit="char" translate="yes" xml:space="preserve">
-          <source>In playbook step N, request output staged. In the next Email.Draft.Set step, use attachments: [{&quot;stagingId&quot;: &quot;@N.stagingId&quot;}]. The attachment consumes the staged PDF; no pdfBase64 is passed between steps.</source>
-          <target>Í skrefi N í verkflæði skaltu biðja um output staged. Í næsta Email.Draft.Set skrefi skaltu nota attachments: [{&quot;stagingId&quot;: &quot;@N.stagingId&quot;}]. Viðhengið tekur PDF-skjalið úr bið; ekkert pdfBase64 er sent á milli skrefa.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Í skrefi N í verkflæði skaltu biðja um output staged. Í næsta Email.Draft.Set skrefi skaltu nota attachments: [{&quot;stagingId&quot;: &quot;@N.stagingId&quot;}]. Viðhengið tekur PDF-skjalið úr bið; ekkert pdfBase64 er sent á milli skrefa.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Report Impl ori - Method GetExamples - NamedType ChainLbl</note>
         </trans-unit>
       </group>
     </body>

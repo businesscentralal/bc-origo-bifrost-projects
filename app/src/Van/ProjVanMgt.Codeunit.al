@@ -36,7 +36,7 @@ codeunit 70013474 "Proj. Van Mgt ori"
         RequestId: Text;
         Allowed: List of [Text];
     begin
-        if not Open(Argument, ResourceNo, true) then
+        if not Open(Argument, ResourceNo) then
             exit;
         Request := Argument.GetRequestJson();
         Allowed.AddRange('projectNo', 'taskNo', 'items', 'date', 'resourceNo', 'clientRequestId');
@@ -60,10 +60,10 @@ codeunit 70013474 "Proj. Van Mgt ori"
         Location: Code[10];
         DefaultBin: Code[20];
     begin
-        if not Open(Argument, ResourceNo, false) then
+        if not Open(Argument, ResourceNo) then
             exit;
         Request := Argument.GetRequestJson();
-        Allowed.AddRange('itemFilter', 'belowMinimumOnly');
+        Allowed.AddRange('itemFilter', 'belowMinimumOnly', 'resourceNo');
         if not AllowOnly(Argument, Request, Allowed) then
             exit;
         if not ReadOptional(Argument, Request, 'itemFilter', 100, FilterText) then
@@ -75,11 +75,9 @@ codeunit 70013474 "Proj. Van Mgt ori"
         Stock(Argument, Location, DefaultBin, FilterText, BelowOnly);
     end;
 
-    local procedure Open(var Argument: Record "Message Argument ori"; var ResourceNo: Code[20]; SelectByRequest: Boolean): Boolean
+    local procedure Open(var Argument: Record "Message Argument ori"; var ResourceNo: Code[20]): Boolean
     var
-        CallerResource: Codeunit "Proj. Caller Resource ori";
         VisitMgt: Codeunit "Proj. Visit Mgt ori";
-        NoneOwned: Boolean;
     begin
         Argument.AssertVersion1();
         if not CanRun() then begin
@@ -90,14 +88,8 @@ codeunit 70013474 "Proj. Van Mgt ori"
             Fail(Argument, "Bifrost Error Code ori"::PreconditionFailed, '', VanContract.IsolatedNext());
             exit(false);
         end;
-        if SelectByRequest then
-            exit(VisitMgt.SelectOwnResource(Argument, Argument.GetRequestJson(), true, VanContract.RefusedText(), ResourceNo));
-        // #176: shared caller rule instead of a silent first match; several owned resources answer ConflictingIdentifiers with the list.
-        if CallerResource.ResolveOmitted(Argument, true, VanContract.RefusedText(), ResourceNo, NoneOwned) then
-            exit(true);
-        if NoneOwned then
-            Fail(Argument, "Bifrost Error Code ori"::PermissionDenied, '', VanContract.UnmappedNext());
-        exit(false);
+        // #176: an optional resourceNo, otherwise the shared caller rule; several owned resources answer ConflictingIdentifiers with the list.
+        exit(VisitMgt.SelectOwnResource(Argument, Argument.GetRequestJson(), true, VanContract.RefusedText(), ResourceNo));
     end;
 
     local procedure VanOf(var Argument: Record "Message Argument ori"; ResourceNo: Code[20]; var Location: Code[10]; var DefaultBin: Code[20]): Boolean

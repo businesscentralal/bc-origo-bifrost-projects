@@ -719,6 +719,61 @@ codeunit 97184 "Proj. Field Service Tests ori"
         Fixture.Cleanup(First);
     end;
     /// <summary>#176: seeds the caller's own Bifröst user setup Resource No. through the public TestPage "User Setup Editor ori" (ruling 7838244553 point 1).</summary>
+    /// <summary>#176 ruling 8076711446 point 5: the help of the seven types documents both caller-resource refusals and the setup rule, with the next step of the refusal as fix.</summary>
+    [Test]
+    procedure Caller176_HelpDocumentsRefusals()
+    var
+        CallerResource: Codeunit "Proj. Caller Resource ori";
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Contract: JsonObject;
+        MessageType: Enum "Message Type ori";
+        Types: List of [Enum "Message Type ori"];
+        Languages: List of [Integer];
+        LanguageId: Integer;
+        PreviousLanguage: Integer;
+        SetupFix: Text;
+        ChooseFix: Text;
+    begin
+        Types.AddRange("Message Type ori"::"Projects.Visit.Start", "Message Type ori"::"Projects.Visit.Stop", "Message Type ori"::"Projects.Visit.Complete",
+            "Message Type ori"::"Projects.VisitItem.Register", "Message Type ori"::"Projects.VanStock.Get",
+            "Message Type ori"::"Projects.FollowUp.Request", "Message Type ori"::"Projects.FollowUp.List");
+        Languages.AddRange(1033, 1039);
+        PreviousLanguage := GlobalLanguage();
+        // Help chapters are served in English in every language; the refusal itself is translated.
+        GlobalLanguage(1033);
+        SetupFix := CallerResource.SetupNext();
+        ChooseFix := CallerResource.ChooseNext();
+        foreach LanguageId in Languages do begin
+            GlobalLanguage(LanguageId);
+            foreach MessageType in Types do begin
+                Clear(Contract);
+                Assert.IsTrue(ContractMgt.GetContract(MessageType, Contract), 'Help contract exists');
+                Assert.AreEqual(1, Caller176CountErrors(Contract, 'PermissionDenied', SetupFix), 'Setup refusal: ' + Format(MessageType));
+                Assert.AreEqual(1, Caller176CountErrors(Contract, 'ConflictingIdentifiers', ChooseFix), 'Several resources: ' + Format(MessageType));
+                Assert.IsTrue(Caller176ResourceNoHelp(Contract).Contains('Help.WhoAmI.Get'), 'resourceNo states the difference from Help.WhoAmI.Get: ' + Format(MessageType));
+            end;
+        end;
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    local procedure Caller176CountErrors(Contract: JsonObject; ErrorCode: Text; Fix: Text) Found: Integer
+    var
+        Entry: JsonToken;
+    begin
+        foreach Entry in Contract.GetArray('errors') do
+            if (Entry.AsObject().GetText('code') = ErrorCode) and (Entry.AsObject().GetText('fix') = Fix) then
+                Found += 1;
+    end;
+
+    local procedure Caller176ResourceNoHelp(Contract: JsonObject): Text
+    var
+        Entry: JsonToken;
+    begin
+        foreach Entry in Contract.GetArray('parameters') do
+            if Entry.AsObject().GetText('name') = 'resourceNo' then
+                exit(Entry.AsObject().GetText('description'));
+    end;
+
     local procedure Caller176SetSetup(ResourceNo: Code[20]; var Previous: Code[20]; var CreatedRow: Boolean)
     var
         BifrostUserSetup: Record "User Setup ori";

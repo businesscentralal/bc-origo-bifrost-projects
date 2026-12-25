@@ -125,6 +125,7 @@ codeunit 70013441 "Proj. Visit Contract ori"
     procedure AddErrors(var Errors: JsonArray)
     var
         Contract: Codeunit "Msg Contract Mgt ori";
+        CallerResource: Codeunit "Proj. Caller Resource ori";
     begin
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, RefusedLbl, PermissionNextLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, RefusedLbl, MissingNextLbl));
@@ -136,6 +137,7 @@ codeunit 70013441 "Proj. Visit Contract ori"
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, TravelRefusedLbl, TravelSetupNextLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, StuckLbl, DiscardNextLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, RefusedLbl, RetryNextLbl));
+        CallerResource.AddErrors(Errors);
     end;
 
     /// <summary>Documents the Start response.</summary>

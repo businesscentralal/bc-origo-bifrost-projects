@@ -1051,7 +1051,7 @@ codeunit 97188 "Proj. Van Tests ori"
         exit(Header."No.");
     end;
 
-    /// <summary>#176 AC1/AC3 and the stale rule for Projects.VanStock.Get without resourceNo, seeded through the User Setup editor. VanStock.Get takes no resourceNo (AC4 is the visit resolver used by Item.Register).</summary>
+    /// <summary>#176 AC1/AC3 and the stale rule for Projects.VanStock.Get without resourceNo, seeded through the User Setup editor. An explicit resourceNo wins over a bad setup resource (AC4).</summary>
     [Test]
     procedure Caller176_VanStock_UserSetup()
     var
@@ -1062,6 +1062,7 @@ codeunit 97188 "Proj. Van Tests ori"
         First: JsonObject;
         Second: JsonObject;
         Data: JsonObject;
+        Explicit: JsonObject;
         Response: JsonObject;
         Previous: Code[20];
         CreatedRow: Boolean;
@@ -1082,7 +1083,12 @@ codeunit 97188 "Proj. Van Tests ori"
         VanMgt.ExecuteStock(TempArgument);
         Response := TempArgument.GetResponseJson();
         Caller176AssertSetupRefusal(Response, Second.GetText('resourceNo'));
-        Assert.IsFalse(Response.Contains('lines'), 'AC3: no stock read');
+        Assert.IsFalse(Response.Contains('items'), 'AC3: no stock read');
+        // AC4: an explicit owned resourceNo wins over the bad setup resource.
+        Explicit.Add('resourceNo', First.GetText('resourceNo'));
+        Caller176Argument(TempArgument, "Message Type ori"::"Projects.VanStock.Get", Explicit);
+        VanMgt.ExecuteStock(TempArgument);
+        Assert.AreEqual(VanContract.NoVanNext(), TempArgument.GetResponseJson().GetText('nextStep'), 'AC4: the explicit resource is used, then no van');
         // Stale: the setup resource no longer exists, so the single owned resource is used.
         Caller176SetOwner(Second.GetText('resourceNo'), Caller176Me());
         Fixture.Cleanup(Second);
@@ -1091,6 +1097,54 @@ codeunit 97188 "Proj. Van Tests ori"
         Assert.AreEqual(VanContract.NoVanNext(), TempArgument.GetResponseJson().GetText('nextStep'), 'Stale setup: the single owned resource');
         Caller176RestoreSetup(Previous, CreatedRow);
         Fixture.Cleanup(First);
+    end;
+
+    /// <summary>#176 AC5: a caller with several resources is refused by Projects.VanStock.Get, then follows the next step with a listed number; another user's resource is refused.</summary>
+    [Test]
+    procedure Caller176_VanStock_FollowsNextStep()
+    var
+        Location: Record Location;
+        TechnicianSetup: Record "Proj. Technician Setup ori";
+        CallerResource: Codeunit "Proj. Caller Resource ori";
+        Data: JsonObject;
+        Response: JsonObject;
+        Listed: List of [Text];
+        FirstVan: Code[10];
+        SheetNo: Code[20];
+        ProjectNo: Code[20];
+        TaskNo: Code[20];
+        SecondNo: Code[20];
+        Previous: Code[20];
+        CreatedRow: Boolean;
+    begin
+        Prepare(FirstVan, SheetNo, ProjectNo, TaskNo);
+        SecondNo := CreateResource(UserId());
+        LibraryWarehouse.CreateLocationWithInventoryPostingSetup(Location);
+        TechnicianSetup.Init();
+        TechnicianSetup."Resource No." := SecondNo;
+        TechnicianSetup."Van Location Code" := Location.Code;
+        TechnicianSetup.Insert();
+        Caller176SetSetup('', Previous, CreatedRow);
+        // Without resourceNo the refusal lists both resources and asks for resourceNo.
+        Response := DispatchVanStock201(Data);
+        AssertRefusal(Response, 'ConflictingIdentifiers', 'resourceNo', CallerResource.ChooseNext());
+        Listed := Response.GetText('expected').Split(', ');
+        Assert.AreEqual(2, Listed.Count(), 'Both owned resources are listed.');
+        Assert.IsTrue(Listed.Contains(SecondNo), 'The second resource is listed.');
+        // Following the next step with a listed number reads the van of that resource.
+        Data.Add('resourceNo', SecondNo);
+        Response := DispatchVanStock201(Data);
+        Assert.AreEqual('Success', TextOf(Response, 'status'), Dump(Response));
+        Assert.AreEqual(Location.Code, TextOf(Response, 'location'), 'The van of the chosen resource.');
+        Assert.AreNotEqual(FirstVan, TextOf(Response, 'location'), 'Not the van of the other resource.');
+        // A resource of another user is refused and no stock is returned.
+        Caller176SetOwner(SecondNo, 'XOTHER176');
+        Response := DispatchVanStock201(Data);
+        Assert.AreEqual('Error', TextOf(Response, 'status'), 'Another user''s resource is refused.');
+        Assert.AreEqual('PermissionDenied', TextOf(Response, 'code'), 'PermissionDenied for another user''s resource.');
+        Assert.AreEqual('resourceNo', TextOf(Response, 'parameter'), 'The refusal names resourceNo.');
+        Assert.IsFalse(Response.Contains('items'), 'No stock is returned.');
+        Caller176RestoreSetup(Previous, CreatedRow);
     end;
 
     local procedure Caller176IsolateCaller()

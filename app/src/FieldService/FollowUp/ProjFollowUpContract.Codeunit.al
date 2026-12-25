@@ -21,7 +21,8 @@ codeunit 70013454 "Proj. Follow-up Contract ori"
         StatusLbl: Label 'Open, Converted or Rejected.', Comment = 'is-IS=Open, Converted eða Rejected.';
         SkipLbl: Label 'Number to skip, default zero.', Comment = 'is-IS=Fjöldi sem á að sleppa, sjálfgefið núll.';
         TakeLbl: Label 'Number to return, from 1 to 100; default 50.', Comment = 'is-IS=Fjöldi til að skila, frá 1 til 100; sjálfgefið 50.';
-        ResourceLbl: Label 'Technician resource. List defaults to your resource for technicians; Convert defaults to the request resource.', Comment = 'is-IS=Forði tæknimanns. List notar sjálfgefið eigin forða tæknimanns; Convert notar forða beiðninnar.';
+        ListResourceLbl: Label 'Technician resource, maximum 20 characters. Managers may use it to filter; omitted lists all requests in their projects. For technicians, omitted means the Resource No. of your Bifröst user setup, otherwise your only time sheet resource. Required when you own more than one and the setup names none. Unlike Help.WhoAmI.Get, a setup resource you do not own is refused.', Locked = true;
+        ConvertResourceLbl: Label 'Technician resource for the converted work. Defaults to the resource of the request.', Locked = true;
         IdLbl: Label 'Follow-up request number.', Comment = 'is-IS=Númer eftirfylgnibeiðni.';
         TargetLbl: Label 'newTask or existingTask. The manager decides where work belongs.', Comment = 'is-IS=newTask eða existingTask. Stjórnandi ákveður hvar vinnan á heima.';
         PreviewLbl: Label 'True validates conversion and returns the proposed work without retaining any writes.', Comment = 'is-IS=True sannreynir umbreytingu og skilar fyrirhugaðri vinnu án þess að vista breytingar.';
@@ -61,7 +62,7 @@ codeunit 70013454 "Proj. Follow-up Contract ori"
                 begin
                     Parameters.Add(Input.Parameter('projectNo', 'string', false, ProjectLbl, 20));
                     Parameters.Add(Input.Parameter('status', 'string', false, StatusLbl, 20));
-                    Parameters.Add(Input.Parameter('resourceNo', 'string', false, ResourceLbl, 20));
+                    Parameters.Add(Input.Parameter('resourceNo', 'string', false, ListResourceLbl, 20));
                     Parameters.Add(Input.Parameter('skip', 'integer', false, SkipLbl, 0));
                     Parameters.Add(Input.Parameter('take', 'integer', false, TakeLbl, 0));
                 end;
@@ -70,7 +71,7 @@ codeunit 70013454 "Proj. Follow-up Contract ori"
                     Parameters.Add(Input.Parameter('requestId', 'integer', true, IdLbl, 0));
                     Parameters.Add(Input.Parameter('target', 'string', true, TargetLbl, 20));
                     Parameters.Add(Input.Parameter('taskNo', 'string', false, TaskLbl, 20));
-                    Parameters.Add(Input.Parameter('resourceNo', 'string', false, ResourceLbl, 20));
+                    Parameters.Add(Input.Parameter('resourceNo', 'string', false, ConvertResourceLbl, 20));
                     Parameters.Add(Input.Parameter('preview', 'boolean', false, PreviewLbl, 0));
                 end;
             4:
