@@ -35,7 +35,7 @@ page 70013482 "Projects Setup Wizard ori"
             {
                 Caption = 'HTTP', Comment = 'is-IS=HTTP';
                 Visible = CurrentStep = 2;
-                InstructionalText = 'Bifrost Projects needs outbound HTTP for licensing. HTTP is enabled in the Bifrost Setup Wizard of Bifrost Foundation; this guide only shows the status.', Comment = 'is-IS=Bifröst verkefni þurfa útleið HTTP fyrir leyfisveitingar. HTTP er virkjað í uppsetningarleiðsögn Bifröst í Bifröst Foundation; þessi leiðsögn sýnir aðeins stöðuna.';
+                InstructionalText = 'Bifrost Projects does not call an external service, so it does not need outbound HTTP. This guide only shows the status.', Comment = 'is-IS=Bifröst verkefni kalla ekki í ytri þjónustu og þurfa því ekki útleið HTTP. Þessi leiðsögn sýnir aðeins stöðuna.';
                 field(HttpStatus; HttpStatusText)
                 {
                     Caption = 'Allow HttpClient Requests', Comment = 'is-IS=Leyfa HttpClient-beiðnir';
@@ -45,7 +45,7 @@ page 70013482 "Projects Setup Wizard ori"
                 group(HttpOff)
                 {
                     ShowCaption = false;
-                    Visible = not HttpEnabled;
+                    Visible = HttpRequired and not HttpEnabled;
                     InstructionalText = 'Open the Bifrost Setup Wizard to enable HTTP.', Comment = 'is-IS=Opnaðu uppsetningarleiðsögn Bifröst til að virkja HTTP.';
                 }
             }
@@ -150,7 +150,7 @@ page 70013482 "Projects Setup Wizard ori"
                 ToolTip = 'Opens the Bifrost Setup Wizard of Bifrost Foundation, where HTTP is enabled.', Comment = 'is-IS=Opnar uppsetningarleiðsögn Bifröst í Bifröst Foundation, þar sem HTTP er virkjað.';
                 Image = Setup;
                 InFooterBar = true;
-                Visible = (CurrentStep = 2) and not HttpEnabled;
+                Visible = (CurrentStep = 2) and HttpRequired and not HttpEnabled;
                 trigger OnAction()
                 begin
                     WizardMgt.OpenBifrostSetupWizard();
@@ -230,10 +230,12 @@ page 70013482 "Projects Setup Wizard ori"
         WizardMgt: Codeunit "Projects Wizard Mgt ori";
         CurrentStep: Integer;
         HttpEnabled: Boolean;
+        HttpRequired: Boolean;
         HttpStatusText: Text;
         DomainSummaryText: Text;
         EnabledLbl: Label 'Enabled', Comment = 'is-IS=Virkt';
         DisabledLbl: Label 'Disabled', Comment = 'is-IS=Óvirkt';
+        NotNeededLbl: Label 'Not needed', Comment = 'is-IS=Ekki þörf';
         UnknownLbl: Label 'Cannot read the setting. Ask an administrator to verify it.', Comment = 'is-IS=Ekki er hægt að lesa stillinguna. Biddu kerfisstjóra að staðfesta hana.';
         DomainCountLbl: Label '%1 of 6', Comment = '%1 = number of domains turned on, is-IS=%1 af 6';
 
@@ -255,12 +257,17 @@ page 70013482 "Projects Setup Wizard ori"
         Ordinal: Integer;
         OnCount: Integer;
     begin
-        if WizardMgt.ReadHttpStatus(HttpEnabled) then begin
-            if HttpEnabled then
-                HttpStatusText := EnabledLbl
-            else
-                HttpStatusText := DisabledLbl;
-        end else
+        HttpRequired := WizardMgt.ReadHttpRequired();
+        if WizardMgt.ReadHttpStatus(HttpEnabled) then
+            case true of
+                HttpEnabled:
+                    HttpStatusText := EnabledLbl;
+                HttpRequired:
+                    HttpStatusText := DisabledLbl;
+                else
+                    HttpStatusText := NotNeededLbl;
+            end
+        else
             HttpStatusText := UnknownLbl;
         foreach Ordinal in Enum::"Projects Domain ori".Ordinals() do
             if Rec.GetDomain(Enum::"Projects Domain ori".FromInteger(Ordinal)) then

@@ -110,6 +110,7 @@
 
 - Codeunits 70013458 `Projects App Status Subs ori` (event subscriber only) and 70013459 `Projects App Status ori` (read-only setup status computation). Execute grants extend Foundation Read/Full.
 - Tests extend existing codeunit 97191. Foundation floor 28.0.22.0 introduces the public Help Apps event and builder (#1748).
+- Foundation floor 28.0.26.0 (#264): the `App Registry ori`.AddApp overload with `HttpRequired`. Projects registers false; add the flag deliberately if an outbound HttpClient call is ever added.
 
 ## Issue #143 object ledger
 

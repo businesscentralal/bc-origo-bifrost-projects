@@ -9861,6 +9861,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Virkt</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Projects Setup Wizard ori - NamedType EnabledLbl</note>
         </trans-unit>
+        <trans-unit id="Page 1595796906 - NamedType 438128912" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Not needed</source>
+          <target>Ekki þörf</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekki þörf</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page Projects Setup Wizard ori - NamedType NotNeededLbl</note>
+        </trans-unit>
         <trans-unit id="Page 1595796906 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>Cannot read the setting. Ask an administrator to verify it.</source>
           <target>Ekki er hægt að lesa stillinguna. Biddu kerfisstjóra að staðfesta hana.</target>
@@ -9970,9 +9976,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Page Projects Setup Wizard ori - Control HttpSummary - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 1595796906 - Control 1627599036 - Property 1968111052" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Bifrost Projects needs outbound HTTP for licensing. HTTP is enabled in the Bifrost Setup Wizard of Bifrost Foundation; this guide only shows the status.</source>
-          <target>Bifröst verkefni þurfa útleið HTTP fyrir leyfisveitingar. HTTP er virkjað í uppsetningarleiðsögn Bifröst í Bifröst Foundation; þessi leiðsögn sýnir aðeins stöðuna.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Bifröst verkefni þurfa útleið HTTP fyrir leyfisveitingar. HTTP er virkjað í uppsetningarleiðsögn Bifröst í Bifröst Foundation; þessi leiðsögn sýnir aðeins stöðuna.</note>
+          <source>Bifrost Projects does not call an external service, so it does not need outbound HTTP. This guide only shows the status.</source>
+          <target>Bifröst verkefni kalla ekki í ytri þjónustu og þurfa því ekki útleið HTTP. Þessi leiðsögn sýnir aðeins stöðuna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bifröst verkefni kalla ekki í ytri þjónustu og þurfa því ekki útleið HTTP. Þessi leiðsögn sýnir aðeins stöðuna.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Projects Setup Wizard ori - Control Http - Property InstructionalText</note>
         </trans-unit>
         <trans-unit id="Page 1595796906 - Control 1627599036 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">

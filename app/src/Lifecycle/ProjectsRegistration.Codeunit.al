@@ -15,6 +15,7 @@ codeunit 70013501 "Projects Registration ori"
         AppInfo: ModuleInfo;
     begin
         NavApp.GetCurrentModuleInfo(AppInfo);
-        Registry.AddApp(Apps, AppInfo.Id(), CopyStr(AppInfo.Name(), 1, 250), Page::"Projects Setup Wizard ori");
+        // HttpRequired = false: no HttpClient in app/src (licensing calls are Foundation's and do not count).
+        Registry.AddApp(Apps, AppInfo.Id(), CopyStr(AppInfo.Name(), 1, 250), Page::"Projects Setup Wizard ori", false);
     end;
 }
