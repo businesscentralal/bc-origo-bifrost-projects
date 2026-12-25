@@ -71,6 +71,28 @@ codeunit 97169 "Proj. Task Indent Tests ori"
         Cleanup(ProjectNo);
     end;
 
+    /// <summary>G1: unmatched End-Total and Begin-Total refuse with own, translated texts.</summary>
+    [Test]
+    procedure G1_UnmatchedTotalsHaveOwnTexts()
+    var
+        ProjectNo: Code[20];
+        Response: JsonObject;
+    begin
+        ProjectNo := NewProject();
+        AddTask(ProjectNo, '100', "Job Task Type"::Posting);
+        AddTask(ProjectNo, '2999', "Job Task Type"::"End-Total");
+        Response := ExecuteProject(ProjectNo);
+        Assert.AreEqual('PreconditionFailed', Response.GetText('code'), 'End-Total refused');
+        Assert.AreEqual(Library.LocalizedText('End-Total 2999 has no matching Begin-Total before it. Add a Begin-Total task before it or change the task type.', 'Til-tölu 2999 vantar samsvarandi Frá-tölu á undan sér. Bættu Frá-tölu verkhluta fyrir framan hana eða breyttu tegund verkhlutans.'), Response.GetText('error'), 'End-Total text');
+        Cleanup(ProjectNo);
+        ProjectNo := NewProject();
+        AddTask(ProjectNo, '100', "Job Task Type"::"Begin-Total");
+        Response := ExecuteProject(ProjectNo);
+        Assert.AreEqual('PreconditionFailed', Response.GetText('code'), 'Begin-Total refused');
+        Assert.AreEqual(Library.LocalizedText('Begin-Total 100 has no matching End-Total after it. Add an End-Total task after it or change the task type.', 'Frá-tölu 100 vantar samsvarandi Til-tölu á eftir sér. Bættu Til-tölu verkhluta fyrir aftan hana eða breyttu tegund verkhlutans.'), Response.GetText('error'), 'Begin-Total text');
+        Cleanup(ProjectNo);
+    end;
+
     /// <summary>AC03: Missing, malformed, overlength and unknown input have stable refusal codes.</summary>
     [Test]
     procedure AC03_ParameterRefusals()

@@ -64,16 +64,20 @@ codeunit 70013556 "TS Contract Parts ori"
         IsolatedTxt: Label 'This action requires an isolated transaction.', Comment = 'is-IS=Þessi aðgerð krefst einangraðrar færslu.';
         IsolatedNextTxt: Label 'Run this action outside an uncommitted batch.', Comment = 'is-IS=Keyrðu þessa aðgerð utan óstaðfestrar lotu.';
         EffectTxt: Label 'Approves or rejects selected submitted lines atomically through the native time sheet action. A successful call commits; a failed action rolls back all selected changes. Approving absence lines also posts their absence entries.', Comment = 'is-IS=Samþykkir eða hafnar völdum innsendum línum í einni færslu með innbyggðri tímaskýrsluaðgerð. Heppnað kall staðfestir; misheppnuð aðgerð afturkallar allar valdar breytingar. Samþykki fjarvistarlína bókar einnig fjarvistarfærslur.';
-        OverviewTxt: Label 'Manager approval and rejection of submitted time sheet lines. Only the sheet approver may act. Unknown keys are refused.', Comment = 'is-IS=Samþykki stjórnanda og höfnun innsendra tímaskýrslulína. Aðeins samþykktaraðili skýrslunnar má framkvæma aðgerðina. Óþekktum lyklum er hafnað.';
+        OverviewTxt: Label 'Manager approval and rejection of submitted time sheet lines. Only the sheet approver may act; the owner may act when the resource setup makes them the approver, as in Business Central. Segregation of duties comes from the resource''s approver setup in Business Central. Unknown keys are refused.', Comment = 'is-IS=Samþykki stjórnanda og höfnun innsendra tímaskýrslulína. Aðeins samþykktaraðili skýrslunnar má framkvæma aðgerðina; eigandinn má það ef uppsetning forðans gerir hann að samþykkjanda, eins og í Business Central. Aðskilnaður starfa kemur frá uppsetningu samþykkjanda á forðanum í Business Central. Óþekktum lyklum er hafnað.';
         NotesTxt: Label 'Omitted lineNos selects only submitted lines. Empty lineNos returns an empty list. Approval of an explicitly selected approved line returns changed false. Rejection requires Submitted for every selected line. Status is returned in a language-independent form. A successful action commits.', Comment = 'is-IS=Sé lineNos sleppt eru aðeins innsendar línur valdar. Tómt lineNos skilar tómum lista. Samþykki sérstaklega valinnar samþykktrar línu skilar changed false. Höfnun krefst þess að allar valdar línur séu innsendar. Staða er skilað óháð tungumáli. Heppnuð aðgerð staðfestir.';
         WorkflowTxt: Label 'Submit the lines, then let the sheet approver approve or reject them. Read the returned status and changed flag.', Comment = 'is-IS=Sendu línurnar inn, láttu síðan samþykktaraðila skýrslunnar samþykkja eða hafna þeim. Lestu stöðuna og changed merkið í svarinu.';
         RelatedTxt: Label 'Discover the available time sheet operations.', Comment = 'is-IS=Finndu tiltækar tímaskýrsluaðgerðir.';
         CutoffHelpLbl: Label 'ISO date cutoff. Sheets ending after this date are left out. Defaults to the work date.', Comment = 'is-IS=Lokadagur á ISO-sniði. Tímaskýrslum sem lýkur eftir þann dag er sleppt. Sjálfgefið er vinnudagsetningin.';
-        JournalTemplateHelpLbl: Label 'Project journal template (maximum 10 characters). Required.', Comment = 'is-IS=Sniðmát verkbókar (mest 10 stafir). Nauðsynlegt.';
-        JournalBatchHelpLbl: Label 'Project journal batch (maximum 10 characters). Required.', Comment = 'is-IS=Keyrsla verkbókar (mest 10 stafir). Nauðsynlegt.';
         BulkSubjectLbl: Label 'The Business Central time sheet operation addressed by the request.', Comment = 'is-IS=Aðgerð tímaskýrslu í Business Central sem beiðnin á við.';
         ReopenedCountLbl: Label 'Lines reopened.', Comment = 'is-IS=Línur sem voru opnaðar aftur.';
         PostedCountLbl: Label 'Project journal lines posted.', Comment = 'is-IS=Línur verkbókar sem voru bókaðar.';
+        PostMethodLbl: Label 'Standard (default): one number per line. ByDate: one per date in date order. Single: one for all lines, taken for the earliest date. ByDate and Single require a batch number series. Numbers continue after the valid numbers waiting in the batch; existing document groups must match standard posting sequence. Post records every posted number in the batch number series.', Comment = 'is-IS=Standard (sjálfgefið): eitt númer á línu. ByDate: eitt á dagsetningu í dagsetningarröð. Single: eitt á allar línur, tekið fyrir fyrstu dagsetningu. ByDate og Single krefjast númeraraðar á bókinni. Númer halda áfram á eftir gildum númerum sem bíða í bókinni; fyrirliggjandi fylgiskjalahópar verða að fylgja staðlaðri bókunarröð. Post skráir hvert bókað númer í númeraröð bókarinnar.';
+        PostLinesLbl: Label 'The posted project journal lines.', Comment = 'is-IS=Bókuðu verkbókarlínurnar.';
+        PostSkippedLbl: Label 'Time sheet days skipped because they already wait in a project journal, with their batch.', Comment = 'is-IS=Tímaskýrsludagar sem var sleppt þar sem þeir bíða þegar í verkbók, ásamt bókinni.';
+        PostWarningsLbl: Label 'Warnings about the posting.', Comment = 'is-IS=Viðvaranir um bókunina.';
+        PostArchivedLbl: Label 'Only when archive is true: the time sheets archived by this call.', Comment = 'is-IS=Aðeins þegar archive er true: tímaskýrslur sem þessi köllun setti í geymslu.';
+        PostNotArchivedLbl: Label 'Only when archive is true: the time sheets not archived, with the reason UnpostedLines, OpenLines or PeriodNotEnded.', Comment = 'is-IS=Aðeins þegar archive er true: tímaskýrslur sem voru ekki settar í geymslu, ásamt ástæðunni UnpostedLines, OpenLines eða PeriodNotEnded.';
         ArchivedCountLbl: Label 'Time sheets archived.', Comment = 'is-IS=Tímaskýrslur sem voru settar í geymslu.';
         MissingHelpLbl: Label 'A required key is missing.', Comment = 'is-IS=Nauðsynlegur lykill vantar.';
         MissingNextLbl: Label 'Send the missing key.', Comment = 'is-IS=Sendu lykilinn sem vantar.';
@@ -93,16 +97,17 @@ codeunit 70013556 "TS Contract Parts ori"
         BulkPreconditionLbl: Label 'The caller has the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', Comment = 'is-IS=Kallandinn hefur heimildasamstæðurnar BIFROST Full ori og PROJ TS ADMIN ori.';
         BulkChangesLbl: Label 'Changes eligible Business Central time sheets. A refused operation rolls back its own writes.', Comment = 'is-IS=Breytir gjaldgengum tímaskýrslum í Business Central. Ef aðgerð er hafnað eru eigin skrif hennar afturkölluð.';
         PostChangesLbl: Label 'Posts approved time sheet lines through the project journal and commits. Posted entries cannot be undone.', Comment = 'is-IS=Bókar samþykktar tímaskýrslulínur í gegnum verkbók og staðfestir færslurnar. Ekki er hægt að afturkalla bókaðar færslur.';
-        PostCountUnitTxt: Label 'expectedCount counts the project journal lines the post creates: one per unposted time sheet detail with a quantity left to post, on every approved project line of every time sheet, so it equals postedLines in the answer. To read it without a side effect, send the same request without expectedCount while confirmation is enabled and read expected in the ConfirmationRequired answer; nothing is posted.', Locked = true;
-        PostCountParamTxt: Label 'expectedCount counts the project journal lines the post creates (one per unposted time sheet detail with a quantity left to post, on approved project lines; equals postedLines). Required only when Require Confirmation for Irreversible Messages is enabled in Bifrost Setup; always checked when sent. Preview without a side effect: send the request without expectedCount and read expected.', Locked = true;
+        PostArchiveParamTxt: Label 'Optional, default false. true archives, after posting, the time sheets that had lines posted by this call when every line is posted, nothing is open and the period ended before the work date. Other time sheets are not touched and nothing is deleted. Needs time sheet archive rights, checked before anything is posted.', Comment = 'is-IS=Valfrjálst, sjálfgefið false. true setur í safn, eftir bókun, þær tímaskýrslur sem fengu línur bókaðar í þessu kalli þegar allar línur eru bókaðar, ekkert er opið og tímabilinu lauk fyrir vinnudag. Aðrar tímaskýrslur eru ekki snertar og engu er eytt. Krefst heimilda til að setja tímaskýrslur í safn, sem eru kannaðar áður en nokkuð er bókað.';
+        PostCountUnitTxt: Label 'expectedCount counts the project journal lines the post creates: one per selected, unposted time sheet day with a quantity left to post that is not already waiting in a project journal, with the filters applied, so it equals postedLines in the answer. Run Projects.TimeSheet.PreviewPost first with the same filters and send its expectedCount. To read it without a side effect, send the same request without expectedCount while confirmation is enabled and read expected in the ConfirmationRequired answer; nothing is posted.', Locked = true;
+        PostCountParamTxt: Label 'expectedCount counts the project journal lines the post creates (one per selected, unposted time sheet day with a quantity left to post that is not already waiting in a project journal, with the filters applied; equals postedLines). Run Projects.TimeSheet.PreviewPost first with the same filters and send its expectedCount. Required only when Require Confirmation for Irreversible Messages is enabled in Bifrost Setup; always checked when sent. Preview without a side effect: send the request without expectedCount and read expected.', Locked = true;
         BulkRelatedLbl: Label 'Discover the native names alongside the other message types.', Comment = 'is-IS=Finndu innlendu heitin ásamt öðrum skilaboðategundum.';
         BulkStepLbl: Label 'Run the time sheet operation.', Comment = 'is-IS=Keyrðu tímaskýrsluaðgerðina.';
         BulkWorkflowLbl: Label 'Review the returned count before the next call. The operation applies to every eligible time sheet.', Comment = 'is-IS=Farðu yfir fjöldann í svarinu áður en næsta kall er sent. Aðgerðin nær til allra gjaldgengra tímaskýrslna.';
         ReopenOverviewLbl: Label 'Reopens submitted or approved time sheet lines up to a cutoff date. Unknown keys are refused.', Comment = 'is-IS=Opnar aftur innsendar eða samþykktar tímaskýrslulínur til lokadags. Óþekktum lyklum er hafnað.';
-        PostOverviewLbl: Label 'Posts approved time sheet lines and commits. This operation is irreversible. Unknown keys are refused.', Comment = 'is-IS=Bókar samþykktar tímaskýrslulínur og staðfestir færslurnar. Aðgerðin er óafturkræf. Óþekktum lyklum er hafnað.';
+        PostOverviewLbl: Label 'Posts the approved time sheet days that match the filters, through the same selection and standard journal suggestion as PreviewPost and TransferToJournal, and commits. Run Projects.TimeSheet.PreviewPost first with the same filters. PreviewPost shows the whole resulting batch, including lines already there; Post posts only the new selected lines and leaves lines already in the batch. Chargeable lines post as Billable, other lines with a blank line type, so posting adds no budget lines. All or nothing. This operation is irreversible. Unknown keys are refused.', Comment = 'is-IS=Bókar samþykkta tímaskýrsludaga sem passa við síurnar, með sama vali og stöðluðum tillögum í verkbók og PreviewPost og TransferToJournal, og staðfestir færslurnar. Keyrðu fyrst Projects.TimeSheet.PreviewPost með sömu síum. PreviewPost sýnir alla bókina eins og hún verður, einnig línur sem eru þar fyrir; Post bókar aðeins nýju völdu línurnar og skilur línur sem eru fyrir í bókinni eftir. Reikningshæfar línur bókast sem Reikningshæft, aðrar með auða línugerð, svo bókun bætir ekki við áætlunarlínum. Allt eða ekkert. Aðgerðin er óafturkræf. Óþekktum lyklum er hafnað.';
         ArchiveOverviewLbl: Label 'Archives fully posted time sheets and removes empty eligible sheets. The request has no parameters.', Comment = 'is-IS=Setur fullbókaðar tímaskýrslur í geymslu og fjarlægir tómar gjaldgengar skýrslur. Beiðnin hefur engar færibreytur.';
         ReopenNotesLbl: Label 'Returns reopenedLines. Unknown keys are refused.', Comment = 'is-IS=Skilar reopenedLines. Óþekktum lyklum er hafnað.';
-        PostNotesLbl: Label 'Returns postedLines. Posting commits. Posted entries cannot be undone.', Comment = 'is-IS=Skilar postedLines. Bókun staðfestir færslurnar. Ekki er hægt að afturkalla bókaðar færslur.';
+        PostNotesLbl: Label 'Returns postedLines, the posted lines, and the skipped time sheet days that already wait in a project journal, with their batch. With archive=true it also returns archivedTimeSheets and notArchivedTimeSheets with the reasons UnpostedLines, OpenLines and PeriodNotEnded. Posting commits. Posted entries cannot be undone.', Comment = 'is-IS=Skilar postedLines, bókuðu línunum og þeim tímaskýrsludögum sem var sleppt af því að þeir bíða þegar í verkbók, ásamt bókinni. Með archive=true skilar það einnig archivedTimeSheets og notArchivedTimeSheets með ástæðunum UnpostedLines, OpenLines og PeriodNotEnded. Bókun staðfestir færslurnar. Ekki er hægt að afturkalla bókaðar færslur.';
         ArchiveNotesLbl: Label 'Returns archived. The request has no parameters.', Comment = 'is-IS=Skilar archived. Beiðnin hefur engar færibreytur.';
 
     /// <summary>Shared guidance for agents planning or writing project time.</summary>
@@ -193,7 +198,14 @@ codeunit 70013556 "TS Contract Parts ori"
                 MessageType::"Projects.TimeSheet.Reopen":
                     Fields.Add(ContractMgt.ResponseField('reopenedLines', 'integer', ReopenedCountLbl));
                 MessageType::"Projects.TimeSheet.Post":
-                    Fields.Add(ContractMgt.ResponseField('postedLines', 'integer', PostedCountLbl));
+                    begin
+                        Fields.Add(ContractMgt.ResponseField('postedLines', 'integer', PostedCountLbl));
+                        Fields.Add(ContractMgt.ResponseField('lines', 'array', PostLinesLbl));
+                        Fields.Add(ContractMgt.ResponseField('skipped', 'array', PostSkippedLbl));
+                        Fields.Add(ContractMgt.ResponseField('warnings', 'array', PostWarningsLbl));
+                        Fields.Add(ContractMgt.ResponseField('archivedTimeSheets', 'array', PostArchivedLbl));
+                        Fields.Add(ContractMgt.ResponseField('notArchivedTimeSheets', 'array', PostNotArchivedLbl));
+                    end;
                 MessageType::"Projects.TimeSheet.Archive":
                     Fields.Add(ContractMgt.ResponseField('archived', 'integer', ArchivedCountLbl));
             end;
@@ -259,6 +271,10 @@ codeunit 70013556 "TS Contract Parts ori"
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
+        if MessageType = MessageType::"Projects.TimeSheet.Post" then begin
+            Related.Add(ContractMgt.RelatedEntry('Projects.TimeSheet.PreviewPost', BulkRelatedLbl));
+            Related.Add(ContractMgt.RelatedEntry('Projects.TimeSheet.TransferToJournal', BulkRelatedLbl));
+        end;
         if IsBulkMessageType(MessageType) then begin
             Related.Add(ContractMgt.RelatedEntry('Help.MessageTypes.Get', BulkRelatedLbl));
             exit(true);
@@ -370,10 +386,20 @@ codeunit 70013556 "TS Contract Parts ori"
     procedure AddPostParameters(var Parameters: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        JournalContract: Codeunit "TS Journal Contract ori";
+        Parameter: JsonToken;
+        Shared: JsonArray;
     begin
-        Parameters.Add(ContractMgt.Parameter('journalTemplate', 'string', true, JournalTemplateHelpLbl));
-        Parameters.Add(ContractMgt.Parameter('journalBatch', 'string', true, JournalBatchHelpLbl));
+        // Same parameters, names and meaning as PreviewPost and TransferToJournal (#172), plus archive (#173).
+        JournalContract.AddParameters(false, Shared);
+        // Post keeps its own expectedCount text: the irreversible-type marker and unit (#54, core#1378).
+        // Post also keeps its own documentNoMethod text: unlike preview and transfer, Post records the numbers in the series.
+        foreach Parameter in Shared do
+            if not (Parameter.AsObject().GetText('name') in ['expectedCount', 'documentNoMethod']) then
+                Parameters.Add(Parameter);
         Parameters.Add(ContractMgt.Parameter('expectedCount', 'integer', false, PostCountParamTxt));
+        Parameters.Add(ContractMgt.Parameter('documentNoMethod', 'string', false, PostMethodLbl));
+        Parameters.Add(ContractMgt.Parameter('archive', 'boolean', false, PostArchiveParamTxt));
         exit(true);
     end;
 
@@ -433,7 +459,7 @@ codeunit 70013556 "TS Contract Parts ori"
             MessageType::"Projects.TimeSheet.Reopen":
                 exit('{"status":"Success","reopenedLines":0}');
             MessageType::"Projects.TimeSheet.Post":
-                exit('{"status":"Success","postedLines":0}');
+                exit('{"status":"Success","postedLines":0,"lines":[],"skipped":[],"warnings":[]}');
             MessageType::"Projects.TimeSheet.Archive":
                 exit('{"status":"Success","archived":0}');
         end;

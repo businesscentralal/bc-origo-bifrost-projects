@@ -294,6 +294,78 @@ codeunit 97163 "TS Line Set Tests"
         Assert.IsFalse(Line.IsEmpty(), 'The absence line is stored with its cause.');
     end;
 
+    /// <summary>#223 AC2: an unlicensed direct call is refused with the licence error and writes nothing.</summary>
+    [Test]
+    procedure Scenario_AC02_UnlicensedDirectCall_RefusedWritesNothing()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Detail: Record "Time Sheet Detail";
+        Job: Record Job;
+        JobTask: Record "Job Task";
+        Line: Record "Time Sheet Line";
+        LineJson: JsonObject;
+        Request: JsonObject;
+        Lines: JsonArray;
+        Response: JsonObject;
+        SheetNo: Code[20];
+    begin
+        // [GIVEN] An open sheet and a valid new project line with hours (it would write on the licensed path).
+        SheetNo := CreateSheet(CreateResource(true), WorkDate(), UserId());
+        EnsureAccountingPeriod(WorkDate());
+        CreateProject(Job, JobTask);
+        LineJson.Add('type', 'project');
+        LineJson.Add('projectNo', Job."No.");
+        LineJson.Add('projectTaskNo', JobTask."Job Task No.");
+        AddHour(LineJson, WorkDate(), 8);
+        Lines.Add(LineJson);
+        Request.Add('timeSheetNo', SheetNo);
+        Request.Add('lines', Lines);
+        // [WHEN] The Impl is called directly on an argument that did not come through Message Task.
+        asserterror ExecuteDirect(TempArgument, "Message Type ori"::"Projects.TimeSheetLine.Set", Request);
+        // [THEN] The licence error is raised, no line or detail exists and no response was produced.
+        Assert.ExpectedError(Library.LocalizedText('This operation requires a valid license.', 'Þessi aðgerð krefst gilds leyfis.'));
+        Line.SetRange("Time Sheet No.", SheetNo);
+        Assert.AreEqual(0, Line.Count(), 'No line is written.');
+        Detail.SetRange("Time Sheet No.", SheetNo);
+        Assert.AreEqual(0, Detail.Count(), 'No detail is written.');
+        Response := TempArgument.GetResponseJson();
+        Assert.AreEqual(0, Response.Keys().Count(), 'No response is produced.');
+    end;
+
+    /// <summary>#223 AC3: Projects.TimeSheetLine.Set succeeds through the dispatcher and reads back.</summary>
+    [Test]
+    procedure Scenario_AC03_ThroughDispatcher_Succeeds()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Detail: Record "Time Sheet Detail";
+        Job: Record Job;
+        JobTask: Record "Job Task";
+        Line: Record "Time Sheet Line";
+        LineJson: JsonObject;
+        Request: JsonObject;
+        Response: JsonObject;
+        SheetNo: Code[20];
+    begin
+        SheetNo := CreateSheet(CreateResource(true), WorkDate(), UserId());
+        EnsureAccountingPeriod(WorkDate());
+        CreateProject(Job, JobTask);
+        LineJson.Add('type', 'project');
+        LineJson.Add('projectNo', Job."No.");
+        LineJson.Add('projectTaskNo', JobTask."Job Task No.");
+        AddHour(LineJson, WorkDate(), 5);
+        Execute(TempArgument, Request, SheetNo, LineJson);
+        Response := TempArgument.GetResponseJson();
+        Assert.AreEqual('Success', ReadText(Response, 'status'), 'The dispatcher call should succeed: ' + ReadText(Response, 'message'));
+        Line.SetRange("Time Sheet No.", SheetNo);
+        Assert.AreEqual(1, Line.Count(), 'One line is inserted.');
+        Line.FindFirst();
+        Assert.AreEqual(Job."No.", Line."Job No.", 'Project.');
+        Detail.SetRange("Time Sheet No.", SheetNo);
+        Detail.SetRange("Time Sheet Line No.", Line."Line No.");
+        Detail.FindFirst();
+        Assert.AreEqual(5, Detail.Quantity, 'Hours.');
+    end;
+
     /// <summary>AC04/AC05: help is localized at 1039, chapters stay English and the name has three parts.</summary>
     [Test]
     procedure Scenario_AC04_AC05_HelpAndName()
@@ -417,6 +489,28 @@ codeunit 97163 "TS Line Set Tests"
     end;
 
     local procedure ExecuteType(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
+    begin
+        if MessageType in ["Message Type ori"::"Projects.TimeSheetLine.Set", "Message Type ori"::"Help.Implementation.Get"] then begin
+            // The licensed flag is set only on the dispatcher route (Message Task ori), so the type is run through it.
+            PrepareArgument(TempArgument, MessageType, RequestJson);
+            Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+            exit;
+        end;
+        ExecuteDirect(TempArgument, MessageType, RequestJson);
+    end;
+
+    local procedure PrepareArgument(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
+    begin
+        TempArgument.DeleteAll();
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument."Type" := MessageType;
+        TempArgument."Version" := TempArgument."Version"::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(RequestJson);
+    end;
+
+    local procedure ExecuteDirect(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
     var
         MsgInterface: Interface "Msg Interface ori";
     begin

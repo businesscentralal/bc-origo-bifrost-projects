@@ -65,6 +65,33 @@ codeunit 97124 "Projects Purchase Tests ori"
         Assert.AreEqual(0, PurchaseLine."Quantity Invoiced", 'No invoice posted');
     end;
 
+    /// <summary>G5: lineType also accepts the enum names, case-insensitively.</summary>
+    [Test]
+    procedure LineType_AcceptsEnumNamesAndShortForms()
+    var
+        PurchaseLine: Record "Purchase Line";
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        Request := NewRequest(PurchaseLine);
+        Request.Add('lineType', 'Both Budget and Billable');
+        Response := Execute(Request);
+        Library.AssertStatus(Response, 'Success');
+        PurchaseLine.GetBySystemId(PurchaseLine.SystemId);
+        Assert.AreEqual(PurchaseLine."Job Line Type"::"Both Budget and Billable", PurchaseLine."Job Line Type", 'Enum name accepted');
+        Request.Replace('lineType', 'BILLABLE');
+        Library.AssertStatus(Execute(Request), 'Success');
+        PurchaseLine.GetBySystemId(PurchaseLine.SystemId);
+        Assert.AreEqual(PurchaseLine."Job Line Type"::Billable, PurchaseLine."Job Line Type", 'Upper-case enum name accepted');
+        Request.Replace('lineType', 'budget');
+        Library.AssertStatus(Execute(Request), 'Success');
+        PurchaseLine.GetBySystemId(PurchaseLine.SystemId);
+        Assert.AreEqual(PurchaseLine."Job Line Type"::Budget, PurchaseLine."Job Line Type", 'Short form kept');
+        Request.Replace('lineType', 'nonsense');
+        Response := Execute(Request);
+        Assert.AreEqual('lineType', Response.GetText('parameter'), 'Invalid value still refused');
+    end;
+
     /// <summary>Edge: Repeat Link Is Unchanged.</summary>
     [Test]
     procedure Edge_RepeatLinkIsUnchanged()

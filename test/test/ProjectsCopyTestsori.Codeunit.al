@@ -80,7 +80,7 @@ codeunit 97104 "Projects Copy Tests ori"
     end;
 
     [Test]
-    procedure Scenario_AC01_ExistingTarget_ReturnsNativeError()
+    procedure Scenario_AC01_ExistingTarget_RefusesWithPrecondition()
     var
         Project: Record Job;
         SourceRequest: JsonObject;
@@ -94,7 +94,9 @@ codeunit 97104 "Projects Copy Tests ori"
         CopyRequest.Add('targetProjectNo', SourceRequest.GetText('projectNo'));
         Response := Library.ExecuteNative("Message Type ori"::"Projects.Project.Copy", CopyRequest);
         Library.AssertStatus(Response, 'Error');
-        Assert.AreEqual('BusinessCentralError', Response.GetText('code'), 'Native duplicate must surface');
+        Assert.AreEqual('PreconditionFailed', Response.GetText('code'), 'Existing target is refused before copying');
+        Assert.AreEqual('targetProjectNo', Response.GetText('parameter'), 'Names the target parameter');
+        Assert.AreEqual(Library.LocalizedText('Choose a new targetProjectNo that does not exist and retry.', 'Veldu nýtt targetProjectNo sem er ekki til og reyndu aftur.'), Response.GetText('nextStep'), 'Next step asks for a new number');
         Project.Get(SourceRequest.GetText('projectNo'));
         Assert.AreEqual(SourceRequest.GetText('description'), Project.Description, 'Source must survive failed copy');
     end;

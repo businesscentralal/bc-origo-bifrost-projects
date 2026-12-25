@@ -158,6 +158,7 @@ codeunit 70013448 "Proj. FU Req Impl ori" implements "Msg Interface ori", "Msg C
         ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
         Mgt: Codeunit "Proj. Follow-up Mgt ori";
     begin
+        Argument.AssertIsLicensed();
         if not ProjectsDomainGate.AssertTypeEnabled(Argument, "Message Type ori"::"Projects.FollowUp.Request") then
             exit;
         Mgt.Execute(Argument, 1);

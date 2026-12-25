@@ -816,7 +816,7 @@ codeunit 70013400 "TS Usage Mgt ori"
     begin
         if Header."Approver User ID" = '' then
             exit(false);
-        exit(SameUser(Header."Approver User ID") and not SameUser(Header."Owner User ID"));
+        exit(SameUser(Header."Approver User ID"));
     end;
 
     local procedure SameUser(Stored: Code[50]): Boolean

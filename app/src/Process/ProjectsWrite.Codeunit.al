@@ -3,6 +3,7 @@ namespace Origo.Bifrost.Projects;
 using Origo.Bifrost;
 using Microsoft.Projects.Project.Job;
 using Microsoft.Projects.Project.Planning;
+using Microsoft.Projects.TimeSheet;
 
 /// <summary>Validates complete write requests and dispatches isolated native transactions.</summary>
 codeunit 70013514 "Projects Write ori"
@@ -17,7 +18,9 @@ codeunit 70013514 "Projects Write ori"
         Input: Codeunit "Projects Input ori";
         Gate: Codeunit "Projects Gate ori";
         CreateCopy: Codeunit "Proj. Create Copy ori";
+        WIP: Codeunit "Projects WIP ori";
         Request: JsonObject;
+        EligibleCount: Integer;
         InvalidErr: Label 'Projects data must be a JSON object.', Comment = 'is-IS=Verkefnisgögn verða að vera JSON-hlutur.';
         MissingChangeErr: Label 'Send status or blocked to change the project state.', Comment = 'is-IS=Sendu status eða blocked til að breyta stöðu verkefnis.';
         SummaryErr: Label 'Correct the invalid Projects parameters.', Comment = 'is-IS=Leiðréttu ógild viðföng verkefnis.';
@@ -56,14 +59,81 @@ codeunit 70013514 "Projects Write ori"
         if (Kind = 'Project') and (Operation = 'Create') then
             if not CreateCopy.Validate(Argument, Request) then
                 exit;
+        if not CheckPreconditions(Argument, Request, Kind, Operation) then
+            exit;
         if not CheckNestedPermissions(Argument, Request) then
             exit;
+        if (Kind = 'WIP') and (Operation in ['Post', 'PreviewPost']) then begin
+            // #183: an empty eligible set is refused before any posting transaction starts.
+            if not WIP.ValidatePost(Argument, EligibleCount) then
+                exit;
+            if Operation = 'PreviewPost' then begin
+                ExecutePreview(Argument);
+                exit;
+            end;
+        end;
         if Argument."Omit Commit" then begin
             Codeunit.Run(Codeunit::"Projects Write Process ori", Argument);
             exit;
         end;
         if not Codeunit.Run(Codeunit::"Projects Write Process ori", Argument) then
             Argument.RespondWithLastError();
+    end;
+
+    /// <summary>Refuses known native failures before any data is written.</summary>
+    local procedure CheckPreconditions(var Argument: Record "Message Argument ori"; Request: JsonObject; Kind: Text; Operation: Text): Boolean
+    var
+        Project: Record Job;
+        TimeSheetLine: Record "Time Sheet Line";
+        Open: Text;
+        OpenCount: Integer;
+        TargetNo: Code[20];
+        TargetExistsErr: Label 'Project %1 already exists, so the copy was not made.', Comment = '%1 = target project number. is-IS=Verkefni %1 er þegar til og því var afritið ekki gert.';
+        TargetExistsNextLbl: Label 'Choose a new targetProjectNo that does not exist and retry.', Comment = 'is-IS=Veldu nýtt targetProjectNo sem er ekki til og reyndu aftur.';
+        TimeSheetErr: Label 'Project %1 has time sheet lines that are not posted, so its status was not changed.', Comment = '%1 = project number. is-IS=Verkefni %1 hefur tímaskýrslulínur sem eru ekki bókaðar og því var staðan ekki breytt.';
+        TimeSheetNextLbl: Label 'Post or delete these time sheet lines (time sheet no. / line no.): %1. Then set status to Completed again.', Comment = '%1 = list of time sheet no. / line no. is-IS=Bókaðu eða eyddu þessum tímaskýrslulínum (tímaskýrslunr. / línunr.): %1. Settu síðan stöðuna aftur á Completed.';
+        MoreLbl: Label ' and more', Comment = 'is-IS= og fleiri';
+        WIPMethodErr: Label 'Project %1 has no WIP method, so WIP was not calculated.', Comment = '%1 = project number. is-IS=Verkefni %1 hefur enga WIP-aðferð og því var verk í vinnslu ekki reiknað.';
+        WIPMethodNextLbl: Label 'Set the WIP Method on the project (Projects.WIPMethod.Get lists them) and retry.', Comment = 'is-IS=Settu WIP-aðferð á verkefnið (Projects.WIPMethod.Get listar þær) og reyndu aftur.';
+    begin
+        if (Kind = 'Project') and (Operation = 'Copy') then begin
+            if Request.Contains('targetProjectNo') then
+                TargetNo := CopyStr(Request.GetText('targetProjectNo'), 1, MaxStrLen(TargetNo));
+            if (TargetNo <> '') and Project.Get(TargetNo) then begin
+                Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(TargetExistsErr, TargetNo), 'targetProjectNo', TargetNo, '', TargetExistsNextLbl);
+                exit(false);
+            end;
+        end;
+        if (Kind = 'Project') and (Operation = 'SetStatus') and Request.Contains('status') and Request.Contains('projectNo') then
+            if UpperCase(Request.GetText('status')) = 'COMPLETED' then
+                if Project.Get(CopyStr(Request.GetText('projectNo'), 1, MaxStrLen(Project."No."))) then
+                    if Project.Status <> Project.Status::Completed then begin
+                        TimeSheetLine.SetRange(Type, TimeSheetLine.Type::Job);
+                        TimeSheetLine.SetRange("Job No.", Project."No.");
+                        TimeSheetLine.SetRange(Posted, false);
+                        if TimeSheetLine.FindSet() then begin
+                            repeat
+                                OpenCount += 1;
+                                if OpenCount <= 10 then begin
+                                    if Open <> '' then
+                                        Open += ', ';
+                                    Open += TimeSheetLine."Time Sheet No." + ' / ' + Format(TimeSheetLine."Line No.");
+                                end;
+                            until TimeSheetLine.Next() = 0;
+                            if OpenCount > 10 then
+                                Open += MoreLbl;
+                            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(TimeSheetErr, Project."No."), 'status', Request.GetText('status'), '', StrSubstNo(TimeSheetNextLbl, Open));
+                            exit(false);
+                        end;
+                    end;
+        if (Kind = 'WIP') and (Operation = 'Calculate') then
+            if Request.Contains('projectNo') then
+                if Project.Get(CopyStr(Request.GetText('projectNo'), 1, MaxStrLen(Project."No."))) then
+                    if Project."WIP Method" = '' then begin
+                        Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(WIPMethodErr, Project."No."), 'projectNo', Project."No.", '', WIPMethodNextLbl);
+                        exit(false);
+                    end;
+        exit(true);
     end;
 
     local procedure ExecuteReverse(var Argument: Record "Message Argument ori")
@@ -80,6 +150,24 @@ codeunit 70013514 "Projects Write ori"
         end;
         if not Codeunit.Run(Codeunit::"Projects Write Process ori", Argument) then
             Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NativeErr, GetLastErrorText()), '', '', '', 'Projects.WIP.Get');
+    end;
+
+    local procedure ExecutePreview(var Argument: Record "Message Argument ori")
+    var
+        Preview: Codeunit "Proj. WIP Preview Run ori";
+        Response: JsonObject;
+        ErrorText: Text;
+    begin
+        // The runner always ends in an error, so the platform rolls back every simulated write.
+        Preview.Reset();
+        ClearLastError();
+        if Codeunit.Run(Codeunit::"Proj. WIP Preview Run ori", Argument) then;
+        ErrorText := GetLastErrorText();
+        if Preview.TakeResponse(Response) then begin
+            Argument.SetResponseJson(Response);
+            exit;
+        end;
+        Argument.RespondWithError("Bifrost Error Code ori"::BusinessCentralError, ErrorText, 'projectNo', '', '', 'Projects.WIP.Get');
     end;
 
     [TryFunction]
@@ -159,7 +247,10 @@ codeunit 70013514 "Projects Write ori"
             "Message Type ori"::"Projects.PlanningLine.Create", "Message Type ori"::"Projects.PlanningLine.Update":
                 begin
                     TaskNo := CopyStr(Request.GetText('taskNo'), 1, MaxStrLen(TaskNo));
-                    LineNo := Request.GetInteger('lineNo');
+                    if Request.Contains('lineNo') then
+                        LineNo := Request.GetInteger('lineNo');
+                    if (LineNo = 0) and (Argument.Type = "Message Type ori"::"Projects.PlanningLine.Create") then
+                        LineNo := NextPlanningLineNo(ProjectNo, TaskNo);
                     WritePlanningLine(Request, ProjectNo, TaskNo, LineNo, Argument.Type);
                 end;
         end;
@@ -335,6 +426,22 @@ codeunit 70013514 "Projects Write ori"
                 else
                     WritePlanningLine(PlanningRequest, ProjectNo, TaskNo, PlanningRequest.GetInteger('lineNo'), "Message Type ori"::"Projects.PlanningLine.Update");
             end;
+    end;
+
+    local procedure NextPlanningLineNo(ProjectNo: Code[20]; TaskNo: Code[20]): Integer
+    var
+        PlanningLine: Record "Job Planning Line";
+        Task: Record "Job Task";
+    begin
+        // Serialize allocation even when there is no planning line to lock yet.
+        Task.ReadIsolation := IsolationLevel::UpdLock;
+        Task.Get(ProjectNo, TaskNo);
+        PlanningLine.ReadIsolation := IsolationLevel::UpdLock;
+        PlanningLine.SetRange("Job No.", ProjectNo);
+        PlanningLine.SetRange("Job Task No.", TaskNo);
+        if PlanningLine.FindLast() then
+            exit(PlanningLine."Line No." + 10000);
+        exit(10000);
     end;
 
     local procedure WritePlanningLine(Request: JsonObject; ProjectNo: Code[20]; TaskNo: Code[20]; LineNo: Integer; MessageType: Enum "Message Type ori")

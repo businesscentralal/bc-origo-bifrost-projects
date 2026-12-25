@@ -37,6 +37,8 @@ codeunit 70013504 "Projects Contract ori"
             if Operation <> 'Get' then begin
                 Result.Add(ContractMgt.Parameter('postingDate', 'date', true, 'Explicit ISO posting date YYYY-MM-DD.'));
                 Result.Add(DecorateParameter(ContractMgt.Parameter('documentNo', 'string', true, 'Document number passed to the native WIP engine. New WIP G/L entries retain the calculated WIP document number.'), 'string', 20, ''));
+                if Operation in ['Post', 'PreviewPost'] then
+                    Result.Add(ContractMgt.Parameter('reverseOnly', 'boolean', false, 'Reverse Only, as in the Post WIP to G/L batch job. Default false posts the calculated WIP. True only reverses posted WIP marked for reversal, with the same rules as Projects.WIP.Reverse.'));
             end;
             exit;
         end;
@@ -98,7 +100,10 @@ codeunit 70013504 "Projects Contract ori"
                 begin
                     if not Nested then
                         Result.Add(DecorateParameter(ContractMgt.Parameter('taskNo', 'string', true, 'Exact native task number within the project.'), 'string', 20, ''));
-                    Result.Add(DecorateParameter(ContractMgt.Parameter('lineNo', 'integer', true, 'Positive planning line number within the project and task.'), 'integer', 0, ''));
+                    if (Operation = 'Create') and not Nested then
+                        Result.Add(DecorateParameter(ContractMgt.Parameter('lineNo', 'integer', false, 'Optional on create; when omitted, the next number in the task is used: highest existing + 10000, or 10000. The response returns the number used.'), 'integer', 0, ''))
+                    else
+                        Result.Add(DecorateParameter(ContractMgt.Parameter('lineNo', 'integer', true, 'Positive planning line number within the project and task.'), 'integer', 0, ''));
                     if Operation <> 'Delete' then begin
                         Result.Add(DecorateParameter(ContractMgt.Parameter('lineType', 'string', false, 'Budget, Billable or Both Budget and Billable; native default on create.'), 'string', 0, 'Budget,Billable,Both Budget and Billable'));
                         Result.Add(DecorateParameter(ContractMgt.Parameter('type', 'string', false, 'Native planning line type: Resource, Item, G/L Account or Text.'), 'string', 0, 'Resource,Item,G/L Account,Text'));

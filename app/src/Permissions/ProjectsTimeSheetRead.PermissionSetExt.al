@@ -18,6 +18,15 @@ using System.Security.User;
 permissionsetextension 70013581 "Projects TimeSheet Read ori" extends "BIFROST Read ori"
 {
     Permissions =
+        codeunit "TS Journal Contract ori" = X,
+        codeunit "TS Journal Mgt ori" = X,
+        codeunit "TS Journal Suggest ori" = X,
+        codeunit "TS Journal Context ori" = X,
+        codeunit "TS Journal Runner ori" = X,
+        codeunit "TS Journal Subscribers ori" = X,
+        codeunit "TS Preview Post Impl ori" = X,
+        codeunit "TS Transfer Journal Impl ori" = X,
+
         codeunit "TS Sheet Reopen Impl ori" = X,
         codeunit "TS Sheet Post Impl ori" = X,
         codeunit "TS Sheet Archive Impl ori" = X,

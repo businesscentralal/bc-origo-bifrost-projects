@@ -210,6 +210,7 @@ codeunit 70013596 "TS Sheet Get Impl ori" implements "Msg Interface ori", "Msg C
         HasMore: Boolean;
         SingleSheet: Boolean;
     begin
+        Argument.AssertIsLicensed();
         if not ProjectsDomainGate.AssertTypeEnabled(Argument, "Message Type ori"::"Projects.TimeSheet.Get") then
             exit;
         Argument.AssertVersion1();

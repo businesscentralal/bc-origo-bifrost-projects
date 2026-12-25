@@ -66,7 +66,7 @@ codeunit 70013509 "Proj. Plan Create Impl ori" implements "Msg Interface ori", "
     begin
         Target.Add(Contract.TargetEntry('data.projectNo', 'project no.', 'The exact native project number.'));
         Target.Add(Contract.TargetEntry('data.taskNo', 'task no.', 'The exact task number within the project.'));
-        Target.Add(Contract.TargetEntry('data.lineNo', 'integer', 'The positive native planning line number.'));
+        Target.Add(Contract.TargetEntry('data.lineNo', 'integer', 'The positive native planning line number; optional, the next number in the task is used when omitted (highest existing + 10000, or 10000).'));
         exit(true);
     end;
     /// <summary>Declares the request parameters and nested schemas.</summary>
@@ -98,6 +98,7 @@ codeunit 70013509 "Proj. Plan Create Impl ori" implements "Msg Interface ori", "
         Clear(ResponseField);
         ResponseField.Add('name', 'lineNo');
         ResponseField.Add('type', 'integer');
+        ResponseField.Add('description', 'The planning line number used, given or assigned.');
         Fields.Add(ResponseField);
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);

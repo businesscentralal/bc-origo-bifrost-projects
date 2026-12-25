@@ -161,6 +161,7 @@ codeunit 70013574 "TS Sheet Reopen Impl ori" implements "Msg Interface ori", "Ms
         ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
         NativeMgt: Codeunit "TS Native Mgt ori";
     begin
+        Argument.AssertIsLicensed();
         if not ProjectsDomainGate.AssertTypeEnabled(Argument, "Message Type ori"::"Projects.TimeSheet.Reopen") then
             exit;
         Argument.AssertVersion1();

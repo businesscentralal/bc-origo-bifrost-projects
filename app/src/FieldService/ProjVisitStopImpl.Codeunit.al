@@ -11,7 +11,7 @@ codeunit 70013437 "Proj. Visit Stop Impl ori" implements "Msg Interface ori", "M
         DescriptionLbl: Label 'Stops the caller''s running visit and adds the rounded hours to that day.', Comment = 'is-IS=Stöðvar heimsókn kallanda sem er í gangi og bætir námunduðum stundum við þann dag.';
         KeywordsLbl: Label 'visit, stop, hours, time sheet, field', Comment = 'is-IS=heimsókn, stöðva, stundir, tímaskýrsla, vettvangur';
         OverviewLbl: Label 'Adds rounded hours to the open job line for the task. Travel uses the travel work type from Projects Setup. Work uses the task line without that work type. A missing line is created when the caller is planned on the task. Submitted and approved lines are left unchanged.', Comment = 'is-IS=Bætir námunduðum vinnustundum við opna verkefnalínu fyrir verkþáttinn. Ferð notar vinnugerð fyrir ferð úr uppsetningu verkefna. Vinna notar verkþáttarlínuna án þeirrar vinnugerðar. Lína sem vantar er stofnuð ef aðfang þess sem kallar er áætlað á verkþáttinn. Innsendum og samþykktum línum er ekki breytt.';
-        NotesLbl: Label 'Zero hours after rounding keeps the visit and does not create a day. The same clientRequestId returns the first result. Nothing is deleted or submitted.', Comment = 'is-IS=Ef vinnustundir eru núll eftir námundun er heimsókninni haldið en enginn dagur stofnaður. Sama clientRequestId skilar fyrstu niðurstöðunni. Engu er eytt eða skilað inn.';
+        NotesLbl: Label 'Zero hours after rounding keeps the visit and does not create a day. discard true ends the running visit and records no time: no time sheet line is written and the response says discarded true. The same clientRequestId returns the first result. Nothing is deleted or submitted.', Comment = 'is-IS=Ef vinnustundir eru núll eftir námundun er heimsókninni haldið en enginn dagur stofnaður. discard true lýkur heimsókninni sem er í gangi og skráir engan tíma: engin lína tímaskýrslu er skrifuð og svarið segir discarded true. Sama clientRequestId skilar fyrstu niðurstöðunni. Engu er eytt eða skilað inn.';
 
     procedure IsEnabled(): Boolean
     var
@@ -121,6 +121,7 @@ codeunit 70013437 "Proj. Visit Stop Impl ori" implements "Msg Interface ori", "M
         Contract: Codeunit "Msg Contract Mgt ori";
     begin
         Examples.Add(Contract.Example('Projects.Visit.Stop', '{"type":"Projects.Visit.Stop","data":{"at":"2026-11-21T11:00:00"}}', '{"status":"Success","visitId":2,"hours":2.5,"timeSheetNo":"TS0001","timeSheetLineNo":20000,"day":"2026-11-21","summary":"2.5 hours written on 2026-11-21.","nextSteps":["Projects.Visit.Complete","Projects.MyTimeSheet.Submit"]}'));
+        Examples.Add(Contract.Example('Projects.Visit.Stop', '{"type":"Projects.Visit.Stop","data":{"visitId":3,"discard":true}}', '{"status":"Success","visitId":3,"discarded":true,"hours":0,"timeSheetNo":"","timeSheetLineNo":0,"day":"2026-11-21","summary":"The visit was ended on 2026-11-21. No time was recorded.","nextSteps":["Projects.Visit.Complete","Projects.MyTimeSheet.Submit"]}'));
         exit(true);
     end;
 
@@ -141,6 +142,7 @@ codeunit 70013437 "Proj. Visit Stop Impl ori" implements "Msg Interface ori", "M
         ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
         Mgt: Codeunit "Proj. Visit Mgt ori";
     begin
+        Argument.AssertIsLicensed();
         if not ProjectsDomainGate.AssertTypeEnabled(Argument, "Message Type ori"::"Projects.Visit.Stop") then
             exit;
         Mgt.ExecuteStop(Argument);

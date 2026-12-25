@@ -207,6 +207,7 @@ codeunit 70013568 "TS Pending Approval ori" implements "Msg Interface ori", "Msg
         SkipCount: Integer;
         HasMore: Boolean;
     begin
+        Argument.AssertIsLicensed();
         if not ProjectsDomainGate.AssertTypeEnabled(Argument, "Message Type ori"::"Projects.PendingApproval.Get") then
             exit;
         Argument.AssertVersion1();

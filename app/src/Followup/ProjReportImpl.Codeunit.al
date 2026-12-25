@@ -16,6 +16,7 @@ codeunit 70013546 "Proj. Report Impl ori" implements "Msg Interface ori", "Msg D
         UnknownLbl: Label 'Remove the unknown parameter.', Comment = 'is-IS=Fjarlægðu óþekkta viðfangið.';
         IdentifierLbl: Label 'Pass an existing project, task or register number.', Comment = 'is-IS=Sendu verkefnis-, verkhluta- eða færsluskrárnúmer sem er til.';
         ConflictLbl: Label 'Use a task belonging to the selected project.', Comment = 'is-IS=Notaðu verkhluta sem tilheyrir völdu verkefni.';
+        OutputLbl: Label 'Use output inline or staged; staged only with format pdf.', Comment = 'is-IS=Notaðu output inline eða staged; staged aðeins með format pdf.';
         RefusedLbl: Label 'The request cannot be executed with the supplied parameters or permissions.', Comment = 'is-IS=Ekki er hægt að framkvæma beiðnina með sendum viðföngum eða heimildum.';
 
     /// <summary>Checks every native data read before advertising availability.</summary>
@@ -97,10 +98,18 @@ codeunit 70013546 "Proj. Report Impl ori" implements "Msg Interface ori", "Msg D
         Contract: Codeunit "Msg Contract Mgt ori";
         Fields: JsonArray;
         RowsLbl: Label 'For json: typed native report detail rows; no data is an empty list. Actual-to-budget rows contain quantities, costs and prices for budget, actual and difference. Analysis rows contain budget, actual, billable and invoiced costs and prices. WIP rows contain account, posting group, WIP amounts, G/L balance and difference. Register rows contain native ledger identifiers and amounts. All monetary amounts are LCY.', Comment = 'is-IS=Fyrir json: gagnaðar ítarlínur innbyggðu skýrslunnar; engin gögn eru tómur listi. Rauntölur og áætlun innihalda magn, kostnað og verð fyrir áætlun, rauntölur og mismun. Greining inniheldur áætlaðan, raunverulegan, reikningshæfan og reikningsfærðan kostnað og verð. Verk í vinnslu innihalda reikning, bókunarflokk, fjárhæðir, fjárhagsstöðu og mismun. Færsluskrá inniheldur innbyggð færsluauðkenni og fjárhæðir. Allar fjárhæðir eru í SGM.';
-        PdfLbl: Label 'For pdf: the native standard-layout PDF encoded as base64, with contentType application/pdf.', Comment = 'is-IS=Fyrir pdf: PDF með innbyggðu staðlaðri útliti, kóðað sem base64, með contentType application/pdf.';
+        PdfLbl: Label 'For pdf: the native standard-layout PDF encoded as base64, with contentType application/pdf. Captions follow the message language; dates and numbers follow the user''s Format Region, else the culture of that language. JSON rows are not affected by the report language or Format Region.', Comment = 'is-IS=Fyrir pdf: PDF með innbyggðu staðlaðri útliti, kóðað sem base64, með contentType application/pdf. Yfirskriftir fylgja tungumáli skeytisins; dagsetningar og tölur fylgja sniðsvæði notandans, annars menningu þess tungumáls. JSON-raðir verða ekki fyrir áhrifum af tungumáli skýrslu eða sniðsvæði.';
+        StagedFlagLbl: Label 'For pdf with output staged: true. The response then has no pdfBase64.', Comment = 'is-IS=Fyrir pdf með output staged: true. Svarið inniheldur þá ekki pdfBase64.';
+        StagingIdLbl: Label 'For output staged: lowercase GUID of the staged PDF owned by the caller; chain it as @N.stagingId into later playbook steps.', Comment = 'is-IS=Fyrir output staged: GUID í lágstöfum fyrir PDF-skjalið í bið sem kallari á; keðjaðu það sem @N.stagingId í síðari skref.';
+        FileNameLbl: Label 'For output staged: file name Entity-No.pdf, for example ProjectAnalysis-PROJECT-001.pdf.', Comment = 'is-IS=Fyrir output staged: skráarheiti Entity-No.pdf, til dæmis ProjectAnalysis-PROJECT-001.pdf.';
+        ByteSizeLbl: Label 'For output staged: size of the raw PDF in bytes.', Comment = 'is-IS=Fyrir output staged: stærð hrárrar PDF-skrár í bætum.';
     begin
         Fields.Add(Contract.Parameter('rows', 'array', false, RowsLbl));
         Fields.Add(Contract.Parameter('pdfBase64', 'string', false, PdfLbl));
+        Fields.Add(Contract.Parameter('staged', 'boolean', false, StagedFlagLbl));
+        Fields.Add(Contract.Parameter('stagingId', 'string', false, StagingIdLbl));
+        Fields.Add(Contract.Parameter('fileName', 'string', false, FileNameLbl));
+        Fields.Add(Contract.Parameter('byteSize', 'integer', false, ByteSizeLbl));
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
         exit(true);
@@ -115,17 +124,18 @@ codeunit 70013546 "Proj. Report Impl ori" implements "Msg Interface ori", "Msg D
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, RefusedLbl, FormatLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, RefusedLbl, UnknownLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, RefusedLbl, ReportLbl));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, RefusedLbl, OutputLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RefusedLbl, IdentifierLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, RefusedLbl, ConflictLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, RefusedLbl, PermissionLbl));
         exit(true);
     end;
 
-    /// <summary>Declares read-only idempotent behavior.</summary>
+    /// <summary>Declares read-only, non-idempotent behavior because staged output creates a staging row.</summary>
     procedure GetEffect(var Effect: JsonObject): Boolean
     begin
         Effect.Add('effect', 'read');
-        Effect.Add('idempotent', true);
+        Effect.Add('idempotent', false);
         exit(true);
     end;
 
@@ -147,7 +157,7 @@ codeunit 70013546 "Proj. Report Impl ori" implements "Msg Interface ori", "Msg D
         exit(false);
     end;
 
-    /// <summary>Provides a self-contained typed analysis example.</summary>
+    /// <summary>Provides inline analysis and staged PDF examples with playbook chaining.</summary>
     procedure GetExamples(var Examples: JsonArray): Boolean
     var
         Example: JsonObject;
@@ -156,6 +166,8 @@ codeunit 70013546 "Proj. Report Impl ori" implements "Msg Interface ori", "Msg D
         Response: JsonObject;
         Row: JsonObject;
         Rows: JsonArray;
+        StagedTitleLbl: Label 'Stage a project analysis PDF for the next playbook step', Comment = 'is-IS=Settu PDF-verkefnagreiningu í bið fyrir næsta skref verkflæðis';
+        ChainLbl: Label 'In playbook step N, request output staged. In the next Email.Draft.Set step, use attachments: [{"stagingId": "@N.stagingId"}]. The attachment consumes the staged PDF; no pdfBase64 is passed between steps.', Comment = 'is-IS=Í skrefi N í verkflæði skaltu biðja um output staged. Í næsta Email.Draft.Set skrefi skaltu nota attachments: [{"stagingId": "@N.stagingId"}]. Viðhengið tekur PDF-skjalið úr bið; ekkert pdfBase64 er sent á milli skrefa.';
         TitleLbl: Label 'Project analysis in local currency', Comment = 'is-IS=Verkefnagreining í staðbundnum gjaldmiðli';
     begin
         Request.Add('report', 'analysis');
@@ -186,6 +198,30 @@ codeunit 70013546 "Proj. Report Impl ori" implements "Msg Interface ori", "Msg D
         Example.Add('request', Envelope);
         Example.Add('response', Response);
         Examples.Add(Example);
+
+        Clear(Example);
+        Clear(Envelope);
+        Clear(Request);
+        Clear(Response);
+        Request.Add('report', 'analysis');
+        Request.Add('format', 'pdf');
+        Request.Add('projectNo', 'PROJECT-001');
+        Request.Add('output', 'staged');
+        Envelope.Add('type', 'Projects.Report.Get');
+        Envelope.Add('data', Request);
+        Response.Add('status', 'Success');
+        Response.Add('report', 'analysis');
+        Response.Add('format', 'pdf');
+        Response.Add('staged', true);
+        Response.Add('stagingId', '00000000-0000-0000-0000-000000000001');
+        Response.Add('contentType', 'application/pdf');
+        Response.Add('fileName', 'ProjectAnalysis-PROJECT-001.pdf');
+        Response.Add('byteSize', 431);
+        Example.Add('title', StagedTitleLbl);
+        Example.Add('request', Envelope);
+        Example.Add('response', Response);
+        Example.Add('notes', ChainLbl);
+        Examples.Add(Example);
         exit(true);
     end;
 
@@ -200,8 +236,9 @@ codeunit 70013546 "Proj. Report Impl ori" implements "Msg Interface ori", "Msg D
     procedure GetNotes(var Notes: Text): Boolean
     var
         NotesLbl: Label 'Read only: nothing is posted or changed. Monetary amounts use local currency. Date filters are inclusive and apply to posting dates and planning dates. Analysis uses fixed budget, actual, billable and invoiced price/cost columns and omits tasks whose selected amounts are all zero. wipToGL accepts project and dates; taskNo is refused. register requires registerNo and intersects optional project/task/date filters. Custom layouts and scheduling are not supported.', Comment = 'is-IS=Aðeins til lestrar: ekkert er bókað eða breytt. Fjárhæðir eru í staðbundnum gjaldmiðli. Dagsetningasíur eru meðtaldar og gilda um bókunar- og áætlunardagsetningar. Greining notar fasta verð- og kostnaðardálka fyrir áætlun, rauntölur, reikningshæfar og reikningsfærðar fjárhæðir og sleppir verkhlutum þar sem allar valdar fjárhæðir eru núll. wipToGL tekur verkefni og dagsetningar; taskNo er hafnað. register krefst registerNo og sker saman valfrjálsar verkefnis-, verkhluta- og dagsetningasíur. Sérsniðin útlit og tímasetning eru ekki studd.';
+        StagedNotesLbl: Label 'Output staged (format pdf only) creates a staging row owned by the caller and returns stagingId, fileName and byteSize instead of pdfBase64; chain it as @N.stagingId, for example into Email.Draft.Set attachments. The consuming step takes the row; abandoned rows are removed by Blob Staging retention (default one week).', Comment = 'is-IS=Output staged (aðeins format pdf) býr til biðröðarfærslu í eigu kallara og skilar stagingId, fileName og byteSize í stað pdfBase64; keðjaðu það sem @N.stagingId, til dæmis í viðhengi Email.Draft.Set. Skrefið sem notar færsluna tekur hana; yfirgefnar færslur eru fjarlægðar með varðveislu Blob Staging (sjálfgefið ein vika).';
     begin
-        Notes := NotesLbl;
+        Notes := NotesLbl + ' ' + StagedNotesLbl;
         exit(true);
     end;
 

@@ -36,6 +36,7 @@ codeunit 97178 "Proj. Task Copy Seed ori" implements "Msg Interface ori"
     var
         Fixture: Codeunit "Proj. Task Copy Fixture ori";
     begin
+        Argument.AssertIsLicensed();
         if not IsEnabled() then
             Error('Only CRONUS test companies are allowed.');
         Argument.SetResponseJson(Fixture.Seed());

@@ -113,8 +113,9 @@ codeunit 70013439 "Proj. Visit Mgt ori"
             exit;
         if not ReadAutoStop(Request, Argument, AutoStop) then
             exit;
-        if Kind = 'travel' then
-            if not TravelReady(Argument) then
+        // projects#180 AC1: Kind is a Code (upper case), so compare the lower-cased text.
+        if LowerCase(Kind) = 'travel' then
+            if not TravelReady(Argument, TravelSetupNext()) then
                 exit;
         if not FindSheet(Argument, ResourceNo, DT2Date(StartedAt), SheetNo) then
             exit;
@@ -130,7 +131,7 @@ codeunit 70013439 "Proj. Visit Mgt ori"
                 exit;
             end;
             if Running.Kind = Running.Kind::Travel then
-                if not TravelReady(Argument) then
+                if not TravelReady(Argument, DiscardNext()) then
                     exit;
             if not FindSheet(Argument, ResourceNo, Running.Date, StoppedSheetNo) then
                 exit;
@@ -164,10 +165,13 @@ codeunit 70013439 "Proj. Visit Mgt ori"
         Hours: Decimal;
         VisitId: Integer;
         HasVisitId: Boolean;
+        Discard: Boolean;
     begin
         if not ReadVisitId(Request, Argument, VisitId, HasVisitId) then
             exit;
         if not ReadOptionalText(Request, 'note', Argument, 250, Note) then
+            exit;
+        if not ReadDiscard(Request, Argument, Discard) then
             exit;
         if not ReadAt(Request, Argument, StoppedAt) then
             exit;
@@ -179,8 +183,18 @@ codeunit 70013439 "Proj. Visit Mgt ori"
             Fail(Argument, "Bifrost Error Code ori"::PreconditionFailed, 'at', BeforeStartNext());
             exit;
         end;
+        if Discard then begin
+            // projects#180: the owner ends a stuck visit without hours. No setup, sheet or line check.
+            Payload.Add('visitId', Visit."Entry No.");
+            Payload.Add('at', Format(StoppedAt, 0, 9));
+            Payload.Add('note', Note);
+            Payload.Add('clientRequestId', RequestId);
+            Payload.Add('discard', true);
+            RunWriter(Argument, 2, Payload);
+            exit;
+        end;
         if Visit.Kind = Visit.Kind::Travel then
-            if not TravelReady(Argument) then
+            if not TravelReady(Argument, DiscardNext()) then
                 exit;
         if not FindSheet(Argument, ResourceNo, Visit.Date, SheetNo) then
             exit;
@@ -248,7 +262,7 @@ codeunit 70013439 "Proj. Visit Mgt ori"
         Hours := 0;
         if Visit.Status = Visit.Status::Running then begin
             if Visit.Kind = Visit.Kind::Travel then
-                if not TravelReady(Argument) then
+                if not TravelReady(Argument, DiscardNext()) then
                     exit;
             if StoppedAt < Visit."Started At" then
                 StoppedAt := Visit."Started At";
@@ -478,7 +492,7 @@ codeunit 70013439 "Proj. Visit Mgt ori"
         exit(true);
     end;
 
-    local procedure TravelReady(var Argument: Record "Message Argument ori"): Boolean
+    local procedure TravelReady(var Argument: Record "Message Argument ori"; NextStep: Text): Boolean
     var
         WorkType: Record "Work Type";
         Setup: Record "Projects Setup ori";
@@ -486,7 +500,7 @@ codeunit 70013439 "Proj. Visit Mgt ori"
         if not Setup.Get() then
             Setup.Init();
         if (Setup."Travel Work Type Code" = '') or not WorkType.Get(Setup."Travel Work Type Code") then begin
-            Fail(Argument, "Bifrost Error Code ori"::PreconditionFailed, 'kind', TravelSetupNext());
+            Fail(Argument, "Bifrost Error Code ori"::PreconditionFailed, 'kind', NextStep);
             exit(false);
         end;
         exit(true);
@@ -655,7 +669,7 @@ codeunit 70013439 "Proj. Visit Mgt ori"
             1:
                 Allowed.AddRange('projectNo', 'taskNo', 'kind', 'at', 'autoStop', 'resourceNo', 'clientRequestId');
             2:
-                Allowed.AddRange('visitId', 'at', 'note', 'resourceNo', 'clientRequestId');
+                Allowed.AddRange('visitId', 'at', 'note', 'discard', 'resourceNo', 'clientRequestId');
             3:
                 Allowed.AddRange('visitId', 'projectNo', 'taskNo', 'mileageKm', 'outcome', 'resourceNo', 'clientRequestId');
         end;
@@ -729,6 +743,34 @@ codeunit 70013439 "Proj. Visit Mgt ori"
             exit(false);
         end;
         AutoStop := Raw = 'true';
+        exit(true);
+    end;
+
+    local procedure ReadDiscard(Request: JsonObject; var Argument: Record "Message Argument ori"; var Discard: Boolean): Boolean
+    var
+        Token: JsonToken;
+    begin
+        Discard := false;
+        if not Request.Get('discard', Token) then
+            exit(true);
+        if Token.IsValue() then
+            if not Token.AsValue().IsNull() then
+                if JsonBoolean(Token, Discard) then
+                    exit(true);
+        Fail(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, 'discard', FormatNext());
+        exit(false);
+    end;
+
+    local procedure JsonBoolean(Token: JsonToken; var Value: Boolean): Boolean
+    var
+        Raw: Text;
+    begin
+        // Only JSON true or false. A string such as "yes" or "true" is refused.
+        Token.WriteTo(Raw);
+        Raw := DelChr(Raw, '<>', ' ');
+        if not (Raw in ['true', 'false']) then
+            exit(false);
+        Value := Raw = 'true';
         exit(true);
     end;
 
@@ -962,6 +1004,13 @@ codeunit 70013439 "Proj. Visit Mgt ori"
         Texts: Codeunit "Proj. Visit Contract ori";
     begin
         exit(Texts.TravelSetupNext());
+    end;
+
+    local procedure DiscardNext(): Text
+    var
+        Texts: Codeunit "Proj. Visit Contract ori";
+    begin
+        exit(Texts.DiscardNext());
     end;
 
     local procedure MileageSetupNext(): Text
