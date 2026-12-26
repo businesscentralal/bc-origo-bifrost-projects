@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### #273
+
+- Test coverage: codeunit 97139 sends `Projects.Absence.Register` through the public dispatcher as a caller with `BIFROST Read ori` and every native read but no time-sheet line or detail write, in 1033 and 1039, and asserts `PermissionDenied`, the localized message and `nextStep`, no response data and no writes. New test-only permission set 97101 `TSReadNoWrite ori`. No product changes; no docs impact.
+
 ### #169
 
 - Show **Projects Setup** under **Setup** in the Bifröst menu bar (**Uppsetning → Uppsetning verkefna** in Icelandic), retaining the existing Related action, destination and permissions. Add `ProjectsSetup_Promoted` to page extension 70013504 `Bifrost Projects Setup ori`; no new object IDs. Raise the product and test Foundation dependency to 28.0.26.0, which provides the Setup group. The PR build takes Foundation from the latest build of core `main` until this app's own release, which goes back to the published Foundation 28.0.26.
