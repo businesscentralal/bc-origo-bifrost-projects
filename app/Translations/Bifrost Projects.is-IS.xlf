@@ -8133,12 +8133,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Valin lína er ekki Submitted. Valin lína sem er þegar Approved skilar changed false.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType ApproveInvalidWhenLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1020763756" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller is Time Sheet Approver User ID of the sheet, does not own it, and has the PROJ TS APPROVER ori permission set.</source>
-          <target>Kallandinn er Time Sheet Approver User ID skýrslunnar, á hana ekki og hefur heimildasafnið PROJ TS APPROVER ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn er Time Sheet Approver User ID skýrslunnar, á hana ekki og hefur heimildasafnið PROJ TS APPROVER ori.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType ApproverPreLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 3428741650 - NamedType 916100803" size-unit="char" translate="yes" xml:space="preserve">
           <source>The caller is Time Sheet Approver User ID on a resource and has the PROJ TS APPROVER ori permission set.</source>
           <target>Kallandinn er Time Sheet Approver User ID á forða og hefur heimildasafnið PROJ TS APPROVER ori.</target>
@@ -8270,18 +8264,6 @@
           <target>Tímaskýrslan, eða valið lineNo, er ekki til.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Tímaskýrslan, eða valið lineNo, er ekki til.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType DecisionNotFoundWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 288548249" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Assign PROJ TS APPROVER ori with BIFROST Read ori and decide only on sheets from your queue that you do not own.</source>
-          <target>Úthlutaðu PROJ TS APPROVER ori með BIFROST Read ori og taktu aðeins ákvörðun um skýrslur úr þinni biðröð sem þú átt ekki.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu PROJ TS APPROVER ori með BIFROST Read ori og taktu aðeins ákvörðun um skýrslur úr þinni biðröð sem þú átt ekki.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType DecisionPermFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3428741650 - NamedType 1926393992" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller cannot write the time sheet tables, is not an approver of any resource, is not the Approver User ID of this sheet, or owns the sheet.</source>
-          <target>Kallandinn getur ekki skrifað tímaskýrslutöflurnar, er ekki samþykkjandi neins forða, er ekki Approver User ID þessarar skýrslu, eða á skýrsluna.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn getur ekki skrifað tímaskýrslutöflurnar, er ekki samþykkjandi neins forða, er ekki Approver User ID þessarar skýrslu, eða á skýrsluna.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Self Help ori - NamedType DecisionPermWhenLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3428741650 - NamedType 3147623915" size-unit="char" translate="yes" xml:space="preserve">
           <source>The call runs inside an uncommitted batch, but the action must commit on its own.</source>
