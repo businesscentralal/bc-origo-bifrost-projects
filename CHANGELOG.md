@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### #273
+
+- Test coverage: codeunit 97139 sends `Projects.Absence.Register` through the public dispatcher as a caller with `BIFROST Read ori` and every native read but no time-sheet line or detail write, in 1033 and 1039, and asserts `PermissionDenied`, the localized message and `nextStep`, no response data and no writes. New test-only permission set 97101 `TSReadNoWrite ori`. No product changes; no docs impact.
+
 ### #274
 
 - Help for `Projects.TimeSheetApproval.Approve` and `Projects.TimeSheetApproval.Reject` no longer says that the caller must not own the time sheet. The configured approver may also be the owner, as the types already allow; a sheet that names another approver is still refused. The three corrected texts are English in both languages, like other help chapters. `docs/projects.md` now says that `Projects.TimeSheetApproval.Get` lists a sheet the caller both owns and approves. Four help tests in codeunit 97160. Texts only: no change to behaviour, permissions or the message contract, and no new object IDs.
