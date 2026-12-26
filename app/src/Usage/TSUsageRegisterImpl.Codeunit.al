@@ -87,9 +87,11 @@ codeunit 70013410 "TS Usage Register Impl ori" implements "Msg Interface ori", "
     /// <summary>Declares the Bifrost error codes.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        CodeContract: Codeunit "Msg Contract Mgt ori";
         Contract: Codeunit "Projects Contract ori";
     begin
         Errors := Contract.Errors();
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The time sheet in timeSheetNo, its line in lineNo, the item or resource in no, the location in locationCode, or the bin in binCode at that location does not exist.', 'Send an existing identifier in the key named by parameter.'));
         exit(true);
     end;
 

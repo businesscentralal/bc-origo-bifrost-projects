@@ -105,9 +105,12 @@ codeunit 70013490 "Proj. WIP Preview Impl ori" implements "Msg Interface ori", "
     /// <summary>Declares contract and native validation failures.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        CodeContract: Codeunit "Msg Contract Mgt ori";
         Contract: Codeunit "Projects Contract ori";
     begin
         Errors := Contract.Errors();
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The project in projectNo does not exist.', 'Check projectNo with Data.Records.Get.'));
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'Without reverseOnly: the project has no calculated WIP. With reverseOnly true: the project has no posted WIP entry eligible for reversal, or it has completed WIP, which cannot be reversed.', 'Without calculated WIP, run Projects.WIP.Calculate first. With reverseOnly true, read the posted WIP entries with Projects.WIP.Get.'));
         exit(true);
     end;
     /// <summary>Documents the read effect: every simulated write is rolled back.</summary>
@@ -153,7 +156,7 @@ codeunit 70013490 "Proj. WIP Preview Impl ori" implements "Msg Interface ori", "
     /// <summary>Documents selection and rollback.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Uses the same selection and native posting validation as Projects.WIP.Post, then rolls everything back. Not posting-gated; the caller still needs the native rights the simulated posting uses. Without calculated WIP the call returns PreconditionFailed with nextStep Projects.WIP.Calculate.', Locked = true;
+        NotesLbl: Label 'Uses the same selection and native posting validation as Projects.WIP.Post, then rolls everything back. Not posting-gated; the caller still needs the native rights the simulated posting uses. Without calculated WIP the call returns PreconditionFailed with nextStep Projects.WIP.Calculate. With reverseOnly true calculated WIP is not needed; the call returns PreconditionFailed with nextStep Projects.WIP.Get when no posted WIP entry is eligible for reversal or the project has completed WIP.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);

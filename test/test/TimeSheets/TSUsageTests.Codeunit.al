@@ -4,6 +4,7 @@ using Microsoft.Foundation.UOM;
 using Microsoft.Inventory.Item;
 using Microsoft.Inventory.Journal;
 using Microsoft.Inventory.Ledger;
+using Microsoft.Inventory.Location;
 using Microsoft.Projects.Project.Job;
 using Microsoft.Projects.Project.Journal;
 using Microsoft.Projects.Resources.Journal;
@@ -804,6 +805,148 @@ codeunit 97153 "TS Usage Tests"
         AssertDescribed("Message Type ori"::"Projects.Usage.Transfer");
         AssertDescribed("Message Type ori"::"Projects.Usage.Reverse");
         AssertDescribed("Message Type ori"::"Projects.Usage.List");
+    end;
+
+    [Test]
+    procedure Scenario_272_AC03_Register_UnknownRecord_MatchesHelp()
+    var
+        Location: Record Location;
+        Library: Codeunit "Projects Test Library ori";
+        LibraryWarehouse: Codeunit "Library - Warehouse";
+        Request: JsonObject;
+        SheetNo: Code[20];
+        ItemNo: Code[20];
+    begin
+        // Issue #272, AC01/AC03: each key the help names is returned by a real refusal.
+        SheetNo := NewSheet(true);
+        ItemNo := NewItem();
+        Request := RegisterRequest(SheetNo, 10000, 'Item', ItemNo, 1);
+        Request.Replace('timeSheetNo', 'X272UNKNOWN');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Register", Request, "Bifrost Error Code ori"::RecordNotFound, 'timeSheetNo');
+        Request.Replace('timeSheetNo', SheetNo);
+        Request.Replace('lineNo', 99000);
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Register", Request, "Bifrost Error Code ori"::RecordNotFound, 'lineNo');
+        Request.Replace('lineNo', 10000);
+        Request.Replace('no', 'X272UNKNOWN');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Register", Request, "Bifrost Error Code ori"::RecordNotFound, 'no');
+        Request.Replace('type', 'Resource');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Register", Request, "Bifrost Error Code ori"::RecordNotFound, 'no');
+        Request.Replace('type', 'Item');
+        Request.Replace('no', ItemNo);
+        Request.Add('locationCode', 'X272NONE');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Register", Request, "Bifrost Error Code ori"::RecordNotFound, 'locationCode');
+        LibraryWarehouse.CreateLocation(Location);
+        Request.Replace('locationCode', Location.Code);
+        Request.Add('binCode', 'X272UNKNOWN');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Register", Request, "Bifrost Error Code ori"::RecordNotFound, 'binCode');
+    end;
+
+    [Test]
+    procedure Scenario_272_AC03_Decisions_UnknownRecord_MatchesHelp()
+    var
+        Usage: Record "TS Usage Line ori";
+    begin
+        // Issue #272, AC01/AC03: Submit, Approve and Reject; an entry of another sheet counts as not found.
+        AssertDecisionHelp("Message Type ori"::"Projects.Usage.Submit", true, Usage.Status::Open);
+        AssertDecisionHelp("Message Type ori"::"Projects.Usage.Approve", false, Usage.Status::Submitted);
+        AssertDecisionHelp("Message Type ori"::"Projects.Usage.Reject", false, Usage.Status::Submitted);
+    end;
+
+    [Test]
+    procedure Scenario_272_AC03_Transfer_UnknownRecord_MatchesHelp()
+    var
+        Usage: Record "TS Usage Line ori";
+        Library: Codeunit "Projects Test Library ori";
+        Request: JsonObject;
+        SheetNo: Code[20];
+    begin
+        // Issue #272, AC01/AC03: sheet, entry and the journal keys of all three usage kinds.
+        Request.Add('timeSheetNo', 'X272UNKNOWN');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Transfer", Request, "Bifrost Error Code ori"::RecordNotFound, 'timeSheetNo');
+        Clear(Request);
+        Request.Add('entryNos', UnknownEntryNos());
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Transfer", Request, "Bifrost Error Code ori"::RecordNotFound, 'entryNos');
+        SheetNo := NewSheet(false);
+        NewUsage(SheetNo, 'Item', NewItem(), Usage.Status::Approved);
+        AssertJournalKeyHelp("Message Type ori"::"Projects.Usage.Transfer", TransferRequest(SheetNo), 'itemTemplate', 'itemBatch');
+        SheetNo := NewSheet(false);
+        NewUsage(SheetNo, 'Resource', NewResource(), Usage.Status::Approved);
+        AssertJournalKeyHelp("Message Type ori"::"Projects.Usage.Transfer", TransferRequest(SheetNo), 'resourceTemplate', 'resourceBatch');
+        SheetNo := NewSheet(false);
+        SetLineJob(SheetNo, 'X272PROJECT', 'X100');
+        NewUsage(SheetNo, 'Item', NewItem(), Usage.Status::Approved);
+        AssertJournalKeyHelp("Message Type ori"::"Projects.Usage.Transfer", TransferRequest(SheetNo), 'jobTemplate', 'jobBatch');
+    end;
+
+    [Test]
+    procedure Scenario_272_AC03_Reverse_UnknownRecord_MatchesHelp()
+    var
+        Usage: Record "TS Usage Line ori";
+        Library: Codeunit "Projects Test Library ori";
+        Request: JsonObject;
+        SheetNo: Code[20];
+    begin
+        // Issue #272, AC01/AC03: Reverse also checks the journal when it creates a reversing line.
+        Request.Add('entryNo', 2147483647);
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Reverse", Request, "Bifrost Error Code ori"::RecordNotFound, 'entryNo');
+        SheetNo := NewSheet(false);
+        Request := TransferRequest(SheetNo);
+        Request.Remove('timeSheetNo');
+        Request.Add('entryNo', NewUsage(SheetNo, 'Item', NewItem(), Usage.Status::Posted));
+        Request.Add('createJournalLine', true);
+        AssertJournalKeyHelp("Message Type ori"::"Projects.Usage.Reverse", Request, 'itemTemplate', 'itemBatch');
+    end;
+
+    [Test]
+    procedure Scenario_272_AC01_List_UnknownSheet_IsEmptyNotRefused()
+    var
+        Library: Codeunit "Projects Test Library ori";
+        Request: JsonObject;
+        Response: JsonObject;
+        LanguageId: Integer;
+    begin
+        // Issue #272, AC01: List filters by sheet, so its help rightly has no RecordNotFound entry.
+        Request.Add('timeSheetNo', 'X272UNKNOWN');
+        foreach LanguageId in Library.SupportedLanguages() do begin
+            Response := Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.Usage.List", Request);
+            Library.AssertStatus(Response, 'Success');
+            Assert.AreEqual(0, Response.GetArray('lines').Count(), 'No line for an unknown sheet.');
+        end;
+    end;
+
+    local procedure AssertDecisionHelp(MessageType: Enum "Message Type ori"; CallerIsOwner: Boolean; Status: Enum "TS Usage Status ori")
+    var
+        Library: Codeunit "Projects Test Library ori";
+        Request: JsonObject;
+        Entries: JsonArray;
+    begin
+        Request.Add('timeSheetNo', 'X272UNKNOWN');
+        Library.AssertDocumentedRefusal(MessageType, Request, "Bifrost Error Code ori"::RecordNotFound, 'timeSheetNo');
+        Request.Replace('timeSheetNo', NewSheet(CallerIsOwner));
+        Request.Add('entryNos', UnknownEntryNos());
+        Library.AssertDocumentedRefusal(MessageType, Request, "Bifrost Error Code ori"::RecordNotFound, 'entryNos');
+        Entries.Add(NewUsage(NewSheet(CallerIsOwner), 'Item', NewItem(), Status));
+        Request.Replace('entryNos', Entries);
+        Library.AssertDocumentedRefusal(MessageType, Request, "Bifrost Error Code ori"::RecordNotFound, 'entryNos');
+    end;
+
+    // An unknown template and an unknown batch are both reported on the template key.
+    local procedure AssertJournalKeyHelp(MessageType: Enum "Message Type ori"; Request: JsonObject; TemplateKey: Text; BatchKey: Text)
+    var
+        Library: Codeunit "Projects Test Library ori";
+        TemplateName: Text;
+    begin
+        TemplateName := Request.GetText(TemplateKey);
+        Request.Replace(TemplateKey, 'X272NONE');
+        Library.AssertDocumentedRefusal(MessageType, Request, "Bifrost Error Code ori"::RecordNotFound, TemplateKey);
+        Request.Replace(TemplateKey, TemplateName);
+        Request.Replace(BatchKey, 'X272NONE');
+        Library.AssertDocumentedRefusal(MessageType, Request, "Bifrost Error Code ori"::RecordNotFound, TemplateKey);
+    end;
+
+    local procedure UnknownEntryNos() Entries: JsonArray
+    begin
+        Entries.Add(2147483647);
     end;
 
     local procedure AssertDescribed(MessageType: Enum "Message Type ori")

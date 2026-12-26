@@ -107,7 +107,7 @@ codeunit 70013517 "Proj. WIP Get Impl ori" implements "Msg Interface ori", "Msg 
     var
         Contract: Codeunit "Projects Contract ori";
     begin
-        Errors := Contract.Errors();
+        Errors := Contract.Errors('the project in projectNo');
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>

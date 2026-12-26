@@ -220,6 +220,111 @@ codeunit 97106 "Projects WIP Tests ori"
         Reply := false;
     end;
 
+    [Test]
+    procedure Scenario_272_AC03_WIP_UnknownProject_MatchesHelp()
+    var
+        Request: JsonObject;
+    begin
+        // Issue #272, AC01/AC03 | Time: fixed 2026-10-16 | Risk: two codes for the same mistake until #280
+        Request.Add('projectNo', 'X272UNKNOWN');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.WIP.Get", Request, "Bifrost Error Code ori"::BusinessCentralError, 'projectNo');
+        Request.Add('postingDate', '2026-10-16');
+        Request.Add('documentNo', 'X272');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.WIP.Calculate", Request, "Bifrost Error Code ori"::BusinessCentralError, 'projectNo');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.WIP.PreviewPost", Request, "Bifrost Error Code ori"::RecordNotFound, 'projectNo');
+        // Post asks for the count first; one project is always count 1.
+        Request.Add('expectedCount', 1);
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.WIP.Post", Request, "Bifrost Error Code ori"::RecordNotFound, 'projectNo');
+    end;
+
+    [Test]
+    procedure Scenario_272_AC02_PreviewPost_NoCalculatedWIP_MatchesHelp()
+    var
+        Request: JsonObject;
+    begin
+        // Issue #272, AC02 | Time: fixed 2026-10-16 | Risk: None
+        Request := NewPreviewRequest();
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.WIP.PreviewPost", Request, "Bifrost Error Code ori"::PreconditionFailed, 'Projects.WIP.Calculate');
+    end;
+
+    [Test]
+    procedure Scenario_272_AC02_PreviewPost_NothingToReverse_MatchesHelp()
+    var
+        Request: JsonObject;
+    begin
+        // Issue #272, AC02 | Time: fixed 2026-10-16 | Risk: None
+        Request := NewPreviewRequest();
+        Request.Add('reverseOnly', true);
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.WIP.PreviewPost", Request, "Bifrost Error Code ori"::PreconditionFailed, 'Projects.WIP.Get');
+    end;
+
+    [Test]
+    procedure Scenario_272_AC02_PreviewPost_CompletedWIP_MatchesHelp()
+    var
+        GLEntry: Record "Job WIP G/L Entry";
+        Request: JsonObject;
+        EntryNo: Integer;
+    begin
+        // Issue #272, AC02 | Time: fixed 2026-10-16 | Risk: one owned completed WIP row, removed again
+        Request := NewPreviewRequest();
+        Request.Add('reverseOnly', true);
+        if GLEntry.FindLast() then
+            EntryNo := GLEntry."Entry No.";
+        GLEntry.Init();
+        GLEntry."Entry No." := EntryNo + 1;
+        GLEntry."Job No." := CopyStr(Request.GetText('projectNo'), 1, MaxStrLen(GLEntry."Job No."));
+        // Reverse is set, so the row is eligible and only the completed state can refuse it.
+        GLEntry.Reverse := true;
+        GLEntry."Job Complete" := true;
+        GLEntry.Insert(false);
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.WIP.PreviewPost", Request, "Bifrost Error Code ori"::PreconditionFailed, 'Projects.WIP.Get');
+        GLEntry.Get(EntryNo + 1);
+        Assert.IsFalse(GLEntry.Reversed, 'The refused preview leaves the row alone');
+        GLEntry.Delete(false);
+    end;
+
+    [Test]
+    procedure Scenario_272_AC02_PreviewPostNotes_NameBothRecoverySteps()
+    var
+        Contract: Interface "Msg Contract ori";
+        Notes: Text;
+    begin
+        // Issue #272, AC02 | Time: none | Risk: notes and errors chapter disagree
+        Contract := "Message Type ori"::"Projects.WIP.PreviewPost";
+        Contract.GetNotes(Notes);
+        Assert.IsTrue(Notes.Contains('nextStep Projects.WIP.Calculate'), 'Missing calculated WIP: ' + Notes);
+        Assert.IsTrue(Notes.Contains('nextStep Projects.WIP.Get'), 'Reversal refusals: ' + Notes);
+        Assert.IsTrue(Notes.Contains('reverseOnly true'), 'Reversal condition: ' + Notes);
+    end;
+
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_272_AC03_PreviewPost_NoNativePermission_MatchesHelp()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Impl: Codeunit "Proj. WIP Preview Impl ori";
+        Lower: Codeunit "Library - Lower Permissions";
+        Words: List of [Text];
+    begin
+        // Issue #272, AC03 | Time: none | Risk: the restricted caller must still read a truthful errors chapter
+        Lower.PushPermissionSetWithoutDefaults('BIFROST Full ori');
+        TempArgument.Insert(true);
+        Impl.ExecuteBifrostTask(TempArgument);
+        Assert.AreEqual('PermissionDenied', TempArgument.GetResponseJson().GetText('code'), 'No native grants in the product role');
+        Assert.AreEqual(1, Library.ErrorHelpWords(Library.ErrorHelp(1033, "Message Type ori"::"Projects.WIP.PreviewPost"), "Bifrost Error Code ori"::PermissionDenied, Words), 'The help lists PermissionDenied');
+    end;
+
+    local procedure NewPreviewRequest() Request: JsonObject
+    var
+        ProjectRequest: JsonObject;
+    begin
+        ProjectRequest := Library.NewProjectRequest();
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.Create", ProjectRequest), 'Success');
+        Request.Add('projectNo', ProjectRequest.GetText('projectNo'));
+        Request.Add('postingDate', '2026-10-16');
+        Request.Add('documentNo', 'X272');
+    end;
+
     local procedure SeedEntries(ProjectNo: Code[20]; Amount: Decimal)
     var
         WIPEntry: Record "Job WIP Entry";

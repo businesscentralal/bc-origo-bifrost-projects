@@ -103,7 +103,7 @@ codeunit 70013507 "Proj. Task Create Impl ori" implements "Msg Interface ori", "
     var
         Contract: Codeunit "Projects Contract ori";
     begin
-        Errors := Contract.Errors();
+        Errors := Contract.Errors('the project in projectNo');
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>

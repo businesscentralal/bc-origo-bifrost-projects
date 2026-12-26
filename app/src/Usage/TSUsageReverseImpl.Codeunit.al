@@ -87,9 +87,11 @@ codeunit 70013415 "TS Usage Reverse Impl ori" implements "Msg Interface ori", "M
     /// <summary>Declares the Bifrost error codes.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        CodeContract: Codeunit "Msg Contract Mgt ori";
         Contract: Codeunit "Projects Contract ori";
     begin
         Errors := Contract.Errors();
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The usage line in entryNo does not exist, or, with createJournalLine true, a journal template or batch does not exist. An unknown template or batch is reported on its template key: itemTemplate (with itemBatch), resourceTemplate (with resourceBatch) or jobTemplate (with jobBatch).', 'Read the entry number with Projects.Usage.List. For a journal key, send an existing template and one of its batches.'));
         exit(true);
     end;
 

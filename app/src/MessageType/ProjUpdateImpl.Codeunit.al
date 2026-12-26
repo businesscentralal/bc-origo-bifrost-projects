@@ -98,7 +98,7 @@ codeunit 70013506 "Proj. Update Impl ori" implements "Msg Interface ori", "Msg D
     var
         Contract: Codeunit "Projects Contract ori";
     begin
-        Errors := Contract.Errors();
+        Errors := Contract.Errors('the project in projectNo, or a nested task or planning line sent with operation Update,');
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>

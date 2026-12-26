@@ -87,9 +87,11 @@ codeunit 70013413 "TS Usage Reject Impl ori" implements "Msg Interface ori", "Ms
     /// <summary>Declares the Bifrost error codes.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        CodeContract: Codeunit "Msg Contract Mgt ori";
         Contract: Codeunit "Projects Contract ori";
     begin
         Errors := Contract.Errors();
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The time sheet in timeSheetNo does not exist, or a number in entryNos is not a usage line of that time sheet.', 'Read the time sheet and entry numbers with Projects.Usage.List.'));
         exit(true);
     end;
 
