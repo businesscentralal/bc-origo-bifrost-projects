@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### #271
+
+- Test package: a standalone compile with CodeCop, AppSourceCop and UICop now passes with 0 errors and 0 warnings. `test/app.json` gains `TranslationFile`, `contextSensitiveHelpUrl` and `supportedLocales`; new `test/AppSourceCop.json` (affix `ori`), `test/ruleset.json` (switches off only AS0084 and AS0092, for the test compile) and `test/README.md` (exact local commands). No AL code, object IDs or product package changes.
+
 ### #272
 
 - The errors chapter of 22 message types (`Projects.WIP.Calculate/Get/Post/PreviewPost`, `Projects.Usage.*`, `Projects.Project.Create/Update/Copy`, `Projects.Task.Create/Update`, `Projects.PlanningLine.Create/Update`, `Projects.Statistics.Get`, `Projects.BudgetVsActual.Get`) no longer repeats the `copyTasksFrom` guidance of `Projects.Project.Create`. `RecordNotFound` and `ConflictingIdentifiers` are listed only for the operations that return them and name that operation's own parameters. Where an unknown project, task, entry or line is answered with `BusinessCentralError`, that entry says so. `Projects.WIP.PreviewPost` lists its three `PreconditionFailed` conditions with the next step, and its notes match. Help texts only (English in both languages): no change to behaviour, permissions or the message contract. Tests in codeunits 97101, 97106, 97109 and 97153 compare the help with real refusals in 1033 and 1039; helpers in 97102. No new object IDs; no docs impact.
