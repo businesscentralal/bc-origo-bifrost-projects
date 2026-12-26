@@ -9,8 +9,9 @@ and Clockify stay in Timesheets. The app depends only on Bifrost Foundation.
 
 ## Setup and discovery
 
-Open **Projects Setup** from **Bifröst → Related**, immediately after **Bifrost Setup**.
-In Icelandic, choose **Uppsetning verkefna** after **Uppsetning Bifröst**.
+Open **Projects Setup** from **Bifröst → Setup** in the menu bar.
+The existing **Related → Setup** entry remains available after **Bifrost Setup**.
+In Icelandic, choose **Uppsetning → Uppsetning verkefna**.
 The action uses the same setup page and permissions as search.
 
 Open **Set up Bifrost Projects** from Assisted Setup, from the action on **Projects Setup**
