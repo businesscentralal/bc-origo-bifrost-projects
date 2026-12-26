@@ -17,6 +17,7 @@ codeunit 70013526 "Projects Statistics ori"
         TaskResult: JsonObject;
         TaskToken: JsonToken;
         MissingTaskErr: Label 'The requested posting task does not exist in this project.', Comment = 'is-IS=Umbeðinn bókunarverkhluti er ekki til í þessu verkefni.';
+        MissingTaskNextLbl: Label 'Send taskNo with the number of an existing posting task in this project, or omit taskNo to get every posting task.', Comment = 'is-IS=Sendu taskNo með númeri bókunarverkhluta sem er til í þessu verkefni eða slepptu taskNo til að fá alla bókunarverkhluta.';
     begin
         Request := Argument.GetRequestJson();
         Project.Get(CopyStr(Request.GetText('projectNo'), 1, MaxStrLen(Project."No.")));
@@ -32,7 +33,7 @@ codeunit 70013526 "Projects Statistics ori"
             if Request.Get('taskNo', TaskToken) then begin
                 Task.SetRange("Job Task No.", CopyStr(TaskToken.AsValue().AsText(), 1, MaxStrLen(Task."Job Task No.")));
                 if Task.IsEmpty() then begin
-                    Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, MissingTaskErr, 'taskNo', TaskToken.AsValue().AsText(), '', '');
+                    Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, MissingTaskErr, 'taskNo', TaskToken.AsValue().AsText(), '', MissingTaskNextLbl);
                     exit;
                 end;
             end;

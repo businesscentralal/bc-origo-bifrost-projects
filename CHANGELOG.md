@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### #275
+
+- Refusals of missing or malformed Projects input now carry a localized `nextStep` that names the exact JSON path and the value to send (type, maximum length, allowed values, date format or number range), also for nested `tasks[]` and `planningLines[]`. When several errors are collected, each entry in `errors` has its own `nextStep` and the top-level `nextStep` lists the corrections (the first ten, then a pointer to `errors`). Applies to the shared validator behind `Projects.Project.Create/Update/Copy/SetStatus`, `Projects.Task.Create/Update`, `Projects.PlanningLine.Create/Update`, `Projects.Statistics.Get`, `Projects.BudgetVsActual.Get`, `Projects.Usage.Get/Link`, `Projects.WIP.*` and `Projects.TimeSheet.PreviewPost/TransferToJournal/Post`.
+- `Projects.Project.SetStatus` without `status` or `blocked`, a `data` value that is not an object, and an unknown `taskNo` in `Projects.BudgetVsActual.Get` also have a `nextStep`. Codes, error order, flattening of a single error, help hint and rollback are unchanged. Tests extend 97101, 97102, 97105, 97108 and 97147. No new object IDs.
+
 ### #274
 
 - Help for `Projects.TimeSheetApproval.Approve` and `Projects.TimeSheetApproval.Reject` no longer says that the caller must not own the time sheet. The configured approver may also be the owner, as the types already allow; a sheet that names another approver is still refused. The three corrected texts are English in both languages, like other help chapters. `docs/projects.md` now says that `Projects.TimeSheetApproval.Get` lists a sheet the caller both owns and approves. Four help tests in codeunit 97160. Texts only: no change to behaviour, permissions or the message contract, and no new object IDs.
