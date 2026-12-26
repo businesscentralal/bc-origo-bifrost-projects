@@ -108,7 +108,7 @@ codeunit 70013528 "Proj. Usage Link Impl ori" implements "Msg Interface ori", "M
     var
         Contract: Codeunit "Projects Contract ori";
     begin
-        Errors := Contract.Errors();
+        Errors := Contract.Errors('the project in projectNo, the task in taskNo, the usage entry in entryNo or the planning line in lineNo');
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>

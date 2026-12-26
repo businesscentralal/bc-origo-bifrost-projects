@@ -104,7 +104,7 @@ codeunit 70013515 "Proj. Copy Impl ori" implements "Msg Interface ori", "Msg Dis
         CodeContract: Codeunit "Msg Contract Mgt ori";
         Contract: Codeunit "Projects Contract ori";
     begin
-        Errors := Contract.Errors();
+        Errors := Contract.Errors('the source project in projectNo');
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'targetProjectNo already exists. Nothing was copied.', 'Send a new targetProjectNo that does not exist.'));
         exit(true);
     end;

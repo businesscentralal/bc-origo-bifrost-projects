@@ -136,8 +136,20 @@ codeunit 70013504 "Projects Contract ori"
         exit(Entry);
     end;
 
-    /// <summary>Documents stable contract and Business Central errors.</summary>
-    procedure Errors() Result: JsonArray
+    /// <summary>Documents the errors that mean the same for every operation. Each operation adds the codes only it returns (#272).</summary>
+    procedure Errors(): JsonArray
+    begin
+        exit(CommonErrors('Business Central refuses validation or the record operation.', 'Correct the reported native validation error; the operation is rolled back.'));
+    end;
+
+    /// <summary>Documents the common errors for an operation that answers BusinessCentralError for an unknown record.</summary>
+    /// <param name="UnknownRecords">English help text that names each record and its parameter, for example: the project in projectNo.</param>
+    procedure Errors(UnknownRecords: Text): JsonArray
+    begin
+        exit(CommonErrors('Business Central refuses validation or the record operation. This code is also returned when ' + UnknownRecords + ' does not exist.', 'Correct the reported native validation error, or send an existing identifier; the operation is rolled back.'));
+    end;
+
+    local procedure CommonErrors(NativeCondition: Text; NativeFix: Text) Result: JsonArray
     var
         Contract: Codeunit "Msg Contract Mgt ori";
     begin
@@ -145,8 +157,6 @@ codeunit 70013504 "Projects Contract ori"
         Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'A key has the wrong JSON type, length, date or enum value.', 'Use the declared parameter schema.'));
         Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MultipleErrors, 'Several input values are invalid.', 'Correct every entry in errors and retry.'));
         Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller lacks the native table permission.', 'Ask an administrator for the required Business Central role.'));
-        Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The requested posting task, or the project in copyTasksFrom, does not exist.', 'Supply an existing posting task number in taskNo, or an existing project in copyTasksFrom.'));
-        Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, 'copyTasksFrom was sent together with tasks.', 'Send either copyTasksFrom or tasks; copy first and then call Projects.Task.Create, or create with tasks and then call Projects.Task.CopyFrom.'));
-        Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central refuses validation or the record operation.', 'Correct the reported native validation error; the operation is rolled back.'));
+        Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, NativeCondition, NativeFix));
     end;
 }

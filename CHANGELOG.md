@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### #272
+
+- The errors chapter of 22 message types (`Projects.WIP.Calculate/Get/Post/PreviewPost`, `Projects.Usage.*`, `Projects.Project.Create/Update/Copy`, `Projects.Task.Create/Update`, `Projects.PlanningLine.Create/Update`, `Projects.Statistics.Get`, `Projects.BudgetVsActual.Get`) no longer repeats the `copyTasksFrom` guidance of `Projects.Project.Create`. `RecordNotFound` and `ConflictingIdentifiers` are listed only for the operations that return them and name that operation's own parameters. Where an unknown project, task, entry or line is answered with `BusinessCentralError`, that entry says so. `Projects.WIP.PreviewPost` lists its three `PreconditionFailed` conditions with the next step, and its notes match. Help texts only (English in both languages): no change to behaviour, permissions or the message contract. Tests in codeunits 97101, 97106, 97109 and 97153 compare the help with real refusals in 1033 and 1039; helpers in 97102. No new object IDs; no docs impact.
+
 ### #273
 
 - Test coverage: codeunit 97139 sends `Projects.Absence.Register` through the public dispatcher as a caller with `BIFROST Read ori` and every native read but no time-sheet line or detail write, in 1033 and 1039, and asserts `PermissionDenied`, the localized message and `nextStep`, no response data and no writes. New test-only permission set 97101 `TSReadNoWrite ori`. No product changes; no docs impact.

@@ -25,6 +25,9 @@ codeunit 97102 "Projects Test Library ori"
     Access = Internal;
     TableNo = "Message Argument ori";
 
+    var
+        RefusalContextTok: Label '%1 in %2: %3', Locked = true, Comment = '%1 = message type, %2 = language ID, %3 = response';
+
     trigger OnRun()
     var
         Dispatcher: Codeunit "Dispatcher ori";
@@ -353,6 +356,99 @@ codeunit 97102 "Projects Test Library ori"
     begin
         Assert.AreEqual(Expected, Response.GetText('status'), 'Unexpected native component response: ' + Format(Response));
     end;
+
+    /// <summary>Sends a request through the licensed dispatcher in one language and puts the session language back (#272).</summary>
+    procedure DispatchInLanguage(LanguageId: Integer; MessageType: Enum "Message Type ori"; Request: JsonObject) Response: JsonObject
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        OldLanguage: Integer;
+    begin
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := MessageType;
+        TempArgument.Version := "Message Version ori"::"1.0";
+        TempArgument.Insert(true);
+        TempArgument.SetRequestJson(Request);
+        Commit();
+        OldLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+        GlobalLanguage(OldLanguage);
+        Response := TempArgument.GetResponseJson();
+    end;
+
+    /// <summary>Reads the errors help chapter of one message type in one language (#272).</summary>
+    procedure ErrorHelp(LanguageId: Integer; MessageType: Enum "Message Type ori") Errors: JsonArray
+    var
+        Contract: Interface "Msg Contract ori";
+        OldLanguage: Integer;
+    begin
+        OldLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Contract := MessageType;
+        Contract.GetErrors(Errors);
+        GlobalLanguage(OldLanguage);
+    end;
+
+    /// <summary>Counts the help entries of one error code and returns the words of their condition and fix (#272).</summary>
+    procedure ErrorHelpWords(Errors: JsonArray; ErrorCode: Enum "Bifrost Error Code ori"; var Words: List of [Text]) Found: Integer
+    var
+        Entry: JsonToken;
+        Word: Text;
+    begin
+        Clear(Words);
+        foreach Entry in Errors do
+            if Entry.AsObject().GetText('code') = ErrorCodeName(ErrorCode) then begin
+                Found += 1;
+                foreach Word in (Entry.AsObject().GetText('when') + ' ' + Entry.AsObject().GetText('fix')).Split(' ', ',', ';', ':', '(', ')') do
+                    Words.Add(Word.TrimEnd('.'));
+            end;
+    end;
+
+    /// <summary>Requires the same refusal in 1033 and 1039, and one help entry for its code that names the returned key (#272).</summary>
+    /// <param name="ExpectedKey">The parameter at fault, or for PreconditionFailed the message type in nextStep.</param>
+    procedure AssertDocumentedRefusal(MessageType: Enum "Message Type ori"; Request: JsonObject; ErrorCode: Enum "Bifrost Error Code ori"; ExpectedKey: Text)
+    var
+        Assert: Codeunit "Library Assert";
+        Response: JsonObject;
+        Words: List of [Text];
+        Messages: List of [Text];
+        Context: Text;
+        LanguageId: Integer;
+    begin
+        foreach LanguageId in SupportedLanguages() do begin
+            Response := DispatchInLanguage(LanguageId, MessageType, Request);
+            Context := StrSubstNo(RefusalContextTok, MessageType, LanguageId, Response);
+            AssertStatus(Response, 'Error');
+            Assert.AreEqual(ErrorCodeName(ErrorCode), Response.GetText('code'), 'Refusal code: ' + Context);
+            case ErrorCode of
+                ErrorCode::BusinessCentralError:
+                    ; // Native refusal: Business Central names the record, not the request key.
+                ErrorCode::PreconditionFailed:
+                    Assert.AreEqual(ExpectedKey, Response.GetText('nextStep'), 'Recovery step: ' + Context);
+                else
+                    Assert.AreEqual(ExpectedKey, Response.GetText('parameter'), 'Refused parameter: ' + Context);
+            end;
+            Assert.AreEqual(1, ErrorHelpWords(ErrorHelp(LanguageId, MessageType), ErrorCode, Words), 'The help lists the code once: ' + Context);
+            Assert.IsTrue(Words.Contains(ExpectedKey), 'The help entry names ' + ExpectedKey + ': ' + Context);
+            Messages.Add(Response.GetText('error'));
+        end;
+        if ErrorCode <> ErrorCode::BusinessCentralError then
+            Assert.AreNotEqual(Messages.Get(1), Messages.Get(2), 'The refusal text is localized: ' + Context);
+    end;
+
+    /// <summary>The two languages every refusal and help test covers.</summary>
+    procedure SupportedLanguages() LanguageIds: List of [Integer]
+    begin
+        LanguageIds.Add(1033);
+        LanguageIds.Add(1039);
+    end;
+
+    local procedure ErrorCodeName(ErrorCode: Enum "Bifrost Error Code ori"): Text
+    begin
+        exit(ErrorCode.Names().Get(ErrorCode.Ordinals().IndexOf(ErrorCode.AsInteger())));
+    end;
+
     /// <summary>Creates every business master used by a planning-line test; no demo item/resource/account is reused.</summary>
     procedure SeedPlanningMaster(CustomerNo: Code[20]; Kind: Text): Code[20]
     var

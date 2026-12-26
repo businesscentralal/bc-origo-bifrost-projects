@@ -104,7 +104,7 @@ codeunit 70013524 "Proj. Statistics Impl ori" implements "Msg Interface ori", "M
     var
         Contract: Codeunit "Projects Contract ori";
     begin
-        Errors := Contract.Errors();
+        Errors := Contract.Errors('the project in projectNo');
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>

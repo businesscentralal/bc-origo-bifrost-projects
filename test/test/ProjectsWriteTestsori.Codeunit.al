@@ -417,6 +417,189 @@ codeunit 97101 "Projects Write Tests ori"
         AssertPlanningType('G/L Account', "Job Planning Line Type"::"G/L Account");
     end;
 
+    [Test]
+    procedure Scenario_272_AC01_ErrorsHelp_NamesOnlyOwnCodesAndParameters()
+    var
+        Checked: Integer;
+    begin
+        // Issue #272, AC01 | Time: none | Risk: the 22 types that share the common error list
+        AssertOwnErrorHelp("Message Type ori"::"Projects.WIP.Calculate", false, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.WIP.Get", false, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.WIP.Post", true, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.WIP.PreviewPost", true, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Usage.Approve", true, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Usage.Get", false, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Usage.Link", false, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Usage.List", false, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Usage.Register", true, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Usage.Reject", true, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Usage.Reverse", true, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Usage.Submit", true, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Usage.Transfer", true, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Project.Create", true, true, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Project.Update", false, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Project.Copy", false, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Task.Create", false, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Task.Update", false, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.PlanningLine.Create", false, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.PlanningLine.Update", false, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Statistics.Get", false, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.BudgetVsActual.Get", true, false, Checked);
+        Assert.AreEqual(22, Checked, 'Every type that shares the common error list is checked');
+    end;
+
+    [Test]
+    procedure Scenario_272_AC03_ProjectWrites_UnknownRecord_MatchesHelp()
+    var
+        Request: JsonObject;
+        NestedRequest: JsonObject;
+        Children: JsonArray;
+        ProjectNo: Text;
+    begin
+        // Issue #272, AC03 | Time: none | Risk: native refusals stay BusinessCentralError until #280
+        ProjectNo := NewProjectNo272();
+        Request.Add('projectNo', 'X272UNKNOWN');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Project.Update", Request, "Bifrost Error Code ori"::BusinessCentralError, 'projectNo');
+        Request.Add('targetProjectNo', CopyStr('T' + ProjectNo, 1, 20));
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Project.Copy", Request, "Bifrost Error Code ori"::BusinessCentralError, 'projectNo');
+        // A nested task sent with operation Update must exist too.
+        Clear(Request);
+        NestedRequest.Add('taskNo', 'X272UNKNOWN');
+        NestedRequest.Add('operation', 'Update');
+        Children.Add(NestedRequest);
+        Request.Add('projectNo', ProjectNo);
+        Request.Add('tasks', Children);
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Project.Update", Request, "Bifrost Error Code ori"::BusinessCentralError, 'operation');
+    end;
+
+    [Test]
+    procedure Scenario_272_AC03_TaskWrites_UnknownRecord_MatchesHelp()
+    var
+        Request: JsonObject;
+        NestedRequest: JsonObject;
+        Children: JsonArray;
+        ProjectNo: Text;
+    begin
+        // Issue #272, AC03 | Time: none | Risk: native refusals stay BusinessCentralError until #280
+        ProjectNo := NewProjectNo272();
+        Request.Add('projectNo', 'X272UNKNOWN');
+        Request.Add('taskNo', 'X100');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Task.Create", Request, "Bifrost Error Code ori"::BusinessCentralError, 'projectNo');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Task.Update", Request, "Bifrost Error Code ori"::BusinessCentralError, 'projectNo');
+        Request.Replace('projectNo', ProjectNo);
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Task.Update", Request, "Bifrost Error Code ori"::BusinessCentralError, 'taskNo');
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Task.Create", Request), 'Success');
+        NestedRequest.Add('lineNo', 99990000);
+        NestedRequest.Add('operation', 'Update');
+        Children.Add(NestedRequest);
+        Request.Add('planningLines', Children);
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Task.Update", Request, "Bifrost Error Code ori"::BusinessCentralError, 'operation');
+    end;
+
+    [Test]
+    procedure Scenario_272_AC03_PlanningLineWrites_UnknownRecord_MatchesHelp()
+    var
+        Request: JsonObject;
+        TaskRequest: JsonObject;
+        ProjectNo: Text;
+    begin
+        // Issue #272, AC03 | Time: none | Risk: native refusals stay BusinessCentralError until #280
+        ProjectNo := NewProjectNo272();
+        Request.Add('projectNo', 'X272UNKNOWN');
+        Request.Add('taskNo', 'X100');
+        Request.Add('lineNo', 10000);
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.PlanningLine.Create", Request, "Bifrost Error Code ori"::BusinessCentralError, 'projectNo');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.PlanningLine.Update", Request, "Bifrost Error Code ori"::BusinessCentralError, 'projectNo');
+        Request.Replace('projectNo', ProjectNo);
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.PlanningLine.Create", Request, "Bifrost Error Code ori"::BusinessCentralError, 'taskNo');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.PlanningLine.Update", Request, "Bifrost Error Code ori"::BusinessCentralError, 'taskNo');
+        TaskRequest.Add('projectNo', ProjectNo);
+        TaskRequest.Add('taskNo', 'X100');
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Task.Create", TaskRequest), 'Success');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.PlanningLine.Update", Request, "Bifrost Error Code ori"::BusinessCentralError, 'lineNo');
+    end;
+
+    [Test]
+    procedure Scenario_272_AC03_CreateWithCopy_RefusalsMatchHelp()
+    var
+        Request: JsonObject;
+        TaskRequest: JsonObject;
+        Tasks: JsonArray;
+    begin
+        // Issue #272, AC03 | Time: none | Risk: only Project.Create may document copyTasksFrom
+        Request := Library.NewProjectRequest();
+        Request.Add('copyTasksFrom', 'X272UNKNOWN');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Project.Create", Request, "Bifrost Error Code ori"::RecordNotFound, 'copyTasksFrom');
+        TaskRequest.Add('taskNo', 'X100');
+        Tasks.Add(TaskRequest);
+        Request.Add('tasks', Tasks);
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Project.Create", Request, "Bifrost Error Code ori"::ConflictingIdentifiers, 'copyTasksFrom');
+    end;
+
+    [Test]
+    procedure Scenario_272_AC03_StatisticsReads_UnknownRecord_MatchesHelp()
+    var
+        Request: JsonObject;
+    begin
+        // Issue #272, AC03 | Time: none | Risk: BudgetVsActual.Get answers two codes for its two keys
+        Request.Add('projectNo', 'X272UNKNOWN');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Statistics.Get", Request, "Bifrost Error Code ori"::BusinessCentralError, 'projectNo');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.BudgetVsActual.Get", Request, "Bifrost Error Code ori"::BusinessCentralError, 'projectNo');
+        Request.Replace('projectNo', NewProjectNo272());
+        Request.Add('taskNo', 'X272UNKNOWN');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.BudgetVsActual.Get", Request, "Bifrost Error Code ori"::RecordNotFound, 'taskNo');
+    end;
+
+    local procedure NewProjectNo272(): Text
+    var
+        Request: JsonObject;
+    begin
+        Request := Library.NewProjectRequest();
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.Create", Request), 'Success');
+        exit(Request.GetText('projectNo'));
+    end;
+
+    local procedure AssertOwnErrorHelp(MessageType: Enum "Message Type ori"; HasRecordNotFound: Boolean; HasConflict: Boolean; var Checked: Integer)
+    var
+        Contract: Interface "Msg Contract ori";
+        Errors: JsonArray;
+        Parameters: JsonArray;
+        Entry: JsonToken;
+        Declared: List of [Text];
+        Words: List of [Text];
+        Word: Text;
+    begin
+        Errors := Library.ErrorHelp(1033, MessageType);
+        Assert.AreEqual(Format(Errors), Format(Library.ErrorHelp(1039, MessageType)), 'The errors chapter is English in both languages: ' + Format(MessageType));
+        Assert.AreEqual(Count(HasRecordNotFound), Library.ErrorHelpWords(Errors, "Bifrost Error Code ori"::RecordNotFound, Words), 'RecordNotFound: ' + Format(MessageType));
+        Assert.AreEqual(Count(HasConflict), Library.ErrorHelpWords(Errors, "Bifrost Error Code ori"::ConflictingIdentifiers, Words), 'ConflictingIdentifiers: ' + Format(MessageType));
+        Assert.AreEqual(MessageType = "Message Type ori"::"Projects.Project.Create", Format(Errors).Contains('copyTasksFrom'), 'copyTasksFrom: ' + Format(MessageType));
+        Contract := MessageType;
+        Contract.GetParameters(Parameters);
+        foreach Entry in Parameters do
+            Declared.Add(Entry.AsObject().GetText('name'));
+        // A word such as projectNo is a request key, so it must be a key of this operation.
+        foreach Entry in Errors do
+            foreach Word in (Entry.AsObject().GetText('when') + ' ' + Entry.AsObject().GetText('fix')).Split(' ', ',', ';', ':', '(', ')', '.') do
+                if IsCamelCase(Word) then
+                    Assert.IsTrue(Declared.Contains(Word), 'The help names ' + Word + ', which is not a parameter of ' + Format(MessageType));
+        Checked += 1;
+    end;
+
+    local procedure Count(Present: Boolean): Integer
+    begin
+        if Present then
+            exit(1);
+        exit(0);
+    end;
+
+    local procedure IsCamelCase(Word: Text): Boolean
+    begin
+        if Word = '' then
+            exit(false);
+        exit((CopyStr(Word, 1, 1) = LowerCase(CopyStr(Word, 1, 1))) and (Word <> LowerCase(Word)));
+    end;
+
     local procedure AssertPlanningType(Kind: Text; ExpectedType: Enum "Job Planning Line Type")
     var
         PlanningLine: Record "Job Planning Line";
