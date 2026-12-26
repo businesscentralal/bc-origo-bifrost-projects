@@ -3852,4 +3852,113 @@ codeunit 97147 "TS Native Bulk Tests"
         if LedgerEntries173 >= FailAtLedgerEntry173 then
             Error(ForcedErr);
     end;
+
+    [Test]
+    procedure Scenario_275_PreviewPost_RequiredInputNamesCorrection()
+    var
+        Library: Codeunit "Projects Test Library ori";
+        Request: JsonObject;
+    begin
+        // Issue #275 | Time: controlled WorkDate fixture | Risk: None
+        // [GIVEN] An approved time sheet day and an existing journal batch with a number series.
+        Fixture172(Request, true, 1);
+        // [WHEN] Each required field is left out, or sent with the wrong JSON type, in 1033 and 1039.
+        // [THEN] The public answer names the correction and no business data changes.
+        Library.AssertRequiredFieldGuidance("Message Type ori"::"Projects.TimeSheet.PreviewPost", Request, 'journalTemplate', 10);
+        Library.AssertRequiredFieldGuidance("Message Type ori"::"Projects.TimeSheet.PreviewPost", Request, 'journalBatch', 10);
+    end;
+
+    [Test]
+    procedure Scenario_275_TransferToJournal_RequiredInputNamesCorrection()
+    var
+        Library: Codeunit "Projects Test Library ori";
+        Request: JsonObject;
+    begin
+        // Issue #275 | Time: controlled WorkDate fixture | Risk: None
+        // [GIVEN] An approved time sheet day and an existing journal batch with a number series.
+        Fixture172(Request, true, 1);
+        // [WHEN] Each required field is left out, or sent with the wrong JSON type, in 1033 and 1039.
+        // [THEN] The public answer names the correction and no business data changes.
+        Library.AssertRequiredFieldGuidance("Message Type ori"::"Projects.TimeSheet.TransferToJournal", Request, 'journalTemplate', 10);
+        Library.AssertRequiredFieldGuidance("Message Type ori"::"Projects.TimeSheet.TransferToJournal", Request, 'journalBatch', 10);
+    end;
+
+    [Test]
+    procedure Scenario_275_PreviewPostEmptyData_NamesBothCorrections()
+    begin
+        // Issue #275 | Time: controlled WorkDate fixture | Risk: None
+        AssertEmptyData275("Message Type ori"::"Projects.TimeSheet.PreviewPost", false);
+    end;
+
+    [Test]
+    procedure Scenario_275_TransferEmptyData_NamesBothCorrections()
+    begin
+        // Issue #275 | Time: controlled WorkDate fixture | Risk: None
+        AssertEmptyData275("Message Type ori"::"Projects.TimeSheet.TransferToJournal", false);
+    end;
+
+    [Test]
+    procedure Scenario_275_EmptyDataUnderPostRole_NamesBothCorrections()
+    begin
+        // Issue #275 | Time: controlled WorkDate fixture | Risk: None
+        AssertEmptyData275("Message Type ori"::"Projects.TimeSheet.PreviewPost", true);
+        AssertEmptyData275("Message Type ori"::"Projects.TimeSheet.TransferToJournal", true);
+    end;
+
+    local procedure AssertEmptyData275(MessageType: Enum "Message Type ori"; RestrictedRole: Boolean)
+    var
+        PermissionsMock: Codeunit "Permissions Mock";
+        Library: Codeunit "Projects Test Library ori";
+        FixtureRequest: JsonObject;
+        EmptyRequest: JsonObject;
+        Response: JsonObject;
+        Errors: JsonArray;
+        ErrorToken: JsonToken;
+        FieldNames: List of [Text];
+        Before: Text;
+        FieldName: Text;
+        LanguageId: Integer;
+        PreviousLanguage: Integer;
+        Index: Integer;
+    begin
+        // [GIVEN] An approved time sheet day that a valid request would use.
+        Fixture172(FixtureRequest, true, 1);
+        FieldNames.Add('journalTemplate');
+        FieldNames.Add('journalBatch');
+        PreviousLanguage := GlobalLanguage();
+        foreach LanguageId in Library.RefusalLanguages() do begin
+            GlobalLanguage(LanguageId);
+            Before := Library.BusinessSnapshot();
+            // [WHEN] data is an empty object.
+            if RestrictedRole then begin
+                Commit();
+                PermissionsMock.Start();
+                PermissionsMock.ClearAssignments();
+                PermissionsMock.Assign('All Objects');
+                PermissionsMock.Assign('D365 BASIC');
+                PermissionsMock.Assign('BIFROST Read ori');
+                PermissionsMock.Assign('PROJ TS POST ori');
+            end;
+            Response := Library.DispatchPublic(MessageType, EmptyRequest);
+            if RestrictedRole then
+                PermissionsMock.Stop();
+            // [THEN] Both errors stay in order with their own nextStep, and the top level names both corrections.
+            Assert.AreEqual('Error', Response.GetText('status'), 'The request must be refused: ' + Format(Response));
+            Assert.AreEqual('InvalidParameterFormat', Response.GetText('code'), 'The top-level code must stay.');
+            Assert.IsTrue(Response.Contains('hint'), 'The help hint must stay.');
+            Errors := Response.GetArray('errors');
+            Assert.AreEqual(2, Errors.Count(), 'Both missing fields must be collected: ' + Format(Response));
+            Index := 0;
+            foreach FieldName in FieldNames do begin
+                Errors.Get(Index, ErrorToken);
+                Assert.AreEqual('MissingParameter', ErrorToken.AsObject().GetText('code'), 'The entry code must stay.');
+                Assert.AreEqual(FieldName, ErrorToken.AsObject().GetText('parameter'), 'The entry order must stay.');
+                Assert.AreEqual(Library.MissingNextStep(FieldName, 10), ErrorToken.AsObject().GetText('nextStep'), 'The entry must name its correction.');
+                Index += 1;
+            end;
+            Assert.AreEqual(Library.MissingNextStep('journalTemplate', 10) + ' ' + Library.MissingNextStep('journalBatch', 10), Response.GetText('nextStep'), 'The top level must name both corrections.');
+            Assert.IsTrue(Before = Library.BusinessSnapshot(), 'The refused request must not change business data.');
+        end;
+        GlobalLanguage(PreviousLanguage);
+    end;
 }

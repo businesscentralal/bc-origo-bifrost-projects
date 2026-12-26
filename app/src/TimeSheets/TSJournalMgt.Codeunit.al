@@ -158,7 +158,7 @@ codeunit 70013469 "TS Journal Mgt ori"
                 exit(false);
             end;
         if not Input.ValidateRequest(Argument, Request, Parameters, '') then begin
-            Argument.RespondWithCollectedErrors("Bifrost Error Code ori"::InvalidParameterFormat, InvalidTxt);
+            Input.RespondWithErrors(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, InvalidTxt);
             exit(false);
         end;
         if not Request.Contains('documentNoMethod') then

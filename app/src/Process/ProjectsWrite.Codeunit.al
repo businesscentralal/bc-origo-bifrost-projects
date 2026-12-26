@@ -22,6 +22,8 @@ codeunit 70013514 "Projects Write ori"
         Request: JsonObject;
         EligibleCount: Integer;
         InvalidErr: Label 'Projects data must be a JSON object.', Comment = 'is-IS=Verkefnisgögn verða að vera JSON-hlutur.';
+        InvalidNextLbl: Label 'Send data as one JSON object with the documented parameters.', Comment = 'is-IS=Sendu data sem einn JSON-hlut með skráðum viðföngum.';
+        MissingChangeNextLbl: Label 'Add status (Planning, Quote, Open or Completed), blocked (None, Posting or All) or both to data.', Comment = 'is-IS=Bættu status (Planning, Quote, Open eða Completed), blocked (None, Posting eða All) eða hvoru tveggja við data.';
         MissingChangeErr: Label 'Send status or blocked to change the project state.', Comment = 'is-IS=Sendu status eða blocked til að breyta stöðu verkefnis.';
         SummaryErr: Label 'Correct the invalid Projects parameters.', Comment = 'is-IS=Leiðréttu ógild viðföng verkefnis.';
     begin
@@ -39,15 +41,15 @@ codeunit 70013514 "Projects Write ori"
         end;
         if not TryReadRequest(Argument, Request) then begin
             ClearLastError();
-            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, InvalidErr, 'data', '', 'object', '');
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, InvalidErr, 'data', '', 'object', InvalidNextLbl);
             exit;
         end;
         if not Input.ValidateRequest(Argument, Request, Contract.Parameters(Kind, Operation, false), '') then begin
-            Argument.RespondWithCollectedErrors("Bifrost Error Code ori"::MultipleErrors, SummaryErr);
+            Input.RespondWithErrors(Argument, "Bifrost Error Code ori"::MultipleErrors, SummaryErr);
             exit;
         end;
         if (Operation = 'SetStatus') and not Request.Contains('status') and not Request.Contains('blocked') then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, MissingChangeErr, 'status', '', '', '');
+            Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, MissingChangeErr, 'status', '', '', MissingChangeNextLbl);
             exit;
         end;
         if Operation = 'Copy' then begin
