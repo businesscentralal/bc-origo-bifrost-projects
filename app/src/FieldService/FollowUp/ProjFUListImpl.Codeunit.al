@@ -95,8 +95,10 @@ codeunit 70013449 "Proj. FU List Impl ori" implements "Msg Interface ori", "Msg 
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         VisitContract: Codeunit "Proj. Follow-up Contract ori";
+        CallerResource: Codeunit "Proj. Caller Resource ori";
     begin
         VisitContract.AddErrors(Errors);
+        CallerResource.AddErrors(Errors);
         exit(true);
     end;
 

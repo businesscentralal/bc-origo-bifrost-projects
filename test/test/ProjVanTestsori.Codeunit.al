@@ -1050,4 +1050,183 @@ codeunit 97188 "Proj. Van Tests ori"
         Header.Insert(false);
         exit(Header."No.");
     end;
+
+    /// <summary>#176 AC1/AC3 and the stale rule for Projects.VanStock.Get without resourceNo, seeded through the User Setup editor. An explicit resourceNo wins over a bad setup resource (AC4).</summary>
+    [Test]
+    procedure Caller176_VanStock_UserSetup()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        VanMgt: Codeunit "Proj. Van Mgt ori";
+        VanContract: Codeunit "Proj. Van Contract ori";
+        Fixture: Codeunit "Proj. Field Fixture ori";
+        First: JsonObject;
+        Second: JsonObject;
+        Data: JsonObject;
+        Explicit: JsonObject;
+        Response: JsonObject;
+        Previous: Code[20];
+        CreatedRow: Boolean;
+    begin
+        Caller176IsolateCaller();
+        First := Fixture.Seed(1);
+        Second := Fixture.Seed(1);
+        Caller176SetSetup(CopyStr(Second.GetText('resourceNo'), 1, 20), Previous, CreatedRow);
+        // AC1: the setup resource is resolved (no ConflictingIdentifiers list); the fixture resource has no van, so the van step answers.
+        Caller176Argument(TempArgument, "Message Type ori"::"Projects.VanStock.Get", Data);
+        VanMgt.ExecuteStock(TempArgument);
+        Response := TempArgument.GetResponseJson();
+        Assert.AreEqual('PreconditionFailed', Response.GetText('code'), 'AC1: resolved to the setup resource, then no van');
+        Assert.AreEqual(VanContract.NoVanNext(), Response.GetText('nextStep'), 'AC1: the van step, not the resource choice');
+        // AC3: a setup resource owned by someone else is refused, nothing read.
+        Caller176SetOwner(Second.GetText('resourceNo'), 'XOTHER176');
+        Caller176Argument(TempArgument, "Message Type ori"::"Projects.VanStock.Get", Data);
+        VanMgt.ExecuteStock(TempArgument);
+        Response := TempArgument.GetResponseJson();
+        Caller176AssertSetupRefusal(Response, Second.GetText('resourceNo'));
+        Assert.IsFalse(Response.Contains('items'), 'AC3: no stock read');
+        // AC4: an explicit owned resourceNo wins over the bad setup resource.
+        Explicit.Add('resourceNo', First.GetText('resourceNo'));
+        Caller176Argument(TempArgument, "Message Type ori"::"Projects.VanStock.Get", Explicit);
+        VanMgt.ExecuteStock(TempArgument);
+        Assert.AreEqual(VanContract.NoVanNext(), TempArgument.GetResponseJson().GetText('nextStep'), 'AC4: the explicit resource is used, then no van');
+        // Stale: the setup resource no longer exists, so the single owned resource is used.
+        Caller176SetOwner(Second.GetText('resourceNo'), Caller176Me());
+        Fixture.Cleanup(Second);
+        Caller176Argument(TempArgument, "Message Type ori"::"Projects.VanStock.Get", Data);
+        VanMgt.ExecuteStock(TempArgument);
+        Assert.AreEqual(VanContract.NoVanNext(), TempArgument.GetResponseJson().GetText('nextStep'), 'Stale setup: the single owned resource');
+        Caller176RestoreSetup(Previous, CreatedRow);
+        Fixture.Cleanup(First);
+    end;
+
+    /// <summary>#176 AC5: a caller with several resources is refused by Projects.VanStock.Get, then follows the next step with a listed number; another user's resource is refused.</summary>
+    [Test]
+    procedure Caller176_VanStock_FollowsNextStep()
+    var
+        Location: Record Location;
+        TechnicianSetup: Record "Proj. Technician Setup ori";
+        CallerResource: Codeunit "Proj. Caller Resource ori";
+        Data: JsonObject;
+        Response: JsonObject;
+        Listed: List of [Text];
+        FirstVan: Code[10];
+        SheetNo: Code[20];
+        ProjectNo: Code[20];
+        TaskNo: Code[20];
+        SecondNo: Code[20];
+        Previous: Code[20];
+        CreatedRow: Boolean;
+    begin
+        Prepare(FirstVan, SheetNo, ProjectNo, TaskNo);
+        SecondNo := CreateResource(UserId());
+        LibraryWarehouse.CreateLocationWithInventoryPostingSetup(Location);
+        TechnicianSetup.Init();
+        TechnicianSetup."Resource No." := SecondNo;
+        TechnicianSetup."Van Location Code" := Location.Code;
+        TechnicianSetup.Insert();
+        Caller176SetSetup('', Previous, CreatedRow);
+        // Without resourceNo the refusal lists both resources and asks for resourceNo.
+        Response := DispatchVanStock201(Data);
+        AssertRefusal(Response, 'ConflictingIdentifiers', 'resourceNo', CallerResource.ChooseNext());
+        Listed := Response.GetText('expected').Split(', ');
+        Assert.AreEqual(2, Listed.Count(), 'Both owned resources are listed.');
+        Assert.IsTrue(Listed.Contains(SecondNo), 'The second resource is listed.');
+        // Following the next step with a listed number reads the van of that resource.
+        Data.Add('resourceNo', SecondNo);
+        Response := DispatchVanStock201(Data);
+        Assert.AreEqual('Success', TextOf(Response, 'status'), Dump(Response));
+        Assert.AreEqual(Location.Code, TextOf(Response, 'location'), 'The van of the chosen resource.');
+        Assert.AreNotEqual(FirstVan, TextOf(Response, 'location'), 'Not the van of the other resource.');
+        // A resource of another user is refused and no stock is returned.
+        Caller176SetOwner(SecondNo, 'XOTHER176');
+        Response := DispatchVanStock201(Data);
+        Assert.AreEqual('Error', TextOf(Response, 'status'), 'Another user''s resource is refused.');
+        Assert.AreEqual('PermissionDenied', TextOf(Response, 'code'), 'PermissionDenied for another user''s resource.');
+        Assert.AreEqual('resourceNo', TextOf(Response, 'parameter'), 'The refusal names resourceNo.');
+        Assert.IsFalse(Response.Contains('items'), 'No stock is returned.');
+        Caller176RestoreSetup(Previous, CreatedRow);
+    end;
+
+    local procedure Caller176IsolateCaller()
+    var
+        Resource: Record Resource;
+    begin
+        // The test transaction restores pre-existing mappings after the test.
+        Resource.SetRange("Time Sheet Owner User ID", CopyStr(UpperCase(UserId()), 1, 50));
+        Resource.ModifyAll("Time Sheet Owner User ID", 'XOTHER176', false);
+    end;
+
+    /// <summary>#176: seeds the caller's own Bifröst user setup Resource No. through the public TestPage "User Setup Editor ori" (ruling 7838244553 point 1).</summary>
+    local procedure Caller176SetSetup(ResourceNo: Code[20]; var Previous: Code[20]; var CreatedRow: Boolean)
+    var
+        BifrostUserSetup: Record "User Setup ori";
+        CallerUserSetup: Codeunit "Caller User Setup ori";
+        Editor: TestPage "User Setup Editor ori";
+    begin
+        Previous := CallerUserSetup.GetCallerResourceNo();
+        CreatedRow := not BifrostUserSetup.Get(UserSecurityId());
+        if CreatedRow then begin
+            BifrostUserSetup.Init();
+            BifrostUserSetup."User Security ID" := UserSecurityId();
+            BifrostUserSetup.Insert(true);
+        end;
+        Editor.OpenEdit();
+        Editor.GoToRecord(BifrostUserSetup);
+        Editor."Resource No.".SetValue(ResourceNo);
+        Editor.Close();
+        Assert.AreEqual(ResourceNo, CallerUserSetup.GetCallerResourceNo(), 'The editor stores the setup Resource No.');
+    end;
+
+    /// <summary>#176: puts the caller's Bifröst user setup back as it was before the test.</summary>
+    local procedure Caller176RestoreSetup(Previous: Code[20]; CreatedRow: Boolean)
+    var
+        BifrostUserSetup: Record "User Setup ori";
+        Editor: TestPage "User Setup Editor ori";
+    begin
+        if not BifrostUserSetup.Get(UserSecurityId()) then
+            exit;
+        if CreatedRow then begin
+            BifrostUserSetup.Delete(false);
+            exit;
+        end;
+        Editor.OpenEdit();
+        Editor.GoToRecord(BifrostUserSetup);
+        Editor."Resource No.".SetValue(Previous);
+        Editor.Close();
+    end;
+
+    local procedure Caller176SetOwner(ResourceNo: Text; Owner: Code[50])
+    var
+        Resource: Record Resource;
+    begin
+        Resource.Get(ResourceNo);
+        Resource."Time Sheet Owner User ID" := Owner;
+        Resource.Modify(false);
+    end;
+
+    local procedure Caller176Me(): Code[50]
+    begin
+        exit(CopyStr(UpperCase(UserId()), 1, 50));
+    end;
+
+    local procedure Caller176Argument(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; Data: JsonObject)
+    begin
+        TempArgument.Reset();
+        TempArgument.DeleteAll(false);
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := MessageType;
+        TempArgument.Version := TempArgument.Version::"1.0";
+        TempArgument.Insert(false);
+        TempArgument.SetRequestJson(Data);
+    end;
+
+    local procedure Caller176AssertSetupRefusal(Response: JsonObject; SetupNo: Text)
+    begin
+        Assert.AreEqual('Error', Response.GetText('status'), 'AC3: refused');
+        Assert.AreEqual('PermissionDenied', Response.GetText('code'), 'AC3: PermissionDenied');
+        Assert.AreEqual('resourceNo', Response.GetText('parameter'), 'AC3: the refusal names resourceNo');
+        Assert.AreEqual(SetupNo, Response.GetText('received'), 'AC3: received is the setup Resource No.');
+        Assert.IsTrue(Response.GetText('nextStep') <> '', 'AC3: actionable next step');
+    end;
 }
