@@ -676,6 +676,102 @@ codeunit 97160 "TS Self Service Tests"
     end;
 
     [Test]
+    procedure Story274_ApproveHelp_AllowsOwnerAsApprover_1033()
+    begin
+        AssertDecisionHelp("Message Type ori"::"Projects.TimeSheetApproval.Approve", 1033);
+    end;
+
+    [Test]
+    procedure Story274_ApproveHelp_AllowsOwnerAsApprover_1039()
+    begin
+        AssertDecisionHelp("Message Type ori"::"Projects.TimeSheetApproval.Approve", 1039);
+    end;
+
+    [Test]
+    procedure Story274_RejectHelp_AllowsOwnerAsApprover_1033()
+    begin
+        AssertDecisionHelp("Message Type ori"::"Projects.TimeSheetApproval.Reject", 1033);
+    end;
+
+    [Test]
+    procedure Story274_RejectHelp_AllowsOwnerAsApprover_1039()
+    begin
+        AssertDecisionHelp("Message Type ori"::"Projects.TimeSheetApproval.Reject", 1039);
+    end;
+
+    /// <summary>
+    /// Checks the decision help in one language, in the contract itself and in the public Help.Implementation.Get response:
+    /// the configured approver may also be the owner, another user's sheet stays refused, and no text excludes the owner (#274).
+    /// </summary>
+    local procedure AssertDecisionHelp(MessageType: Enum "Message Type ori"; LanguageId: Integer)
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Contract: JsonObject;
+        Request: JsonObject;
+        Types: JsonArray;
+        Token: JsonToken;
+        PreviousLanguage: Integer;
+        HasContract: Boolean;
+    begin
+        // [GIVEN] The contract of the type, built in a session with the requested language (Foundation returns contracts in English)
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        HasContract := ContractMgt.GetContract(MessageType, Contract);
+        GlobalLanguage(PreviousLanguage);
+        Assert.IsTrue(HasContract, 'The type must have a contract.');
+        AssertDecisionTexts(Contract);
+
+        // [WHEN] A caller reads the public help of the type
+        Types.Add(MessageType.Names().Get(MessageType.Ordinals().IndexOf(MessageType.AsInteger())));
+        Request.Add('messageTypes', Types);
+        Request.Add('detail', 'full');
+        Request.Add('lcid', LanguageId);
+        PrepareArgument(TempArgument, "Message Type ori"::"Help.Implementation.Get", Request);
+        Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+
+        // [THEN] The public help carries the same rule; help chapters are English in both languages
+        Assert.AreEqual('Success', ReadText(TempArgument.GetResponseJson(), 'status'), 'The help call succeeds: ' + FullResponse(TempArgument));
+        Assert.IsTrue(TempArgument.GetResponseJson().SelectToken('result[0]', Token), 'The help lists the type.');
+        AssertDecisionTexts(Token.AsObject());
+    end;
+
+    local procedure AssertDecisionTexts(Help: JsonObject)
+    var
+        Errors: JsonToken;
+        ErrorEntry: JsonToken;
+        Token: JsonToken;
+        ExclusionTexts: List of [Text];
+        ExclusionText: Text;
+        HelpText: Text;
+        OtherApproverRefused: Boolean;
+    begin
+        Assert.IsTrue(Help.SelectToken('effect.preconditions[0]', Token), 'The help lists the approver precondition.');
+        Assert.AreEqual(
+            'The caller is Time Sheet Approver User ID of the sheet, who may also be its owner, and has the PROJ TS APPROVER ori permission set.',
+            Token.AsValue().AsText(), 'The configured approver may also be the owner.');
+
+        Assert.IsTrue(Help.Get('errors', Errors), 'The help lists errors.');
+        Assert.IsTrue(Help.SelectToken('errors[0].when', Token), 'The first refusal has a condition.');
+        Assert.AreEqual(
+            'The caller cannot write the time sheet tables, is not an approver of any resource, or is not the Approver User ID of this sheet.',
+            Token.AsValue().AsText(), 'The permission refusal does not name the owner.');
+        Assert.IsTrue(Help.SelectToken('errors[0].fix', Token), 'The first refusal has a fix.');
+        Assert.AreEqual(
+            'Assign PROJ TS APPROVER ori with BIFROST Read ori and decide only on sheets from your queue.',
+            Token.AsValue().AsText(), 'The fix does not exclude own sheets.');
+        foreach ErrorEntry in Errors.AsArray() do
+            if (ReadText(ErrorEntry.AsObject(), 'code') = 'PermissionDenied') and (ReadText(ErrorEntry.AsObject(), 'when') = 'The time sheet names another user as Approver User ID.') then
+                OtherApproverRefused := true;
+        Assert.IsTrue(OtherApproverRefused, 'A sheet with another approver is still refused.');
+
+        HelpText := (ReadText(Help, 'errors') + ReadText(Help, 'effect')).ToLower();
+        ExclusionTexts.AddRange('owns the sheet', 'do not own', 'does not own', 'á skýrsluna', 'á hana ekki', 'þú átt ekki');
+        foreach ExclusionText in ExclusionTexts do
+            Assert.IsFalse(HelpText.Contains(ExclusionText), 'The help must not exclude the owner: ' + ExclusionText);
+    end;
+
+    [Test]
     procedure AC02_Approve_OtherApproversSheet_Refused_1033()
     begin
         ApproveForeignRefused(1033);
