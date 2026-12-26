@@ -124,9 +124,11 @@ codeunit 70013519 "Proj. WIP Post Impl ori" implements "Msg Interface ori", "Msg
     /// <summary>Declares contract and native validation failures.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        CodeContract: Codeunit "Msg Contract Mgt ori";
         Contract: Codeunit "Projects Contract ori";
     begin
         Errors := Contract.Errors();
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The project in projectNo does not exist.', 'Check projectNo with Data.Records.Get.'));
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>

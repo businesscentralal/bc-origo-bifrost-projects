@@ -134,6 +134,35 @@ codeunit 97109 "Projects Usage Tests ori"
         Assert.AreEqual('InvalidParameterFormat', Response.GetText('code'), 'Typed input validation precedes writes');
     end;
 
+    [Test]
+    procedure Scenario_272_AC03_UsageGetAndLink_UnknownRecord_MatchesHelp()
+    var
+        Request: JsonObject;
+        ProjectNo: Text;
+        EntryNo: Integer;
+    begin
+        // Issue #272, AC03 | Time: explicit 2026-10-16 | Risk: native refusals stay BusinessCentralError until #280
+        Request := NewUsageRequest(EntryNo);
+        ProjectNo := Request.GetText('projectNo');
+        Request.Replace('projectNo', 'X272UNKNOWN');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Get", Request, "Bifrost Error Code ori"::BusinessCentralError, 'projectNo');
+        Request.Replace('projectNo', ProjectNo);
+        Request.Replace('taskNo', 'X272UNKNOWN');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Get", Request, "Bifrost Error Code ori"::BusinessCentralError, 'taskNo');
+        Request.Add('entryNo', EntryNo);
+        Request.Add('lineNo', 10000);
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Link", Request, "Bifrost Error Code ori"::BusinessCentralError, 'taskNo');
+        Request.Replace('taskNo', 'X100');
+        Request.Replace('projectNo', 'X272UNKNOWN');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Link", Request, "Bifrost Error Code ori"::BusinessCentralError, 'projectNo');
+        Request.Replace('projectNo', ProjectNo);
+        Request.Replace('entryNo', 2147483647);
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Link", Request, "Bifrost Error Code ori"::BusinessCentralError, 'entryNo');
+        Request.Replace('entryNo', EntryNo);
+        Request.Replace('lineNo', 99990000);
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Link", Request, "Bifrost Error Code ori"::BusinessCentralError, 'lineNo');
+    end;
+
     local procedure NewUsageRequest(var EntryNo: Integer) Request: JsonObject
     var
         Project: Record Job;
