@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### #274
+
+- Help for `Projects.TimeSheetApproval.Approve` and `Projects.TimeSheetApproval.Reject` no longer says that the caller must not own the time sheet. The configured approver may also be the owner, as the types already allow; a sheet that names another approver is still refused. The three corrected texts are English in both languages, like other help chapters. `docs/projects.md` now says that `Projects.TimeSheetApproval.Get` lists a sheet the caller both owns and approves. Four help tests in codeunit 97160. Texts only: no change to behaviour, permissions or the message contract, and no new object IDs.
+
 ### #169
 
 - Show **Projects Setup** under **Setup** in the Bifröst menu bar (**Uppsetning → Uppsetning verkefna** in Icelandic), retaining the existing Related action, destination and permissions. Add `ProjectsSetup_Promoted` to page extension 70013504 `Bifrost Projects Setup ori`; no new object IDs. Raise the product and test Foundation dependency to 28.0.26.0, which provides the Setup group. The PR build takes Foundation from the latest build of core `main` until this app's own release, which goes back to the published Foundation 28.0.26.
