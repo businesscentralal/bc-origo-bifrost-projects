@@ -121,10 +121,12 @@ codeunit 97108 "Projects Statistics Tests ori"
         Assert.AreEqual('taskNo', Response.GetText('parameter'), 'The refusal identifies the exact task key');
         Assert.IsFalse(Response.Contains('tasks'), 'Refusal must not expose a success task array');
         English := Response.GetText('error');
+        Assert.AreEqual('Send taskNo with the number of an existing posting task in this project, or omit taskNo to get every posting task.', Response.GetText('nextStep'), 'The refusal names the correction (#275)');
         GlobalLanguage(1039);
         Response := Library.ExecuteNative("Message Type ori"::"Projects.BudgetVsActual.Get", Request);
         Assert.AreEqual('RecordNotFound', Response.GetText('code'), 'Icelandic request has the same stable error code');
         Assert.AreNotEqual(English, Response.GetText('error'), 'Task-not-found explanation is localized');
+        Assert.AreEqual('Sendu taskNo með númeri bókunarverkhluta sem er til í þessu verkefni eða slepptu taskNo til að fá alla bókunarverkhluta.', Response.GetText('nextStep'), 'The Icelandic refusal names the correction (#275)');
         GlobalLanguage(OriginalLanguage);
     end;
 
@@ -192,5 +194,32 @@ codeunit 97108 "Projects Statistics Tests ori"
         Ledger."Total Cost (LCY)" := -Cost;
         Ledger."Line Amount (LCY)" := -Price;
         Ledger.Insert(true);
+    end;
+
+    [Test]
+    procedure Scenario_275_StatisticsGet_RequiredInputNamesCorrection()
+    var
+        Request: JsonObject;
+    begin
+        // Issue #275 | Time: no date dependency | Risk: None
+        // [GIVEN] An existing project.
+        Request.Add('projectNo', Library.NewSentinelProject());
+        // [WHEN] Each required field is left out, or sent with the wrong JSON type, in 1033 and 1039.
+        // [THEN] The public answer names the correction and no business data changes.
+        Library.AssertRequiredFieldGuidance("Message Type ori"::"Projects.Statistics.Get", Request, 'projectNo', 20);
+    end;
+
+    [Test]
+    procedure Scenario_275_BudgetVsActualGet_RequiredInputNamesCorrection()
+    var
+        Request: JsonObject;
+    begin
+        // Issue #275 | Time: no date dependency | Risk: None
+        // [GIVEN] An existing project and task.
+        Request.Add('projectNo', Library.NewSentinelProject());
+        Request.Add('taskNo', 'X100');
+        // [WHEN] Each required field is left out, or sent with the wrong JSON type, in 1033 and 1039.
+        // [THEN] The public answer names the correction and no business data changes.
+        Library.AssertRequiredFieldGuidance("Message Type ori"::"Projects.BudgetVsActual.Get", Request, 'projectNo', 20);
     end;
 }

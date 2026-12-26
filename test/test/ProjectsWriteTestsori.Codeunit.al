@@ -433,4 +433,195 @@ codeunit 97101 "Projects Write Tests ori"
         Assert.AreEqual(33, PlanningLine."Total Price", 'Native total price must recalculate');
     end;
 
+    [Test]
+    procedure Scenario_275_ProjectCreate_RequiredInputNamesCorrection()
+    var
+        Request: JsonObject;
+    begin
+        // Issue #275 | Time: no date dependency | Risk: None
+        // [GIVEN] An existing sentinel project and a valid new project request.
+        Library.NewSentinelProject();
+        Request := Library.NewProjectRequest();
+        // [WHEN] Each required field is left out, or sent with the wrong JSON type, in 1033 and 1039.
+        // [THEN] The public answer names the correction and no business data changes.
+        Library.AssertRequiredFieldGuidance("Message Type ori"::"Projects.Project.Create", Request, 'projectNo', 20);
+    end;
+
+    [Test]
+    procedure Scenario_275_ProjectUpdate_RequiredInputNamesCorrection()
+    var
+        Request: JsonObject;
+    begin
+        // Issue #275 | Time: no date dependency | Risk: None
+        // [GIVEN] An existing project and a change to its description.
+        Request.Add('projectNo', Library.NewSentinelProject());
+        Request.Add('description', 'X Must not be written');
+        // [WHEN] Each required field is left out, or sent with the wrong JSON type, in 1033 and 1039.
+        // [THEN] The public answer names the correction and no business data changes.
+        Library.AssertRequiredFieldGuidance("Message Type ori"::"Projects.Project.Update", Request, 'projectNo', 20);
+    end;
+
+    [Test]
+    procedure Scenario_275_ProjectCopy_RequiredInputNamesCorrection()
+    var
+        Request: JsonObject;
+    begin
+        // Issue #275 | Time: no date dependency | Risk: None
+        // [GIVEN] An existing source project and a free target number.
+        Request.Add('projectNo', Library.NewSentinelProject());
+        Request.Add('targetProjectNo', 'X275-COPY');
+        // [WHEN] Each required field is left out, or sent with the wrong JSON type, in 1033 and 1039.
+        // [THEN] The public answer names the correction and no business data changes.
+        Library.AssertRequiredFieldGuidance("Message Type ori"::"Projects.Project.Copy", Request, 'projectNo', 20);
+        Library.AssertRequiredFieldGuidance("Message Type ori"::"Projects.Project.Copy", Request, 'targetProjectNo', 20);
+    end;
+
+    [Test]
+    procedure Scenario_275_TaskCreate_RequiredInputNamesCorrection()
+    var
+        Request: JsonObject;
+    begin
+        // Issue #275 | Time: no date dependency | Risk: None
+        // [GIVEN] An existing project and a free task number.
+        Request.Add('projectNo', Library.NewSentinelProject());
+        Request.Add('taskNo', 'X200');
+        // [WHEN] Each required field is left out, or sent with the wrong JSON type, in 1033 and 1039.
+        // [THEN] The public answer names the correction and no business data changes.
+        Library.AssertRequiredFieldGuidance("Message Type ori"::"Projects.Task.Create", Request, 'projectNo', 20);
+        Library.AssertRequiredFieldGuidance("Message Type ori"::"Projects.Task.Create", Request, 'taskNo', 20);
+    end;
+
+    [Test]
+    procedure Scenario_275_TaskUpdate_RequiredInputNamesCorrection()
+    var
+        Request: JsonObject;
+    begin
+        // Issue #275 | Time: no date dependency | Risk: None
+        // [GIVEN] An existing task and a change to its description.
+        Request.Add('projectNo', Library.NewSentinelProject());
+        Request.Add('taskNo', 'X100');
+        Request.Add('description', 'X Must not be written');
+        // [WHEN] Each required field is left out, or sent with the wrong JSON type, in 1033 and 1039.
+        // [THEN] The public answer names the correction and no business data changes.
+        Library.AssertRequiredFieldGuidance("Message Type ori"::"Projects.Task.Update", Request, 'projectNo', 20);
+        Library.AssertRequiredFieldGuidance("Message Type ori"::"Projects.Task.Update", Request, 'taskNo', 20);
+    end;
+
+    [Test]
+    procedure Scenario_275_PlanningLineCreate_RequiredInputNamesCorrection()
+    var
+        Request: JsonObject;
+    begin
+        // Issue #275 | Time: no date dependency | Risk: None
+        // [GIVEN] An existing task and a new text line.
+        Request.Add('projectNo', Library.NewSentinelProject());
+        Request.Add('taskNo', 'X100');
+        Request.Add('type', 'Text');
+        // [WHEN] Each required field is left out, or sent with the wrong JSON type, in 1033 and 1039.
+        // [THEN] The public answer names the correction and no business data changes.
+        Library.AssertRequiredFieldGuidance("Message Type ori"::"Projects.PlanningLine.Create", Request, 'projectNo', 20);
+        Library.AssertRequiredFieldGuidance("Message Type ori"::"Projects.PlanningLine.Create", Request, 'taskNo', 20);
+    end;
+
+    [Test]
+    procedure Scenario_275_PlanningLineUpdate_RequiredInputNamesCorrection()
+    var
+        Request: JsonObject;
+    begin
+        // Issue #275 | Time: no date dependency | Risk: None
+        // [GIVEN] An existing planning line and a change to its description.
+        Request.Add('projectNo', Library.NewSentinelProject());
+        Request.Add('taskNo', 'X100');
+        Request.Add('lineNo', 10000);
+        Request.Add('description', 'X Must not be written');
+        // [WHEN] Each required field is left out, or sent with the wrong JSON type, in 1033 and 1039.
+        // [THEN] The public answer names the correction and no business data changes.
+        Library.AssertRequiredFieldGuidance("Message Type ori"::"Projects.PlanningLine.Update", Request, 'projectNo', 20);
+        Library.AssertRequiredFieldGuidance("Message Type ori"::"Projects.PlanningLine.Update", Request, 'taskNo', 20);
+        Library.AssertRequiredFieldGuidance("Message Type ori"::"Projects.PlanningLine.Update", Request, 'lineNo', 0);
+    end;
+
+    [Test]
+    procedure Scenario_275_NestedAndOptionalInput_NamesPathAndConstraint()
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        Errors: JsonArray;
+        ErrorToken: JsonToken;
+        Expected: List of [Text];
+        Step: Text;
+        AllSteps: Text;
+        Before: Text;
+        LanguageId: Integer;
+        PreviousLanguage: Integer;
+        Index: Integer;
+    begin
+        // Issue #275 | Time: fixed invalid ISO date | Risk: None
+        // [GIVEN] A valid project number with one violation of every declared constraint, also in nested lines.
+        Request.ReadFrom('{"description":7,"startingDate":"2026-02-30","tasks":[5,{"taskType":"Wrong","indentation":-1,"planningLines":[{"lineNo":0,"quantity":"2","lineType":"Budget"}]}]}');
+        Request.Add('projectNo', Library.NewSentinelProject());
+        PreviousLanguage := GlobalLanguage();
+        foreach LanguageId in Library.RefusalLanguages() do begin
+            GlobalLanguage(LanguageId);
+            Clear(Expected);
+            Expected.Add(Library.LocalizedText('Correct description. The value must be: a JSON string with at most 100 characters.', 'Leiðréttu description. Gildið á að vera: JSON-strengur sem er að hámarki 100 stafir.'));
+            Expected.Add(Library.LocalizedText('Correct startingDate. The value must be: a valid date as a JSON string in the format YYYY-MM-DD.', 'Leiðréttu startingDate. Gildið á að vera: gild dagsetning sem JSON-strengur á sniðinu YYYY-MM-DD.'));
+            Expected.Add(Library.LocalizedText('Correct tasks[0]. The value must be: a JSON object.', 'Leiðréttu tasks[0]. Gildið á að vera: JSON-hlutur.'));
+            Expected.Add(Library.MissingNextStep('tasks[1].taskNo', 20));
+            Expected.Add(Library.LocalizedText('Correct tasks[1].taskType. The value must be: one of these JSON strings: Posting, Heading, Total, Begin-Total, End-Total.', 'Leiðréttu tasks[1].taskType. Gildið á að vera: einn af þessum JSON-strengjum: Posting, Heading, Total, Begin-Total, End-Total.'));
+            Expected.Add(Library.LocalizedText('Correct tasks[1].indentation. The value must be: a whole JSON number from 0 to 2147483647, without quotation marks.', 'Leiðréttu tasks[1].indentation. Gildið á að vera: heil JSON-tala frá 0 til 2147483647, án gæsalappa.'));
+            Expected.Add(Library.WrongTypeNextStep('tasks[1].planningLines[0].lineNo', 0));
+            Expected.Add(Library.LocalizedText('Correct tasks[1].planningLines[0].quantity. The value must be: a JSON number, without quotation marks.', 'Leiðréttu tasks[1].planningLines[0].quantity. Gildið á að vera: JSON-tala, án gæsalappa.'));
+
+            // [WHEN] The request goes through the public dispatcher.
+            Before := Library.BusinessSnapshot();
+            Response := Library.DispatchPublic("Message Type ori"::"Projects.Project.Update", Request);
+
+            // [THEN] Every entry names its own path and constraint, in order, and the top level names them all.
+            Assert.AreEqual('MultipleErrors', Response.GetText('code'), 'The top-level code must stay.');
+            Errors := Response.GetArray('errors');
+            Assert.AreEqual(Expected.Count(), Errors.Count(), 'The collected errors must stay: ' + Format(Response));
+            Index := 0;
+            AllSteps := '';
+            foreach ErrorToken in Errors do begin
+                Index += 1;
+                Step := Expected.Get(Index);
+                Assert.AreEqual(Step, ErrorToken.AsObject().GetText('nextStep'), 'The entry must name its correction.');
+                AllSteps += Step + ' ';
+            end;
+            Assert.AreEqual(AllSteps.TrimEnd(), Response.GetText('nextStep'), 'The top level must name every correction.');
+            Assert.IsTrue(Before = Library.BusinessSnapshot(), 'The refused request must not change business data.');
+        end;
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    [Test]
+    procedure Scenario_275_ManyErrors_TopLevelListsTenAndPointsToTheRest()
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        Tasks: JsonArray;
+        LanguageId: Integer;
+        PreviousLanguage: Integer;
+        Index: Integer;
+    begin
+        // Issue #275 | Time: no date dependency | Risk: None
+        // [GIVEN] Eleven tasks that are not JSON objects.
+        for Index := 0 to 10 do
+            Tasks.Add(Index);
+        Request.Add('projectNo', Library.NewSentinelProject());
+        Request.Add('tasks', Tasks);
+        PreviousLanguage := GlobalLanguage();
+        foreach LanguageId in Library.RefusalLanguages() do begin
+            GlobalLanguage(LanguageId);
+            // [WHEN] The request goes through the public dispatcher.
+            Response := Library.DispatchPublic("Message Type ori"::"Projects.Project.Update", Request);
+            // [THEN] All eleven errors are returned; the top level lists ten corrections and points to the rest.
+            Assert.AreEqual(11, Response.GetArray('errors').Count(), 'Every error must be returned.');
+            Assert.IsTrue(Response.GetText('nextStep').Contains('tasks[9]'), 'The tenth correction must be listed.');
+            Assert.IsFalse(Response.GetText('nextStep').Contains('tasks[10]'), 'The eleventh correction must not be listed.');
+            Assert.IsTrue(Response.GetText('nextStep').EndsWith(Library.LocalizedText('Then correct the other entries in errors.', 'Leiðréttu síðan aðrar færslur í errors.')), 'The top level must point to the other entries.');
+        end;
+        GlobalLanguage(PreviousLanguage);
+    end;
 }

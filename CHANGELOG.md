@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### #275
+
+- Refusals of missing or malformed Projects input now carry a localized `nextStep` that names the exact JSON path and the value to send (type, maximum length, allowed values, date format or number range), also for nested `tasks[]` and `planningLines[]`. When several errors are collected, each entry in `errors` has its own `nextStep` and the top-level `nextStep` lists the corrections (the first ten, then a pointer to `errors`). Applies to the shared validator behind `Projects.Project.Create/Update/Copy/SetStatus`, `Projects.Task.Create/Update`, `Projects.PlanningLine.Create/Update`, `Projects.Statistics.Get`, `Projects.BudgetVsActual.Get`, `Projects.Usage.Get/Link`, `Projects.WIP.*` and `Projects.TimeSheet.PreviewPost/TransferToJournal/Post`.
+- `Projects.Project.SetStatus` without `status` or `blocked`, a `data` value that is not an object, and an unknown `taskNo` in `Projects.BudgetVsActual.Get` also have a `nextStep`. Codes, error order, flattening of a single error, help hint and rollback are unchanged. Tests extend 97101, 97102, 97105, 97108 and 97147. No new object IDs.
+
 ### #169
 
 - Show **Projects Setup** under **Setup** in the Bifröst menu bar (**Uppsetning → Uppsetning verkefna** in Icelandic), retaining the existing Related action, destination and permissions. Add `ProjectsSetup_Promoted` to page extension 70013504 `Bifrost Projects Setup ori`; no new object IDs. Raise the product and test Foundation dependency to 28.0.26.0, which provides the Setup group. The PR build takes Foundation from the latest build of core `main` until this app's own release, which goes back to the published Foundation 28.0.26.

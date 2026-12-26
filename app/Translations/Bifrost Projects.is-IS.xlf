@@ -4317,17 +4317,101 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Virkjaðu verkefni í uppsetningu verkefna.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Gate ori - Method AssertEnabled - NamedType EnableTxt</note>
         </trans-unit>
-        <trans-unit id="Codeunit 668574168 - Method 1838223106 - NamedType 2135081366" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Codeunit 668574168 - Method 2936061965 - NamedType 3798206857" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a JSON object</source>
+          <target>JSON-hlutur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=JSON-hlutur</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Input ori - Method AddBadItem - NamedType ObjectLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 668574168 - Method 1558219815 - NamedType 2135081366" size-unit="char" translate="yes" xml:space="preserve">
           <source>A Projects parameter does not match its declared type, length or allowed values.</source>
           <target>Viðfang verkefnis passar ekki við skilgreinda gerð, lengd eða leyfileg gildi.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Viðfang verkefnis passar ekki við skilgreinda gerð, lengd eða leyfileg gildi.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Input ori - Method AddBad - NamedType BadErr</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Input ori - Method AddBadValue - NamedType BadErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 668574168 - Method 1558219815 - NamedType 1940179678" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct %1. The value must be: %2.</source>
+          <target>Leiðréttu %1. Gildið á að vera: %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = JSON path of the parameter, %2 = expected value. is-IS=Leiðréttu %1. Gildið á að vera: %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Input ori - Method AddBadValue - NamedType BadNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 668574168 - Method 2666727039 - NamedType 1830439019" size-unit="char" translate="yes" xml:space="preserve">
           <source>A required Projects parameter is missing or empty.</source>
           <target>Nauðsynlegt viðfang verkefnis vantar eða er tómt.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Nauðsynlegt viðfang verkefnis vantar eða er tómt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Input ori - Method AddMissing - NamedType MissingErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 668574168 - Method 2666727039 - NamedType 3129818787" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Add %1 to data. The value must be: %2.</source>
+          <target>Bættu %1 við data. Gildið á að vera: %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = JSON path of the parameter, %2 = expected value. is-IS=Bættu %1 við data. Gildið á að vera: %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Input ori - Method AddMissing - NamedType MissingNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 668574168 - Method 4061952138 - NamedType 2692662046" size-unit="char" translate="yes" xml:space="preserve">
+          <source>one of these JSON strings: %1</source>
+          <target>einn af þessum JSON-strengjum: %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = allowed values. is-IS=einn af þessum JSON-strengjum: %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Input ori - Method DescribeValue - NamedType AllowedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 668574168 - Method 4061952138 - NamedType 4002267749" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a JSON array of objects</source>
+          <target>JSON-fylki með hlutum</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=JSON-fylki með hlutum</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Input ori - Method DescribeValue - NamedType ArrayLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 668574168 - Method 4061952138 - NamedType 1564739506" size-unit="char" translate="yes" xml:space="preserve">
+          <source>true or false, without quotation marks</source>
+          <target>true eða false, án gæsalappa</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=true eða false, án gæsalappa</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Input ori - Method DescribeValue - NamedType BooleanLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 668574168 - Method 4061952138 - NamedType 1542941690" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a valid date as a JSON string in the format YYYY-MM-DD</source>
+          <target>gild dagsetning sem JSON-strengur á sniðinu YYYY-MM-DD</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=gild dagsetning sem JSON-strengur á sniðinu YYYY-MM-DD</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Input ori - Method DescribeValue - NamedType DateLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 668574168 - Method 4061952138 - NamedType 2663205696" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a whole JSON number from %1 to 2147483647, without quotation marks</source>
+          <target>heil JSON-tala frá %1 til 2147483647, án gæsalappa</target>
+          <note from="Developer" annotates="general" priority="2">%1 = lowest allowed value. is-IS=heil JSON-tala frá %1 til 2147483647, án gæsalappa</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Input ori - Method DescribeValue - NamedType IntegerLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 668574168 - Method 4061952138 - NamedType 3112345243" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a JSON number, without quotation marks</source>
+          <target>JSON-tala, án gæsalappa</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=JSON-tala, án gæsalappa</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Input ori - Method DescribeValue - NamedType NumberLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 668574168 - Method 4061952138 - NamedType 1944144482" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a JSON string that is not empty</source>
+          <target>JSON-strengur sem er ekki tómur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=JSON-strengur sem er ekki tómur</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Input ori - Method DescribeValue - NamedType RequiredTextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 668574168 - Method 4061952138 - NamedType 390856438" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a JSON string that is not empty and has at most %1 characters</source>
+          <target>JSON-strengur sem er ekki tómur og er að hámarki %1 stafir</target>
+          <note from="Developer" annotates="general" priority="2">%1 = maximum length. is-IS=JSON-strengur sem er ekki tómur og er að hámarki %1 stafir</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Input ori - Method DescribeValue - NamedType RequiredTextMaxLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 668574168 - Method 4061952138 - NamedType 918378481" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a JSON string</source>
+          <target>JSON-strengur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=JSON-strengur</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Input ori - Method DescribeValue - NamedType TextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 668574168 - Method 4061952138 - NamedType 4123292093" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a JSON string with at most %1 characters</source>
+          <target>JSON-strengur sem er að hámarki %1 stafir</target>
+          <note from="Developer" annotates="general" priority="2">%1 = maximum length. is-IS=JSON-strengur sem er að hámarki %1 stafir</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Input ori - Method DescribeValue - NamedType TextMaxLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 668574168 - Method 831199724 - NamedType 1137737668" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Then correct the other entries in errors.</source>
+          <target>Leiðréttu síðan aðrar færslur í errors.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu síðan aðrar færslur í errors.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Input ori - Method RespondWithErrors - NamedType MoreNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3563019872 - NamedType 241708881" size-unit="char" translate="yes" xml:space="preserve">
           <source>A completed project is not updated. Change its status with Projects.Project.SetStatus first, or leave it out.</source>
@@ -4683,6 +4767,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Umbeðinn bókunarverkhluti er ekki til í þessu verkefni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Statistics ori - Method Execute - NamedType MissingTaskErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2603485745 - Method 1561766673 - NamedType 3344741600" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send taskNo with the number of an existing posting task in this project, or omit taskNo to get every posting task.</source>
+          <target>Sendu taskNo með númeri bókunarverkhluta sem er til í þessu verkefni eða slepptu taskNo til að fá alla bókunarverkhluta.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu taskNo með númeri bókunarverkhluta sem er til í þessu verkefni eða slepptu taskNo til að fá alla bókunarverkhluta.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Statistics ori - Method Execute - NamedType MissingTaskNextLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 22400809 - Method 1561766673 - NamedType 3177803720" size-unit="char" translate="yes" xml:space="preserve">
           <source>The usage entry and planning line must belong to the requested project/task and match type, number, unit, location, variant and work type.</source>
           <target>Notkunarfærsla og áætlunarlína verða að tilheyra umbeðnu verkefni og verkhluta og passa í gerð, númeri, einingu, staðsetningu, afbrigði og verkgerð.</target>
@@ -4922,6 +5012,18 @@
           <target>Verkefnisgögn verða að vera JSON-hlutur.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Verkefnisgögn verða að vera JSON-hlutur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method Execute - NamedType InvalidErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4253862177 - Method 1561766673 - NamedType 780995952" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send data as one JSON object with the documented parameters.</source>
+          <target>Sendu data sem einn JSON-hlut með skráðum viðföngum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu data sem einn JSON-hlut með skráðum viðföngum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method Execute - NamedType InvalidNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4253862177 - Method 1561766673 - NamedType 249164649" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Add status (Planning, Quote, Open or Completed), blocked (None, Posting or All) or both to data.</source>
+          <target>Bættu status (Planning, Quote, Open eða Completed), blocked (None, Posting eða All) eða hvoru tveggja við data.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bættu status (Planning, Quote, Open eða Completed), blocked (None, Posting eða All) eða hvoru tveggja við data.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method Execute - NamedType MissingChangeNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4253862177 - Method 1561766673 - NamedType 2566309009" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send status or blocked to change the project state.</source>

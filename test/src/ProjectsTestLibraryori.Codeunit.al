@@ -11,6 +11,11 @@ using Microsoft.Foundation.UOM;
 using Microsoft.Inventory.Item;
 using Microsoft.Projects.Resources.Resource;
 using Microsoft.Finance.GeneralLedger.Account;
+using Microsoft.Finance.GeneralLedger.Ledger;
+using Microsoft.Foundation.NoSeries;
+using Microsoft.Projects.Project.Journal;
+using Microsoft.Projects.Resources.Ledger;
+using Microsoft.Projects.TimeSheet;
 using Microsoft.Finance.GeneralLedger.Setup;
 using System.Diagnostics;
 using System.Security.User;
@@ -344,6 +349,184 @@ codeunit 97102 "Projects Test Library ori"
         TempArgument.SetRequestJson(Request);
         Dispatch.Execute(TempArgument, 'Project', 'Create');
         Response := TempArgument.GetResponseJson();
+    end;
+
+    /// <summary>Sends a request through Foundation's public dispatcher and returns the serialized answer (#275).</summary>
+    /// <param name="MessageType">The message type to call.</param>
+    /// <param name="Request">The data object to send.</param>
+    procedure DispatchPublic(MessageType: Enum "Message Type ori"; Request: JsonObject) Response: JsonObject
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Runner: Codeunit "Projects Test Library ori";
+    begin
+        TempArgument.Init();
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := MessageType;
+        TempArgument.Version := "Message Version ori"::"1.0";
+        TempArgument.Insert(true);
+        TempArgument.SetRequestJson(Request);
+        Commit();
+        Runner.Run(TempArgument);
+        Response := TempArgument.GetResponseJson();
+    end;
+
+    /// <summary>
+    /// Leaves out one required field and then sends it with the wrong JSON type, in 1033 and 1039 (#275).
+    /// Each answer must name the exact correction, and no project or time sheet data may change.
+    /// </summary>
+    /// <param name="MessageType">The message type to call.</param>
+    /// <param name="ValidRequest">A request with valid values for every required field.</param>
+    /// <param name="FieldName">The required field to leave out and to send with the wrong type.</param>
+    /// <param name="MaxLength">The declared maximum length, or 0 for the integer lineNo.</param>
+    procedure AssertRequiredFieldGuidance(MessageType: Enum "Message Type ori"; ValidRequest: JsonObject; FieldName: Text; MaxLength: Integer)
+    var
+        Request: JsonObject;
+        LanguageId: Integer;
+        PreviousLanguage: Integer;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        foreach LanguageId in RefusalLanguages() do begin
+            GlobalLanguage(LanguageId);
+            Request := ValidRequest.Clone().AsObject();
+            Request.Remove(FieldName);
+            AssertFieldRefusal(MessageType, Request, 'MissingParameter', FieldName, MissingNextStep(FieldName, MaxLength));
+            // Boolean true for a text field, and the JSON string "10000" for the integer lineNo.
+            if MaxLength = 0 then
+                Request.Add(FieldName, '10000')
+            else
+                Request.Add(FieldName, true);
+            AssertFieldRefusal(MessageType, Request, 'InvalidParameterFormat', FieldName, WrongTypeNextStep(FieldName, MaxLength));
+        end;
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    /// <summary>Returns the languages every refusal text is checked in.</summary>
+    procedure RefusalLanguages() Languages: List of [Integer]
+    begin
+        Languages.Add(1033);
+        Languages.Add(1039);
+    end;
+
+    /// <summary>Returns the nextStep a missing required field must give in the session language.</summary>
+    procedure MissingNextStep(Path: Text; MaxLength: Integer): Text
+    begin
+        exit(LocalizedText(
+            'Add ' + Path + ' to data. The value must be: ' + RequiredValueText(MaxLength) + '.',
+            'Bættu ' + Path + ' við data. Gildið á að vera: ' + RequiredValueText(MaxLength) + '.'));
+    end;
+
+    /// <summary>Returns the nextStep a required field with the wrong JSON type must give in the session language.</summary>
+    procedure WrongTypeNextStep(Path: Text; MaxLength: Integer): Text
+    begin
+        exit(LocalizedText(
+            'Correct ' + Path + '. The value must be: ' + RequiredValueText(MaxLength) + '.',
+            'Leiðréttu ' + Path + '. Gildið á að vera: ' + RequiredValueText(MaxLength) + '.'));
+    end;
+
+    local procedure RequiredValueText(MaxLength: Integer): Text
+    begin
+        if MaxLength = 0 then
+            exit(LocalizedText(
+                'a whole JSON number from 1 to 2147483647, without quotation marks',
+                'heil JSON-tala frá 1 til 2147483647, án gæsalappa'));
+        exit(LocalizedText(
+            'a JSON string that is not empty and has at most ' + Format(MaxLength) + ' characters',
+            'JSON-strengur sem er ekki tómur og er að hámarki ' + Format(MaxLength) + ' stafir'));
+    end;
+
+    local procedure AssertFieldRefusal(MessageType: Enum "Message Type ori"; Request: JsonObject; ExpectedCode: Text; FieldName: Text; ExpectedNextStep: Text)
+    var
+        Assert: Codeunit "Library Assert";
+        Response: JsonObject;
+        Before: Text;
+        Context: Text;
+    begin
+        Before := BusinessSnapshot();
+        Response := DispatchPublic(MessageType, Request);
+        Context := ' ' + Format(MessageType) + ' ' + Format(GlobalLanguage()) + ': ' + Format(Response);
+        Assert.AreEqual('Error', Response.GetText('status'), 'The request must be refused.' + Context);
+        Assert.AreEqual(ExpectedCode, Response.GetText('code'), 'The stable code must stay.' + Context);
+        Assert.AreEqual(FieldName, Response.GetText('parameter'), 'The refusal must name the field.' + Context);
+        Assert.IsTrue(Response.Contains('nextStep'), 'The refusal must have a nextStep.' + Context);
+        Assert.AreEqual(ExpectedNextStep, Response.GetText('nextStep'), 'The nextStep must name the correction.' + Context);
+        Assert.IsTrue(Response.Contains('hint'), 'The help hint must stay.' + Context);
+        Assert.IsFalse(Response.Contains('errors'), 'One error stays flattened at the top level.' + Context);
+        Assert.IsTrue(Before = BusinessSnapshot(), 'A refused request must not change business data.' + Context);
+    end;
+
+    /// <summary>Returns the keys and values of project, time sheet and journal data, ledger and register counts, and number series state (#275).</summary>
+    procedure BusinessSnapshot(): Text
+    var
+        Result: TextBuilder;
+    begin
+        AddTableValues(Result, Database::Job);
+        AddTableValues(Result, Database::"Job Task");
+        AddTableValues(Result, Database::"Job Planning Line");
+        AddTableValues(Result, Database::"Time Sheet Header");
+        AddTableValues(Result, Database::"Time Sheet Line");
+        AddTableValues(Result, Database::"Time Sheet Detail");
+        AddTableValues(Result, Database::"Job Journal Line");
+        AddTableValues(Result, Database::"No. Series Line");
+        AddTableCount(Result, Database::"Job Ledger Entry");
+        AddTableCount(Result, Database::"Res. Ledger Entry");
+        AddTableCount(Result, Database::"G/L Entry");
+        AddTableCount(Result, Database::"Job Register");
+        AddTableCount(Result, Database::"Resource Register");
+        AddTableCount(Result, Database::"G/L Register");
+        exit(Result.ToText());
+    end;
+
+    local procedure AddTableCount(var Result: TextBuilder; TableNo: Integer)
+    var
+        SourceRef: RecordRef;
+    begin
+        SourceRef.Open(TableNo);
+        Result.AppendLine(SourceRef.Name() + ' ' + Format(SourceRef.Count(), 0, 9));
+        SourceRef.Close();
+    end;
+
+    local procedure AddTableValues(var Result: TextBuilder; TableNo: Integer)
+    var
+        SourceRef: RecordRef;
+        SourceField: FieldRef;
+        Index: Integer;
+    begin
+        AddTableCount(Result, TableNo);
+        SourceRef.Open(TableNo);
+        if SourceRef.FindSet() then
+            repeat
+                for Index := 1 to SourceRef.FieldCount() do begin
+                    SourceField := SourceRef.FieldIndex(Index);
+                    if (SourceField.Class() = FieldClass::Normal) and (SourceField.Type() <> FieldType::Blob) then
+                        Result.Append(Format(SourceField.Value(), 0, 9) + '|');
+                end;
+                Result.AppendLine();
+            until SourceRef.Next() = 0;
+        SourceRef.Close();
+    end;
+
+    /// <summary>Creates a project with task X100 and text planning line 10000, which refused requests must leave unchanged (#275).</summary>
+    /// <returns>The project number.</returns>
+    procedure NewSentinelProject(): Text
+    var
+        Request: JsonObject;
+        TaskRequest: JsonObject;
+        PlanRequest: JsonObject;
+        Tasks: JsonArray;
+        PlanningLines: JsonArray;
+    begin
+        Request := NewProjectRequest();
+        PlanRequest.Add('lineNo', 10000);
+        PlanRequest.Add('type', 'Text');
+        PlanRequest.Add('description', 'X Sentinel line');
+        PlanningLines.Add(PlanRequest);
+        TaskRequest.Add('taskNo', 'X100');
+        TaskRequest.Add('description', 'X Sentinel task');
+        TaskRequest.Add('planningLines', PlanningLines);
+        Tasks.Add(TaskRequest);
+        Request.Add('tasks', Tasks);
+        AssertStatus(ExecuteNative("Message Type ori"::"Projects.Project.Create", Request), 'Success');
+        exit(Request.GetText('projectNo'));
     end;
 
     /// <summary>Requires the expected status from the actual JSON response.</summary>
