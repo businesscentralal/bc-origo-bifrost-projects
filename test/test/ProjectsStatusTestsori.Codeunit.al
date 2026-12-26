@@ -234,4 +234,44 @@ codeunit 97105 "Projects Status Tests ori"
         Assert.IsTrue(StrPos(MessageText, Project.FieldCaption("Ending Date")) > 0, 'Native completion must report its ending date change');
     end;
 
+    [Test]
+    procedure Scenario_275_SetStatus_RequiredInputNamesCorrection()
+    var
+        Request: JsonObject;
+    begin
+        // Issue #275 | Time: no date dependency | Risk: None
+        // [GIVEN] An existing project and a new block state.
+        Request.Add('projectNo', Library.NewSentinelProject());
+        Request.Add('blocked', 'All');
+        // [WHEN] Each required field is left out, or sent with the wrong JSON type, in 1033 and 1039.
+        // [THEN] The public answer names the correction and no business data changes.
+        Library.AssertRequiredFieldGuidance("Message Type ori"::"Projects.Project.SetStatus", Request, 'projectNo', 20);
+    end;
+
+    [Test]
+    procedure Scenario_275_SetStatusWithoutChange_NamesStatusAndBlocked()
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        Before: Text;
+        LanguageId: Integer;
+        PreviousLanguage: Integer;
+    begin
+        // Issue #275 | Time: no date dependency | Risk: None
+        // [GIVEN] A request with projectNo but neither status nor blocked.
+        Request.Add('projectNo', Library.NewSentinelProject());
+        PreviousLanguage := GlobalLanguage();
+        foreach LanguageId in Library.RefusalLanguages() do begin
+            GlobalLanguage(LanguageId);
+            // [WHEN] The request goes through the public dispatcher.
+            Before := Library.BusinessSnapshot();
+            Response := Library.DispatchPublic("Message Type ori"::"Projects.Project.SetStatus", Request);
+            // [THEN] The answer names both keys with their values, and the project is unchanged.
+            Assert.AreEqual('MissingParameter', Response.GetText('code'), 'The stable code must stay.');
+            Assert.AreEqual('status', Response.GetText('parameter'), 'The parameter must stay.');
+            Assert.AreEqual(Library.LocalizedText('Add status (Planning, Quote, Open or Completed), blocked (None, Posting or All) or both to data.', 'Bættu status (Planning, Quote, Open eða Completed), blocked (None, Posting eða All) eða hvoru tveggja við data.'), Response.GetText('nextStep'), 'The nextStep must name both keys.');
+            Assert.IsTrue(Before = Library.BusinessSnapshot(), 'The refused request must not change business data.');
+        end;
+        GlobalLanguage(PreviousLanguage);
+    end;
 }
