@@ -95,6 +95,8 @@ codeunit 97139 "TS Absence Reg Perm Tests"
         PermissionsMock.ClearAssignments();
         PermissionsMock.Assign('BIFROST Read ori');
         PermissionsMock.Assign('TSReadNoWrite ori');
+        // The queue runs only with Foundation's dispatch set (#193); it grants no time sheet line or detail write.
+        PermissionsMock.Assign('BIFROST API ori');
         Assert.IsTrue(Line.ReadPermission(), 'The caller must read time sheet lines.');
         Assert.IsTrue(Detail.ReadPermission(), 'The caller must read time sheet details.');
         Assert.IsFalse(Line.WritePermission(), 'The caller must not write time sheet lines.');
