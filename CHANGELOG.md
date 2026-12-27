@@ -4,7 +4,7 @@
 
 ### #314
 
-- `Projects.TimeSheetLine.Set`: the `PermissionDenied` next step and the help (error entry and precondition) now name both permission sets that the caller needs, `BIFROST Full ori` and `PROJ TS ADMIN ori`. Before, they named `BIFROST Full ori` only, which grants no time sheet rights. The code, the permission check and the permission sets are unchanged. Tests extend 97103 (both texts, and the same request succeeds with exactly the two sets) and 97163. No new objects; no docs impact.
+- `Projects.TimeSheetLine.Set`: the `PermissionDenied` next step and the help (error entry, precondition and `effect.permissionSet`) now name both permission sets that the caller needs, `BIFROST Full ori` and `PROJ TS ADMIN ori`. Before, they named `BIFROST Full ori` only, which grants no time sheet rights. The code, the permission check and the permission sets are unchanged. Tests extend 97103 (both texts, and the same request succeeds with exactly the two sets) and 97163. No new objects; no docs impact.
 
 ### #285
 

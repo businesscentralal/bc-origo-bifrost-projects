@@ -405,7 +405,11 @@ codeunit 97163 "TS Line Set Tests"
 
     /// <summary>Requires the English help texts that name both permission sets (#314).</summary>
     local procedure AssertPermissionHelp(HelpRow: JsonObject)
+    var
+        Token: JsonToken;
     begin
+        HelpRow.SelectToken('effect.permissionSet', Token);
+        Assert.AreEqual('BIFROST Full ori, PROJ TS ADMIN ori', Token.AsValue().AsText(), 'The effect names both permission sets.');
         Assert.IsTrue(ReadText(HelpRow, 'errors').Contains('Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.'), 'The PermissionDenied next step names both permission sets.');
         Assert.IsTrue(ReadText(HelpRow, 'effect').Contains('The caller has the BIFROST Full ori and PROJ TS ADMIN ori permission sets.'), 'The precondition names both permission sets.');
     end;

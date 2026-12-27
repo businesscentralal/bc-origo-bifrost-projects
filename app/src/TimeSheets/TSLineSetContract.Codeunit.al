@@ -141,7 +141,7 @@ codeunit 70013521 "TS Line Set Contract ori"
         Effect.Add('effect', 'write');
         Effect.Add('changes', ChangesDescriptionLbl);
         Effect.Add('idempotent', false);
-        Effect.Add('permissionSet', 'BIFROST Full ori');
+        Effect.Add('permissionSet', 'BIFROST Full ori, PROJ TS ADMIN ori');
         Effect.Add('preconditions', Preconditions);
         exit(true);
     end;
