@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### #285
+
+- `Projects.Visit.SignOff` and `Projects.VisitReport.Get` now resolve an omitted `resourceNo` like the other visit types (#176): the Resource No. of your Bifröst user setup, otherwise your only resource. A setup resource you do not own is refused with `PermissionDenied`. A `visitId` made by another of your resources is refused with `ConflictingIdentifiers` on `resourceNo`, and `nextStep` says to send the resource of the visit. A visit of a resource you do not own stays `PermissionDenied`. Tests in codeunit 97194, 1033 and 1039. No new object IDs; no docs impact.
 ### #284
 
 - Visit summaries (`Projects.Visit.Stop`, also with `discard`, `Projects.Visit.Complete`, `Projects.Visit.SignOff`, `Projects.VisitReport.Get`): dates are written `YYYY-MM-DD` in both languages, numbers use the decimal separator of the message language (a comma in Icelandic), and the Icelandic completion summary has a space before the mileage sentence. Response fields are unchanged. No new object IDs.

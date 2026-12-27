@@ -12,6 +12,7 @@ codeunit 70013462 "Proj. Visit Sign Mgt ori"
     var
         RefusedLbl: Label 'The visit request was refused.', Comment = 'is-IS=Beiðni um heimsókn var hafnað.';
         NextLbl: Label 'Use your completed visit and the documented parameters. Ask the project manager to unlock a signed visit.', Comment = 'is-IS=Notaðu lokna heimsókn þína og skráðar færibreytur. Biddu verkefnisstjóra að aflæsa undirritaðri heimsókn.';
+        VisitResourceNextLbl: Label 'Send resourceNo with the resource of the visit.', Comment = 'is-IS=Sendu resourceNo með forða heimsóknarinnar.';
         SummaryLbl: Label 'Visit %1: %2 hours.', Comment = '%1=visit number; %2=hours; is-IS=Heimsókn %1: %2 stundir.';
         RenderLbl: Label 'Render report %1 with the visit filter %2. Pass the PDF through Foundation blob staging. Show the recipient and obtain explicit consent before sending.', Comment = '%1=report id; %2=visit filter; is-IS=Myndaðu skýrslu %1 með heimsóknarsíunni %2. Færðu PDF-skrána gegnum bráðabirgðageymslu Foundation. Sýndu viðtakanda og fáðu skýrt samþykki áður en sent er.';
 
@@ -31,8 +32,6 @@ codeunit 70013462 "Proj. Visit Sign Mgt ori"
     procedure Execute(var Argument: Record "Message Argument ori"; Sign: Boolean)
     var
         Visit: Record "Proj. Field Visit ori";
-        Resource: Record Resource;
-        Owned: Record Resource;
         VisitMgt: Codeunit "Proj. Visit Mgt ori";
         Runner: Codeunit "Proj. Visit Sign Runner ori";
         Request: JsonObject;
@@ -52,8 +51,9 @@ codeunit 70013462 "Proj. Visit Sign Mgt ori"
         StagingId: Guid;
         VisitId: Integer;
         Day: Date;
-        OwnCount: Integer;
+        MatchCount: Integer;
         FoundId: Integer;
+        OtherOwnVisit: Boolean;
         SelectedNo: Code[20];
     begin
         Argument.AssertVersion1();
@@ -70,10 +70,9 @@ codeunit 70013462 "Proj. Visit Sign Mgt ori"
                 Fail(Argument, "Bifrost Error Code ori"::UnknownParameter, KeyName);
                 exit;
             end;
-        Owned.SetRange("Time Sheet Owner User ID", UpperCase(UserId()));
-        if Request.Contains('resourceNo') or (Owned.Count() > 1) then
-            if not VisitMgt.SelectResource(Argument, Request, false, RefusedLbl, SelectedNo) then
-                exit;
+        // #285: the shared #176 rule (resourceNo, else the Bifröst user setup resource, else the single owned resource).
+        if not VisitMgt.SelectOwnResource(Argument, Request, false, RefusedLbl, SelectedNo) then
+            exit;
         if not ReadText(Argument, Request, 'projectNo', 20, false, ProjectNo) or
            not ReadText(Argument, Request, 'taskNo', 20, false, TaskNo) or
            not ReadText(Argument, Request, 'date', 10, false, DateText)
@@ -93,8 +92,12 @@ codeunit 70013462 "Proj. Visit Sign Mgt ori"
                 Fail(Argument, "Bifrost Error Code ori"::RecordNotFound, 'visitId');
                 exit;
             end;
-            if (SelectedNo <> '') and (Visit."Resource No." <> SelectedNo) then begin
-                Fail(Argument, "Bifrost Error Code ori"::ConflictingIdentifiers, 'resourceNo');
+            if not OwnsResource(Visit."Resource No.") then begin
+                Fail(Argument, "Bifrost Error Code ori"::PermissionDenied, 'visitId');
+                exit;
+            end;
+            if Visit."Resource No." <> SelectedNo then begin
+                Argument.RespondWithError("Bifrost Error Code ori"::ConflictingIdentifiers, RefusedLbl, 'resourceNo', '', '', VisitResourceNextLbl);
                 exit;
             end;
             if ((ProjectNo <> '') and (Visit."Project No." <> UpperCase(ProjectNo))) or
@@ -112,37 +115,32 @@ codeunit 70013462 "Proj. Visit Sign Mgt ori"
             Visit.SetRange("Project No.", ProjectNo);
             Visit.SetRange("Task No.", TaskNo);
             Visit.SetRange(Date, Day);
-            if SelectedNo <> '' then
-                Visit.SetRange("Resource No.", SelectedNo);
             if not Visit.FindSet() then begin
                 Fail(Argument, "Bifrost Error Code ori"::RecordNotFound, 'visitId');
                 exit;
             end;
             repeat
-                if Resource.Get(Visit."Resource No.") then
-                    if Resource."Time Sheet Owner User ID" = UpperCase(UserId()) then begin
-                        OwnCount += 1;
-                        FoundId := Visit."Entry No.";
-                    end;
+                if Visit."Resource No." = SelectedNo then begin
+                    MatchCount += 1;
+                    FoundId := Visit."Entry No.";
+                end else
+                    if OwnsResource(Visit."Resource No.") then
+                        OtherOwnVisit := true;
             until Visit.Next() = 0;
-            if OwnCount = 0 then begin
-                Fail(Argument, "Bifrost Error Code ori"::PermissionDenied, 'visitId');
+            if MatchCount = 0 then begin
+                // Only other technicians' visits match: refused as access, not as a missing record.
+                if OtherOwnVisit or Request.Contains('resourceNo') then
+                    Fail(Argument, "Bifrost Error Code ori"::RecordNotFound, 'visitId')
+                else
+                    Fail(Argument, "Bifrost Error Code ori"::PermissionDenied, 'visitId');
                 exit;
             end;
-            if OwnCount > 1 then begin
+            if MatchCount > 1 then begin
                 Fail(Argument, "Bifrost Error Code ori"::ConflictingIdentifiers, 'visitId');
                 exit;
             end;
             Visit.Reset();
             Visit.Get(FoundId);
-        end;
-        if not Resource.Get(Visit."Resource No.") then begin
-            Fail(Argument, "Bifrost Error Code ori"::PermissionDenied, 'visitId');
-            exit;
-        end;
-        if Resource."Time Sheet Owner User ID" <> UpperCase(UserId()) then begin
-            Fail(Argument, "Bifrost Error Code ori"::PermissionDenied, 'visitId');
-            exit;
         end;
         if Sign then begin
             if not ReadText(Argument, Request, 'signerName', 100, true, Signer) or
@@ -243,6 +241,15 @@ codeunit 70013462 "Proj. Visit Sign Mgt ori"
         Response.Add('report', ReportJson);
         Response.Add('summary', StrSubstNo(SummaryLbl, Visit."Entry No.", Texts.NumberText(Visit."Hours Written")));
         Response.Add('nextSteps', NextSteps);
+    end;
+
+    local procedure OwnsResource(ResourceNo: Code[20]): Boolean
+    var
+        Resource: Record Resource;
+    begin
+        if not Resource.Get(ResourceNo) then
+            exit(false);
+        exit(Resource."Time Sheet Owner User ID" = UpperCase(UserId()));
     end;
 
     local procedure ReportName(): Text

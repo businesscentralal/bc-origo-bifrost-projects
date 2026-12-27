@@ -673,6 +673,240 @@ codeunit 97194 "Proj. Visit Sign Tests ori"
         NoPermRefusal(Run("Message Type ori"::"Projects.VisitReport.Get", Request));
     end;
 
+    [Test]
+    procedure Scenario_285_AC1_SetupResourceUsed_1033()
+    begin
+        Check285AC1_SetupResourceUsed(1033);
+    end;
+
+    [Test]
+    procedure Scenario_285_AC2_NoSetupManyListed_1033()
+    begin
+        Check285AC2_NoSetupManyListed(1033);
+    end;
+
+    [Test]
+    procedure Scenario_285_AC3_ForeignSetupRefused_1033()
+    begin
+        Check285AC3_ForeignSetupRefused(1033);
+    end;
+
+    [Test]
+    procedure Scenario_285_VisitOfOtherResource_1033()
+    begin
+        Check285VisitOfOtherResource(1033);
+    end;
+
+    [Test]
+    procedure Scenario_285_ForeignVisitStaysDenied_1033()
+    begin
+        Check285ForeignVisitStaysDenied(1033);
+    end;
+
+    [Test]
+    procedure Scenario_285_AC1_SetupResourceUsed_1039()
+    begin
+        Check285AC1_SetupResourceUsed(1039);
+    end;
+
+    [Test]
+    procedure Scenario_285_AC2_NoSetupManyListed_1039()
+    begin
+        Check285AC2_NoSetupManyListed(1039);
+    end;
+
+    [Test]
+    procedure Scenario_285_AC3_ForeignSetupRefused_1039()
+    begin
+        Check285AC3_ForeignSetupRefused(1039);
+    end;
+
+    [Test]
+    procedure Scenario_285_VisitOfOtherResource_1039()
+    begin
+        Check285VisitOfOtherResource(1039);
+    end;
+
+    [Test]
+    procedure Scenario_285_ForeignVisitStaysDenied_1039()
+    begin
+        Check285ForeignVisitStaysDenied(1039);
+    end;
+
+    local procedure Check285AC1_SetupResourceUsed(LanguageId: Integer)
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Previous: Code[20];
+        CreatedRow: Boolean;
+        OldLanguage: Integer;
+    begin
+        Fixture.Seed(Visit);
+        SecondOwned();
+        SetSetup285(Visit."Resource No.", Previous, CreatedRow);
+        OldLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Success285(Run("Message Type ori"::"Projects.VisitReport.Get", ById(Visit)));
+        Success285(Run("Message Type ori"::"Projects.VisitReport.Get", ByKeys(Visit)));
+        Success285(Run("Message Type ori"::"Projects.Visit.SignOff", SignRequest(Visit, Fixture.StageImage('image/png', true))));
+        GlobalLanguage(OldLanguage);
+        Visit.Get(Visit."Entry No.");
+        Assert.IsTrue(Visit.Signed, 'Signed with the setup resource.');
+        RestoreSetup285(Previous, CreatedRow);
+    end;
+
+    local procedure Check285AC2_NoSetupManyListed(LanguageId: Integer)
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Previous: Code[20];
+        Second: Code[20];
+        CreatedRow: Boolean;
+        OldLanguage: Integer;
+    begin
+        Fixture.Seed(Visit);
+        Second := SecondOwned();
+        SetSetup285('', Previous, CreatedRow);
+        OldLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        List285(Run("Message Type ori"::"Projects.VisitReport.Get", ById(Visit)), Visit."Resource No.", Second);
+        List285(Run("Message Type ori"::"Projects.Visit.SignOff", SignRequest(Visit, Fixture.StageImage('image/png', true))), Visit."Resource No.", Second);
+        GlobalLanguage(OldLanguage);
+        Visit.Get(Visit."Entry No.");
+        Assert.IsFalse(Visit.Signed, 'The visit stays unsigned.');
+        RestoreSetup285(Previous, CreatedRow);
+    end;
+
+    // The caller owns only the visit's resource and the setup names somebody else's: refused, never replaced.
+    local procedure Check285AC3_ForeignSetupRefused(LanguageId: Integer)
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Previous: Code[20];
+        Foreign: Code[20];
+        CreatedRow: Boolean;
+        OldLanguage: Integer;
+    begin
+        Fixture.Seed(Visit);
+        Foreign := ForeignResource();
+        SetSetup285(Foreign, Previous, CreatedRow);
+        OldLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        SetupRefusal285(Run("Message Type ori"::"Projects.VisitReport.Get", ById(Visit)), Foreign);
+        SetupRefusal285(Run("Message Type ori"::"Projects.Visit.SignOff", SignRequest(Visit, Fixture.StageImage('image/png', true))), Foreign);
+        GlobalLanguage(OldLanguage);
+        Visit.Get(Visit."Entry No.");
+        Assert.IsFalse(Visit.Signed, 'The visit stays unsigned.');
+        RestoreSetup285(Previous, CreatedRow);
+    end;
+
+    // Ruling point 3: visitId of a visit made by another own resource than the setup one, without resourceNo.
+    local procedure Check285VisitOfOtherResource(LanguageId: Integer)
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Previous: Code[20];
+        CreatedRow: Boolean;
+        OldLanguage: Integer;
+    begin
+        Fixture.Seed(Visit);
+        SetSetup285(SecondOwned(), Previous, CreatedRow);
+        OldLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Mismatch285(Run("Message Type ori"::"Projects.VisitReport.Get", ById(Visit)));
+        Mismatch285(Run("Message Type ori"::"Projects.Visit.SignOff", SignRequest(Visit, Fixture.StageImage('image/png', true))));
+        // By keys the selected resource has no visit that day.
+        Refusal(Run("Message Type ori"::"Projects.VisitReport.Get", ByKeys(Visit)), 'RecordNotFound');
+        GlobalLanguage(OldLanguage);
+        Visit.Get(Visit."Entry No.");
+        Assert.IsFalse(Visit.Signed, 'The visit stays unsigned.');
+        RestoreSetup285(Previous, CreatedRow);
+    end;
+
+    // Ruling point 4: a visit of a resource the caller does not own stays PermissionDenied.
+    local procedure Check285ForeignVisitStaysDenied(LanguageId: Integer)
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Previous: Code[20];
+        CreatedRow: Boolean;
+        OldLanguage: Integer;
+    begin
+        Fixture.Seed(Visit);
+        SetSetup285(SecondOwned(), Previous, CreatedRow);
+        Visit."Resource No." := ForeignResource();
+        Visit.Modify();
+        OldLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        VisitDenied285(Run("Message Type ori"::"Projects.VisitReport.Get", ById(Visit)));
+        VisitDenied285(Run("Message Type ori"::"Projects.VisitReport.Get", ByKeys(Visit)));
+        VisitDenied285(Run("Message Type ori"::"Projects.Visit.SignOff", SignRequest(Visit, Fixture.StageImage('image/png', true))));
+        GlobalLanguage(OldLanguage);
+        RestoreSetup285(Previous, CreatedRow);
+    end;
+
+    local procedure Success285(Response: JsonObject)
+    begin
+        Assert.AreEqual('Success', TextOf(Response, 'status'), Dump(Response));
+    end;
+
+    local procedure List285(Response: JsonObject; First: Code[20]; Second: Code[20])
+    begin
+        ResourceRefusal(Response, 'ConflictingIdentifiers');
+        Assert.IsTrue(TextOf(Response, 'expected').Contains(First) and TextOf(Response, 'expected').Contains(Second), Dump(Response));
+    end;
+
+    local procedure SetupRefusal285(Response: JsonObject; SetupNo: Code[20])
+    begin
+        ResourceRefusal(Response, 'PermissionDenied');
+        Assert.AreEqual(SetupNo, TextOf(Response, 'received'), Dump(Response));
+        Assert.IsTrue(TextOf(Response, 'nextStep').Contains(Library.LocalizedText('Fix Resource No.', 'Lagaðu forðanúmerið')), Dump(Response));
+    end;
+
+    local procedure Mismatch285(Response: JsonObject)
+    begin
+        ResourceRefusal(Response, 'ConflictingIdentifiers');
+        Assert.AreEqual(Library.LocalizedText('Send resourceNo with the resource of the visit.', 'Sendu resourceNo með forða heimsóknarinnar.'), TextOf(Response, 'nextStep'), Dump(Response));
+    end;
+
+    local procedure VisitDenied285(Response: JsonObject)
+    begin
+        Refusal(Response, 'PermissionDenied');
+        Assert.AreEqual('visitId', TextOf(Response, 'parameter'), Dump(Response));
+    end;
+
+    local procedure SetSetup285(ResourceNo: Code[20]; var Previous: Code[20]; var CreatedRow: Boolean)
+    var
+        BifrostUserSetup: Record "User Setup ori";
+        CallerUserSetup: Codeunit "Caller User Setup ori";
+        Editor: TestPage "User Setup Editor ori";
+    begin
+        Previous := CallerUserSetup.GetCallerResourceNo();
+        CreatedRow := not BifrostUserSetup.Get(UserSecurityId());
+        if CreatedRow then begin
+            BifrostUserSetup.Init();
+            BifrostUserSetup."User Security ID" := UserSecurityId();
+            BifrostUserSetup.Insert(true);
+        end;
+        Editor.OpenEdit();
+        Editor.GoToRecord(BifrostUserSetup);
+        Editor."Resource No.".SetValue(ResourceNo);
+        Editor.Close();
+        Assert.AreEqual(ResourceNo, CallerUserSetup.GetCallerResourceNo(), 'The editor stores the setup Resource No.');
+    end;
+
+    local procedure RestoreSetup285(Previous: Code[20]; CreatedRow: Boolean)
+    var
+        BifrostUserSetup: Record "User Setup ori";
+        Editor: TestPage "User Setup Editor ori";
+    begin
+        if not BifrostUserSetup.Get(UserSecurityId()) then
+            exit;
+        if CreatedRow then begin
+            BifrostUserSetup.Delete(false);
+            exit;
+        end;
+        Editor.OpenEdit();
+        Editor.GoToRecord(BifrostUserSetup);
+        Editor."Resource No.".SetValue(Previous);
+        Editor.Close();
+    end;
+
     local procedure ByKeys(Visit: Record "Proj. Field Visit ori") Request: JsonObject
     begin
         Request.Add('projectNo', Visit."Project No.");
