@@ -622,19 +622,23 @@ codeunit 97184 "Proj. Field Service Tests ori"
         Project: Record Job;
         Projects: JsonArray;
         Manifest: JsonObject;
+        Index: Integer;
+        ProjectNo: Code[20];
     begin
         Resource.SetRange(Name, 'X294 MCP next steps');
         if not Resource.FindFirst() then
             exit;
-        Project.SetFilter("No.", '%1*', Resource."No.");
-        if Project.FindSet() then
-            repeat
-                Projects.Add(Project."No.");
-            until Project.Next() = 0;
+        // Seed(2) owns exactly three projects; avoid wildcard expansion in a Code filter.
+        for Index := 1 to 3 do
+            Projects.Add(Resource."No." + Format(Index, 0, 9));
         Manifest.Add('resourceNo', Resource."No.");
         Manifest.Add('projects', Projects);
         Manifest.Add('unit', CopyStr(Resource."No.", 1, 10));
         Fixture.Cleanup(Manifest);
+        for Index := 1 to 3 do begin
+            ProjectNo := CopyStr(Resource."No." + Format(Index, 0, 9), 1, MaxStrLen(ProjectNo));
+            Assert.IsFalse(Project.Get(ProjectNo), 'Owned MCP project removed');
+        end;
         Commit();
     end;
 
