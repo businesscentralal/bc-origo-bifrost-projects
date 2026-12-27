@@ -10,6 +10,11 @@
   "help": "https://www.origo.is/",
   "url": "https://www.origo.is/",
   "logo": "assets/Logo250x250.png",
+  "contextSensitiveHelpUrl": "https://docs.bifrost.origo.is/{0}/help/projects/",
+  "supportedLocales": [
+    "en-US",
+    "is-IS"
+  ],
   "dependencies": [
     {
       "id": "7505e808-6e52-4b96-a328-82573391297a",
@@ -69,5 +74,8 @@
     "allowDownloadingSource": true,
     "includeSourceInSymbolFile": true
   },
+  "features": [
+    "TranslationFile"
+  ],
   "runtime": "17.0"
 }

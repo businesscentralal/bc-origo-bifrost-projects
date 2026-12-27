@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### #271
+
+- Test package: a standalone compile with CodeCop, AppSourceCop and UICop now passes with 0 errors and 0 warnings. `test/app.json` gains `TranslationFile`, `contextSensitiveHelpUrl` and `supportedLocales`; new `test/AppSourceCop.json` (affix `ori`), `test/ruleset.json` (switches off only AS0084 and AS0092, for the test compile) and `test/README.md` (exact local commands). No AL code, object IDs or product package changes.
 ### #275
 
 - Refusals of missing or malformed Projects input now carry a localized `nextStep` that names the exact JSON path and the value to send (type, maximum length, allowed values, date format or number range), also for nested `tasks[]` and `planningLines[]`. When several errors are collected, each entry in `errors` has its own `nextStep` and the top-level `nextStep` lists the corrections (the first ten, then a pointer to `errors`). Applies to the shared validator behind `Projects.Project.Create/Update/Copy/SetStatus`, `Projects.Task.Create/Update`, `Projects.PlanningLine.Create/Update`, `Projects.Statistics.Get`, `Projects.BudgetVsActual.Get`, `Projects.Usage.Get/Link`, `Projects.WIP.*` and `Projects.TimeSheet.PreviewPost/TransferToJournal/Post`.
