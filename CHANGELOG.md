@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### #314
+
+- `Projects.TimeSheetLine.Set`: the `PermissionDenied` next step and the help (error entry and precondition) now name both permission sets that the caller needs, `BIFROST Full ori` and `PROJ TS ADMIN ori`. Before, they named `BIFROST Full ori` only, which grants no time sheet rights. The code, the permission check and the permission sets are unchanged. Tests extend 97103 (both texts, and the same request succeeds with exactly the two sets) and 97163. No new objects; no docs impact.
+
 ### #285
 
 - `Projects.Visit.SignOff` and `Projects.VisitReport.Get` now resolve an omitted `resourceNo` like the other visit types (#176): the Resource No. of your Bifröst user setup, otherwise your only resource. A setup resource you do not own is refused with `PermissionDenied`. A `visitId` made by another of your resources is refused with `ConflictingIdentifiers` on `resourceNo`, and `nextStep` says to send the resource of the visit. A visit of a resource you do not own stays `PermissionDenied`. Tests in codeunit 97194, 1033 and 1039. No new object IDs; no docs impact.
