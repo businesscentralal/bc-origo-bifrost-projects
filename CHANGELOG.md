@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### #285
+
+- `Projects.Visit.SignOff` and `Projects.VisitReport.Get` now resolve an omitted `resourceNo` like the other visit types (#176): the Resource No. of your Bifröst user setup, otherwise your only resource. A setup resource you do not own is refused with `PermissionDenied`. A `visitId` made by another of your resources is refused with `ConflictingIdentifiers` on `resourceNo`, and `nextStep` says to send the resource of the visit. A visit of a resource you do not own stays `PermissionDenied`. Tests in codeunit 97194, 1033 and 1039. No new object IDs; no docs impact.
 ### #282
 
 - `Projects.Usage.Approve`, `Reject`, `Transfer` and `Reverse`: the refusal for a caller who is not the approver no longer says that the time sheet owner can never do it. Message: "The caller is not the approver named on the time sheet." Next step: "Only the approver named on the time sheet can do this." (is-IS updated). Who may approve does not change.

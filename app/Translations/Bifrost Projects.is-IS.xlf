@@ -3747,6 +3747,12 @@
           <note from="Developer" annotates="general" priority="2">%1=visit number; %2=hours; is-IS=Heimsókn %1: %2 stundir.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Sign Mgt ori - NamedType SummaryLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2519170627 - NamedType 690688034" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send resourceNo with the resource of the visit.</source>
+          <target>Sendu resourceNo með forða heimsóknarinnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu resourceNo með forða heimsóknarinnar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Sign Mgt ori - NamedType VisitResourceNextLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2519170627 - Method 2984138987 - NamedType 1981706351" size-unit="char" translate="yes" xml:space="preserve">
           <source>Visit Report</source>
           <target>Heimsóknarskýrsla</target>
