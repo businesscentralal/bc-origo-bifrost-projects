@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### #284
+
+- Visit summaries (`Projects.Visit.Stop`, also with `discard`, `Projects.Visit.Complete`, `Projects.Visit.SignOff`, `Projects.VisitReport.Get`): dates are written `YYYY-MM-DD` in both languages, numbers use the decimal separator of the message language (a comma in Icelandic), and the Icelandic completion summary has a space before the mileage sentence. Response fields are unchanged. No new object IDs.
+
 ### #271
 
 - Test package: a standalone compile with CodeCop, AppSourceCop and UICop now passes with 0 errors and 0 warnings. `test/app.json` gains `TranslationFile`, `contextSensitiveHelpUrl` and `supportedLocales`; new `test/AppSourceCop.json` (affix `ori`), `test/ruleset.json` (switches off only AS0084 and AS0092, for the test compile) and `test/README.md` (exact local commands). No AL code, object IDs or product package changes.
