@@ -9,6 +9,10 @@
 
 - `Projects.Usage.Approve`, `Reject`, `Transfer` and `Reverse`: the refusal for a caller who is not the approver no longer says that the time sheet owner can never do it. Message: "The caller is not the approver named on the time sheet." Next step: "Only the approver named on the time sheet can do this." (is-IS updated). Who may approve does not change.
 
+### #279
+
+- Tests only: nine named tests send a valid request through the dispatcher as a caller who holds `BIFROST Full ori` only, in 1033 and 1039, for `Projects.WIP.PreviewPost`, `Projects.Usage.List`, `Submit`, `Approve`, `Reject`, `Reverse`, `Projects.Visit.Stop`, `Complete` and `Projects.TimeSheetLine.Set`. Each requires the localized `PermissionDenied` refusal without business data and without writes, then succeeds with full rights. No new objects and no product change.
+
 ### #271
 
 - Test package: a standalone compile with CodeCop, AppSourceCop and UICop now passes with 0 errors and 0 warnings. `test/app.json` gains `TranslationFile`, `contextSensitiveHelpUrl` and `supportedLocales`; new `test/AppSourceCop.json` (affix `ori`), `test/ruleset.json` (switches off only AS0084 and AS0092, for the test compile) and `test/README.md` (exact local commands). No AL code, object IDs or product package changes.
