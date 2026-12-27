@@ -10,7 +10,7 @@ codeunit 70013523 "Proj. Allocation Impl ori" implements "Msg Interface ori", "M
 
     var
         Text1Lbl: Label 'Remove the unknown parameter.', Comment = 'is-IS=Fjarlægðu óþekkta viðfangið.';
-        Text2Lbl: Label 'Pass the filter named in the refusal.', Comment = 'is-IS=Sendu síuna sem nefnd er í synjuninni.';
+        Text2Lbl: Label 'Send the parameter named in the refusal.', Comment = 'is-IS=Sendu viðfangið sem nefnt er í synjuninni.';
         Text3Lbl: Label 'Use the parameter type and length listed in the help.', Comment = 'is-IS=Notaðu gagnategund og lengd viðfangs sem tilgreind eru í hjálpinni.';
         Text4Lbl: Label 'Optional exact resource number.', Comment = 'is-IS=Valfrjálst nákvæmt forðanúmer.';
         Text5Lbl: Label 'Ask an administrator for BIFROST Read ori and the Projects read permissions.', Comment = 'is-IS=Biddu kerfisstjóra um BIFROST Read ori og lesheimildir fyrir verkefni.';
