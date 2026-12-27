@@ -221,16 +221,29 @@ codeunit 97106 "Projects WIP Tests ori"
     end;
 
     [Test]
+    procedure Scenario_280_AC01_AC02_WIPGetAndCalculate_UnknownProject_RefusedWithoutWrites()
+    var
+        Request: JsonObject;
+    begin
+        // Issue #280, AC01/AC02/AC03 | Time: fixed 2026-10-16 | Risk: a wrong number looks like a posting problem
+        Request.Add('projectNo', 'x280unknown');
+        Library.AssertUnknownRecord("Message Type ori"::"Projects.WIP.Get", Request, 'projectNo', 'x280unknown');
+        Request.Add('postingDate', '2026-10-16');
+        Request.Add('documentNo', 'X280');
+        Library.AssertUnknownRecord("Message Type ori"::"Projects.WIP.Calculate", Request, 'projectNo', 'x280unknown');
+    end;
+
+    [Test]
     procedure Scenario_272_AC03_WIP_UnknownProject_MatchesHelp()
     var
         Request: JsonObject;
     begin
-        // Issue #272, AC01/AC03 | Time: fixed 2026-10-16 | Risk: two codes for the same mistake until #280
+        // Issue #272, AC01/AC03 | Time: fixed 2026-10-16 | Risk: two codes for the same mistake (#280)
         Request.Add('projectNo', 'X272UNKNOWN');
-        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.WIP.Get", Request, "Bifrost Error Code ori"::BusinessCentralError, 'projectNo');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.WIP.Get", Request, "Bifrost Error Code ori"::RecordNotFound, 'projectNo');
         Request.Add('postingDate', '2026-10-16');
         Request.Add('documentNo', 'X272');
-        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.WIP.Calculate", Request, "Bifrost Error Code ori"::BusinessCentralError, 'projectNo');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.WIP.Calculate", Request, "Bifrost Error Code ori"::RecordNotFound, 'projectNo');
         Library.AssertDocumentedRefusal("Message Type ori"::"Projects.WIP.PreviewPost", Request, "Bifrost Error Code ori"::RecordNotFound, 'projectNo');
         // Post asks for the count first; one project is always count 1.
         Request.Add('expectedCount', 1);

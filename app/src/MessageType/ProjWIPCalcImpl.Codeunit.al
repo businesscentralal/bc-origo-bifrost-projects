@@ -108,7 +108,8 @@ codeunit 70013518 "Proj. WIP Calc Impl ori" implements "Msg Interface ori", "Msg
         CodeContract: Codeunit "Msg Contract Mgt ori";
         Contract: Codeunit "Projects Contract ori";
     begin
-        Errors := Contract.Errors('the project in projectNo');
+        Errors := Contract.Errors();
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The project in projectNo does not exist.', 'Send the number of an existing project in projectNo.'));
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The project has no WIP method. Nothing was calculated.', 'Set the WIP Method on the project (Projects.WIPMethod.Get lists them) and retry.'));
         exit(true);
     end;

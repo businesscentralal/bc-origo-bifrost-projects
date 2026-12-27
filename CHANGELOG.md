@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### #280
+
+- `Projects.Usage.Get`, `Projects.Usage.Link`, `Projects.WIP.Get` and `Projects.WIP.Calculate` now return `RecordNotFound` for an unknown `projectNo`, `taskNo`, `entryNo` or `lineNo`, with `parameter`, `received` and an `error` and `nextStep` in the session language. Before, they returned `BusinessCentralError` with an English text. `Projects.Usage.Link` without `lineNo` and without `createPlanningLine: true` returns `MissingParameter` for `lineNo`. The first fault is answered in the order project, task, entry, planning line, and a refused call writes nothing. All other refusals are unchanged. The errors chapter of the four types and `docs/projects.md` match. Tests extend 97101, 97102, 97106 and 97109. No new object IDs.
+
 ### #271
 
 - Test package: a standalone compile with CodeCop, AppSourceCop and UICop now passes with 0 errors and 0 warnings. `test/app.json` gains `TranslationFile`, `contextSensitiveHelpUrl` and `supportedLocales`; new `test/AppSourceCop.json` (affix `ori`), `test/ruleset.json` (switches off only AS0084 and AS0092, for the test compile) and `test/README.md` (exact local commands). No AL code, object IDs or product package changes.
