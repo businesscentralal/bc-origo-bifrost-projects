@@ -207,4 +207,28 @@ codeunit 97109 "Projects Usage Tests ori"
         Request.Add('projectNo', Project."No.");
         Request.Add('taskNo', 'X100');
     end;
+
+    [Test]
+    procedure Scenario_283_AC3_UsageGetAndLinkAnswersAreInHelp()
+    var
+        Request: JsonObject;
+        LinkRequest: JsonObject;
+        LanguageId: Integer;
+        EntryNo: Integer;
+    begin
+        // [SCENARIO] #283: taskNo and the other fields of Usage.Get and Link, and Link's UnknownParameter, are in the help.
+        foreach LanguageId in Library.SupportedLanguages() do begin
+            Request := NewUsageRequest(EntryNo);
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.Usage.Get", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.Usage.Get", Request.Clone().AsObject()), '');
+            LinkRequest := Request.Clone().AsObject();
+            LinkRequest.Add('entryNo', EntryNo);
+            LinkRequest.Add('lineNo', 10000);
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.Usage.Link", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.Usage.Link", LinkRequest), '');
+        end;
+        LinkRequest.Add('x283', true);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Usage.Link", LinkRequest, 'UnknownParameter');
+        Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.Usage.Get");
+        Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.Usage.Link");
+        Assert.IsTrue(Library.HelpListsCode("Message Type ori"::"Projects.Usage.Get", 'UnknownParameter'), 'Usage.Get lists the strict refusal.');
+    end;
 }

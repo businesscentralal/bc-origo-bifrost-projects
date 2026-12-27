@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### #310
+
+- A Projects refusal for a missing table right now has a `nextStep` that names the right (read or write) and the table, for example "Ask an administrator for read permission to table 167 "Project"." It applies to every type that uses the shared permission check, among them `Projects.Usage.Get/Link` and `Projects.WIP.Get/Calculate/PreviewPost/Post`. Code and message are unchanged. The refusal for a missing posting permission set names that set in `nextStep`.
+- `Projects.WIP.Post` checks permissions before it reads the project, with and without `expectedCount`. A caller without rights gets `PermissionDenied`, also for an unknown project, and no longer a raw permission error.
+- The next step for a missing required parameter in `Projects.WIP.Reverse` and the types that share the check says to send the parameter, not the filter, named in the refusal; the help of these types says the same. Tests extend 97107. No new object IDs.
+### #295
+
+- `Projects.FollowUp.Convert` preserves the quantity of descriptive parts in the text planning line description, for example `1.5 x Hose 3 m`, in preview and conversion. Quantity is invariant, always included, and retained when the description is cut to 100 characters. Request contents and item planning lines stay unchanged. Help and in-repo documentation updated; regression tests in 97198, including 1033/1039 parity and long descriptions. No new object IDs.
+
 ### #285
 
 - `Projects.Visit.SignOff` and `Projects.VisitReport.Get` now resolve an omitted `resourceNo` like the other visit types (#176): the Resource No. of your Bifröst user setup, otherwise your only resource. A setup resource you do not own is refused with `PermissionDenied`. A `visitId` made by another of your resources is refused with `ConflictingIdentifiers` on `resourceNo`, and `nextStep` says to send the resource of the visit. A visit of a resource you do not own stays `PermissionDenied`. Tests in codeunit 97194, 1033 and 1039. No new object IDs; no docs impact.
@@ -10,6 +19,11 @@
 
 - Test coverage: `Scenario_AC01_MissingDimensions_RefusesNativePosting` in codeunit 97106 no longer looks for the English word `dimension`. It compares the refusal of `Projects.WIP.Post` with the text Business Central itself gives for the missing mandatory dimension in the same session, so it passes in 1033 and 1039 on W1 and Icelandic localizations. No product changes, no new object IDs; no docs impact.
 
+### #283
+
+- The help of the usage, WIP, WIP method, visit, sign-off and van message types now lists the refusal codes and response fields that their calls return: `UnknownParameter`, `PreconditionFailed` (Usage Submit, Reject and Reverse, WIP.Post), `ConfirmationRequired` and `ConfirmationMismatch` (WIP.Post), `BusinessCentralError` (VisitBrief.Get), and `hasMore`, `taskNo`, `replayed`, `status`, `photoCount` and `reversingJournalLineNo`.
+- The visit, sign-off, van and WIP method errors chapters list each code once per type, say when it occurs and are English in every language. Codes a type cannot return are gone (for example `MissingParameter` on `Projects.Visit.Stop`, `PreconditionFailed` on `Projects.VisitReport.Get`). No request, refusal or response behaviour changes.
+- Tests compare the codes and top-level fields that real calls return with the help, in 1033 and 1039.
 ### #279
 
 - Tests only: nine named tests send a valid request through the dispatcher as a caller who holds `BIFROST Full ori` only, in 1033 and 1039, for `Projects.WIP.PreviewPost`, `Projects.Usage.List`, `Submit`, `Approve`, `Reject`, `Reverse`, `Projects.Visit.Stop`, `Complete` and `Projects.TimeSheetLine.Set`. Each requires the localized `PermissionDenied` refusal without business data and without writes, then succeeds with full rights. No new objects and no product change.

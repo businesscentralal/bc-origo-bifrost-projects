@@ -81,7 +81,7 @@ codeunit 70013415 "TS Usage Reverse Impl ori" implements "Msg Interface ori", "M
     var
         Contract: Codeunit "TS Usage Contract ori";
     begin
-        exit(Contract.GetResponse(Response));
+        exit(Contract.GetResponse(Response, 6));
     end;
 
     /// <summary>Declares the Bifrost error codes.</summary>
@@ -92,6 +92,8 @@ codeunit 70013415 "TS Usage Reverse Impl ori" implements "Msg Interface ori", "M
     begin
         Errors := Contract.Errors();
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The usage line in entryNo does not exist, or, with createJournalLine true, a journal template or batch does not exist. An unknown template or batch is reported on its template key: itemTemplate (with itemBatch), resourceTemplate (with resourceBatch) or jobTemplate (with jobBatch).', 'Read the entry number with Projects.Usage.List. For a journal key, send an existing template and one of its batches.'));
+        Contract.AddUnknownKey(Errors, false);
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The usage line in entryNo is not Posted or is already reversed, or the call runs inside another uncommitted transaction. Nothing is changed.', 'Check the state with Projects.Usage.List. Run the call outside an uncommitted batch.'));
         exit(true);
     end;
 

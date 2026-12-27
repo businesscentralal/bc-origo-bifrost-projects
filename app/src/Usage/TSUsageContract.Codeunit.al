@@ -28,6 +28,8 @@ codeunit 70013404 "TS Usage Contract ori"
         StatusTxt: Label 'Optional status filter: Open, Submitted, Approved, Rejected, Transferred or Posted.', Comment = 'is-IS=Valfrjáls stöðusía: Open, Submitted, Approved, Rejected, Transferred eða Posted.';
         PendingTxt: Label 'true for the Submitted lines addressed to the caller as approver.', Comment = 'is-IS=true fyrir innsendar línur sem beinast að kallanda sem samþykktaraðila.';
         PageTxt: Label 'Paging: skip (default 0) and take (default 50, at most 200).', Comment = 'is-IS=Blaðsíðuskipting: skip (sjálfgefið 0) og take (sjálfgefið 50, mest 200).';
+        HasMoreTxt: Label 'True when more lines match; send skip increased by the number of lines returned, with the same filters.', Locked = true;
+        ReversingLineTxt: Label 'Line number of the reversing journal line. Present only when createJournalLine is true and the line was created.', Locked = true;
         SuccessTxt: Label 'Success after the entire operation succeeds. lines holds the usage lines.', Comment = 'is-IS=Success eftir að öll aðgerðin tekst. lines geymir notkunarlínurnar.';
 
     /// <summary>Declares the request keys of one operation (1 register, 2 submit, 3 approve, 4 reject, 5 transfer, 6 reverse, 7 list).</summary>
@@ -105,7 +107,7 @@ codeunit 70013404 "TS Usage Contract ori"
     end;
 
     /// <summary>Declares the stable success response.</summary>
-    procedure GetResponse(var Response: JsonObject): Boolean
+    procedure GetResponse(var Response: JsonObject; Operation: Integer): Boolean
     var
         Fields: JsonArray;
         Field: JsonObject;
@@ -118,9 +120,25 @@ codeunit 70013404 "TS Usage Contract ori"
         Field.Add('name', 'lines');
         Field.Add('type', 'array');
         Fields.Add(Field);
+        case Operation of
+            6:
+                AddField(Fields, 'reversingJournalLineNo', 'integer', ReversingLineTxt);
+            7:
+                AddField(Fields, 'hasMore', 'boolean', HasMoreTxt);
+        end;
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
         exit(true);
+    end;
+
+    local procedure AddField(var Fields: JsonArray; FieldName: Text; FieldType: Text; Description: Text)
+    var
+        Field: JsonObject;
+    begin
+        Field.Add('name', FieldName);
+        Field.Add('type', FieldType);
+        Field.Add('description', Description);
+        Fields.Add(Field);
     end;
 
     /// <summary>Declares the effect: a read for List, a rolled-back write for the others.</summary>
