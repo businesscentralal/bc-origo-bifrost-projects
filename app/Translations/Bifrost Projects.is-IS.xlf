@@ -8007,6 +8007,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur samþykkt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Native Runner ori - Method CheckApprover - NamedType ApproverErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1438968790 - Method 3261554141 - NamedType 2112576145" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Only the approver named on the time sheet can reject.</source>
+          <target>Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur hafnað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur hafnað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Native Runner ori - Method CheckApprover - NamedType RejectApproverErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1438968790 - Method 582105345 - NamedType 2744244088" size-unit="char" translate="yes" xml:space="preserve">
           <source>Only the owner named on the time sheet can submit.</source>
           <target>Aðeins eigandinn sem er nefndur á tímaskýrslunni getur sent inn.</target>

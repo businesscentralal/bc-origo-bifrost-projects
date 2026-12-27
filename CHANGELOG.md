@@ -5,6 +5,7 @@
 ### #304
 
 - Refusals name the real fault in English and Icelandic: Reject names the rejecting approver and derives comment-length guidance and expected from the native field; Create separates missing, blocked and disabled resources and returns the offending number. Archive reads distinguish missing versions, unknown projects and projects with no archives while preserving archives of deleted projects. Archiving an unknown project asks for an existing number. The touched errors help matches the refusals and stays English. Regression tests extend 97122, 97144 and 97145; no new object IDs, permissions or docs impact.
+- The `Projects.TimeSheet.Reject` help and the approver check under lock name rejecting, not approving.
 ### #285
 
 - `Projects.Visit.SignOff` and `Projects.VisitReport.Get` now resolve an omitted `resourceNo` like the other visit types (#176): the Resource No. of your Bifröst user setup, otherwise your only resource. A setup resource you do not own is refused with `PermissionDenied`. A `visitId` made by another of your resources is refused with `ConflictingIdentifiers` on `resourceNo`, and `nextStep` says to send the resource of the visit. A visit of a resource you do not own stays `PermissionDenied`. Tests in codeunit 97194, 1033 and 1039. No new object IDs; no docs impact.

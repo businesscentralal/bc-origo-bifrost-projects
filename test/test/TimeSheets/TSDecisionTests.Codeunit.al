@@ -870,6 +870,81 @@ codeunit 97145 "TS Decision Tests"
         Resource.Delete(true);
     end;
 
+    /// <summary>AC1, issue 304: the English help of Reject names rejecting, Approve keeps approving.</summary>
+    [Test]
+    procedure Scenario_304_AC1_RejectHelpApproverStep()
+    begin
+        // Help chapters are English only, so they are read in 1033.
+        AssertApproverStep("Message Type ori"::"Projects.TimeSheet.Reject", 'Only the approver named on the time sheet can reject.');
+        AssertApproverStep("Message Type ori"::"Projects.TimeSheet.Approve", 'Only the approver named on the time sheet can approve.');
+    end;
+
+    /// <summary>AC1, issue 304: the approver check under lock also refuses a rejection as a rejection.</summary>
+    [Test]
+    procedure Scenario_304_AC1_RejectUnderLockNamesReject()
+    var
+        Header: Record "Time Sheet Header";
+        Line: Record "Time Sheet Line";
+        Resource: Record Resource;
+        Context: Codeunit "TS Native Context ori";
+        ResourceNo: Code[20];
+        SheetNo: Code[20];
+        Succeeded: Boolean;
+    begin
+        // The runner is called directly: it stands for an approver changed after the preflight check.
+        ResourceNo := CreateResource(true);
+        SheetNo := CreateSheet(ResourceNo, WorkDate(), 'ZZT304-OTHER');
+        CreateLine(SheetNo, 10000, 'Submitted');
+        Commit();
+
+        Context.SetReject(SheetNo, '*', '');
+        Succeeded := Codeunit.Run(Codeunit::"TS Native Runner ori");
+        Context.Clear();
+
+        Assert.IsFalse(Succeeded, 'Only the named approver can reject.');
+        Assert.AreEqual(
+            Library.LocalizedText('Only the approver named on the time sheet can reject.', 'Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur hafnað.'),
+            GetLastErrorText(), 'The refusal names rejecting.');
+
+        Line.Get(SheetNo, 10000);
+        Assert.AreEqual(Line.Status::Submitted, Line.Status, 'The refusal leaves the line submitted.');
+        Line.Status := Line.Status::Open;
+        Line.Modify(false);
+        Header.Get(SheetNo);
+        Header.Delete(true);
+        Resource.Get(ResourceNo);
+        Resource.Delete(true);
+    end;
+
+    local procedure AssertApproverStep(MessageType: Enum "Message Type ori"; Expected: Text)
+    var
+        Contract: Interface "Msg Contract ori";
+        Effect: JsonObject;
+        Entry: JsonToken;
+        Preconditions: JsonToken;
+        Precondition: JsonToken;
+        OldLanguage: Integer;
+        InErrors: Boolean;
+        InEffect: Boolean;
+        ApproverStepMissingTok: Label '%1: the help %2 name the approver step.', Locked = true, Comment = '%1 = message type, %2 = help part';
+    begin
+        OldLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        Contract := MessageType;
+        Contract.GetEffect(Effect);
+        GlobalLanguage(OldLanguage);
+
+        foreach Entry in Library.ErrorHelp(1033, MessageType) do
+            if Entry.AsObject().GetText('fix') = Expected then
+                InErrors := true;
+        Effect.Get('preconditions', Preconditions);
+        foreach Precondition in Preconditions.AsArray() do
+            if Precondition.AsValue().AsText() = Expected then
+                InEffect := true;
+        Assert.IsTrue(InErrors, StrSubstNo(ApproverStepMissingTok, MessageType, 'errors'));
+        Assert.IsTrue(InEffect, StrSubstNo(ApproverStepMissingTok, MessageType, 'preconditions'));
+    end;
+
     local procedure Execute(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)
     begin
         TempArgument.DeleteAll();
