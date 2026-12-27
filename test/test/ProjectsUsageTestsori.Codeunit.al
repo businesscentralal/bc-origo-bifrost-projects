@@ -268,7 +268,7 @@ codeunit 97109 "Projects Usage Tests ori"
         Request.Add('projectNo', 'X280UNKNOWN');
         PermissionsMock.ClearAssignments();
         PermissionsMock.Assign('BIFROST Read ori');
-        PermissionsMock.Assign('TSReadNoWrite ori');
+        PermissionsMock.Assign('D365 READ');
         PermissionsMock.Assign('BIFROST API ori');
         WIPResponse := Library.DispatchPublic("Message Type ori"::"Projects.WIP.Get", Request);
         Request.Add('taskNo', 'X100');
