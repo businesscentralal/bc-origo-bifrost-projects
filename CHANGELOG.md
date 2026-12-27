@@ -6,9 +6,18 @@
 
 - Refusals name the real fault in English and Icelandic: Reject names the rejecting approver and derives comment-length guidance and expected from the native field; Create separates missing, blocked and disabled resources and returns the offending number. Archive reads distinguish missing versions, unknown projects and projects with no archives while preserving archives of deleted projects. Archiving an unknown project asks for an existing number. The touched errors help matches the refusals and stays English. Regression tests extend 97122, 97144 and 97145; no new object IDs, permissions or docs impact.
 - The `Projects.TimeSheet.Reject` help and the approver check under lock name rejecting, not approving.
+### #310
+
+- A Projects refusal for a missing table right now has a `nextStep` that names the right (read or write) and the table, for example "Ask an administrator for read permission to table 167 "Project"." It applies to every type that uses the shared permission check, among them `Projects.Usage.Get/Link` and `Projects.WIP.Get/Calculate/PreviewPost/Post`. Code and message are unchanged. The refusal for a missing posting permission set names that set in `nextStep`.
+- `Projects.WIP.Post` checks permissions before it reads the project, with and without `expectedCount`. A caller without rights gets `PermissionDenied`, also for an unknown project, and no longer a raw permission error.
+- The next step for a missing required parameter in `Projects.WIP.Reverse` and the types that share the check says to send the parameter, not the filter, named in the refusal; the help of these types says the same. Tests extend 97107. No new object IDs.
+
 ### #285
 
 - `Projects.Visit.SignOff` and `Projects.VisitReport.Get` now resolve an omitted `resourceNo` like the other visit types (#176): the Resource No. of your Bifröst user setup, otherwise your only resource. A setup resource you do not own is refused with `PermissionDenied`. A `visitId` made by another of your resources is refused with `ConflictingIdentifiers` on `resourceNo`, and `nextStep` says to send the resource of the visit. A visit of a resource you do not own stays `PermissionDenied`. Tests in codeunit 97194, 1033 and 1039. No new object IDs; no docs impact.
+### #279
+
+- Tests only: nine named tests send a valid request through the dispatcher as a caller who holds `BIFROST Full ori` only, in 1033 and 1039, for `Projects.WIP.PreviewPost`, `Projects.Usage.List`, `Submit`, `Approve`, `Reject`, `Reverse`, `Projects.Visit.Stop`, `Complete` and `Projects.TimeSheetLine.Set`. Each requires the localized `PermissionDenied` refusal without business data and without writes, then succeeds with full rights. No new objects and no product change.
 
 ### #271
 
