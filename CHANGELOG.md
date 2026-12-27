@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### #286
+
+- Test coverage: `Scenario_AC01_MissingDimensions_RefusesNativePosting` in codeunit 97106 no longer looks for the English word `dimension`. It compares the refusal of `Projects.WIP.Post` with the text Business Central itself gives for the missing mandatory dimension in the same session, so it passes in 1033 and 1039 on W1 and Icelandic localizations. No product changes, no new object IDs; no docs impact.
+
 ### #271
 
 - Test package: a standalone compile with CodeCop, AppSourceCop and UICop now passes with 0 errors and 0 warnings. `test/app.json` gains `TranslationFile`, `contextSensitiveHelpUrl` and `supportedLocales`; new `test/AppSourceCop.json` (affix `ori`), `test/ruleset.json` (switches off only AS0084 and AS0092, for the test compile) and `test/README.md` (exact local commands). No AL code, object IDs or product package changes.
