@@ -26,10 +26,139 @@ codeunit 97154 "TS Usage Perm Tests"
 
     var
         Library: Codeunit "Projects Test Library ori";
+        UsageRefusedTxt: Label 'The caller lacks permission for this usage action.', Locked = true;
+        UsageRefusedIsTxt: Label 'Kallandi hefur ekki heimild fyrir þessari notkunaraðgerð.', Locked = true;
+        UsageBackOfficeNextStepTxt: Label 'Assign the BIFROST Full ori and PROJ USAGE ori permission sets (BIFROST Read ori and PROJ USAGE ori for List), or the journal permissions the transfer needs.', Locked = true;
+        UsageBackOfficeNextStepIsTxt: Label 'Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ USAGE ori (BIFROST Read ori og PROJ USAGE ori fyrir List) eða færslubókarheimildunum sem flutningurinn þarfnast.', Locked = true;
         GrantTok: Label '%1 %2 %3', Locked = true, Comment = '%1 = object type, %2 = object ID, %3 = granted levels';
         OperationAvailableMsg: Label 'Operation %1 must be available.', Locked = true, Comment = '%1 = usage operation number';
         UsageNextStepTxt: Label 'Assign BIFROST Read ori and PROJ FIELD TECH ori for your own usage, or BIFROST Full ori and PROJ USAGE ori for back-office actions.', Locked = true;
         UsageNextStepIsTxt: Label 'Úthlutaðu BIFROST Read ori og PROJ FIELD TECH ori fyrir eigin notkun eða BIFROST Full ori og PROJ USAGE ori fyrir bakvinnsluaðgerðir.', Locked = true;
+
+    [Test]
+    procedure Scenario_279_UsageList_WithoutRight_Refused()
+    var
+        Fixture: Codeunit "Proj. Field Fixture ori";
+        Manifest: JsonObject;
+        Request: JsonObject;
+    begin
+        // #279: the caller holds BIFROST Full ori only and asks for a sheet with a usage line.
+        Manifest := SeedSheet(Fixture);
+        Request.Add('timeSheetNo', Manifest.GetText('timeSheetNo'));
+        CheckMissingRight("Message Type ori"::"Projects.Usage.List", Request, UsageTexts(true), SeededNumbers(Manifest));
+        Fixture.Cleanup(Manifest);
+    end;
+
+    [Test]
+    procedure Scenario_279_UsageSubmit_WithoutRight_Refused()
+    var
+        Fixture: Codeunit "Proj. Field Fixture ori";
+        Manifest: JsonObject;
+    begin
+        Manifest := SeedSheet(Fixture);
+        CheckMissingRight("Message Type ori"::"Projects.Usage.Submit", EntryRequest(Manifest), UsageTexts(true), SeededNumbers(Manifest));
+        Fixture.Cleanup(Manifest);
+    end;
+
+    [Test]
+    procedure Scenario_279_UsageApprove_WithoutRight_Refused()
+    var
+        Fixture: Codeunit "Proj. Field Fixture ori";
+        Manifest: JsonObject;
+    begin
+        Manifest := SeedSheet(Fixture);
+        SubmitUsage(Manifest);
+        CheckMissingRight("Message Type ori"::"Projects.Usage.Approve", EntryRequest(Manifest), UsageTexts(false), SeededNumbers(Manifest));
+        Fixture.Cleanup(Manifest);
+    end;
+
+    [Test]
+    procedure Scenario_279_UsageReject_WithoutRight_Refused()
+    var
+        Fixture: Codeunit "Proj. Field Fixture ori";
+        Manifest: JsonObject;
+        Request: JsonObject;
+    begin
+        Manifest := SeedSheet(Fixture);
+        SubmitUsage(Manifest);
+        Request := EntryRequest(Manifest);
+        Request.Add('comment', 'X279 rights check');
+        CheckMissingRight("Message Type ori"::"Projects.Usage.Reject", Request, UsageTexts(false), SeededNumbers(Manifest));
+        Fixture.Cleanup(Manifest);
+    end;
+
+    [Test]
+    procedure Scenario_279_UsageReverse_WithoutRight_Refused()
+    var
+        Usage: Record "TS Usage Line ori";
+        Fixture: Codeunit "Proj. Field Fixture ori";
+        Manifest: JsonObject;
+        Request: JsonObject;
+    begin
+        Manifest := SeedSheet(Fixture);
+        FindUsage(Manifest, Usage);
+        // The status Posted is set directly: the test is about the right, not about posting.
+        Usage.Status := Usage.Status::Posted;
+        Usage.Modify(false);
+        Request.Add('entryNo', Usage."Entry No.");
+        CheckMissingRight("Message Type ori"::"Projects.Usage.Reverse", Request, UsageTexts(false), SeededNumbers(Manifest));
+        Fixture.Cleanup(Manifest);
+    end;
+
+    /// <summary>A sheet of the caller, who is also its approver, with one open usage line (#279).</summary>
+    local procedure SeedSheet(var Fixture: Codeunit "Proj. Field Fixture ori") Manifest: JsonObject
+    var
+        Header: Record "Time Sheet Header";
+    begin
+        Library.EnableAllDomains();
+        Manifest := Fixture.Seed(1);
+        Header.Get(Manifest.GetText('timeSheetNo'));
+        Header."Approver User ID" := CopyStr(UserId(), 1, MaxStrLen(Header."Approver User ID"));
+        Header.Modify(false);
+    end;
+
+    local procedure FindUsage(Manifest: JsonObject; var Usage: Record "TS Usage Line ori")
+    begin
+        Usage.SetRange("Time Sheet No.", Manifest.GetText('timeSheetNo'));
+        Usage.SetRange("Time Sheet Line No.", 10000);
+        Usage.FindFirst();
+    end;
+
+    local procedure EntryRequest(Manifest: JsonObject) Request: JsonObject
+    var
+        Usage: Record "TS Usage Line ori";
+        EntryNos: JsonArray;
+    begin
+        FindUsage(Manifest, Usage);
+        EntryNos.Add(Usage."Entry No.");
+        Request.Add('timeSheetNo', Usage."Time Sheet No.");
+        Request.Add('entryNos', EntryNos);
+    end;
+
+    local procedure SubmitUsage(Manifest: JsonObject)
+    begin
+        Library.AssertStatus(Library.SendPublic("Message Type ori"::"Projects.Usage.Submit", EntryRequest(Manifest)), 'Success');
+    end;
+
+    local procedure UsageTexts(Technician: Boolean) Texts: List of [Text]
+    begin
+        Texts.Add(UsageRefusedTxt);
+        Texts.Add(UsageRefusedIsTxt);
+        if Technician then begin
+            Texts.Add(UsageNextStepTxt);
+            Texts.Add(UsageNextStepIsTxt);
+        end else begin
+            Texts.Add(UsageBackOfficeNextStepTxt);
+            Texts.Add(UsageBackOfficeNextStepIsTxt);
+        end;
+    end;
+
+    local procedure SeededNumbers(Manifest: JsonObject) Numbers: List of [Text]
+    begin
+        Numbers.Add(Manifest.GetText('timeSheetNo'));
+        Numbers.Add(Manifest.GetText('resourceNo'));
+        Numbers.Add(Manifest.GetText('projectNo'));
+    end;
 
     [Test]
     procedure ReadRole_CanList_CannotRegister()
@@ -390,5 +519,27 @@ codeunit 97154 "TS Usage Perm Tests"
         // #84: Transfer writes the item tracking entry of a lot or serial usage line.
         AddGrant(Expected, Database::"Reservation Entry", 'RIMD');
         AddGrant(Expected, Database::"Item Tracking Code", 'R');
+    end;
+
+    /// <summary>
+    /// Sends the request in 1033 and 1039 as a caller who holds BIFROST Full ori only, then once with full rights,
+    /// which must succeed, so that only the right was missing (#279).
+    /// </summary>
+    local procedure CheckMissingRight(MessageType: Enum "Message Type ori"; Request: JsonObject; Texts: List of [Text]; HiddenNumbers: List of [Text])
+    var
+        Lower: Codeunit "Library - Lower Permissions";
+        Response: JsonObject;
+        Before: Text;
+        Index: Integer;
+    begin
+        for Index := 1 to Library.RefusalLanguages().Count() do begin
+            Before := Library.RightsSnapshot();
+            Commit();
+            Lower.PushPermissionSetWithoutDefaults('BIFROST Full ori');
+            Response := Library.SendPublicInLanguage(Library.RefusalLanguages().Get(Index), MessageType, Request);
+            Lower.SetOutsideO365Scope();
+            Library.AssertRightRefusal(Response, Index, Texts, HiddenNumbers, Before);
+        end;
+        Library.AssertStatus(Library.SendPublic(MessageType, Request), 'Success');
     end;
 }
