@@ -43,6 +43,10 @@ codeunit 70013566 "TS Native Mgt ori"
         IdentifierNextTxt: Label 'Use an identifier that exists.', Comment = 'is-IS=Notaðu auðkenni sem er til.';
         OneIdentifierNextTxt: Label 'Send only one identifier for the time sheet.', Comment = 'is-IS=Sendu aðeins eitt auðkenni fyrir tímaskýrsluna.';
         ApproverNextTxt: Label 'Only the approver named on the time sheet can approve.', Comment = 'is-IS=Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur samþykkt.';
+        RejectApproverNextTxt: Label 'Only the approver named on the time sheet can reject.', Comment = 'is-IS=Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur hafnað.';
+        CommentLengthMsg: Label 'The comment exceeds the maximum length of %1 characters.', Comment = '%1 = maximum comment length; is-IS=Athugasemdin er lengri en hámarkslengdin, %1 stafir.';
+        CommentLengthNextTxt: Label 'Shorten comment to at most %1 characters.', Comment = '%1 = maximum comment length; is-IS=Styttu comment í mest %1 stafi.';
+        CommentLengthExpectedTxt: Label 'A JSON string with at most %1 characters.', Comment = '%1 = maximum comment length; is-IS=JSON-strengur með mest %1 stöfum.';
         SubmitFirstNextTxt: Label 'Submit it first with Projects.TimeSheet.Submit.', Comment = 'is-IS=Sendu hana fyrst inn með Projects.TimeSheet.Submit.';
         AssignSetNextTxt: Label 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', Comment = 'is-IS=Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.';
         RetryNextTxt: Label 'Correct the Business Central error and retry.', Comment = 'is-IS=Leiðréttu Business Central villuna og reyndu aftur.';
@@ -111,7 +115,10 @@ codeunit 70013566 "TS Native Mgt ori"
             end;
             Comment := CommentToken.AsValue().AsText();
             if StrLen(Comment) > MaxStrLen(CommentLine.Comment) then begin
-                Fail(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, TypeMsg, 'comment', TypeNextTxt);
+                Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat,
+                    StrSubstNo(CommentLengthMsg, MaxStrLen(CommentLine.Comment)), 'comment',
+                    StrSubstNo(CommentLengthExpectedTxt, MaxStrLen(CommentLine.Comment)), Comment,
+                    StrSubstNo(CommentLengthNextTxt, MaxStrLen(CommentLine.Comment)));
                 exit;
             end;
         end;
@@ -142,7 +149,10 @@ codeunit 70013566 "TS Native Mgt ori"
         if not ResolveSheet(Argument, RequestJson, Header) then
             exit;
         if not SameUser(Header."Approver User ID") then begin
-            Fail(Argument, "Bifrost Error Code ori"::PermissionDenied, ApproverMsg, 'timeSheetNo', ApproverNextTxt);
+            if IsReject then
+                Fail(Argument, "Bifrost Error Code ori"::PermissionDenied, ApproverMsg, 'timeSheetNo', RejectApproverNextTxt)
+            else
+                Fail(Argument, "Bifrost Error Code ori"::PermissionDenied, ApproverMsg, 'timeSheetNo', ApproverNextTxt);
             exit;
         end;
         if not ReadLineSelection(Argument, RequestJson, LinesToken, Numbers, LineFilter) then

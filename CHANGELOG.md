@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### #304
+
+- Refusals name the real fault in English and Icelandic: Reject names the rejecting approver and derives comment-length guidance and expected from the native field; Create separates missing, blocked and disabled resources and returns the offending number. Archive reads distinguish missing versions, unknown projects and projects with no archives while preserving archives of deleted projects. Archiving an unknown project asks for an existing number. The touched errors help matches the refusals and stays English. Regression tests extend 97122, 97144 and 97145; no new object IDs, permissions or docs impact.
+
 ### #271
 
 - Test package: a standalone compile with CodeCop, AppSourceCop and UICop now passes with 0 errors and 0 warnings. `test/app.json` gains `TranslationFile`, `contextSensitiveHelpUrl` and `supportedLocales`; new `test/AppSourceCop.json` (affix `ori`), `test/ruleset.json` (switches off only AS0084 and AS0092, for the test compile) and `test/README.md` (exact local commands). No AL code, object IDs or product package changes.

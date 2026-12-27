@@ -102,6 +102,8 @@ codeunit 70013550 "Proj. Archive Get Impl ori" implements "Msg Interface ori", "
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         Contract: Codeunit "Msg Contract Mgt ori";
+        NotFoundHelpLbl: Label 'No archived versions match: versionNo is missing from existing archives, or projectNo has no archives. Archives remain readable after the live project is deleted.', Locked = true;
+        NotFoundStepLbl: Label 'For a missing versionNo, list versions with Projects.ProjectArchive.Get. For an unknown projectNo, send an existing project number. For a project without archives, use Projects.Project.Archive first.', Locked = true;
         InvalidLbl: Label 'The named parameter is invalid or missing.', Comment = 'is-IS=Tilgreint viðfang er ógilt eða vantar.';
         MissingLbl: Label 'Pass the filter named in the refusal.', Comment = 'is-IS=Sendu síuna sem nefnd er í synjuninni.';
         FormatLbl: Label 'Use the parameter type and length listed in the help.', Comment = 'is-IS=Notaðu gagnategund og lengd viðfangs sem tilgreind eru í hjálpinni.';
@@ -115,7 +117,7 @@ codeunit 70013550 "Proj. Archive Get Impl ori" implements "Msg Interface ori", "
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, InvalidLbl, FormatLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, InvalidLbl, UnknownLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidLbl, VersionLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, InvalidLbl, VersionLbl));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundHelpLbl, NotFoundStepLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, InvalidLbl, SetupLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, InvalidLbl, PermissionsLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, InvalidLbl, NativeLbl));

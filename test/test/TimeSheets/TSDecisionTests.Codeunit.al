@@ -94,7 +94,7 @@ codeunit 97145 "TS Decision Tests"
         Request.Add('comment', 'Not mine to reject.');
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Reject", Request);
         Assert.AreEqual('Error', ReadText(TempArgument.GetResponseJson(), 'status'), 'A non-approver is refused.');
-        Assert.AreEqual('PermissionDenied', ReadText(TempArgument.GetResponseJson(), 'code'), 'Refusal code.');
+        AssertRefusal(TempArgument, 'PermissionDenied', 'timeSheetNo', Library.LocalizedText('Only the approver named on the time sheet can reject.', 'Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur hafnað.'));
         Line.Get(SheetNo, 10000);
         Assert.AreEqual(Line.Status::Submitted, Line.Status, 'A refused rejection must leave the line submitted.');
     end;
@@ -643,7 +643,7 @@ codeunit 97145 "TS Decision Tests"
         // Story #63, AC02 | Time: WorkDate fixture; native approval date uses Today | Risk: None
         Request.Add('comment', PadStr('X', 81, 'X'));
         Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Reject", Request);
-        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'comment', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
+        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'comment', Library.LocalizedText('Shorten comment to at most 80 characters.', 'Styttu comment í mest 80 stafi.'));
     end;
 
     /// <summary>Verifies Scenario AC01 Approve SystemId SelectsOnlySubmitted.</summary>
@@ -814,6 +814,60 @@ codeunit 97145 "TS Decision Tests"
             if ParameterToken.AsObject().Get('internalOnly', InternalToken) then
                 Assert.IsFalse(InternalToken.AsValue().AsBoolean(), 'No public parameter may be internal-only.');
         end;
+    end;
+
+    /// <summary>AC1, issue 304: comment boundaries and wrong JSON types identify the real fault without writes.</summary>
+    [Test]
+    procedure Scenario_304_AC1_CommentBounds()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        CommentLine: Record "Time Sheet Comment Line";
+        Header: Record "Time Sheet Header";
+        Line: Record "Time Sheet Line";
+        Resource: Record Resource;
+        Request: JsonObject;
+        Response: JsonObject;
+        ResourceNo: Code[20];
+        SheetNo: Code[20];
+        BeforeComments: Integer;
+        Length: Integer;
+    begin
+        // The public dispatcher uses the current session language; the runner rolls back the owned fixture.
+        ResourceNo := CreateResource(true);
+        SheetNo := CreateSheet(ResourceNo, WorkDate(), UserId());
+        CreateLine(SheetNo, 10000, 'Submitted');
+        Request.Add('timeSheetNo', SheetNo);
+        BeforeComments := CommentLine.Count();
+        Request.Add('comment', PadStr('X', MaxStrLen(CommentLine.Comment) + 1, 'X'));
+        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Reject", Request);
+        Response := TempArgument.GetResponseJson();
+        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'comment',
+            Library.LocalizedText('Shorten comment to at most 80 characters.', 'Styttu comment í mest 80 stafi.'));
+        Assert.AreEqual(Library.LocalizedText('The comment exceeds the maximum length of 80 characters.', 'Athugasemdin er lengri en hámarkslengdin, 80 stafir.'), Response.GetText('error'), 'Length fault, not JSON type');
+        Assert.AreEqual(Library.LocalizedText('A JSON string with at most 80 characters.', 'JSON-strengur með mest 80 stöfum.'), Response.GetText('expected'), 'Field length in expected');
+        Assert.AreEqual(Request.GetText('comment'), Response.GetText('received'), 'Original overlong comment');
+        Assert.AreEqual(BeforeComments, CommentLine.Count(), 'Refusal writes no comment');
+        Line.Get(SheetNo, 10000);
+        Assert.AreEqual(Line.Status::Submitted, Line.Status, 'Refusal leaves status unchanged');
+        Request.Replace('comment', 123);
+        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Reject", Request);
+        AssertRefusal(TempArgument, 'InvalidParameterFormat', 'comment', Library.LocalizedText('Send the key with the documented type.', 'Sendu lykilinn með skráðu tagi.'));
+        for Length := MaxStrLen(CommentLine.Comment) - 1 to MaxStrLen(CommentLine.Comment) do begin
+            Request.Replace('comment', PadStr('X', Length, 'X'));
+            Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Reject", Request);
+            Assert.AreEqual('Success', TempArgument.GetResponseJson().GetText('status'), 'Valid boundary comment');
+            Line.Get(SheetNo, 10000);
+            Assert.AreEqual(Line.Status::Rejected, Line.Status, 'Boundary comment rejects');
+            Line.Status := Line.Status::Submitted;
+            Line.Modify(false);
+        end;
+        Request.Replace('comment', '');
+        Execute(TempArgument, "Message Type ori"::"Projects.TimeSheet.Reject", Request);
+        Assert.AreEqual('Success', TempArgument.GetResponseJson().GetText('status'), 'Empty optional comment is valid');
+        Header.Get(SheetNo);
+        Header.Delete(true);
+        Resource.Get(ResourceNo);
+        Resource.Delete(true);
     end;
 
     local procedure Execute(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)

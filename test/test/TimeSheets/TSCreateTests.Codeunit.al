@@ -204,7 +204,7 @@ codeunit 97144 "TS Create Tests"
         Resources.Add('X-MISSING-61');
         Request.Add('startingDate', '2030-01-07');
         Request.Add('resourceNos', Resources);
-        AssertRefusal(Execute(Request), 'RecordNotFound', Library.LocalizedText('Turn on Use Time Sheet on the resource.', 'Kveiktu á Notaðu tímaskýrslu á forðanum.'));
+        AssertRefusal(Execute(Request), 'RecordNotFound', Library.LocalizedText('Send the number of an existing resource.', 'Sendu númer forða sem er til.'));
         AssertNoSheet(ResourceNo);
     end;
 
@@ -230,7 +230,7 @@ codeunit 97144 "TS Create Tests"
         // Story #61 AC03 | Time: fixed Monday | Risk: historical SetFilter injection.
         Initialize();
         ResourceNo := CreateResource(true);
-        AssertRefusal(Execute(RequestFor('*')), 'RecordNotFound', Library.LocalizedText('Turn on Use Time Sheet on the resource.', 'Kveiktu á Notaðu tímaskýrslu á forðanum.'));
+        AssertRefusal(Execute(RequestFor('*')), 'RecordNotFound', Library.LocalizedText('Send the number of an existing resource.', 'Sendu númer forða sem er til.'));
         AssertNoSheet(ResourceNo);
     end;
 
@@ -778,6 +778,94 @@ codeunit 97144 "TS Create Tests"
         Response.GetArray('fields').Get(0, Field);
         GlobalLanguage(PreviousLanguage);
         Assert.AreEqual('Tókst.', Field.AsObject().GetText('description'), 'Icelandic status description.');
+    end;
+
+    /// <summary>AC1, issue 304: resource refusals retain the selector and original number and write no sheets.</summary>
+    [Test]
+    procedure Scenario_304_AC1_ResourceFaults()
+    var
+        Resource: Record Resource;
+        Group: Record "Resource Group";
+        Request: JsonObject;
+        Resources: JsonArray;
+        ResourceNo: Code[20];
+        Fault: Integer;
+        Selector: Integer;
+        ExpectedError: Text;
+        ExpectedNext: Text;
+        ParameterName: Text;
+    begin
+        Initialize();
+        for Fault := 1 to 4 do begin
+            ResourceNo := CreateResource(Fault <> 3);
+            Resource.Get(ResourceNo);
+            case Fault of
+                1:
+                    begin
+                        Resource.Delete(true);
+                        ExpectedError := Library.LocalizedText('The resource does not exist.', 'Forðinn er ekki til.');
+                        ExpectedNext := Library.LocalizedText('Send the number of an existing resource.', 'Sendu númer forða sem er til.');
+                    end;
+                2, 4:
+                    begin
+                        Resource.Blocked := true;
+                        if Fault = 4 then
+                            Resource."Use Time Sheet" := false;
+                        Resource.Modify(false);
+                        ExpectedError := Library.LocalizedText('The resource is blocked.', 'Forðinn er læstur.');
+                        ExpectedNext := Library.LocalizedText('Unblock the resource or choose another resource.', 'Aflæstu forðanum eða veldu annan forða.');
+                    end;
+                3:
+                    begin
+                        ExpectedError := Library.LocalizedText('The resource does not use time sheets.', 'Forðinn notar ekki tímaskýrslur.');
+                        ExpectedNext := Library.LocalizedText('Turn on Use Time Sheet on the resource.', 'Kveiktu á Notaðu tímaskýrslu á forðanum.');
+                    end;
+            end;
+            for Selector := 1 to 3 do
+                if (Fault <> 1) or (Selector <> 3) then begin
+                    Clear(Request);
+                    Clear(Resources);
+                    Request.Add('startingDate', '2030-01-07');
+                    case Selector of
+                        1:
+                            begin
+                                ParameterName := 'resourceNo';
+                                Request.Add(ParameterName, ResourceNo);
+                            end;
+                        2:
+                            begin
+                                ParameterName := 'resourceNos';
+                                Resources.Add(ResourceNo);
+                                Request.Add(ParameterName, Resources);
+                            end;
+                        3:
+                            begin
+                                ParameterName := 'resourceGroup';
+                                Group.Init();
+                                Group."No." := NewCode();
+                                Group.Insert(true);
+                                Resource.Get(ResourceNo);
+                                Resource."Resource Group No." := Group."No.";
+                                Resource.Modify(false);
+                                Request.Add(ParameterName, Group."No.");
+                            end;
+                    end;
+                    AssertResourceFault304(Execute(Request), ParameterName, ResourceNo, ExpectedError, ExpectedNext);
+                    AssertNoSheet(ResourceNo);
+                end;
+            if Resource.Get(ResourceNo) then
+                Resource.Delete(true);
+            if (Fault <> 1) then
+                Group.Delete(true);
+        end;
+    end;
+
+    local procedure AssertResourceFault304(Response: JsonObject; ParameterName: Text; ResourceNo: Text; ExpectedError: Text; ExpectedNext: Text)
+    begin
+        AssertRefusal(Response, 'RecordNotFound', ExpectedNext);
+        Assert.AreEqual(ParameterName, Response.GetText('parameter'), 'Keep selector parameter');
+        Assert.AreEqual(ResourceNo, Response.GetText('received'), 'Name offending resource');
+        Assert.AreEqual(ExpectedError, Response.GetText('error'), 'Name actual resource fault');
     end;
 
     local procedure Initialize()

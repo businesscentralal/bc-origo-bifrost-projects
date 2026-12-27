@@ -173,8 +173,14 @@ codeunit 70013571 "TS Sheet Create Impl ori" implements "Msg Interface ori", "Ms
         TypeNextLbl: Label 'Send the key with the documented type.', Comment = 'is-IS=Sendu lykilinn með skráðu tagi.';
         UnknownLbl: Label 'The request contains an unknown key.', Comment = 'is-IS=Beiðnin inniheldur óþekktan lykil.';
         UnknownNextLbl: Label 'Remove the unknown key.', Comment = 'is-IS=Fjarlægðu óþekkta lykilinn.';
-        ResourceLbl: Label 'The resource was not found, is blocked or does not use time sheets.', Comment = 'is-IS=Forðinn fannst ekki, er læstur eða notar ekki tímaskýrslur.';
+        ResourceLbl: Label 'The resource does not exist.', Comment = 'is-IS=Forðinn er ekki til.';
+        ResourceMissingNextLbl: Label 'Send the number of an existing resource.', Comment = 'is-IS=Sendu númer forða sem er til.';
+        ResourceBlockedLbl: Label 'The resource is blocked.', Comment = 'is-IS=Forðinn er læstur.';
+        ResourceBlockedNextLbl: Label 'Unblock the resource or choose another resource.', Comment = 'is-IS=Aflæstu forðanum eða veldu annan forða.';
+        ResourceDisabledLbl: Label 'The resource does not use time sheets.', Comment = 'is-IS=Forðinn notar ekki tímaskýrslur.';
         ResourceNextLbl: Label 'Turn on Use Time Sheet on the resource.', Comment = 'is-IS=Kveiktu á Notaðu tímaskýrslu á forðanum.';
+        ResourceGroupLbl: Label 'The resource group does not exist or has no resources.', Comment = 'is-IS=Forðaflokkurinn er ekki til eða hefur enga forða.';
+        ResourceGroupNextLbl: Label 'Send an existing resource group that contains resources.', Comment = 'is-IS=Sendu forðaflokk sem er til og inniheldur forða.';
         ConflictLbl: Label 'Choose resources in only one way.', Comment = 'is-IS=Veldu forða á aðeins einn hátt.';
         ConflictNextLbl: Label 'Send only one of resourceNo, resourceNos or resourceGroup.', Comment = 'is-IS=Sendu aðeins eitt af resourceNo, resourceNos eða resourceGroup.';
         PermissionLbl: Label 'The caller lacks permission to create time sheets.', Comment = 'is-IS=Kallandinn hefur ekki heimild til að búa til tímaskýrslur.';
@@ -362,8 +368,8 @@ codeunit 70013571 "TS Sheet Create Impl ori" implements "Msg Interface ori", "Ms
         Resource.SetRange("Resource Group No.", ResourceGroup."No.");
         if Resource.FindSet() then
             repeat
-                if (not Resource."Use Time Sheet") or Resource.Blocked then
-                    exit(MissingResource(Argument, 'resourceGroup'));
+                if not CheckResource(Argument, Resource, 'resourceGroup') then
+                    exit(false);
                 Resources.Add(Resource."No.");
             until Resource.Next() = 0;
         if Resources.Count() = 0 then
@@ -381,9 +387,9 @@ codeunit 70013571 "TS Sheet Create Impl ori" implements "Msg Interface ori", "Ms
             exit(WrongType(Argument, ParameterName));
         Resource.ReadIsolation := IsolationLevel::ReadCommitted;
         if not Resource.Get(Token.AsValue().AsText()) then
-            exit(MissingResource(Argument, ParameterName));
-        if (not Resource."Use Time Sheet") or Resource.Blocked then
-            exit(MissingResource(Argument, ParameterName));
+            exit(RefuseResource(Argument, ParameterName, Token.AsValue().AsText(), ResourceLbl, ResourceMissingNextLbl));
+        if not CheckResource(Argument, Resource, ParameterName) then
+            exit(false);
         if not Seen.Contains(Resource."No.") then begin
             Seen.Add(Resource."No.");
             Resources.Add(Resource."No.");
@@ -393,7 +399,22 @@ codeunit 70013571 "TS Sheet Create Impl ori" implements "Msg Interface ori", "Ms
 
     local procedure MissingResource(var Argument: Record "Message Argument ori"; ParameterName: Text): Boolean
     begin
-        exit(Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, ResourceLbl, ParameterName, ResourceNextLbl));
+        exit(Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, ResourceGroupLbl, ParameterName, ResourceGroupNextLbl));
+    end;
+
+    local procedure CheckResource(var Argument: Record "Message Argument ori"; Resource: Record Resource; ParameterName: Text): Boolean
+    begin
+        if Resource.Blocked then
+            exit(RefuseResource(Argument, ParameterName, Resource."No.", ResourceBlockedLbl, ResourceBlockedNextLbl));
+        if not Resource."Use Time Sheet" then
+            exit(RefuseResource(Argument, ParameterName, Resource."No.", ResourceDisabledLbl, ResourceNextLbl));
+        exit(true);
+    end;
+
+    local procedure RefuseResource(var Argument: Record "Message Argument ori"; ParameterName: Text; ResourceNo: Text; MessageText: Text; NextStep: Text): Boolean
+    begin
+        Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, MessageText, ParameterName, '', ResourceNo, NextStep);
+        exit(false);
     end;
 
     local procedure WrongType(var Argument: Record "Message Argument ori"; ParameterName: Text): Boolean

@@ -111,12 +111,13 @@ codeunit 70013538 "Projects Archive ori"
         Input: Codeunit "Projects Followup Input ori";
         Request: JsonObject;
         Response: JsonObject;
-        MissingLbl: Label 'List versions with Projects.ProjectArchive.Get.', Comment = 'is-IS=Sýndu útgáfur með Projects.ProjectArchive.Get.';
+        MissingLbl: Label 'Send the number of an existing project.', Comment = 'is-IS=Sendu númer verkefnis sem er til.';
+        MissingProjectLbl: Label 'The project does not exist.', Comment = 'is-IS=Verkefnið er ekki til.';
         SetupLbl: Label 'Turn on Archive Projects in Jobs Setup.', Comment = 'is-IS=Kveiktu á vistun verkefnaútgáfa í uppsetningu verkefna.';
     begin
         Request := Argument.GetRequestJson();
         if not Project.Get(Request.GetText('projectNo')) then begin
-            Input.Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, 'projectNo', MissingLbl);
+            Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, MissingProjectLbl, 'projectNo', '', Request.GetText('projectNo'), MissingLbl);
             exit;
         end;
         if not Setup.Get() then begin
@@ -140,11 +141,16 @@ codeunit 70013538 "Projects Archive ori"
     local procedure ReadVersions(var Argument: Record "Message Argument ori"; Request: JsonObject)
     var
         Archive: Record "Job Archive";
-        Input: Codeunit "Projects Followup Input ori";
+        Project: Record Job;
         Response: JsonObject;
         Versions: JsonArray;
         VersionRow: JsonObject;
         MissingLbl: Label 'List versions with Projects.ProjectArchive.Get.', Comment = 'is-IS=Sýndu útgáfur með Projects.ProjectArchive.Get.';
+        MissingVersionLbl: Label 'The archived version does not exist.', Comment = 'is-IS=Vistaða útgáfan er ekki til.';
+        MissingProjectLbl: Label 'The project does not exist.', Comment = 'is-IS=Verkefnið er ekki til.';
+        ProjectNextLbl: Label 'Send the number of an existing project.', Comment = 'is-IS=Sendu númer verkefnis sem er til.';
+        NoVersionsLbl: Label 'The project has no archived versions.', Comment = 'is-IS=Verkefnið hefur engar vistaðar útgáfur.';
+        ArchiveNextLbl: Label 'Archive the project with Projects.Project.Archive, then read its versions.', Comment = 'is-IS=Vistaðu útgáfu af verkefninu með Projects.Project.Archive og lestu síðan útgáfur þess.';
     begin
         Archive.ReadIsolation := IsolationLevel::ReadCommitted;
         Archive.SetRange("No.", Request.GetText('projectNo'));
@@ -152,7 +158,16 @@ codeunit 70013538 "Projects Archive ori"
             Archive.SetRange("Version No.", Request.GetInteger('versionNo'));
         Archive.SetLoadFields("No.", "Version No.", Description, "Date Archived", "Time Archived");
         if not Archive.FindSet() then begin
-            Input.Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, 'projectNo', MissingLbl);
+            Archive.SetRange("Version No.");
+            if not Archive.IsEmpty() then
+                Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, MissingVersionLbl, 'versionNo', '', Format(Request.GetInteger('versionNo'), 0, 9), MissingLbl)
+            else begin
+                Project.ReadIsolation := IsolationLevel::ReadCommitted;
+                if Project.Get(Request.GetText('projectNo')) then
+                    Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, NoVersionsLbl, 'projectNo', '', Request.GetText('projectNo'), ArchiveNextLbl)
+                else
+                    Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, MissingProjectLbl, 'projectNo', '', Request.GetText('projectNo'), ProjectNextLbl);
+            end;
             exit;
         end;
         repeat
