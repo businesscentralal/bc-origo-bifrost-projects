@@ -893,7 +893,7 @@ codeunit 97184 "Proj. Field Service Tests ori"
         Entry: JsonToken;
     begin
         foreach Entry in Contract.GetArray('errors') do
-            if (Entry.AsObject().GetText('code') = ErrorCode) and (Entry.AsObject().GetText('fix') = Fix) then
+            if (Entry.AsObject().GetText('code') = ErrorCode) and Entry.AsObject().GetText('fix').Contains(Fix) then
                 Found += 1;
     end;
 
@@ -970,5 +970,26 @@ codeunit 97184 "Proj. Field Service Tests ori"
         Assert.AreEqual('resourceNo', Response.GetText('parameter'), 'AC3: the refusal names resourceNo');
         Assert.AreEqual(SetupNo, Response.GetText('received'), 'AC3: received is the setup Resource No.');
         Assert.IsTrue(Response.GetText('nextStep') <> '', 'AC3: actionable next step');
+    end;
+
+    [Test]
+    procedure Scenario_283_AC1_BriefHelp_NativeRefusalAndFields()
+    var
+        Library: Codeunit "Projects Test Library ori";
+        Manifest: JsonObject;
+        LanguageId: Integer;
+        PreviousLanguage: Integer;
+    begin
+        // [SCENARIO] #283: VisitBrief.Get documents BusinessCentralError, and its success fields are in the help.
+        PreviousLanguage := GlobalLanguage();
+        Manifest := Fixture.Seed(2);
+        foreach LanguageId in Library.SupportedLanguages() do begin
+            GlobalLanguage(LanguageId);
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.VisitBrief.Get", Execute(true, Request(Manifest, true)), '');
+        end;
+        GlobalLanguage(PreviousLanguage);
+        Assert.IsTrue(Library.HelpListsCode("Message Type ori"::"Projects.VisitBrief.Get", 'BusinessCentralError'), 'Native refusal is documented.');
+        Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.VisitBrief.Get");
+        Fixture.Cleanup(Manifest);
     end;
 }

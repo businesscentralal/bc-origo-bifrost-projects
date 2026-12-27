@@ -32,6 +32,7 @@ codeunit 97102 "Projects Test Library ori"
 
     var
         RefusalContextTok: Label '%1 in %2: %3', Locked = true, Comment = '%1 = message type, %2 = language ID, %3 = response';
+        TableVersionTok: Label '%1:%2:%3', Locked = true, Comment = '%1 = table ID, %2 = row count, %3 = highest row version';
 
     trigger OnRun()
     var
@@ -944,4 +945,190 @@ codeunit 97102 "Projects Test Library ori"
         exit(Removed);
     end;
 
+    /// <summary>
+    /// Calls the type in 1033 and 1039 and compares each answer with the help (#283): the returned refusal code,
+    /// or, with an empty ExpectedCode, every top-level field of the success answer.
+    /// </summary>
+    procedure AssertCallInHelp(MessageType: Enum "Message Type ori"; Request: JsonObject; ExpectedCode: Text)
+    var
+        LanguageId: Integer;
+    begin
+        foreach LanguageId in SupportedLanguages() do
+            AssertAnswerInHelp(MessageType, DispatchInLanguage(LanguageId, MessageType, Request.Clone().AsObject()), ExpectedCode);
+    end;
+
+    /// <summary>Compares one answer with the help of its type (#283). Fields that Foundation adds to every answer are not compared.</summary>
+    procedure AssertAnswerInHelp(MessageType: Enum "Message Type ori"; Response: JsonObject; ExpectedCode: Text)
+    var
+        Assert: Codeunit "Library Assert";
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Served: JsonObject;
+        Field: JsonToken;
+        Entry: JsonToken;
+        Documented: List of [Text];
+        FieldName: Text;
+        Context: Text;
+        Found: Integer;
+    begin
+        Context := StrSubstNo(RefusalContextTok, MessageType, GlobalLanguage(), Response);
+        if ExpectedCode = '' then begin
+            if Response.Contains('status') then
+                Assert.AreNotEqual('Error', Response.GetText('status'), 'Success answer: ' + Context);
+            // The served help: Foundation adds its own descriptors to the chapter the app declares.
+            Assert.IsTrue(ContractMgt.GetContract(MessageType, Served), 'Help contract: ' + Context);
+            foreach Field in Served.GetObject('response').GetArray('fields') do
+                Documented.Add(Field.AsObject().GetText('name'));
+            foreach FieldName in Response.Keys() do
+                if FieldName <> 'warnings' then
+                    Assert.IsTrue(Documented.Contains(FieldName), 'The help lists the field ' + FieldName + ': ' + Context);
+            exit;
+        end;
+        AssertStatus(Response, 'Error');
+        Assert.AreEqual(ExpectedCode, Response.GetText('code'), 'Refusal code: ' + Context);
+        foreach Entry in ErrorHelp(1033, MessageType) do
+            if Entry.AsObject().GetText('code') = ExpectedCode then
+                Found += 1;
+        Assert.AreEqual(1, Found, 'The help lists the code once: ' + Context);
+    end;
+
+    /// <summary>Requires each code once in the errors chapter and the same English entries in 1033 and 1039 (#283).</summary>
+    procedure AssertErrorHelpOncePerCode(MessageType: Enum "Message Type ori")
+    var
+        Assert: Codeunit "Library Assert";
+        English: JsonArray;
+        Icelandic: JsonArray;
+        Entry: JsonToken;
+        Codes: List of [Text];
+        EnglishText: Text;
+        IcelandicText: Text;
+    begin
+        English := ErrorHelp(1033, MessageType);
+        Icelandic := ErrorHelp(1039, MessageType);
+        English.WriteTo(EnglishText);
+        Icelandic.WriteTo(IcelandicText);
+        Assert.AreEqual(EnglishText, IcelandicText, 'The errors chapter is English in every language: ' + Format(MessageType));
+        foreach Entry in English do begin
+            Assert.IsFalse(Codes.Contains(Entry.AsObject().GetText('code')), 'Code listed twice: ' + Format(MessageType) + ' ' + Entry.AsObject().GetText('code'));
+            Codes.Add(Entry.AsObject().GetText('code'));
+        end;
+    end;
+
+    /// <summary>True when the errors chapter lists the code.</summary>
+    procedure HelpListsCode(MessageType: Enum "Message Type ori"; ErrorCode: Text): Boolean
+    var
+        Entry: JsonToken;
+    begin
+        foreach Entry in ErrorHelp(1033, MessageType) do
+            if Entry.AsObject().GetText('code') = ErrorCode then
+                exit(true);
+    end;
+
+    /// <summary>Turns on Projects and every domain, so that the domain gate cannot hide a permission refusal (#279).</summary>
+    procedure EnableAllDomains()
+    var
+        Setup: Record "Projects Setup ori";
+    begin
+        Setup.InsertIfNotExists();
+        Setup.Get();
+        Setup.Enabled := true;
+        Setup.SetAllDomains(true);
+        Setup.Modify(true);
+    end;
+
+    /// <summary>Sends a request through the public dispatcher in the current session language (#279).</summary>
+    procedure SendPublic(MessageType: Enum "Message Type ori"; Request: JsonObject) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Commit();
+        Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", '', 'XPROJECTS279', 'application/json', RequestContent, EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+    end;
+
+    /// <summary>Sends a request through the public dispatcher in one language and puts the session language back (#279).</summary>
+    procedure SendPublicInLanguage(LanguageId: Integer; MessageType: Enum "Message Type ori"; Request: JsonObject) Response: JsonObject
+    var
+        PreviousLanguage: Integer;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Response := SendPublic(MessageType, Request);
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    /// <summary>
+    /// Requires a localized PermissionDenied refusal that holds no business data and changed nothing (#279).
+    /// </summary>
+    /// <param name="Index">Position of the language in RefusalLanguages.</param>
+    /// <param name="Texts">Error text in 1033 and 1039, then next step in 1033 and 1039. An empty next step is not asserted.</param>
+    /// <param name="SeededNumbers">Numbers of the seeded records, which the refusal must not show.</param>
+    /// <param name="Before">RightsSnapshot taken before the request.</param>
+    procedure AssertRightRefusal(Response: JsonObject; Index: Integer; Texts: List of [Text]; SeededNumbers: List of [Text]; Before: Text)
+    var
+        Assert: Codeunit "Library Assert";
+        Token: JsonToken;
+        ResponseText: Text;
+        FieldName: Text;
+        SeededNumber: Text;
+    begin
+        Response.WriteTo(ResponseText);
+        Assert.AreEqual('PermissionDenied', Response.GetText('code'), ResponseText);
+        Assert.AreEqual(Texts.Get(Index), Response.GetText('error'), ResponseText);
+        if Texts.Get(Index + 2) <> '' then
+            Assert.AreEqual(Texts.Get(Index + 2), Response.GetText('nextStep'), ResponseText);
+        foreach FieldName in Response.Keys() do begin
+            Response.Get(FieldName, Token);
+            Assert.IsTrue(Token.IsValue(), 'The refusal must hold envelope fields only: ' + ResponseText);
+        end;
+        foreach SeededNumber in SeededNumbers do
+            Assert.IsFalse(ResponseText.Contains(SeededNumber), 'The refusal must not show ' + SeededNumber + ': ' + ResponseText);
+        Assert.AreEqual(Before, RightsSnapshot(), 'A refused request must change nothing: ' + ResponseText);
+    end;
+
+    /// <summary>Row count and highest row version of every table the refused operations can write (#279).</summary>
+    procedure RightsSnapshot(): Text
+    var
+        Result: TextBuilder;
+    begin
+        AddTableVersion(Result, Database::"TS Usage Line ori");
+        AddTableVersion(Result, Database::"Proj. Field Visit ori");
+        AddTableVersion(Result, Database::"Time Sheet Header");
+        AddTableVersion(Result, Database::"Time Sheet Line");
+        AddTableVersion(Result, Database::"Time Sheet Detail");
+        AddTableVersion(Result, Database::Job);
+        AddTableVersion(Result, Database::"Job WIP Entry");
+        AddTableVersion(Result, Database::"Job WIP G/L Entry");
+        AddTableVersion(Result, Database::"Job Ledger Entry");
+        AddTableVersion(Result, Database::"G/L Entry");
+        exit(Result.ToText());
+    end;
+
+    local procedure AddTableVersion(var Result: TextBuilder; TableNo: Integer)
+    var
+        SourceRef: RecordRef;
+        RowVersion: BigInteger;
+        Highest: BigInteger;
+    begin
+        Highest := 0;
+        SourceRef.Open(TableNo);
+        if SourceRef.FindSet() then
+            repeat
+                RowVersion := SourceRef.Field(0).Value();
+                if RowVersion > Highest then
+                    Highest := RowVersion;
+            until SourceRef.Next() = 0;
+        Result.AppendLine(StrSubstNo(TableVersionTok, TableNo, SourceRef.Count(), Highest));
+        SourceRef.Close();
+    end;
 }

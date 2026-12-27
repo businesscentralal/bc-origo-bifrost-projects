@@ -149,6 +149,22 @@ codeunit 70013504 "Projects Contract ori"
         exit(CommonErrors('Business Central refuses validation or the record operation. This code is also returned when ' + UnknownRecords + ' does not exist.', 'Correct the reported native validation error, or send an existing identifier; the operation is rolled back.'));
     end;
 
+    /// <summary>Documents UnknownParameter (#283).</summary>
+    /// <param name="ErrorList">The errors chapter to add to.</param>
+    /// <param name="ReadOnly">True for a read type, where Foundation refuses an unknown key only with strict true.</param>
+    procedure AddUnknownKey(var ErrorList: JsonArray; ReadOnly: Boolean)
+    var
+        Contract: Codeunit "Msg Contract Mgt ori";
+        AlwaysTxt: Label 'data has a key this type does not declare. Always refused; nothing is written.', Locked = true;
+        StrictTxt: Label 'data has a key this type does not declare and the call sends strict true. Without strict the key is ignored with a warning.', Locked = true;
+        FixTxt: Label 'Remove the key named by parameter.', Locked = true;
+    begin
+        if ReadOnly then
+            ErrorList.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, StrictTxt, FixTxt))
+        else
+            ErrorList.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, AlwaysTxt, FixTxt));
+    end;
+
     local procedure CommonErrors(NativeCondition: Text; NativeFix: Text) Result: JsonArray
     var
         Contract: Codeunit "Msg Contract Mgt ori";
