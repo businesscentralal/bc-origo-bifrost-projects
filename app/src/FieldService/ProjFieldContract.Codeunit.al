@@ -26,11 +26,12 @@ codeunit 70013430 "Proj. Field Contract ori"
         Contract: Codeunit "Msg Contract Mgt ori";
     begin
         Parameters.Add(Contract.Parameter('resourceNo', 'string', false, 'Owned resource. Omitted: the Resource No. of your Bifröst user setup, otherwise your only resource; required when you own several and the setup names none. Unlike Help.WhoAmI.Get, a setup resource you do not own is refused. Maximum 20 characters.'));
-        Parameters.Add(Contract.Parameter('detail', 'string', false, 'Optional full detail; compact output is the default.'));
         if Brief then begin
+            Parameters.Add(Contract.Parameter('detail', 'string', false, 'Optional. The only allowed value is full. It has no effect here: the answer is always complete.'));
             Parameters.Add(Contract.Parameter('projectNo', 'string', true, 'Existing project number, maximum 20 characters.'));
             Parameters.Add(Contract.Parameter('taskNo', 'string', true, 'Existing task number within the project, maximum 20 characters.'));
         end else begin
+            Parameters.Add(Contract.Parameter('detail', 'string', false, 'Optional. The only allowed value is full: it adds the items and address sections when include is omitted. Omitted: compact output.'));
             Parameters.Add(Contract.Parameter('date', 'date', false, 'ISO date, defaults to today.'));
             Parameters.Add(Contract.Parameter('include', 'array', false, 'Optional items and address sections. Default: address.'));
         end;

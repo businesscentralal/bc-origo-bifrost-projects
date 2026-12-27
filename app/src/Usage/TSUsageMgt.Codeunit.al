@@ -25,6 +25,7 @@ codeunit 70013400 "TS Usage Mgt ori"
         MissingKeyMsg: Label 'A required key is missing.', Comment = 'is-IS=Nauðsynlegur lykill vantar.';
         MissingKeyNextTxt: Label 'Send the missing key.', Comment = 'is-IS=Sendu lykilinn sem vantar.';
         TypeMsg: Label 'A key has the wrong JSON type or value.', Comment = 'is-IS=Lykill er af röngu JSON-tagi eða með rangt gildi.';
+        PendingNextTxt: Label 'Send pending as true or false, or leave it out.', Comment = 'is-IS=Sendu pending sem true eða false, eða slepptu því.';
         TypeNextTxt: Label 'Send the key with the documented type and value.', Comment = 'is-IS=Sendu lykilinn með skráðu tagi og gildi.';
         UnknownKeyMsg: Label 'The request contains an unknown key.', Comment = 'is-IS=Beiðnin inniheldur óþekktan lykil.';
         UnknownKeyNextTxt: Label 'Remove the unknown key.', Comment = 'is-IS=Fjarlægðu óþekkta lykilinn.';
@@ -637,7 +638,6 @@ codeunit 70013400 "TS Usage Mgt ori"
         StatusFilter: Integer;
         HasStatus: Boolean;
         HasMore: Boolean;
-        Token: JsonToken;
         Include: Boolean;
     begin
         Request := Argument.GetRequestJson();
@@ -657,8 +657,8 @@ codeunit 70013400 "TS Usage Mgt ori"
             end;
             HasStatus := true;
         end;
-        if Request.Get('pending', Token) then
-            Pending := Token.IsValue() and (Token.AsValue().AsText() in ['true', 'True']);
+        if not ReadPending(Argument, Request, Pending) then
+            exit;
         if Request.Contains('skip') then
             if not ReadInteger(Argument, Request, 'skip', Skip) then
                 exit;
@@ -907,6 +907,28 @@ codeunit 70013400 "TS Usage Mgt ori"
             exit(false);
         end;
         Value := Number;
+        exit(true);
+    end;
+
+    local procedure ReadPending(var Argument: Record "Message Argument ori"; Request: JsonObject; var Pending: Boolean): Boolean
+    var
+        Token: JsonToken;
+        Raw: Text;
+    begin
+        Pending := false;
+        if not Request.Get('pending', Token) then
+            exit(true);
+        Token.WriteTo(Raw);
+        case Raw of
+            'true', '"true"', '"True"':
+                Pending := true;
+            'false', '"false"', '"False"':
+                Pending := false;
+            else begin
+                Fail(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, TypeMsg, 'pending', PendingNextTxt);
+                exit(false);
+            end;
+        end;
         exit(true);
     end;
 
