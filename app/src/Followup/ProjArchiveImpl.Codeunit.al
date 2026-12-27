@@ -103,7 +103,7 @@ codeunit 70013539 "Proj. Archive Impl ori" implements "Msg Interface ori", "Msg 
     var
         Contract: Codeunit "Msg Contract Mgt ori";
         InvalidLbl: Label 'The named parameter is invalid or missing.', Comment = 'is-IS=Tilgreint viðfang er ógilt eða vantar.';
-        MissingLbl: Label 'Pass the filter named in the refusal.', Comment = 'is-IS=Sendu síuna sem nefnd er í synjuninni.';
+        MissingLbl: Label 'Send the parameter named in the refusal.', Comment = 'is-IS=Sendu viðfangið sem nefnt er í synjuninni.';
         FormatLbl: Label 'Use the parameter type and length listed in the help.', Comment = 'is-IS=Notaðu gagnategund og lengd viðfangs sem tilgreind eru í hjálpinni.';
         UnknownLbl: Label 'Remove the unknown parameter.', Comment = 'is-IS=Fjarlægðu óþekkta viðfangið.';
         VersionLbl: Label 'List versions with Projects.ProjectArchive.Get.', Comment = 'is-IS=Sýndu útgáfur með Projects.ProjectArchive.Get.';

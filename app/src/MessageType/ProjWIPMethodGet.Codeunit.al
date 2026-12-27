@@ -97,7 +97,7 @@ codeunit 70013540 "Proj. WIP Method Get ori" implements "Msg Interface ori", "Ms
     var
         Methods: Codeunit "Projects WIP Methods ori";
     begin
-        Errors := Methods.Errors();
+        Errors := Methods.Errors(false);
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>

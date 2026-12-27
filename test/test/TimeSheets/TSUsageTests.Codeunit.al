@@ -1228,4 +1228,73 @@ codeunit 97153 "TS Usage Tests"
         if ItemLedgerEntry.FindLast() then
             exit(ItemLedgerEntry."Entry No.");
     end;
+
+    [Test]
+    procedure Scenario_283_AC3_UsageAnswersAreInHelp()
+    var
+        Usage: Record "TS Usage Line ori";
+        Library: Codeunit "Projects Test Library ori";
+        Types: List of [Enum "Message Type ori"];
+        MessageType: Enum "Message Type ori";
+        Request: JsonObject;
+        SheetNo: Code[20];
+        EntryNo: Integer;
+        LanguageId: Integer;
+    begin
+        // [SCENARIO] #283: every code of the table and every success field of the usage types is in the help, in 1033 and 1039.
+        Types.AddRange("Message Type ori"::"Projects.Usage.Register", "Message Type ori"::"Projects.Usage.Submit", "Message Type ori"::"Projects.Usage.Approve",
+            "Message Type ori"::"Projects.Usage.Reject", "Message Type ori"::"Projects.Usage.Transfer", "Message Type ori"::"Projects.Usage.Reverse",
+            "Message Type ori"::"Projects.Usage.List");
+        Request.Add('x283', true);
+        foreach MessageType in Types do begin
+            Library.AssertErrorHelpOncePerCode(MessageType);
+            Library.AssertCallInHelp(MessageType, Request, 'UnknownParameter');
+        end;
+        foreach LanguageId in Library.SupportedLanguages() do begin
+            SheetNo := NewSheet(true);
+            NewUsage(SheetNo, 'Item', NewItem(), Usage.Status::Open);
+            Clear(Request);
+            Request.Add('timeSheetNo', SheetNo);
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.Usage.Submit", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.Usage.Submit", Request), '');
+            // Two lines: a page with more to read, then the last page.
+            NewUsage(SheetNo, 'Item', NewItem(), Usage.Status::Open);
+            Request.Add('take', 1);
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.Usage.List", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.Usage.List", Request), '');
+            Request.Add('skip', 1);
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.Usage.List", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.Usage.List", Request), '');
+            Clear(Request);
+            Request.Add('timeSheetNo', SheetNo);
+            Request.Add('entryNos', EntryArray(NewUsage(SheetNo, 'Item', NewItem(), Usage.Status::Approved)));
+            Library.AssertCallInHelp("Message Type ori"::"Projects.Usage.Submit", Request, 'PreconditionFailed');
+
+            SheetNo := NewSheet(false);
+            Clear(Request);
+            Request.Add('timeSheetNo', SheetNo);
+            Request.Add('entryNos', EntryArray(NewUsage(SheetNo, 'Item', NewItem(), Usage.Status::Submitted)));
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.Usage.Approve", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.Usage.Approve", Request), '');
+            Request.Replace('entryNos', EntryArray(NewUsage(SheetNo, 'Item', NewItem(), Usage.Status::Submitted)));
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.Usage.Reject", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.Usage.Reject", Request), '');
+            Request.Replace('entryNos', EntryArray(NewUsage(SheetNo, 'Item', NewItem(), Usage.Status::Open)));
+            Library.AssertCallInHelp("Message Type ori"::"Projects.Usage.Reject", Request, 'PreconditionFailed');
+
+            EntryNo := NewUsage(SheetNo, 'Item', NewItem(), Usage.Status::Posted);
+            Request := TransferRequest(SheetNo);
+            Request.Remove('timeSheetNo');
+            Request.Add('entryNo', EntryNo);
+            Request.Add('createJournalLine', true);
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.Usage.Reverse", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.Usage.Reverse", Request), '');
+            Library.AssertCallInHelp("Message Type ori"::"Projects.Usage.Reverse", Request, 'PreconditionFailed');
+
+            SheetNo := NewSheet(false);
+            NewUsage(SheetNo, 'Item', NewItem(), Usage.Status::Approved);
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.Usage.Transfer", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.Usage.Transfer", TransferRequest(SheetNo)), '');
+            SheetNo := NewSheet(true);
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.Usage.Register", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.Usage.Register", RegisterRequest(SheetNo, 10000, 'Item', NewItem(), 1)), '');
+        end;
+    end;
+
+    local procedure EntryArray(EntryNo: Integer) Entries: JsonArray
+    begin
+        Entries.Add(EntryNo);
+    end;
 }

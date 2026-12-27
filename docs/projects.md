@@ -472,3 +472,9 @@ A missing current sheet or task line is a successful read: nextSteps offers `Pro
 ```
 
 Project managers keep time-registration guidance in these native project comments: for example, all time on an internal project is not chargeable, task 1010 is not chargeable, or use work type DV. Read and follow the comments before using `Projects.MyTimeSheetLine.Set` or `Projects.TimeSheetLine.Set`; the planning Help for `Projects.MyTimeSheet.Get` and `Projects.MyDay.Get` points to the same source. No fields are added to Project or Project Task.
+
+## Descriptive follow-up parts
+
+`Projects.FollowUp.Convert` turns `{ "description": "Hose 3 m", "quantity": 2 }` into a text planning line described as `2 x Hose 3 m`. Preview returns the same description.
+
+The quantity is always written first, including `1`. Numbers use a decimal point without trailing zeros in both languages, for example `1.5 x Hose 3 m`. The combined description is cut at 100 characters at the end so the quantity remains visible. The follow-up request keeps its original description and quantity. Parts with `itemNo` retain their native item planning line and quantity.

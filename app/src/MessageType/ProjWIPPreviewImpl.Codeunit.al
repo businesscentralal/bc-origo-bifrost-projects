@@ -111,6 +111,7 @@ codeunit 70013490 "Proj. WIP Preview Impl ori" implements "Msg Interface ori", "
         Errors := Contract.Errors();
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The project in projectNo does not exist.', 'Check projectNo with Data.Records.Get.'));
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'Without reverseOnly: the project has no calculated WIP. With reverseOnly true: the project has no posted WIP entry eligible for reversal, or it has completed WIP, which cannot be reversed.', 'Without calculated WIP, run Projects.WIP.Calculate first. With reverseOnly true, read the posted WIP entries with Projects.WIP.Get.'));
+        Contract.AddUnknownKey(Errors, true);
         exit(true);
     end;
     /// <summary>Documents the read effect: every simulated write is rolled back.</summary>

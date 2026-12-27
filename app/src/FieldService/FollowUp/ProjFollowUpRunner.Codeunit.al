@@ -18,6 +18,7 @@ codeunit 70013453 "Proj. Follow-up Runner ori"
         ConvertedLbl: Label 'Converted', Comment = 'is-IS=Umbreytt';
         RejectedLbl: Label 'Rejected', Comment = 'is-IS=Hafnað';
         PreviewLbl: Label 'Preview completed; no changes were saved.', Comment = 'is-IS=Forskoðun lokið; engar breytingar voru vistaðar.';
+        DescriptivePartLbl: Label '%1 x %2', Locked = true, Comment = '%1 = invariant quantity; %2 = original part description';
         RollbackTok: Label 'FOLLOWUP_PREVIEW_ROLLBACK', Locked = true;
         NumberErr: Label 'Choose an unused task number within the original task group.', Comment = 'is-IS=Veldu laust verkþáttanúmer innan hóps upprunalega verkþáttarins.';
         PhotoErr: Label 'The photo upload no longer belongs to this caller or has already been consumed.', Comment = 'is-IS=Innhlaðna ljósmyndin tilheyrir ekki lengur þessum kallanda eða hefur þegar verið sótt.';
@@ -228,7 +229,7 @@ codeunit 70013453 "Proj. Follow-up Runner ori"
             repeat
                 LineNo += 10000;
                 if Line."Item No." = '' then
-                    LineRequest := PlanningRequest(Header."Project No.", TaskNo, LineNo, 'Text', '', Line.Description, 0, Day)
+                    LineRequest := PlanningRequest(Header."Project No.", TaskNo, LineNo, 'Text', '', CopyStr(StrSubstNo(DescriptivePartLbl, Format(Line.Quantity, 0, 9), Line.Description), 1, MaxStrLen(Planning.Description)), 0, Day)
                 else
                     LineRequest := PlanningRequest(Header."Project No.", TaskNo, LineNo, 'Item', Line."Item No.", Line.Description, Line.Quantity, Day);
                 CreatePlanning(LineRequest);
