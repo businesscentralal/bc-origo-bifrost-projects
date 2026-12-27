@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### #294
+
+- `Projects.MyDay.Get` and `Projects.VisitBrief.Get` return executable `Projects.MyTimeSheetLine.Set` suggestions with the line inside `parameters.lines`. Identical suggestions appear once, including one sheet creation for several visits in the same week. Suggestions create lines without hours. Dispatcher regression tests extend codeunit 97184; no new object IDs and no docs impact.
+
 ### #310
 
 - A Projects refusal for a missing table right now has a `nextStep` that names the right (read or write) and the table, for example "Ask an administrator for read permission to table 167 "Project"." It applies to every type that uses the shared permission check, among them `Projects.Usage.Get/Link` and `Projects.WIP.Get/Calculate/PreviewPost/Post`. Code and message are unchanged. The refusal for a missing posting permission set names that set in `nextStep`.
