@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### #285
+
+- `Projects.Visit.SignOff` and `Projects.VisitReport.Get` now resolve an omitted `resourceNo` like the other visit types (#176): the Resource No. of your Bifröst user setup, otherwise your only resource. A setup resource you do not own is refused with `PermissionDenied`. A `visitId` made by another of your resources is refused with `ConflictingIdentifiers` on `resourceNo`, and `nextStep` says to send the resource of the visit. A visit of a resource you do not own stays `PermissionDenied`. Tests in codeunit 97194, 1033 and 1039. No new object IDs; no docs impact.
 ### #281
 
 - `Projects.Usage.List` refuses a `pending` value that is not true or false with `InvalidParameterFormat`, parameter `pending` and a localized `nextStep`. Before, any other value counted as false and the call answered with the caller's own lines. The texts `true`, `True`, `false` and `False` are still accepted.
