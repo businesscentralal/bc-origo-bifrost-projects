@@ -413,7 +413,7 @@ codeunit 70013571 "TS Sheet Create Impl ori" implements "Msg Interface ori", "Ms
 
     local procedure RefuseResource(var Argument: Record "Message Argument ori"; ParameterName: Text; ResourceNo: Text; MessageText: Text; NextStep: Text): Boolean
     begin
-        Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, MessageText, ParameterName, '', ResourceNo, NextStep);
+        Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, MessageText, ParameterName, ResourceNo, '', NextStep);
         exit(false);
     end;
 

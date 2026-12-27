@@ -117,7 +117,7 @@ codeunit 70013538 "Projects Archive ori"
     begin
         Request := Argument.GetRequestJson();
         if not Project.Get(Request.GetText('projectNo')) then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, MissingProjectLbl, 'projectNo', '', Request.GetText('projectNo'), MissingLbl);
+            Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, MissingProjectLbl, 'projectNo', Request.GetText('projectNo'), '', MissingLbl);
             exit;
         end;
         if not Setup.Get() then begin
@@ -160,13 +160,13 @@ codeunit 70013538 "Projects Archive ori"
         if not Archive.FindSet() then begin
             Archive.SetRange("Version No.");
             if not Archive.IsEmpty() then
-                Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, MissingVersionLbl, 'versionNo', '', Format(Request.GetInteger('versionNo'), 0, 9), MissingLbl)
+                Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, MissingVersionLbl, 'versionNo', Format(Request.GetInteger('versionNo'), 0, 9), '', MissingLbl)
             else begin
                 Project.ReadIsolation := IsolationLevel::ReadCommitted;
                 if Project.Get(Request.GetText('projectNo')) then
-                    Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, NoVersionsLbl, 'projectNo', '', Request.GetText('projectNo'), ArchiveNextLbl)
+                    Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, NoVersionsLbl, 'projectNo', Request.GetText('projectNo'), '', ArchiveNextLbl)
                 else
-                    Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, MissingProjectLbl, 'projectNo', '', Request.GetText('projectNo'), ProjectNextLbl);
+                    Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, MissingProjectLbl, 'projectNo', Request.GetText('projectNo'), '', ProjectNextLbl);
             end;
             exit;
         end;

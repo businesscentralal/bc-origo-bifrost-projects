@@ -117,7 +117,7 @@ codeunit 70013566 "TS Native Mgt ori"
             if StrLen(Comment) > MaxStrLen(CommentLine.Comment) then begin
                 Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat,
                     StrSubstNo(CommentLengthMsg, MaxStrLen(CommentLine.Comment)), 'comment',
-                    StrSubstNo(CommentLengthExpectedTxt, MaxStrLen(CommentLine.Comment)), Comment,
+                    Comment, StrSubstNo(CommentLengthExpectedTxt, MaxStrLen(CommentLine.Comment)),
                     StrSubstNo(CommentLengthNextTxt, MaxStrLen(CommentLine.Comment)));
                 exit;
             end;
