@@ -2,6 +2,7 @@ namespace Origo.Bifrost.Projects.Test;
 
 using Origo.Bifrost;
 using Origo.Bifrost.Projects;
+using Microsoft.Foundation.Period;
 using Microsoft.Projects.Project.Job;
 using Microsoft.Projects.Project.Planning;
 using Microsoft.Projects.Project.Setup;
@@ -131,5 +132,87 @@ codeunit 97103 "Projects Permission Tests ori"
                     end;
                 end;
             end;
+    end;
+
+    [Test]
+    [TestPermissions(TestPermissions::Disabled)]
+    procedure Scenario_279_TimeSheetLineSet_WithoutRight_Refused()
+    var
+        Fixture: Codeunit "Proj. Field Fixture ori";
+        Manifest: JsonObject;
+        Request: JsonObject;
+        Line: JsonObject;
+        Lines: JsonArray;
+        Texts: List of [Text];
+        SeededNumbers: List of [Text];
+        ClosedPeriods: List of [Date];
+    begin
+        // #279: the loop above meets the licence guard first, so this test goes through the dispatcher.
+        Library.EnableAllDomains();
+        Manifest := Fixture.Seed(1);
+        // A closed accounting period stops time sheet entry, so the successful call needs them open.
+        ClosedPeriods := OpenAccountingPeriods();
+        Line.Add('lineNo', 10000);
+        Line.Add('description', 'X279 rights check');
+        Lines.Add(Line);
+        Request.Add('timeSheetNo', Manifest.GetText('timeSheetNo'));
+        Request.Add('lines', Lines);
+        Texts.Add('The caller cannot write time sheets.');
+        Texts.Add('Kallandinn getur ekki skrifað tímaskýrslur.');
+        // The next step names BIFROST Full ori only, which the caller has (#314).
+        Texts.Add('');
+        Texts.Add('');
+        SeededNumbers.Add(Manifest.GetText('timeSheetNo'));
+        SeededNumbers.Add(Manifest.GetText('resourceNo'));
+        SeededNumbers.Add(Manifest.GetText('projectNo'));
+        CheckMissingRight("Message Type ori"::"Projects.TimeSheetLine.Set", Request, Texts, SeededNumbers);
+        Fixture.Cleanup(Manifest);
+        CloseAccountingPeriods(ClosedPeriods);
+    end;
+
+    local procedure OpenAccountingPeriods() ClosedPeriods: List of [Date]
+    var
+        AccountingPeriod: Record "Accounting Period";
+    begin
+        AccountingPeriod.SetRange(Closed, true);
+        if AccountingPeriod.FindSet() then
+            repeat
+                ClosedPeriods.Add(AccountingPeriod."Starting Date");
+            until AccountingPeriod.Next() = 0;
+        AccountingPeriod.ModifyAll(Closed, false, false);
+    end;
+
+    local procedure CloseAccountingPeriods(ClosedPeriods: List of [Date])
+    var
+        AccountingPeriod: Record "Accounting Period";
+        StartingDate: Date;
+    begin
+        foreach StartingDate in ClosedPeriods do begin
+            AccountingPeriod.Get(StartingDate);
+            AccountingPeriod.Closed := true;
+            AccountingPeriod.Modify(false);
+        end;
+    end;
+
+    /// <summary>
+    /// Sends the request in 1033 and 1039 as a caller who holds BIFROST Full ori only, then once with full rights,
+    /// which must succeed, so that only the right was missing (#279).
+    /// </summary>
+    local procedure CheckMissingRight(MessageType: Enum "Message Type ori"; Request: JsonObject; Texts: List of [Text]; SeededNumbers: List of [Text])
+    var
+        Lower: Codeunit "Library - Lower Permissions";
+        Response: JsonObject;
+        Before: Text;
+        Index: Integer;
+    begin
+        for Index := 1 to Library.RefusalLanguages().Count() do begin
+            Before := Library.RightsSnapshot();
+            Commit();
+            Lower.PushPermissionSetWithoutDefaults('BIFROST Full ori');
+            Response := Library.SendPublicInLanguage(Library.RefusalLanguages().Get(Index), MessageType, Request);
+            Lower.SetOutsideO365Scope();
+            Library.AssertRightRefusal(Response, Index, Texts, SeededNumbers, Before);
+        end;
+        Library.AssertStatus(Library.SendPublic(MessageType, Request), 'Success');
     end;
 }

@@ -5,9 +5,14 @@
 ### #285
 
 - `Projects.Visit.SignOff` and `Projects.VisitReport.Get` now resolve an omitted `resourceNo` like the other visit types (#176): the Resource No. of your Bifröst user setup, otherwise your only resource. A setup resource you do not own is refused with `PermissionDenied`. A `visitId` made by another of your resources is refused with `ConflictingIdentifiers` on `resourceNo`, and `nextStep` says to send the resource of the visit. A visit of a resource you do not own stays `PermissionDenied`. Tests in codeunit 97194, 1033 and 1039. No new object IDs; no docs impact.
+
 ### #286
 
 - Test coverage: `Scenario_AC01_MissingDimensions_RefusesNativePosting` in codeunit 97106 no longer looks for the English word `dimension`. It compares the refusal of `Projects.WIP.Post` with the text Business Central itself gives for the missing mandatory dimension in the same session, so it passes in 1033 and 1039 on W1 and Icelandic localizations. No product changes, no new object IDs; no docs impact.
+
+### #279
+
+- Tests only: nine named tests send a valid request through the dispatcher as a caller who holds `BIFROST Full ori` only, in 1033 and 1039, for `Projects.WIP.PreviewPost`, `Projects.Usage.List`, `Submit`, `Approve`, `Reject`, `Reverse`, `Projects.Visit.Stop`, `Complete` and `Projects.TimeSheetLine.Set`. Each requires the localized `PermissionDenied` refusal without business data and without writes, then succeeds with full rights. No new objects and no product change.
 
 ### #271
 
