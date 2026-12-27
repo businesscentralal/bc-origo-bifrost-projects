@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### #295
+
+- `Projects.FollowUp.Convert` preserves the quantity of descriptive parts in the text planning line description, for example `1.5 x Hose 3 m`, in preview and conversion. Quantity is invariant, always included, and retained when the description is cut to 100 characters. Request contents and item planning lines stay unchanged. Help and in-repo documentation updated; regression tests in 97198, including 1033/1039 parity and long descriptions. No new object IDs.
+
 ### #285
 
 - `Projects.Visit.SignOff` and `Projects.VisitReport.Get` now resolve an omitted `resourceNo` like the other visit types (#176): the Resource No. of your Bifröst user setup, otherwise your only resource. A setup resource you do not own is refused with `PermissionDenied`. A `visitId` made by another of your resources is refused with `ConflictingIdentifiers` on `resourceNo`, and `nextStep` says to send the resource of the visit. A visit of a resource you do not own stays `PermissionDenied`. Tests in codeunit 97194, 1033 and 1039. No new object IDs; no docs impact.
