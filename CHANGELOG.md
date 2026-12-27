@@ -5,9 +5,14 @@
 ### #285
 
 - `Projects.Visit.SignOff` and `Projects.VisitReport.Get` now resolve an omitted `resourceNo` like the other visit types (#176): the Resource No. of your Bifröst user setup, otherwise your only resource. A setup resource you do not own is refused with `PermissionDenied`. A `visitId` made by another of your resources is refused with `ConflictingIdentifiers` on `resourceNo`, and `nextStep` says to send the resource of the visit. A visit of a resource you do not own stays `PermissionDenied`. Tests in codeunit 97194, 1033 and 1039. No new object IDs; no docs impact.
+
 ### #280
 
 - `Projects.Usage.Get`, `Projects.Usage.Link`, `Projects.WIP.Get` and `Projects.WIP.Calculate` now return `RecordNotFound` for an unknown `projectNo`, `taskNo`, `entryNo` or `lineNo`, with `parameter`, `received` and an `error` and `nextStep` in the session language. Before, they returned `BusinessCentralError` with an English text. `Projects.Usage.Link` without `lineNo` and without `createPlanningLine: true` returns `MissingParameter` for `lineNo`. The first fault is answered in the order project, task, entry, planning line, and a refused call writes nothing. All other refusals are unchanged. The errors chapter of the four types and `docs/projects.md` match. Tests extend 97101, 97102, 97106 and 97109. No new object IDs.
+
+### #279
+
+- Tests only: nine named tests send a valid request through the dispatcher as a caller who holds `BIFROST Full ori` only, in 1033 and 1039, for `Projects.WIP.PreviewPost`, `Projects.Usage.List`, `Submit`, `Approve`, `Reject`, `Reverse`, `Projects.Visit.Stop`, `Complete` and `Projects.TimeSheetLine.Set`. Each requires the localized `PermissionDenied` refusal without business data and without writes, then succeeds with full rights. No new objects and no product change.
 
 ### #271
 
