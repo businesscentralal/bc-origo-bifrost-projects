@@ -85,7 +85,7 @@ codeunit 70013437 "Proj. Visit Stop Impl ori" implements "Msg Interface ori", "M
     var
         VisitContract: Codeunit "Proj. Visit Contract ori";
     begin
-        VisitContract.AddErrors(Errors);
+        VisitContract.AddErrors(Errors, 2);
         exit(true);
     end;
 

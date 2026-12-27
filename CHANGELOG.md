@@ -14,6 +14,11 @@
 ### #285
 
 - `Projects.Visit.SignOff` and `Projects.VisitReport.Get` now resolve an omitted `resourceNo` like the other visit types (#176): the Resource No. of your Bifröst user setup, otherwise your only resource. A setup resource you do not own is refused with `PermissionDenied`. A `visitId` made by another of your resources is refused with `ConflictingIdentifiers` on `resourceNo`, and `nextStep` says to send the resource of the visit. A visit of a resource you do not own stays `PermissionDenied`. Tests in codeunit 97194, 1033 and 1039. No new object IDs; no docs impact.
+### #283
+
+- The help of the usage, WIP, WIP method, visit, sign-off and van message types now lists the refusal codes and response fields that their calls return: `UnknownParameter`, `PreconditionFailed` (Usage Submit, Reject and Reverse, WIP.Post), `ConfirmationRequired` and `ConfirmationMismatch` (WIP.Post), `BusinessCentralError` (VisitBrief.Get), and `hasMore`, `taskNo`, `replayed`, `status`, `photoCount` and `reversingJournalLineNo`.
+- The visit, sign-off, van and WIP method errors chapters list each code once per type, say when it occurs and are English in every language. Codes a type cannot return are gone (for example `MissingParameter` on `Projects.Visit.Stop`, `PreconditionFailed` on `Projects.VisitReport.Get`). No request, refusal or response behaviour changes.
+- Tests compare the codes and top-level fields that real calls return with the help, in 1033 and 1039.
 ### #279
 
 - Tests only: nine named tests send a valid request through the dispatcher as a caller who holds `BIFROST Full ori` only, in 1033 and 1039, for `Projects.WIP.PreviewPost`, `Projects.Usage.List`, `Submit`, `Approve`, `Reject`, `Reverse`, `Projects.Visit.Stop`, `Complete` and `Projects.TimeSheetLine.Set`. Each requires the localized `PermissionDenied` refusal without business data and without writes, then succeeds with full rights. No new objects and no product change.

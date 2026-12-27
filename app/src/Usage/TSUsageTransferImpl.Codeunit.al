@@ -81,7 +81,7 @@ codeunit 70013414 "TS Usage Transfer Impl ori" implements "Msg Interface ori", "
     var
         Contract: Codeunit "TS Usage Contract ori";
     begin
-        exit(Contract.GetResponse(Response));
+        exit(Contract.GetResponse(Response, 5));
     end;
 
     /// <summary>Declares the Bifrost error codes.</summary>
@@ -92,6 +92,7 @@ codeunit 70013414 "TS Usage Transfer Impl ori" implements "Msg Interface ori", "
     begin
         Errors := Contract.Errors();
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The time sheet in timeSheetNo does not exist, a number in entryNos is not a usage line (of that time sheet, when sent), or a journal template or batch does not exist. An unknown template or batch is reported on its template key: itemTemplate (with itemBatch), resourceTemplate (with resourceBatch) or jobTemplate (with jobBatch).', 'Read the time sheet and entry numbers with Projects.Usage.List. For a journal key, send an existing template and one of its batches.'));
+        Contract.AddUnknownKey(Errors, false);
         exit(true);
     end;
 

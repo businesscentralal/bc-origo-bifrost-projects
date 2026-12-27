@@ -85,7 +85,7 @@ codeunit 70013473 "Proj. VanStock Get Impl ori" implements "Msg Interface ori", 
     var
         VisitContract: Codeunit "Proj. Van Contract ori";
     begin
-        VisitContract.AddErrors(Errors);
+        VisitContract.AddStockErrors(Errors);
         exit(true);
     end;
 

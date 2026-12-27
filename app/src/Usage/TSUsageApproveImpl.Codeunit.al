@@ -81,7 +81,7 @@ codeunit 70013412 "TS Usage Approve Impl ori" implements "Msg Interface ori", "M
     var
         Contract: Codeunit "TS Usage Contract ori";
     begin
-        exit(Contract.GetResponse(Response));
+        exit(Contract.GetResponse(Response, 3));
     end;
 
     /// <summary>Declares the Bifrost error codes.</summary>
@@ -92,6 +92,7 @@ codeunit 70013412 "TS Usage Approve Impl ori" implements "Msg Interface ori", "M
     begin
         Errors := Contract.Errors();
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The time sheet in timeSheetNo does not exist, or a number in entryNos is not a usage line of that time sheet.', 'Read the time sheet and entry numbers with Projects.Usage.List.'));
+        Contract.AddUnknownKey(Errors, false);
         exit(true);
     end;
 
