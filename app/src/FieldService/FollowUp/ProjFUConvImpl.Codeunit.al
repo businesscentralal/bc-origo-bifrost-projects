@@ -11,7 +11,7 @@ codeunit 70013450 "Proj. FU Conv Impl ori" implements "Msg Interface ori", "Msg 
         DescriptionLbl: Label 'Converts a request to project work, with a preview.', Comment = 'is-IS=Breytir beiðni í verkefnavinnu með forskoðun.';
         KeywordsLbl: Label 'project, follow-up, request, technician, manager', Comment = 'is-IS=verkefni, eftirfylgni, beiðni, tæknimaður, stjórnandi';
         OverviewLbl: Label 'Technicians record extra work without changing the project. Managers preview and convert requests into tasks and planning lines, or reject them with a reason.', Locked = true;
-        NotesLbl: Label 'Requests remain after a decision. Only open requests can be converted or rejected. Conversion preview performs native validation and rolls back all changes. No email is sent. Dates use YYYY-MM-DD. List defaults to your own requests for technicians and your managed projects for managers.', Locked = true;
+        NotesLbl: Label 'Requests remain after a decision. Only open requests can be converted or rejected. Conversion preview performs native validation and rolls back all changes. Parts without itemNo become text planning lines with the quantity first, for example 2 x Hose 3 m. The quantity is always shown, including 1, with a decimal point and no trailing zeros. The description is cut at 100 characters at the end; the request keeps its original description and quantity. Preview shows the same description as conversion. Parts with itemNo keep their item number and quantity. No email is sent. Dates use YYYY-MM-DD. List defaults to your own requests for technicians and your managed projects for managers.', Locked = true;
 
     /// <summary>Implements the follow-up contract.</summary>
     procedure IsEnabled(): Boolean

@@ -34,3 +34,14 @@ The harness uses the existing `Test.Records.Set/Delete` helpers to create synthe
 `XW1304-*` fixtures. It refuses an occupied fixture namespace, restores the Projects
 setup switches, deletes its fixtures in `finally`, and verifies the cleanup. It changes
 neither the write guard nor session approval. No provider calls are made.
+
+# Descriptive follow-up parts (issue 295)
+
+    MCP_CONNECTION=<own tenant> node test/mcp/follow-up-descriptive.cjs [results.json]
+
+Requires Foundation Tests, Projects and Projects Tests. The harness uses the existing
+97198 test codeunit's seed and cleanup helpers with isolation disabled. It checks
+quantities 2, 1.5 and 1, a 100-character description, preview rollback, persisted text,
+unchanged request/item data and retry refusals in 1033 and 1039. It reads the help and
+catalogue in both languages. Cleanup restores displaced resource mappings and removes
+only its X87 fixture. No provider calls, new message types or delete messages.
