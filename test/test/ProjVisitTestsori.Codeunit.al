@@ -1412,4 +1412,79 @@ codeunit 97186 "Proj. Visit Tests ori"
         Assert.AreEqual(SetupNo, Response.GetText('received'), 'AC3: received is the setup Resource No.');
         Assert.IsTrue(Response.GetText('nextStep') <> '', 'AC3: actionable next step');
     end;
+
+    [Test]
+    procedure Scenario_283_AC3_VisitAnswersAreInHelp()
+    var
+        Request: JsonObject;
+        ResourceNo: Code[20];
+        SheetNo: Code[20];
+        ProjectNo: Code[20];
+        TaskNo: Code[20];
+        LanguageId: Integer;
+        VisitId: Integer;
+        Day: Date;
+    begin
+        // [SCENARIO] #283: every code and field that Start, Stop and Complete return is in their help, in 1033 and 1039.
+        Day := Today();
+        Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.Visit.Start");
+        Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.Visit.Stop");
+        Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.Visit.Complete");
+        foreach LanguageId in Library.SupportedLanguages() do begin
+            Prepare(ResourceNo, SheetNo, ProjectNo, TaskNo, Day, true, 1, false);
+            Request := StartJson(ProjectNo, TaskNo, 'work', Clock(Day, 080000T), false, '');
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.Visit.Start", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.Visit.Start", Request), '');
+            // A second start while the visit runs.
+            Library.AssertCallInHelp("Message Type ori"::"Projects.Visit.Start", Request, 'PreconditionFailed');
+            Request := StartJson(ProjectNo, TaskNo, 'work', Clock(Day, 090000T), true, '');
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.Visit.Start", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.Visit.Start", Request), '');
+            VisitId := RunningVisitId(ResourceNo);
+            Request := StopJson(VisitId, Clock(Day, 100000T));
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.Visit.Stop", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.Visit.Stop", Request), '');
+            Library.AssertCallInHelp("Message Type ori"::"Projects.Visit.Stop", Request, 'PreconditionFailed');
+            Request := CompleteJson(VisitId, '', '', 0, 'Done', '');
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.Visit.Complete", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.Visit.Complete", Request), '');
+            Library.AssertCallInHelp("Message Type ori"::"Projects.Visit.Complete", Request, 'PreconditionFailed');
+        end;
+        Clear(Request);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Visit.Start", Request, 'MissingParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Visit.Complete", Request, 'MissingParameter');
+        Request.Add('resourceNo', 'X283NONE');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Visit.Start", Request, 'RecordNotFound');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Visit.Stop", Request, 'RecordNotFound');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Visit.Complete", Request, 'RecordNotFound');
+        Request.Replace('resourceNo', CreateResource(OtherOwnerTok));
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Visit.Start", Request, 'PermissionDenied');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Visit.Stop", Request, 'PermissionDenied');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Visit.Complete", Request, 'PermissionDenied');
+        Clear(Request);
+        Request.Add('at', 'not a time');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Visit.Stop", Request, 'InvalidParameterFormat');
+        Request := StartJson(ProjectNo, TaskNo, 'walk', '', false, '');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Visit.Start", Request, 'InvalidParameterFormat');
+        Clear(Request);
+        Request.Add('visitId', 'x');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Visit.Complete", Request, 'InvalidParameterFormat');
+        Clear(Request);
+        Request.Add('x283', true);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Visit.Start", Request, 'UnknownParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Visit.Stop", Request, 'UnknownParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Visit.Complete", Request, 'UnknownParameter');
+        CreateResource(UserId());
+        Clear(Request);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Visit.Start", Request, 'ConflictingIdentifiers');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Visit.Stop", Request, 'ConflictingIdentifiers');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Visit.Complete", Request, 'ConflictingIdentifiers');
+        Assert.IsFalse(Library.HelpListsCode("Message Type ori"::"Projects.Visit.Stop", 'MissingParameter'), 'Stop has no required key.');
+    end;
+
+    local procedure RunningVisitId(ResourceNo: Code[20]): Integer
+    var
+        Visit: Record "Proj. Field Visit ori";
+    begin
+        Visit.SetRange("Resource No.", ResourceNo);
+        Visit.SetRange(Status, Visit.Status::Running);
+        Visit.FindFirst();
+        exit(Visit."Entry No.");
+    end;
 }

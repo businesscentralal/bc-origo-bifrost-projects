@@ -1229,4 +1229,56 @@ codeunit 97188 "Proj. Van Tests ori"
         Assert.AreEqual(SetupNo, Response.GetText('received'), 'AC3: received is the setup Resource No.');
         Assert.IsTrue(Response.GetText('nextStep') <> '', 'AC3: actionable next step');
     end;
+
+    [Test]
+    procedure Scenario_283_AC3_VanAnswersAreInHelp()
+    var
+        Request: JsonObject;
+        Van: Code[10];
+        SheetNo: Code[20];
+        ProjectNo: Code[20];
+        TaskNo: Code[20];
+        ItemNo: Code[20];
+        Token: Text;
+        LanguageId: Integer;
+    begin
+        // [SCENARIO] #283: every code and field that VisitItem.Register and VanStock.Get return is in their help, in 1033 and 1039.
+        Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.VisitItem.Register");
+        Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.VanStock.Get");
+        Prepare(Van, SheetNo, ProjectNo, TaskNo);
+        Token := Unique();
+        ItemNo := StockedItem(Van, 'Part ' + Token, 100, false);
+        foreach LanguageId in Library.SupportedLanguages() do begin
+            Request := Register(ProjectNo, TaskNo, ItemJson(ItemNo, '', 1), 'X283-' + Format(LanguageId) + Token);
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.VisitItem.Register", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.VisitItem.Register", Request), '');
+            // The repeat answers with replayed.
+            Library.AssertCallInHelp("Message Type ori"::"Projects.VisitItem.Register", Request, '');
+        end;
+        Clear(Request);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.VanStock.Get", Request, '');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.VisitItem.Register", Request, 'MissingParameter');
+        Request.Add('x283', true);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.VisitItem.Register", Request, 'UnknownParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.VanStock.Get", Request, 'UnknownParameter');
+        Clear(Request);
+        Request.Add('belowMinimumOnly', 'x');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.VanStock.Get", Request, 'InvalidParameterFormat');
+        Request := Register(ProjectNo, TaskNo, ItemJson(ItemNo, '', -1), '');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.VisitItem.Register", Request, 'InvalidParameterFormat');
+        Request := Register('X283NONE', TaskNo, ItemJson(ItemNo, '', 1), '');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.VisitItem.Register", Request, 'RecordNotFound');
+        Clear(Request);
+        Request.Add('resourceNo', 'X283NONE');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.VanStock.Get", Request, 'RecordNotFound');
+        Request.Replace('resourceNo', CreateResource(OtherOwnerTok));
+        Library.AssertCallInHelp("Message Type ori"::"Projects.VanStock.Get", Request, 'PermissionDenied');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.VisitItem.Register", Request, 'PermissionDenied');
+        SubmitTaskLine(SheetNo, ProjectNo, TaskNo);
+        Request := Register(ProjectNo, TaskNo, ItemJson(ItemNo, '', 1), '');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.VisitItem.Register", Request, 'PreconditionFailed');
+        CreateResource(UserId());
+        Clear(Request);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.VanStock.Get", Request, 'ConflictingIdentifiers');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.VisitItem.Register", Request, 'ConflictingIdentifiers');
+    end;
 }

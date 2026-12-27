@@ -944,4 +944,81 @@ codeunit 97102 "Projects Test Library ori"
         exit(Removed);
     end;
 
+    /// <summary>
+    /// Calls the type in 1033 and 1039 and compares each answer with the help (#283): the returned refusal code,
+    /// or, with an empty ExpectedCode, every top-level field of the success answer.
+    /// </summary>
+    procedure AssertCallInHelp(MessageType: Enum "Message Type ori"; Request: JsonObject; ExpectedCode: Text)
+    var
+        LanguageId: Integer;
+    begin
+        foreach LanguageId in SupportedLanguages() do
+            AssertAnswerInHelp(MessageType, DispatchInLanguage(LanguageId, MessageType, Request.Clone().AsObject()), ExpectedCode);
+    end;
+
+    /// <summary>Compares one answer with the help of its type (#283). Fields that Foundation adds to every answer are not compared.</summary>
+    procedure AssertAnswerInHelp(MessageType: Enum "Message Type ori"; Response: JsonObject; ExpectedCode: Text)
+    var
+        Assert: Codeunit "Library Assert";
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Served: JsonObject;
+        Field: JsonToken;
+        Entry: JsonToken;
+        Documented: List of [Text];
+        FieldName: Text;
+        Context: Text;
+        Found: Integer;
+    begin
+        Context := StrSubstNo(RefusalContextTok, MessageType, GlobalLanguage(), Response);
+        if ExpectedCode = '' then begin
+            if Response.Contains('status') then
+                Assert.AreNotEqual('Error', Response.GetText('status'), 'Success answer: ' + Context);
+            // The served help: Foundation adds its own descriptors to the chapter the app declares.
+            Assert.IsTrue(ContractMgt.GetContract(MessageType, Served), 'Help contract: ' + Context);
+            foreach Field in Served.GetObject('response').GetArray('fields') do
+                Documented.Add(Field.AsObject().GetText('name'));
+            foreach FieldName in Response.Keys() do
+                if FieldName <> 'warnings' then
+                    Assert.IsTrue(Documented.Contains(FieldName), 'The help lists the field ' + FieldName + ': ' + Context);
+            exit;
+        end;
+        AssertStatus(Response, 'Error');
+        Assert.AreEqual(ExpectedCode, Response.GetText('code'), 'Refusal code: ' + Context);
+        foreach Entry in ErrorHelp(1033, MessageType) do
+            if Entry.AsObject().GetText('code') = ExpectedCode then
+                Found += 1;
+        Assert.AreEqual(1, Found, 'The help lists the code once: ' + Context);
+    end;
+
+    /// <summary>Requires each code once in the errors chapter and the same English entries in 1033 and 1039 (#283).</summary>
+    procedure AssertErrorHelpOncePerCode(MessageType: Enum "Message Type ori")
+    var
+        Assert: Codeunit "Library Assert";
+        English: JsonArray;
+        Icelandic: JsonArray;
+        Entry: JsonToken;
+        Codes: List of [Text];
+        EnglishText: Text;
+        IcelandicText: Text;
+    begin
+        English := ErrorHelp(1033, MessageType);
+        Icelandic := ErrorHelp(1039, MessageType);
+        English.WriteTo(EnglishText);
+        Icelandic.WriteTo(IcelandicText);
+        Assert.AreEqual(EnglishText, IcelandicText, 'The errors chapter is English in every language: ' + Format(MessageType));
+        foreach Entry in English do begin
+            Assert.IsFalse(Codes.Contains(Entry.AsObject().GetText('code')), 'Code listed twice: ' + Format(MessageType) + ' ' + Entry.AsObject().GetText('code'));
+            Codes.Add(Entry.AsObject().GetText('code'));
+        end;
+    end;
+
+    /// <summary>True when the errors chapter lists the code.</summary>
+    procedure HelpListsCode(MessageType: Enum "Message Type ori"; ErrorCode: Text): Boolean
+    var
+        Entry: JsonToken;
+    begin
+        foreach Entry in ErrorHelp(1033, MessageType) do
+            if Entry.AsObject().GetText('code') = ErrorCode then
+                exit(true);
+    end;
 }

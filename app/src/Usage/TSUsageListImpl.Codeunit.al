@@ -81,7 +81,7 @@ codeunit 70013416 "TS Usage List Impl ori" implements "Msg Interface ori", "Msg 
     var
         Contract: Codeunit "TS Usage Contract ori";
     begin
-        exit(Contract.GetResponse(Response));
+        exit(Contract.GetResponse(Response, 7));
     end;
 
     /// <summary>Declares the Bifrost error codes.</summary>
@@ -90,6 +90,7 @@ codeunit 70013416 "TS Usage List Impl ori" implements "Msg Interface ori", "Msg 
         Contract: Codeunit "Projects Contract ori";
     begin
         Errors := Contract.Errors();
+        Contract.AddUnknownKey(Errors, false);
         exit(true);
     end;
 

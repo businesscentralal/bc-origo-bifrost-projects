@@ -129,6 +129,10 @@ codeunit 70013519 "Proj. WIP Post Impl ori" implements "Msg Interface ori", "Msg
     begin
         Errors := Contract.Errors();
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The project in projectNo does not exist.', 'Check projectNo with Data.Records.Get.'));
+        Contract.AddUnknownKey(Errors, false);
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'Without reverseOnly: the project has no calculated WIP. With reverseOnly true: the project has no posted WIP entry eligible for reversal, or it has completed WIP, which cannot be reversed. Nothing is posted.', 'Without calculated WIP, run Projects.WIP.Calculate first. With reverseOnly true, read the posted WIP entries with Projects.WIP.Get.'));
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::ConfirmationRequired, 'expectedCount is missing while Bifrost Setup requires confirmation for irreversible operations. Nothing is posted.', 'Send expectedCount with the count in expected: 1 for the project in projectNo.'));
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::ConfirmationMismatch, 'expectedCount is not the number of projects the call would post, which is 1. Nothing is posted.', 'Send expectedCount 1 for the project in projectNo.'));
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>

@@ -971,4 +971,44 @@ codeunit 97194 "Proj. Visit Sign Tests ori"
     begin
         Value.WriteTo(Text);
     end;
+
+    [Test]
+    procedure Scenario_283_AC3_SignOffAndReportAnswersAreInHelp()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Request: JsonObject;
+        ReportRequest: JsonObject;
+        Types: List of [Enum "Message Type ori"];
+        MessageType: Enum "Message Type ori";
+    begin
+        // [SCENARIO] #283: every code and field that SignOff and VisitReport.Get return is in their help, in 1033 and 1039.
+        Types.AddRange("Message Type ori"::"Projects.Visit.SignOff", "Message Type ori"::"Projects.VisitReport.Get");
+        Fixture.Seed(Visit);
+        Request := SignRequest(Visit, Fixture.StageImage('image/png', true));
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Visit.SignOff", Request, '');
+        ReportRequest := ById(Visit);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.VisitReport.Get", ReportRequest, '');
+        Request.Replace('clientRequestId', 'x283-another');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Visit.SignOff", Request, 'PreconditionFailed');
+        foreach MessageType in Types do begin
+            Library.AssertErrorHelpOncePerCode(MessageType);
+            Clear(Request);
+            Library.AssertCallInHelp(MessageType, Request, 'MissingParameter');
+            Request.Add('date', 'x');
+            Library.AssertCallInHelp(MessageType, Request, 'InvalidParameterFormat');
+            Clear(Request);
+            Request.Add('x283', true);
+            Library.AssertCallInHelp(MessageType, Request, 'UnknownParameter');
+            Clear(Request);
+            Request.Add('visitId', 2147483647);
+            Library.AssertCallInHelp(MessageType, Request, 'RecordNotFound');
+            Request := ById(Visit);
+            Request.Add('projectNo', 'X283OTHER');
+            Library.AssertCallInHelp(MessageType, Request, 'ConflictingIdentifiers');
+            Request := ById(Visit);
+            Request.Add('resourceNo', ForeignResource());
+            Library.AssertCallInHelp(MessageType, Request, 'PermissionDenied');
+        end;
+        Assert.IsFalse(Library.HelpListsCode("Message Type ori"::"Projects.VisitReport.Get", 'PreconditionFailed'), 'The report read has no state refusal.');
+    end;
 }

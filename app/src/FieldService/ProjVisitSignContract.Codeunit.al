@@ -16,7 +16,30 @@ codeunit 70013465 "Proj. Visit Sign Contract ori"
         PhotosLbl: Label 'Up to ten staged PNG or JPEG photos. All files are consumed atomically.', Comment = 'is-IS=Allt að tíu PNG- eða JPEG-ljósmyndir í bráðabirgðageymslu. Allar skrár eru teknar í einni færslu.';
         RequestLbl: Label 'Unique request id. Retry the same signature with this id.', Comment = 'is-IS=Einkvæmt auðkenni beiðni. Endurtaktu sömu undirskrift með þessu auðkenni.';
         ResponseLbl: Label 'Visit, usage quantities, recipient, report, summary and next steps.', Comment = 'is-IS=Heimsókn, notkunarmagn, viðtakandi, skýrsla, samantekt og næstu skref.';
-        RefusalLbl: Label 'Use your completed visit and a valid staged customer signature.', Comment = 'is-IS=Notaðu lokna heimsókn þína og gilda undirskrift viðskiptavinar í bráðabirgðageymslu.';
+        MissingParameterWhenTxt: Label 'visitId is omitted and projectNo, taskNo and date are not all sent.', Locked = true;
+        MissingParameterFixTxt: Label 'Send visitId, or projectNo, taskNo and date.', Locked = true;
+        SignMissingParameterWhenTxt: Label 'visitId is omitted and projectNo, taskNo and date are not all sent; or signerName, signatureStagingId or clientRequestId is missing or empty.', Locked = true;
+        SignMissingParameterFixTxt: Label 'Send visitId, or projectNo, taskNo and date. Send every required signature key.', Locked = true;
+        InvalidParameterFormatWhenTxt: Label 'visitId, projectNo, taskNo, date or resourceNo has the wrong type, length or format.', Locked = true;
+        InvalidParameterFormatFixTxt: Label 'Send the key named by parameter with the documented type, length and format.', Locked = true;
+        SignInvalidParameterFormatWhenTxt: Label 'visitId, projectNo, taskNo, date or resourceNo has the wrong type, length or format; signerName, signatureStagingId, clientRequestId or photoStagingIds has the wrong type, length or format; there are more than ten photos; or a staged file is not a valid PNG or JPEG image.', Locked = true;
+        SignInvalidParameterFormatFixTxt: Label 'Send the key named by parameter with the documented type, length and format.', Locked = true;
+        UnknownParameterWhenTxt: Label 'data has a key this type does not declare. Always refused; nothing is written.', Locked = true;
+        UnknownParameterFixTxt: Label 'Remove the key named by parameter.', Locked = true;
+        RecordNotFoundWhenTxt: Label 'visitId names no visit; projectNo, taskNo and date match no visit; or the resource in resourceNo does not exist.', Locked = true;
+        RecordNotFoundFixTxt: Label 'Send an existing visit or resource.', Locked = true;
+        SignRecordNotFoundWhenTxt: Label 'visitId names no visit; projectNo, taskNo and date match no visit; or the resource in resourceNo does not exist; or a staged file in signatureStagingId or photoStagingIds does not exist.', Locked = true;
+        SignRecordNotFoundFixTxt: Label 'Send an existing visit or resource. Stage the signature and photos again.', Locked = true;
+        ConflictingIdentifiersWhenTxt: Label 'visitId does not match resourceNo, projectNo, taskNo or date; projectNo, taskNo and date match more than one of your visits; or resourceNo is omitted and you own more than one resource, listed in expected.', Locked = true;
+        ConflictingIdentifiersFixTxt: Label 'Send one visitId of your own, with a matching resourceNo when you own more than one.', Locked = true;
+        SignConflictingIdentifiersWhenTxt: Label 'visitId does not match resourceNo, projectNo, taskNo or date; projectNo, taskNo and date match more than one of your visits; or resourceNo is omitted and you own more than one resource, listed in expected; or clientRequestId was already used with another signer, signature or photos.', Locked = true;
+        SignConflictingIdentifiersFixTxt: Label 'Send one visitId of your own, with a matching resourceNo when you own more than one. Use a new clientRequestId for a new signature.', Locked = true;
+        PermissionDeniedWhenTxt: Label 'You lack the permissions; the visit belongs to another technician; none of the visits of projectNo, taskNo and date is yours; or resourceNo is not your resource.', Locked = true;
+        PermissionDeniedFixTxt: Label 'Assign BIFROST Read ori together with PROJ VISIT ori and use your own visit.', Locked = true;
+        SignStateWhenTxt: Label 'The visit is not completed, or is already signed or locked; or the call runs inside another uncommitted transaction. Nothing is written.', Locked = true;
+        SignStateFixTxt: Label 'Complete the visit with Projects.Visit.Complete, or read a signed visit with Projects.VisitReport.Get. Run the call outside an uncommitted batch.', Locked = true;
+        StatusRespTxt: Label 'Success or Error.', Locked = true;
+        PhotoCountRespTxt: Label 'Number of photos stored on the visit.', Locked = true;
 
     /// <summary>Describes every accepted request key.</summary>
     procedure AddParameters(var Parameters: JsonArray; Sign: Boolean)
@@ -43,8 +66,10 @@ codeunit 70013465 "Proj. Visit Sign Contract ori"
         Contract: Codeunit "Msg Contract Mgt ori";
         Fields: JsonArray;
     begin
+        Fields.Add(Contract.ResponseField('status', 'string', StatusRespTxt));
         Fields.Add(Contract.ResponseField('visit', 'object', ResponseLbl));
         Fields.Add(Contract.ResponseField('usageLines', 'array', ResponseLbl));
+        Fields.Add(Contract.ResponseField('photoCount', 'integer', PhotoCountRespTxt));
         Fields.Add(Contract.ResponseField('recipient', 'string', ResponseLbl));
         Fields.Add(Contract.ResponseField('report', 'object', ResponseLbl));
         Fields.Add(Contract.ResponseField('summary', 'string', ResponseLbl));
@@ -52,17 +77,30 @@ codeunit 70013465 "Proj. Visit Sign Contract ori"
         Response.Add('fields', Fields);
     end;
 
-    /// <summary>Documents typed refusals.</summary>
-    procedure AddErrors(var Errors: JsonArray)
+    /// <summary>Documents the refusals of sign-off (Sign true) or of the report read, one entry per code (#283).</summary>
+    procedure AddErrors(var Errors: JsonArray; Sign: Boolean)
     var
         Contract: Codeunit "Msg Contract Mgt ori";
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, RefusalLbl, RefusalLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, RefusalLbl, RefusalLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, RefusalLbl, RefusalLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RefusalLbl, RefusalLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, RefusalLbl, RefusalLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, RefusalLbl, RefusalLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, RefusalLbl, RefusalLbl));
+        if Sign then
+            Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, SignMissingParameterWhenTxt, SignMissingParameterFixTxt))
+        else
+            Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingParameterWhenTxt, MissingParameterFixTxt));
+        if Sign then
+            Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, SignInvalidParameterFormatWhenTxt, SignInvalidParameterFormatFixTxt))
+        else
+            Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, InvalidParameterFormatWhenTxt, InvalidParameterFormatFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownParameterWhenTxt, UnknownParameterFixTxt));
+        if Sign then
+            Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, SignRecordNotFoundWhenTxt, SignRecordNotFoundFixTxt))
+        else
+            Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RecordNotFoundWhenTxt, RecordNotFoundFixTxt));
+        if Sign then
+            Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, SignConflictingIdentifiersWhenTxt, SignConflictingIdentifiersFixTxt))
+        else
+            Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, ConflictingIdentifiersWhenTxt, ConflictingIdentifiersFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionDeniedWhenTxt, PermissionDeniedFixTxt));
+        if Sign then
+            Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, SignStateWhenTxt, SignStateFixTxt));
     end;
 }

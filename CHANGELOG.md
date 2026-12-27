@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### #283
+
+- The help of the usage, WIP, WIP method, visit, sign-off and van message types now lists the refusal codes and response fields that their calls return: `UnknownParameter`, `PreconditionFailed` (Usage Submit, Reject and Reverse, WIP.Post), `ConfirmationRequired` and `ConfirmationMismatch` (WIP.Post), `BusinessCentralError` (VisitBrief.Get), and `hasMore`, `taskNo`, `replayed`, `status`, `photoCount` and `reversingJournalLineNo`.
+- The visit, sign-off, van and WIP method errors chapters list each code once per type, say when it occurs and are English in every language. Codes a type cannot return are gone (for example `MissingParameter` on `Projects.Visit.Stop`, `PreconditionFailed` on `Projects.VisitReport.Get`). No request, refusal or response behaviour changes.
+- Tests compare the codes and top-level fields that real calls return with the help, in 1033 and 1039.
+
 ### #271
 
 - Test package: a standalone compile with CodeCop, AppSourceCop and UICop now passes with 0 errors and 0 warnings. `test/app.json` gains `TranslationFile`, `contextSensitiveHelpUrl` and `supportedLocales`; new `test/AppSourceCop.json` (affix `ori`), `test/ruleset.json` (switches off only AS0084 and AS0092, for the test compile) and `test/README.md` (exact local commands). No AL code, object IDs or product package changes.
