@@ -20,6 +20,190 @@ codeunit 97198 "Proj. Follow-up Tests ori"
         LastId: Integer;
 
     [Test]
+    procedure Mcp295SeedOwnedFixture()
+    var
+        Project: Record Job;
+        Manifest: JsonObject;
+        Saved: Text;
+    begin
+        Assert.IsTrue(Fixture.IsEnabled(), 'MCP fixture is limited to CRONUS.');
+        Mcp295CleanupOwnedFixture();
+        Manifest := Fixture.Seed();
+        Manifest.WriteTo(Saved);
+        IsolatedStorage.Set('Projects295.McpFixture', Saved, DataScope::Company);
+        Project.Get(Manifest.GetText('projectNo'));
+        Project.Description := 'X295 MCP descriptive parts';
+        Project.Modify(false);
+        Commit();
+    end;
+
+    [Test]
+    procedure Mcp295CleanupOwnedFixture()
+    var
+        Manifest: JsonObject;
+        Saved: Text;
+    begin
+        if IsolatedStorage.Get('Projects295.McpFixture', DataScope::Company, Saved) then begin
+            Manifest.ReadFrom(Saved);
+            Fixture.Cleanup(Manifest);
+            IsolatedStorage.Delete('Projects295.McpFixture', DataScope::Company);
+            Commit();
+        end;
+    end;
+
+    [Test]
+    procedure Scenario_295_AC1_AC3_TwoDescriptiveParts()
+    begin
+        AssertDescriptiveConversion(2, 'Hose 3 m', '2 x Hose 3 m', true);
+    end;
+
+    [Test]
+    procedure Scenario_295_AC1_OneStillHasPrefix()
+    begin
+        AssertDescriptiveConversion(1, 'Hose 3 m', '1 x Hose 3 m', false);
+    end;
+
+    [Test]
+    procedure Scenario_295_AC1_DecimalIsInvariant()
+    var
+        OldLanguage: Integer;
+    begin
+        OldLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        AssertDescriptiveConversion(1.5, 'Hose 3 m', '1.5 x Hose 3 m', true);
+        GlobalLanguage(1039);
+        AssertDescriptiveConversion(1.5, 'Hose 3 m', '1.5 x Hose 3 m', true);
+        GlobalLanguage(OldLanguage);
+    end;
+
+    [Test]
+    procedure Scenario_295_AC1_LongDescriptionKeepsQuantity()
+    var
+        Description: Text;
+    begin
+        Description := PadStr('X Hose ', 96, 'a');
+        AssertDescriptiveConversion(2, Description, '2 x ' + Description, false);
+        Description := PadStr('X Hose ', 97, 'a');
+        AssertDescriptiveConversion(2, Description, '2 x ' + CopyStr(Description, 1, 96), false);
+        Description := PadStr('X Hose ', 100, 'a');
+        AssertDescriptiveConversion(2, Description, '2 x ' + CopyStr(Description, 1, 96), false);
+    end;
+
+    [Test]
+    procedure Scenario_295_AC2_HelpExplainsDescriptiveParts()
+    var
+        Contract: Interface "Msg Contract ori";
+        Notes: Text;
+    begin
+        Contract := "Message Type ori"::"Projects.FollowUp.Convert";
+        Assert.IsTrue(Contract.GetNotes(Notes), 'Conversion notes exist.');
+        Assert.IsTrue(Notes.Contains('2 x Hose 3 m'), 'Help shows the quantity prefix.');
+        Assert.IsTrue(Notes.Contains('including 1'), 'Help includes quantity one.');
+        Assert.IsTrue(Notes.Contains('no trailing zeros'), 'Help explains invariant number formatting.');
+        Assert.IsTrue(Notes.Contains('100 characters'), 'Help explains truncation.');
+        Assert.IsTrue(Notes.Contains('request keeps its original description and quantity'), 'Help explains retained request.');
+        Assert.IsTrue(Notes.Contains('Preview shows the same description'), 'Help explains preview parity.');
+        Assert.IsTrue(Notes.Contains('Parts with itemNo keep their item number and quantity'), 'Help explains item lines.');
+    end;
+
+    local procedure AssertDescriptiveConversion(Quantity: Decimal; Description: Text; Expected: Text; ExistingTask: Boolean)
+    var
+        Header: Record "Proj. Follow-up Request ori";
+        Source: Record "Proj. Follow-up Req. Line ori";
+        Planning: Record "Job Planning Line";
+        Manifest: JsonObject;
+        Request: JsonObject;
+        Part: JsonObject;
+        Items: JsonArray;
+        Response: JsonObject;
+        Preview: JsonArray;
+        Converted: JsonArray;
+        Token: JsonToken;
+        Proposed: JsonObject;
+        Actual: JsonObject;
+        TaskNo: Text;
+        Index: Integer;
+        Id: Integer;
+    begin
+        // [GIVEN] A descriptive part beside an unchanged item with decimal quantity.
+        Manifest := Fixture.Seed();
+        Request := RequestJson(Manifest);
+        Request.Remove('estimatedHours');
+        Part.Add('itemNo', Manifest.GetText('itemNo'));
+        Part.Add('quantity', 1.5);
+        Items.Add(Part);
+        Clear(Part);
+        Part.Add('description', Description);
+        Part.Add('quantity', Quantity);
+        Items.Add(Part);
+        Request.Replace('items', Items);
+        Response := Run("Message Type ori"::"Projects.FollowUp.Request", Request);
+        Success(Response);
+        Id := Response.GetInteger('requestId');
+        Request := ConvertJson(Id, true);
+        TaskNo := '1100';
+        if ExistingTask then begin
+            TaskNo := Manifest.GetText('taskNo');
+            Request.Replace('target', 'existingTask');
+            Request.Replace('taskNo', TaskNo);
+        end;
+        // [WHEN] Preview proposes the exact text and rolls back its native lines.
+        Response := Run("Message Type ori"::"Projects.FollowUp.Convert", Request);
+        Success(Response);
+        Preview := Response.GetObject('created').GetArray('planningLines');
+        Assert.AreEqual(2, Preview.Count(), 'Item and descriptive part are proposed.');
+        Preview.Get(1, Token);
+        Proposed := Token.AsObject();
+        Assert.AreEqual('Text', Proposed.GetText('type'), 'Descriptive part remains a text line.');
+        Assert.AreEqual(Expected, Proposed.GetText('description'), 'Preview retains invariant quantity first.');
+        Assert.IsFalse(Proposed.Contains('quantity'), 'Text lines have no numeric quantity.');
+        Planning.SetRange("Job No.", Manifest.GetText('projectNo'));
+        Assert.AreEqual(0, Planning.Count(), 'Preview retained no planning lines.');
+        Header.Get(Id);
+        Assert.AreEqual(Header.Status::Open, Header.Status, 'Preview leaves the request open.');
+        Source.SetRange("Request No.", Id);
+        Source.SetRange("Item No.", '');
+        Source.FindFirst();
+        Assert.AreEqual(Description, Source.Description, 'Preview preserves the full original request text.');
+        Assert.AreEqual(Quantity, Source.Quantity, 'Preview preserves the requested quantity.');
+        Assert.AreEqual(0, Source."Planning Line No.", 'Preview retains no planning link.');
+        // [THEN] Conversion returns and stores precisely the same two descriptions.
+        Request.Replace('preview', false);
+        Response := Run("Message Type ori"::"Projects.FollowUp.Convert", Request);
+        Success(Response);
+        Converted := Response.GetObject('created').GetArray('planningLines');
+        Assert.AreEqual(2, Converted.Count(), 'Both lines are converted.');
+        for Index := 0 to 1 do begin
+            Preview.Get(Index, Token);
+            Proposed := Token.AsObject();
+            Converted.Get(Index, Token);
+            Actual := Token.AsObject();
+            Assert.AreEqual(Proposed.GetText('description'), Actual.GetText('description'), 'Preview and conversion match.');
+            Planning.Get(Manifest.GetText('projectNo'), TaskNo, Actual.GetInteger('lineNo'));
+            Assert.AreEqual(Actual.GetText('description'), Planning.Description, 'Persisted description matches the response.');
+            if Index = 0 then begin
+                Assert.AreEqual(Planning.Type::Item, Planning.Type, 'Item remains an item line.');
+                Assert.AreEqual(Manifest.GetText('itemNo'), Planning."No.", 'Item number is unchanged.');
+                Assert.AreEqual(1.5, Planning.Quantity, 'Native item quantity is unchanged.');
+                Assert.AreEqual('X Replacement valve', Planning.Description, 'Item description has no quantity prefix.');
+            end else begin
+                Assert.AreEqual(Planning.Type::Text, Planning.Type, 'Descriptive part persists as text.');
+                Assert.AreEqual(0, Planning.Quantity, 'Native text quantity stays zero.');
+            end;
+        end;
+        Source.FindFirst();
+        Assert.AreEqual(Description, Source.Description, 'Conversion preserves the full original request text.');
+        Assert.AreEqual(Quantity, Source.Quantity, 'Conversion preserves the requested quantity.');
+        Header.Get(Id);
+        Assert.AreEqual(Header.Status::Converted, Header.Status, 'Conversion closes the request.');
+        // A repeated conversion must still refuse without adding lines.
+        Response := Run("Message Type ori"::"Projects.FollowUp.Convert", Request);
+        Refused(Response, 'PreconditionFailed');
+        Assert.AreEqual(2, Planning.Count(), 'Refused retry retains only two lines.');
+        Fixture.Cleanup(Manifest);
+    end;
+
+    [Test]
     procedure Scenario_AC01_AC02_RequestPreviewConvert()
     var
         Header: Record "Proj. Follow-up Request ori";

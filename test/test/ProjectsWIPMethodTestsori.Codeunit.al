@@ -418,4 +418,52 @@ codeunit 97116 "Projects WIP Method Tests ori"
         Method.Get(MethodCode);
         Method.Delete(false);
     end;
+
+    [Test]
+    procedure Scenario_283_AC3_WIPMethodAnswersAreInHelp()
+    var
+        Setup: Record "Projects Setup ori";
+        Library: Codeunit "Projects Test Library ori";
+        Request: JsonObject;
+        MethodCode: Code[20];
+        ProtectedCode: Code[20];
+        WasEnabled: Boolean;
+    begin
+        // [SCENARIO] #283: every code and field that WIPMethod.Get and Set return is in their help, in 1033 and 1039.
+        Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.WIPMethod.Get");
+        Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.WIPMethod.Set");
+        MethodCode := SeedMethod(false);
+        ProtectedCode := SeedMethod(true);
+        Request.Add('code', MethodCode);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.WIPMethod.Get", Request, '');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.WIPMethod.Set", Request, '');
+        Request.Replace('code', ProtectedCode);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.WIPMethod.Set", Request, 'PreconditionFailed');
+        Request.Replace('code', NewCode());
+        Library.AssertCallInHelp("Message Type ori"::"Projects.WIPMethod.Get", Request, 'RecordNotFound');
+        Request.Replace('code', '');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.WIPMethod.Get", Request, 'MissingParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.WIPMethod.Set", Request, 'MissingParameter');
+        Request.Replace('code', 1);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.WIPMethod.Get", Request, 'InvalidParameterFormat');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.WIPMethod.Set", Request, 'InvalidParameterFormat');
+        Clear(Request);
+        Request.Add('x283', true);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.WIPMethod.Set", Request, 'UnknownParameter');
+        Setup.InsertIfNotExists();
+        Setup.Get();
+        WasEnabled := Setup.Enabled;
+        Setup.Enabled := false;
+        Setup.Modify();
+        Clear(Request);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.WIPMethod.Get", Request, 'InvalidParameter');
+        Request.Add('code', MethodCode);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.WIPMethod.Set", Request, 'InvalidParameter');
+        Setup.Get();
+        Setup.Enabled := WasEnabled;
+        Setup.Modify();
+        Cleanup(MethodCode);
+        Cleanup(ProtectedCode);
+        Commit();
+    end;
 }

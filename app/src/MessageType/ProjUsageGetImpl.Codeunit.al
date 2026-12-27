@@ -92,6 +92,11 @@ codeunit 70013527 "Proj. Usage Get Impl ori" implements "Msg Interface ori", "Ms
         Field.Add('type', 'string');
         Fields.Add(Field);
         Clear(Field);
+        Field.Add('name', 'taskNo');
+        Field.Add('type', 'string');
+        Field.Add('description', 'The task of the request, from taskNo.');
+        Fields.Add(Field);
+        Clear(Field);
         Field.Add('name', 'links');
         Field.Add('type', 'array');
         Fields.Add(Field);
@@ -109,6 +114,7 @@ codeunit 70013527 "Proj. Usage Get Impl ori" implements "Msg Interface ori", "Ms
         Contract: Codeunit "Projects Contract ori";
     begin
         Errors := Contract.Errors('the project in projectNo or the task in taskNo');
+        Contract.AddUnknownKey(Errors, true);
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>
