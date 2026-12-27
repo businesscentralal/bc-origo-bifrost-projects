@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### #310
+
+- A Projects refusal for a missing table right now has a `nextStep` that names the right (read or write) and the table, for example "Ask an administrator for read permission to table 167 "Project"." It applies to every type that uses the shared permission check, among them `Projects.Usage.Get/Link` and `Projects.WIP.Get/Calculate/PreviewPost/Post`. Code and message are unchanged. The refusal for a missing posting permission set names that set in `nextStep`.
+- `Projects.WIP.Post` checks permissions before it reads the project, with and without `expectedCount`. A caller without rights gets `PermissionDenied`, also for an unknown project, and no longer a raw permission error.
+- The next step for a missing required parameter in `Projects.WIP.Reverse` and the types that share the check says to send the parameter, not the filter, named in the refusal; the help of these types says the same. Tests extend 97107. No new object IDs.
+
 ### #285
 
 - `Projects.Visit.SignOff` and `Projects.VisitReport.Get` now resolve an omitted `resourceNo` like the other visit types (#176): the Resource No. of your Bifröst user setup, otherwise your only resource. A setup resource you do not own is refused with `PermissionDenied`. A `visitId` made by another of your resources is refused with `ConflictingIdentifiers` on `resourceNo`, and `nextStep` says to send the resource of the visit. A visit of a resource you do not own stays `PermissionDenied`. Tests in codeunit 97194, 1033 and 1039. No new object IDs; no docs impact.

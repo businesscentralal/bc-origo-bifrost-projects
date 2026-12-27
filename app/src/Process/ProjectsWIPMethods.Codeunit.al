@@ -8,27 +8,18 @@ codeunit 70013542 "Projects WIP Methods ori"
 {
     Access = Internal;
 
-    /// <summary>Checks every native table permission and adds localized recovery guidance to gate refusals.</summary>
+    /// <summary>Checks every native table permission. The gate names the missing right in its next step.</summary>
     procedure AssertEnabled(var Argument: Record "Message Argument ori"; Writing: Boolean): Boolean
     var
         Gate: Codeunit "Projects Gate ori";
-        Response: JsonObject;
         Allowed: Boolean;
-        NextLbl: Label 'Enable Projects in Projects Setup and ask an administrator for the native WIP method and WIP entry table permissions.', Comment = 'is-IS=Virkjaðu verkefni í uppsetningu verkefna og biddu kerfisstjóra um heimildir á innbyggðum töflum VÍV-aðferða og VÍV-færslna.';
     begin
         Allowed := Gate.AssertEnabled(Argument, Database::"Job WIP Method", Writing);
         if Allowed and Writing then
             Allowed := Gate.AssertEnabled(Argument, Database::"Job WIP Entry", false);
         if Allowed and Writing then
             Allowed := Gate.AssertEnabled(Argument, Database::"Job WIP G/L Entry", false);
-        if Allowed then
-            exit(true);
-        Response := Argument.GetResponseJson();
-        if not Response.Contains('nextStep') then begin
-            Response.Add('nextStep', NextLbl);
-            Argument.SetResponseJson(Response);
-        end;
-        exit(false);
+        exit(Allowed);
     end;
 
     /// <summary>Declares the English request schema, using stable native enum names at every locale.</summary>
