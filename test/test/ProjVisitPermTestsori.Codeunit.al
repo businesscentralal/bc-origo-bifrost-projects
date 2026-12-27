@@ -22,6 +22,11 @@ codeunit 97187 "Proj. Visit Perm Tests ori"
 
     var
         Assert: Codeunit "Library Assert";
+        Library: Codeunit "Projects Test Library ori";
+        VisitRefusedTxt: Label 'The visit request cannot be processed.', Locked = true;
+        VisitRefusedIsTxt: Label 'Ekki er hægt að vinna úr beiðni um heimsókn.', Locked = true;
+        VisitNextStepTxt: Label 'Assign BIFROST Read ori together with PROJ TS SELF ori and PROJ VISIT ori.', Locked = true;
+        VisitNextStepIsTxt: Label 'Úthlutaðu BIFROST Read ori ásamt PROJ TS SELF ori og PROJ VISIT ori.', Locked = true;
 
     [Test]
     procedure ReadOnly_IsRefused()
@@ -100,6 +105,76 @@ codeunit 97187 "Proj. Visit Perm Tests ori"
         Before := Visit.Count();
         StartWithoutPermissions(Lower);
         Assert.AreEqual(Before, Visit.Count(), 'No visit row is written.');
+    end;
+
+    [Test]
+    procedure Scenario_279_VisitStop_WithoutRight_Refused()
+    var
+        Fixture: Codeunit "Proj. Field Fixture ori";
+        Manifest: JsonObject;
+        Request: JsonObject;
+    begin
+        // #279: a running visit of the caller, stopped by a caller who holds BIFROST Full ori only.
+        Request := StartedVisit(Fixture, Manifest);
+        CheckMissingRight("Message Type ori"::"Projects.Visit.Stop", Request, VisitTexts(), SeededNumbers(Manifest));
+        CleanupVisit(Fixture, Manifest);
+    end;
+
+    [Test]
+    procedure Scenario_279_VisitComplete_WithoutRight_Refused()
+    var
+        Fixture: Codeunit "Proj. Field Fixture ori";
+        Manifest: JsonObject;
+        Request: JsonObject;
+    begin
+        // #279: a stopped visit of the caller, completed by a caller who holds BIFROST Full ori only.
+        Request := StartedVisit(Fixture, Manifest);
+        Library.AssertStatus(Library.SendPublic("Message Type ori"::"Projects.Visit.Stop", Request), 'Success');
+        Request.Add('outcome', 'X279 rights check');
+        CheckMissingRight("Message Type ori"::"Projects.Visit.Complete", Request, VisitTexts(), SeededNumbers(Manifest));
+        CleanupVisit(Fixture, Manifest);
+    end;
+
+    local procedure StartedVisit(var Fixture: Codeunit "Proj. Field Fixture ori"; var Manifest: JsonObject) Request: JsonObject
+    var
+        StartRequest: JsonObject;
+        Response: JsonObject;
+    begin
+        ClearVisitChangeLog();
+        Library.EnableAllDomains();
+        Manifest := Fixture.Seed(1);
+        StartRequest.Add('projectNo', Manifest.GetText('projectNo'));
+        StartRequest.Add('taskNo', Manifest.GetText('taskNo'));
+        StartRequest.Add('kind', 'work');
+        StartRequest.Add('resourceNo', Manifest.GetText('resourceNo'));
+        Response := Library.SendPublic("Message Type ori"::"Projects.Visit.Start", StartRequest);
+        Library.AssertStatus(Response, 'Success');
+        Request.Add('visitId', Response.GetInteger('visitId'));
+        Request.Add('resourceNo', Manifest.GetText('resourceNo'));
+    end;
+
+    local procedure CleanupVisit(var Fixture: Codeunit "Proj. Field Fixture ori"; Manifest: JsonObject)
+    var
+        Visit: Record "Proj. Field Visit ori";
+    begin
+        Visit.SetRange("Resource No.", Manifest.GetText('resourceNo'));
+        Visit.DeleteAll(false);
+        Fixture.Cleanup(Manifest);
+    end;
+
+    local procedure VisitTexts() Texts: List of [Text]
+    begin
+        Texts.Add(VisitRefusedTxt);
+        Texts.Add(VisitRefusedIsTxt);
+        Texts.Add(VisitNextStepTxt);
+        Texts.Add(VisitNextStepIsTxt);
+    end;
+
+    local procedure SeededNumbers(Manifest: JsonObject) Numbers: List of [Text]
+    begin
+        Numbers.Add(Manifest.GetText('timeSheetNo'));
+        Numbers.Add(Manifest.GetText('resourceNo'));
+        Numbers.Add(Manifest.GetText('projectNo'));
     end;
 
     local procedure StartWithoutPermissions(var Lower: Codeunit "Library - Lower Permissions") Response: JsonObject
@@ -278,5 +353,27 @@ codeunit 97187 "Proj. Visit Perm Tests ori"
         if Response.Get(Name, Token) then
             if Token.IsValue() then
                 exit(Token.AsValue().AsText());
+    end;
+
+    /// <summary>
+    /// Sends the request in 1033 and 1039 as a caller who holds BIFROST Full ori only, then once with full rights,
+    /// which must succeed, so that only the right was missing (#279).
+    /// </summary>
+    local procedure CheckMissingRight(MessageType: Enum "Message Type ori"; Request: JsonObject; Texts: List of [Text]; HiddenNumbers: List of [Text])
+    var
+        Lower: Codeunit "Library - Lower Permissions";
+        Response: JsonObject;
+        Before: Text;
+        Index: Integer;
+    begin
+        for Index := 1 to Library.RefusalLanguages().Count() do begin
+            Before := Library.RightsSnapshot();
+            Commit();
+            Lower.PushPermissionSetWithoutDefaults('BIFROST Full ori');
+            Response := Library.SendPublicInLanguage(Library.RefusalLanguages().Get(Index), MessageType, Request);
+            Lower.SetOutsideO365Scope();
+            Library.AssertRightRefusal(Response, Index, Texts, HiddenNumbers, Before);
+        end;
+        Library.AssertStatus(Library.SendPublic(MessageType, Request), 'Success');
     end;
 }

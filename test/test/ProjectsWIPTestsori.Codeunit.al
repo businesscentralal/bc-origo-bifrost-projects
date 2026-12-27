@@ -314,6 +314,29 @@ codeunit 97106 "Projects WIP Tests ori"
         Assert.AreEqual(1, Library.ErrorHelpWords(Library.ErrorHelp(1033, "Message Type ori"::"Projects.WIP.PreviewPost"), "Bifrost Error Code ori"::PermissionDenied, Words), 'The help lists PermissionDenied');
     end;
 
+    [Test]
+    [HandlerFunctions('DeclineGlobalDimensionFilterUpdate')]
+    procedure Scenario_279_PreviewPost_WithoutRight_Refused()
+    var
+        Request: JsonObject;
+        Texts: List of [Text];
+        SeededNumbers: List of [Text];
+    begin
+        // #279: a valid project with calculated WIP, previewed by a caller who holds BIFROST Full ori only.
+        Initialize();
+        Library.EnableAllDomains();
+        Request := Library.NewEconomicWIPRequest();
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.WIP.Calculate", Request), 'Success');
+        Texts.Add('Permission denied for this Projects message type.');
+        Texts.Add('Heimild hafnað fyrir þessa verkefnaskilaboðategund.');
+        // The next step is empty today; #310 changes it and asserts the new text.
+        Texts.Add('');
+        Texts.Add('');
+        SeededNumbers.Add(Request.GetText('projectNo'));
+        CheckMissingRight("Message Type ori"::"Projects.WIP.PreviewPost", Request, Texts, SeededNumbers);
+        Library.RemoveOwnedWIPDimensions();
+    end;
+
     local procedure NewPreviewRequest() Request: JsonObject
     var
         ProjectRequest: JsonObject;
@@ -401,4 +424,25 @@ codeunit 97106 "Projects WIP Tests ori"
         FixtureDimensionValueCode := '';
     end;
 
+    /// <summary>
+    /// Sends the request in 1033 and 1039 as a caller who holds BIFROST Full ori only, then once with full rights,
+    /// which must succeed, so that only the right was missing (#279).
+    /// </summary>
+    local procedure CheckMissingRight(MessageType: Enum "Message Type ori"; Request: JsonObject; Texts: List of [Text]; SeededNumbers: List of [Text])
+    var
+        Lower: Codeunit "Library - Lower Permissions";
+        Response: JsonObject;
+        Before: Text;
+        Index: Integer;
+    begin
+        for Index := 1 to Library.RefusalLanguages().Count() do begin
+            Before := Library.RightsSnapshot();
+            Commit();
+            Lower.PushPermissionSetWithoutDefaults('BIFROST Full ori');
+            Response := Library.SendPublicInLanguage(Library.RefusalLanguages().Get(Index), MessageType, Request);
+            Lower.SetOutsideO365Scope();
+            Library.AssertRightRefusal(Response, Index, Texts, SeededNumbers, Before);
+        end;
+        Library.AssertStatus(Library.SendPublic(MessageType, Request), 'Success');
+    end;
 }
