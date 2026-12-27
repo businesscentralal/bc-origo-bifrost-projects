@@ -185,21 +185,11 @@ codeunit 70013519 "Proj. WIP Post Impl ori" implements "Msg Interface ori", "Msg
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
     var
         ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
-        Gate: Codeunit "Projects Gate ori";
         Dispatch: Codeunit "Projects Write ori";
-        PostingGate: Codeunit "Proj. Posting Gate ori";
     begin
         if not ProjectsDomainGate.AssertTypeEnabled(Argument, "Message Type ori"::"Projects.WIP.Post") then
             exit;
-        if not Gate.AssertEnabled(Argument, GetFilterTableNo(), true) then
-            exit;
-        if not PostingGate.AssertCanPost(Argument) then
-            exit;
-        if not Gate.AssertEnabled(Argument, Database::Job, true) then
-            exit;
-        if not Gate.AssertEnabled(Argument, Database::"Job WIP Entry", false) then
-            exit;
-        if not Gate.AssertEnabled(Argument, Database::"Job WIP G/L Entry", false) then
+        if not AssertPermissions(Argument) then
             exit;
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
@@ -209,15 +199,15 @@ codeunit 70013519 "Proj. WIP Post Impl ori" implements "Msg Interface ori", "Msg
     /// <summary>Refuses an empty eligible set before confirmation; expectedCount stays the one project (always 1).</summary>
     procedure GetConfirmCount(var Argument: Record "Message Argument ori"; var Count: Integer; var Summary: Text): Boolean
     var
-        PostingGate: Codeunit "Proj. Posting Gate ori";
         WIP: Codeunit "Projects WIP ori";
         Eligible: Integer;
         CountLbl: Label 'project to post WIP for', Comment = 'is-IS=verkefni sem bóka á verk í vinnslu fyrir';
     begin
         Count := 0;
-        if not PostingGate.AssertCanPost(Argument) then
+        // Permissions come before the project is read, so a caller without rights never learns whether it exists (#310).
+        if not AssertPermissions(Argument) then
             exit(false);
-        // Released contract: the count is the one named project. An unknown or unreadable project is
+        // Released contract: the count is the one named project. An unknown project is
         // refused later by the request validation, exactly as before #183.
         if WIP.ProjectExists(Argument) then
             if not WIP.ValidatePostRequest(Argument, Eligible) then
@@ -225,5 +215,21 @@ codeunit 70013519 "Proj. WIP Post Impl ori" implements "Msg Interface ori", "Msg
         Summary := CountLbl;
         Count := 1;
         exit(true);
+    end;
+
+    local procedure AssertPermissions(var Argument: Record "Message Argument ori"): Boolean
+    var
+        Gate: Codeunit "Projects Gate ori";
+        PostingGate: Codeunit "Proj. Posting Gate ori";
+    begin
+        if not Gate.AssertEnabled(Argument, GetFilterTableNo(), true) then
+            exit(false);
+        if not PostingGate.AssertCanPost(Argument) then
+            exit(false);
+        if not Gate.AssertEnabled(Argument, Database::Job, true) then
+            exit(false);
+        if not Gate.AssertEnabled(Argument, Database::"Job WIP Entry", false) then
+            exit(false);
+        exit(Gate.AssertEnabled(Argument, Database::"Job WIP G/L Entry", false));
     end;
 }
