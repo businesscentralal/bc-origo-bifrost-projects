@@ -85,7 +85,7 @@ codeunit 70013472 "Proj. VisitItem Reg Impl ori" implements "Msg Interface ori",
     var
         VisitContract: Codeunit "Proj. Van Contract ori";
     begin
-        VisitContract.AddErrors(Errors);
+        VisitContract.AddRegisterErrors(Errors);
         exit(true);
     end;
 

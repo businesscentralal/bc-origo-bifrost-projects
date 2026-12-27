@@ -92,6 +92,11 @@ codeunit 70013527 "Proj. Usage Get Impl ori" implements "Msg Interface ori", "Ms
         Field.Add('type', 'string');
         Fields.Add(Field);
         Clear(Field);
+        Field.Add('name', 'taskNo');
+        Field.Add('type', 'string');
+        Field.Add('description', 'The task of the request, from taskNo.');
+        Fields.Add(Field);
+        Clear(Field);
         Field.Add('name', 'links');
         Field.Add('type', 'array');
         Fields.Add(Field);
@@ -111,6 +116,7 @@ codeunit 70013527 "Proj. Usage Get Impl ori" implements "Msg Interface ori", "Ms
     begin
         Errors := Contract.Errors();
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The project in projectNo does not exist, or the task in taskNo does not exist in that project.', 'Send the number of an existing project in projectNo and of a task of that project in taskNo.'));
+        Contract.AddUnknownKey(Errors, true);
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>

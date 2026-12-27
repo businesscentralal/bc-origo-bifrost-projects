@@ -92,6 +92,11 @@ codeunit 70013528 "Proj. Usage Link Impl ori" implements "Msg Interface ori", "M
         Field.Add('type', 'string');
         Fields.Add(Field);
         Clear(Field);
+        Field.Add('name', 'taskNo');
+        Field.Add('type', 'string');
+        Field.Add('description', 'The task of the request, from taskNo.');
+        Fields.Add(Field);
+        Clear(Field);
         Field.Add('name', 'links');
         Field.Add('type', 'array');
         Fields.Add(Field);
@@ -111,6 +116,7 @@ codeunit 70013528 "Proj. Usage Link Impl ori" implements "Msg Interface ori", "M
     begin
         Errors := Contract.ErrorsWithMissing('A required key is missing or empty, or lineNo is missing while createPlanningLine is not true.', 'Supply the key named by parameter. For lineNo, send a positive lineNo or set createPlanningLine to true.');
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The project in projectNo, the task in taskNo, the usage entry in entryNo or the planning line in lineNo does not exist. The first one that is missing is named by parameter.', 'Send the number of an existing project, a task of that project, a usage entry of the project or a planning line of that task.'));
+        Contract.AddUnknownKey(Errors, false);
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>

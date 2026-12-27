@@ -110,6 +110,7 @@ codeunit 70013517 "Proj. WIP Get Impl ori" implements "Msg Interface ori", "Msg 
     begin
         Errors := Contract.Errors();
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The project in projectNo does not exist.', 'Send the number of an existing project in projectNo.'));
+        Contract.AddUnknownKey(Errors, true);
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>

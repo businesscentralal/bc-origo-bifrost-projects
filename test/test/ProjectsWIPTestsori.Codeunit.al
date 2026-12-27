@@ -437,6 +437,55 @@ codeunit 97106 "Projects WIP Tests ori"
         FixtureDimensionValueCode := '';
     end;
 
+    [Test]
+    procedure Scenario_283_AC3_WIPRefusalsAreInHelp()
+    var
+        Request: JsonObject;
+    begin
+        // [SCENARIO] #283: the refusals of WIP.Calculate, Post and PreviewPost are in their help, in 1033 and 1039.
+        // No Initialize(): a refusal needs no dimension fixture, and none must be left behind.
+        Library.Initialize();
+        Request := NewPreviewRequest();
+        Request.Add('expectedCount', 1);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.WIP.Post", Request, 'PreconditionFailed');
+        Request.Remove('expectedCount');
+        Request.Add('x283', true);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.WIP.Post", Request, 'UnknownParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.WIP.Calculate", Request, 'UnknownParameter');
+        Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.WIP.Post");
+        Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.WIP.Calculate");
+        Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.WIP.PreviewPost");
+        Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.WIP.Get");
+        Assert.IsTrue(Library.HelpListsCode("Message Type ori"::"Projects.WIP.Get", 'UnknownParameter'), 'WIP.Get lists the strict refusal.');
+        Assert.IsTrue(Library.HelpListsCode("Message Type ori"::"Projects.WIP.PreviewPost", 'UnknownParameter'), 'PreviewPost lists the strict refusal.');
+    end;
+
+    [Test]
+    [HandlerFunctions('DeclineGlobalDimensionFilterUpdate')]
+    procedure Scenario_283_AC3_WIPCalculateAndPostFieldsAreInHelp()
+    var
+        DefaultDimension: Record "Default Dimension";
+        Request: JsonObject;
+        PostRequest: JsonObject;
+    begin
+        // [SCENARIO] #283: the success fields of WIP.Calculate and Post are in their help.
+        // A run that stopped half way, with test isolation off, can leave the fixture row behind.
+        if DefaultDimension.Get(Database::Job, '', 'P29MAND') then
+            DefaultDimension.Delete(false);
+        Initialize();
+        Library.RemoveOwnedWIPDimensions();
+        Request := Library.NewEconomicWIPRequest();
+        Library.AssertAnswerInHelp("Message Type ori"::"Projects.WIP.Calculate", Library.DispatchInLanguage(1033, "Message Type ori"::"Projects.WIP.Calculate", Request.Clone().AsObject()), '');
+        PostRequest := Request.Clone().AsObject();
+        Library.AssertCallInHelp("Message Type ori"::"Projects.WIP.Post", PostRequest, 'ConfirmationRequired');
+        PostRequest.Add('expectedCount', 2);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.WIP.Post", PostRequest, 'ConfirmationMismatch');
+        PostRequest.Replace('expectedCount', 1);
+        Library.AssertAnswerInHelp("Message Type ori"::"Projects.WIP.Post", Library.DispatchInLanguage(1039, "Message Type ori"::"Projects.WIP.Post", PostRequest), '');
+        CleanupOwnedJobDimensionFixture();
+        Library.RemoveOwnedWIPDimensions();
+    end;
+
     /// <summary>
     /// Sends the request in 1033 and 1039 as a caller who holds BIFROST Full ori only, then once with full rights,
     /// which must succeed, so that only the right was missing (#279).

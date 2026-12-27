@@ -8,27 +8,18 @@ codeunit 70013542 "Projects WIP Methods ori"
 {
     Access = Internal;
 
-    /// <summary>Checks every native table permission and adds localized recovery guidance to gate refusals.</summary>
+    /// <summary>Checks every native table permission. The gate names the missing right in its next step.</summary>
     procedure AssertEnabled(var Argument: Record "Message Argument ori"; Writing: Boolean): Boolean
     var
         Gate: Codeunit "Projects Gate ori";
-        Response: JsonObject;
         Allowed: Boolean;
-        NextLbl: Label 'Enable Projects in Projects Setup and ask an administrator for the native WIP method and WIP entry table permissions.', Comment = 'is-IS=Virkjaðu verkefni í uppsetningu verkefna og biddu kerfisstjóra um heimildir á innbyggðum töflum VÍV-aðferða og VÍV-færslna.';
     begin
         Allowed := Gate.AssertEnabled(Argument, Database::"Job WIP Method", Writing);
         if Allowed and Writing then
             Allowed := Gate.AssertEnabled(Argument, Database::"Job WIP Entry", false);
         if Allowed and Writing then
             Allowed := Gate.AssertEnabled(Argument, Database::"Job WIP G/L Entry", false);
-        if Allowed then
-            exit(true);
-        Response := Argument.GetResponseJson();
-        if not Response.Contains('nextStep') then begin
-            Response.Add('nextStep', NextLbl);
-            Argument.SetResponseJson(Response);
-        end;
-        exit(false);
+        exit(Allowed);
     end;
 
     /// <summary>Declares the English request schema, using stable native enum names at every locale.</summary>
@@ -68,21 +59,67 @@ codeunit 70013542 "Projects WIP Methods ori"
         Schema.Add(Entry);
     end;
 
-    /// <summary>Lists stable refusal codes and their recovery instructions in English contract chapters.</summary>
-    procedure Errors() Result: JsonArray
-    var
-        Entry: JsonObject;
-        CodeName: Text;
-        CodeNames: Text;
+    /// <summary>Documents the refusals of Get (Writing false) or Set, one entry per code (#283).</summary>
+    procedure Errors(Writing: Boolean) Result: JsonArray
     begin
-        CodeNames := 'MissingParameter,InvalidParameterFormat,RecordNotFound,PreconditionFailed,BusinessCentralError,PermissionDenied,InvalidParameter';
-        foreach CodeName in CodeNames.Split(',') do begin
-            Clear(Entry);
-            Entry.Add('code', CodeName);
-            Entry.Add('description', 'Invalid input, missing method, protected method, native validation, permission or company setup refusal.');
-            Entry.Add('nextStep', 'Correct the request, enable Projects or request native table permissions. For protected methods, create a new custom method code.');
-            Result.Add(Entry);
-        end;
+        if Writing then
+            AddSetErrors(Result)
+        else
+            AddGetErrors(Result);
+    end;
+
+    local procedure AddGetErrors(var Result: JsonArray)
+    var
+        Contract: Codeunit "Msg Contract Mgt ori";
+        GetMissingParameterWhenTxt: Label 'code is sent and is empty.', Locked = true;
+        GetMissingParameterFixTxt: Label 'Omit code to list all methods, or send a method code.', Locked = true;
+        GetInvalidParameterFormatWhenTxt: Label 'data is not an object; code is not a text of at most 20 characters; or data has a key this type does not declare and the call does not send strict true.', Locked = true;
+        GetInvalidParameterFormatFixTxt: Label 'Send only code, as a text.', Locked = true;
+        GetUnknownParameterWhenTxt: Label 'data has a key this type does not declare and the call sends strict true.', Locked = true;
+        GetUnknownParameterFixTxt: Label 'Remove the key named by parameter.', Locked = true;
+        GetRecordNotFoundWhenTxt: Label 'The WIP method in code does not exist.', Locked = true;
+        GetRecordNotFoundFixTxt: Label 'List the methods without code.', Locked = true;
+        GetPermissionDeniedWhenTxt: Label 'The caller lacks the native read permission for WIP methods.', Locked = true;
+        GetPermissionDeniedFixTxt: Label 'Ask an administrator for the native table permission.', Locked = true;
+        GetInvalidParameterWhenTxt: Label 'Projects messages are disabled for the company.', Locked = true;
+        GetInvalidParameterFixTxt: Label 'Enable Projects in Projects Setup.', Locked = true;
+        GetBusinessCentralErrorWhenTxt: Label 'Business Central stops the read with its own error; nativeError holds its text.', Locked = true;
+        GetBusinessCentralErrorFixTxt: Label 'Correct the reported Business Central error and retry.', Locked = true;
+    begin
+        Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, GetMissingParameterWhenTxt, GetMissingParameterFixTxt));
+        Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, GetInvalidParameterFormatWhenTxt, GetInvalidParameterFormatFixTxt));
+        Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, GetUnknownParameterWhenTxt, GetUnknownParameterFixTxt));
+        Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, GetRecordNotFoundWhenTxt, GetRecordNotFoundFixTxt));
+        Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, GetPermissionDeniedWhenTxt, GetPermissionDeniedFixTxt));
+        Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, GetInvalidParameterWhenTxt, GetInvalidParameterFixTxt));
+        Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, GetBusinessCentralErrorWhenTxt, GetBusinessCentralErrorFixTxt));
+    end;
+
+    local procedure AddSetErrors(var Result: JsonArray)
+    var
+        Contract: Codeunit "Msg Contract Mgt ori";
+        SetMissingParameterWhenTxt: Label 'code is missing or empty.', Locked = true;
+        SetMissingParameterFixTxt: Label 'Send the method code.', Locked = true;
+        SetInvalidParameterFormatWhenTxt: Label 'data is not an object, or a key has the wrong type or length or a value outside its allowed list.', Locked = true;
+        SetInvalidParameterFormatFixTxt: Label 'Use the declared parameter schema.', Locked = true;
+        SetUnknownParameterWhenTxt: Label 'data has a key this type does not declare. Always refused; nothing is written.', Locked = true;
+        SetUnknownParameterFixTxt: Label 'Remove the key named by parameter.', Locked = true;
+        SetPreconditionFailedWhenTxt: Label 'The method in code is system-defined, or calculated or posted WIP refers to it. Nothing is changed.', Locked = true;
+        SetPreconditionFailedFixTxt: Label 'Create a new custom method with another code.', Locked = true;
+        SetPermissionDeniedWhenTxt: Label 'The caller lacks the native permissions for WIP methods or WIP entries.', Locked = true;
+        SetPermissionDeniedFixTxt: Label 'Ask an administrator for the native table permissions.', Locked = true;
+        SetInvalidParameterWhenTxt: Label 'Projects messages are disabled for the company.', Locked = true;
+        SetInvalidParameterFixTxt: Label 'Enable Projects in Projects Setup.', Locked = true;
+        SetBusinessCentralErrorWhenTxt: Label 'Business Central validation refuses the settings; nativeError holds its text. Nothing is changed.', Locked = true;
+        SetBusinessCentralErrorFixTxt: Label 'Correct the settings named in nativeError and retry.', Locked = true;
+    begin
+        Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, SetMissingParameterWhenTxt, SetMissingParameterFixTxt));
+        Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, SetInvalidParameterFormatWhenTxt, SetInvalidParameterFormatFixTxt));
+        Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, SetUnknownParameterWhenTxt, SetUnknownParameterFixTxt));
+        Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, SetPreconditionFailedWhenTxt, SetPreconditionFailedFixTxt));
+        Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, SetPermissionDeniedWhenTxt, SetPermissionDeniedFixTxt));
+        Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, SetInvalidParameterWhenTxt, SetInvalidParameterFixTxt));
+        Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, SetBusinessCentralErrorWhenTxt, SetBusinessCentralErrorFixTxt));
     end;
 
     /// <summary>Rejects malformed input before opening the isolated native transaction.</summary>

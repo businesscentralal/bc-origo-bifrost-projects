@@ -88,8 +88,11 @@ codeunit 70013432 "Proj. Visit Brief Impl ori" implements "Msg Interface ori", "
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         Contract: Codeunit "Proj. Field Contract ori";
+        CodeContract: Codeunit "Msg Contract Mgt ori";
     begin
-        exit(Contract.GetErrors(Errors));
+        Contract.GetErrors(Errors);
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central stops the read with its own error.', 'Correct the reported Business Central error and retry.'));
+        exit(true);
     end;
 
     /// <summary>Documents the effect.</summary>

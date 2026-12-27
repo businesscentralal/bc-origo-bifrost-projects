@@ -952,9 +952,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Allocation Impl ori - NamedType Text22Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 108631167 - NamedType 2317934527" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Pass the filter named in the refusal.</source>
-          <target>Sendu síuna sem nefnd er í synjuninni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu síuna sem nefnd er í synjuninni.</note>
+          <source>Send the parameter named in the refusal.</source>
+          <target>Sendu viðfangið sem nefnt er í synjuninni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu viðfangið sem nefnt er í synjuninni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Allocation Impl ori - NamedType Text2Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 108631167 - NamedType 49348640" size-unit="char" translate="yes" xml:space="preserve">
@@ -1042,9 +1042,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Archive Get Impl ori - Method GetErrors - NamedType InvalidLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2787212803 - Method 1158096087 - NamedType 1128910002" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Pass the filter named in the refusal.</source>
-          <target>Sendu síuna sem nefnd er í synjuninni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu síuna sem nefnd er í synjuninni.</note>
+          <source>Send the parameter named in the refusal.</source>
+          <target>Sendu viðfangið sem nefnt er í synjuninni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu viðfangið sem nefnt er í synjuninni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Archive Get Impl ori - Method GetErrors - NamedType MissingLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2787212803 - Method 1158096087 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
@@ -1126,9 +1126,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Archive Impl ori - Method GetErrors - NamedType InvalidLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3320124089 - Method 1158096087 - NamedType 1128910002" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Pass the filter named in the refusal.</source>
-          <target>Sendu síuna sem nefnd er í synjuninni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu síuna sem nefnd er í synjuninni.</note>
+          <source>Send the parameter named in the refusal.</source>
+          <target>Sendu viðfangið sem nefnt er í synjuninni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu viðfangið sem nefnt er í synjuninni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Archive Impl ori - Method GetErrors - NamedType MissingLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3320124089 - Method 1158096087 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
@@ -1294,9 +1294,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Capacity Impl ori - NamedType Text22Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 243122955 - NamedType 2317934527" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Pass the filter named in the refusal.</source>
-          <target>Sendu síuna sem nefnd er í synjuninni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu síuna sem nefnd er í synjuninni.</note>
+          <source>Send the parameter named in the refusal.</source>
+          <target>Sendu viðfangið sem nefnt er í synjuninni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu viðfangið sem nefnt er í synjuninni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Capacity Impl ori - NamedType Text2Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 243122955 - NamedType 49348640" size-unit="char" translate="yes" xml:space="preserve">
@@ -1792,9 +1792,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Item Usage Impl ori - NamedType IdentifierLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1439554103 - NamedType 1128910002" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Pass the filter named in the refusal.</source>
-          <target>Sendu síuna sem nefnd er í synjuninni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu síuna sem nefnd er í synjuninni.</note>
+          <source>Send the parameter named in the refusal.</source>
+          <target>Sendu viðfangið sem nefnt er í synjuninni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu viðfangið sem nefnt er í synjuninni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Item Usage Impl ori - NamedType MissingLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1439554103 - NamedType 2009142491" size-unit="char" translate="yes" xml:space="preserve">
@@ -2091,6 +2091,12 @@
           <note from="Developer" annotates="general" priority="2">%1 = permission set name, is-IS=Bókun hafnað: vantar '%1' heimildasett.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Posting Gate ori - Method AssertCanPost - NamedType PostingDeniedErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1348305406 - Method 3527532202 - NamedType 2429512951" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask an administrator for the %1 permission set.</source>
+          <target>Biddu kerfisstjóra um heimildasamstæðuna %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = permission set name, is-IS=Biddu kerfisstjóra um heimildasamstæðuna %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Posting Gate ori - Method AssertCanPost - NamedType PostingNextStepTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2423785546 - NamedType 650235816" size-unit="char" translate="yes" xml:space="preserve">
           <source>Use identifiers belonging to the same purchase line, project/task, or item/location.</source>
           <target>Notaðu auðkenni sem tilheyra sömu innkaupalínu, verkefni og verkhluta eða vöru og birgðageymslu.</target>
@@ -2110,9 +2116,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Purchase Impl ori - NamedType IdentifierLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2423785546 - NamedType 1128910002" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Pass the filter named in the refusal.</source>
-          <target>Sendu síuna sem nefnd er í synjuninni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu síuna sem nefnd er í synjuninni.</note>
+          <source>Send the parameter named in the refusal.</source>
+          <target>Sendu viðfangið sem nefnt er í synjuninni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu viðfangið sem nefnt er í synjuninni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Purchase Impl ori - NamedType MissingLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2423785546 - NamedType 2009142491" size-unit="char" translate="yes" xml:space="preserve">
@@ -3483,12 +3489,6 @@
           <note from="Developer" annotates="general" priority="2">%1 = hours; %2 = date; is-IS=%1 stundir skrifaðar þann %2.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType StopSummaryLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 4129493450 - NamedType 510906148" size-unit="char" translate="yes" xml:space="preserve">
-          <source>A running visit cannot be stopped with hours.</source>
-          <target>Ekki er hægt að stöðva heimsókn sem er í gangi með stundum.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Ekki er hægt að stöðva heimsókn sem er í gangi með stundum.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType StuckLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 4129493450 - NamedType 1499760790" size-unit="char" translate="yes" xml:space="preserve">
           <source>A short sentence about what was written.</source>
           <target>Stutt setning um það sem var skrifað.</target>
@@ -3506,12 +3506,6 @@
           <target>Skiptu heimsókninni svo dagurinn haldist í 24 stundum eða minna.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Skiptu heimsókninni svo dagurinn haldist í 24 stundum eða minna.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType TooManyHoursNextLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 4129493450 - NamedType 3793054384" size-unit="char" translate="yes" xml:space="preserve">
-          <source>A travel visit needs a travel work type that exists in Projects Setup. A refused start creates no visit.</source>
-          <target>Ferð þarf vinnutegund ferðar sem er til í uppsetningu verkefna. Hafnað upphaf stofnar enga heimsókn.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Ferð þarf vinnutegund ferðar sem er til í uppsetningu verkefna. Hafnað upphaf stofnar enga heimsókn.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType TravelRefusedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4129493450 - NamedType 3585534894" size-unit="char" translate="yes" xml:space="preserve">
           <source>Set the travel work type in Projects Setup.</source>
@@ -3668,12 +3662,6 @@
           <target>Verkefnisnúmer. Verður að samsvara visitId þegar hvort tveggja er sent.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Verkefnisnúmer. Verður að samsvara visitId þegar hvort tveggja er sent.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Sign Contract ori - NamedType ProjectLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1443799135 - NamedType 1805346340" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Use your completed visit and a valid staged customer signature.</source>
-          <target>Notaðu lokna heimsókn þína og gilda undirskrift viðskiptavinar í bráðabirgðageymslu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu lokna heimsókn þína og gilda undirskrift viðskiptavinar í bráðabirgðageymslu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Sign Contract ori - NamedType RefusalLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1443799135 - NamedType 2780432317" size-unit="char" translate="yes" xml:space="preserve">
           <source>Unique request id. Retry the same signature with this id.</source>
@@ -4288,9 +4276,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Followup Input ori - NamedType Text1Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 838704996 - NamedType 2317934527" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Pass the filter named in the refusal.</source>
-          <target>Sendu síuna sem nefnd er í synjuninni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu síuna sem nefnd er í synjuninni.</note>
+          <source>Send the parameter named in the refusal.</source>
+          <target>Sendu viðfangið sem nefnt er í synjuninni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu viðfangið sem nefnt er í synjuninni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Followup Input ori - NamedType Text2Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 838704996 - NamedType 49348640" size-unit="char" translate="yes" xml:space="preserve">
@@ -4316,6 +4304,18 @@
           <target>Heimild hafnað fyrir þessa verkefnaskilaboðategund.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Heimild hafnað fyrir þessa verkefnaskilaboðategund.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Gate ori - Method AssertEnabled - NamedType DeniedErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 30800967 - Method 1513833081 - NamedType 2317986606" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask an administrator for read permission to table %1 "%2".</source>
+          <target>Biddu kerfisstjóra um lesheimild fyrir töflu %1 „%2“.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = table number, %2 = table caption, is-IS=Biddu kerfisstjóra um lesheimild fyrir töflu %1 „%2“.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Gate ori - Method AssertEnabled - NamedType ReadRightTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 30800967 - Method 1513833081 - NamedType 665409639" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask an administrator for write permission to table %1 "%2".</source>
+          <target>Biddu kerfisstjóra um skrifheimild fyrir töflu %1 „%2“.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = table number, %2 = table caption, is-IS=Biddu kerfisstjóra um skrifheimild fyrir töflu %1 „%2“.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Gate ori - Method AssertEnabled - NamedType WriteRightTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 30800967 - Method 1513833081 - NamedType 41941251" size-unit="char" translate="yes" xml:space="preserve">
           <source>Enable Projects in Projects Setup.</source>
@@ -4850,12 +4850,6 @@
           <target>Sendu jákvætt lineNo eða stilltu createPlanningLine á true.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu jákvætt lineNo eða stilltu createPlanningLine á true.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Usage ori - Method Execute - NamedType MissingLineNextLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2118332420 - Method 1513833081 - NamedType 2029447175" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Enable Projects in Projects Setup and ask an administrator for the native WIP method and WIP entry table permissions.</source>
-          <target>Virkjaðu verkefni í uppsetningu verkefna og biddu kerfisstjóra um heimildir á innbyggðum töflum VÍV-aðferða og VÍV-færslna.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Virkjaðu verkefni í uppsetningu verkefna og biddu kerfisstjóra um heimildir á innbyggðum töflum VÍV-aðferða og VÍV-færslna.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects WIP Methods ori - Method AssertEnabled - NamedType NextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2118332420 - Method 1561766673 - NamedType 1691119105" size-unit="char" translate="yes" xml:space="preserve">
           <source>Native validation rejected the WIP method settings.</source>
