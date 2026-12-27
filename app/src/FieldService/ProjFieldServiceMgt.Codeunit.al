@@ -16,6 +16,7 @@ codeunit 70013429 "Proj. Field Service Mgt ori"
         RefusedLbl: Label 'The technician request cannot be processed.', Comment = 'is-IS=Ekki er hægt að vinna úr beiðni tæknimanns.';
         PermissionLbl: Label 'Assign BIFROST Read ori and PROJ FIELD TECH ori.', Comment = 'is-IS=Úthlutaðu BIFROST Read ori og PROJ FIELD TECH ori.';
         FormatLbl: Label 'Use the parameter type and ISO date documented in help.', Comment = 'is-IS=Notaðu gagnategund viðfangs og ISO-dagsetningu sem skráð eru í hjálp.';
+        DetailLbl: Label 'Send detail as the text full, or leave it out.', Comment = 'is-IS=Sendu detail sem textann full, eða slepptu því.';
         MissingLbl: Label 'Send projectNo and taskNo.', Comment = 'is-IS=Sendu projectNo og taskNo.';
         UnknownLbl: Label 'Remove the unknown parameter.', Comment = 'is-IS=Fjarlægðu óþekkta viðfangið.';
         NotFoundLbl: Label 'Use an existing project and task.', Comment = 'is-IS=Notaðu fyrirliggjandi verkefni og verkhluta.';
@@ -49,7 +50,6 @@ codeunit 70013429 "Proj. Field Service Mgt ori"
         Task: Record "Job Task";
         Request: JsonObject;
         Response: JsonObject;
-        Token: JsonToken;
         KeyName: Text;
         RequestedDate: Date;
         ProjectNo: Text;
@@ -71,11 +71,8 @@ codeunit 70013429 "Proj. Field Service Mgt ori"
             end;
         if not ReadText(Argument, Request, 'resourceNo', false, 20, ResourceNo) then
             exit;
-        if Request.Get('detail', Token) then
-            if not IsText(Token, 4) or (Token.AsValue().AsText() <> 'full') then begin
-                Refuse(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, 'detail', FormatLbl);
-                exit;
-            end;
+        if not ValidateDetail(Argument, Request) then
+            exit;
         RequestedDate := Today();
         if not Brief then begin
             if not ReadDate(Argument, Request, RequestedDate) then
@@ -423,6 +420,20 @@ codeunit 70013429 "Proj. Field Service Mgt ori"
             exit(false);
         exit((Token.AsValue().AsText() <> '') and (StrLen(Token.AsValue().AsText()) <= MaxLength) and
             (Format(Token).StartsWith('"')));
+    end;
+
+    local procedure ValidateDetail(var Argument: Record "Message Argument ori"; Request: JsonObject): Boolean
+    var
+        Token: JsonToken;
+    begin
+        if not Request.Get('detail', Token) then
+            exit(true);
+        // AL evaluates both sides of a condition: read the value only after the type check has passed.
+        if IsText(Token, 4) then
+            if Token.AsValue().AsText() = 'full' then
+                exit(true);
+        Refuse(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, 'detail', DetailLbl);
+        exit(false);
     end;
 
     local procedure ReadText(var Argument: Record "Message Argument ori"; Request: JsonObject; KeyName: Text; Required: Boolean; MaxLength: Integer; var Value: Text): Boolean

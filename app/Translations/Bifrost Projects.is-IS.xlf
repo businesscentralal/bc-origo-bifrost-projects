@@ -1431,6 +1431,12 @@
           <note from="Developer" annotates="general" priority="2">%1 = visit count, %2 = ISO date; is-IS=%1 áætlaðar heimsóknir fyrir %2.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Field Service Mgt ori - NamedType DaySummaryLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2056570736 - NamedType 3342129989" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send detail as the text full, or leave it out.</source>
+          <target>Sendu detail sem textann full, eða slepptu því.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu detail sem textann full, eða slepptu því.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Field Service Mgt ori - NamedType DetailLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2056570736 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
           <source>Use the parameter type and ISO date documented in help.</source>
           <target>Notaðu gagnategund viðfangs og ISO-dagsetningu sem skráð eru í hjálp.</target>
@@ -9572,6 +9578,12 @@
           <target>Aðeins eigandi tímaskýrslunnar getur gert þetta.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Aðeins eigandi tímaskýrslunnar getur gert þetta.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Usage Mgt ori - NamedType OwnerNextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1715273284 - NamedType 4243601196" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send pending as true or false, or leave it out.</source>
+          <target>Sendu pending sem true eða false, eða slepptu því.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu pending sem true eða false, eða slepptu því.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Usage Mgt ori - NamedType PendingNextTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1715273284 - NamedType 3964562982" size-unit="char" translate="yes" xml:space="preserve">
           <source>The caller lacks permission for this usage action.</source>

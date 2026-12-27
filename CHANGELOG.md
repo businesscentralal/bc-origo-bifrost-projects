@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### #281
+
+- `Projects.Usage.List` refuses a `pending` value that is not true or false with `InvalidParameterFormat`, parameter `pending` and a localized `nextStep`. Before, any other value counted as false and the call answered with the caller's own lines. The texts `true`, `True`, `false` and `False` are still accepted.
+- `Projects.MyDay.Get` and `Projects.VisitBrief.Get` refuse a `detail` value that is an object or array with `InvalidParameterFormat`, parameter `detail`, instead of a conversion error. The localized `nextStep` for a wrong `detail` names the only allowed value, `full`.
+- Help of both types names `full`. Help of `Projects.VisitBrief.Get` says that the answer is always complete and that `detail` has no effect there. Tests extend 97153 and 97184. No new object IDs.
+
 ### #271
 
 - Test package: a standalone compile with CodeCop, AppSourceCop and UICop now passes with 0 errors and 0 warnings. `test/app.json` gains `TranslationFile`, `contextSensitiveHelpUrl` and `supportedLocales`; new `test/AppSourceCop.json` (affix `ori`), `test/ruleset.json` (switches off only AS0084 and AS0092, for the test compile) and `test/README.md` (exact local commands). No AL code, object IDs or product package changes.
