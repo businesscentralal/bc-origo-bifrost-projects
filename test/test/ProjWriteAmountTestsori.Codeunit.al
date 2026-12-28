@@ -6,7 +6,6 @@ using Microsoft.Pricing.Asset;
 using Microsoft.Pricing.PriceList;
 using Microsoft.Pricing.Source;
 using Microsoft.Sales.Pricing;
-using Microsoft.Utilities;
 using Microsoft.Projects.Project.Job;
 using Microsoft.Projects.Project.Planning;
 using Microsoft.Projects.Resources.Resource;
@@ -18,8 +17,6 @@ codeunit 97133 "Proj. Write Amount Tests ori"
 {
     Subtype = Test;
     TestPermissions = Disabled;
-    // The faults only show without a user interface, so the writes run in a background session.
-    RequiredTestIsolation = Disabled;
 
     var
         Assert: Codeunit "Library Assert";
@@ -360,24 +357,12 @@ codeunit 97133 "Proj. Write Amount Tests ori"
 
     local procedure ExecuteWithoutUI(MessageType: Enum "Message Type ori"; Request: JsonObject)
     var
-        Parameters: Record "Name/Value Buffer";
-        RequestText: Text;
-        SessionId: Integer;
-        Waited: Integer;
+        WithoutUI: Codeunit "Proj. Write Amount Run ori";
     begin
-        Request.WriteTo(RequestText);
-        Assert.IsTrue(StrLen(RequestText) <= MaxStrLen(Parameters.Value), 'The request must fit the session parameter');
-        Parameters.Name := CopyStr(Format(MessageType.AsInteger(), 0, 9), 1, MaxStrLen(Parameters.Name));
-        Parameters.Value := CopyStr(RequestText, 1, MaxStrLen(Parameters.Value));
-        Commit();
-        Waited := 0;
-        Assert.IsTrue(StartSession(SessionId, Codeunit::"Proj. Write Amount Run ori", CompanyName(), Parameters), 'The background session must start');
-        while IsSessionActive(SessionId) and (Waited < 600) do begin
-            Sleep(200);
-            Waited += 1;
-        end;
-        Assert.IsFalse(IsSessionActive(SessionId), 'The background session must finish');
-        SelectLatestVersion();
+        // The faults only show without a user interface.
+        BindSubscription(WithoutUI);
+        Library.AssertStatus(Library.ExecuteNative(MessageType, Request), 'Success');
+        UnbindSubscription(WithoutUI);
     end;
 
     local procedure ChangeBillToNatively(ProjectNo: Code[20]; NewCustomerNo: Code[20])
