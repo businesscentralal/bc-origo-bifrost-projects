@@ -35,12 +35,16 @@
 ### #286
 
 - Test coverage: `Scenario_AC01_MissingDimensions_RefusesNativePosting` in codeunit 97106 no longer looks for the English word `dimension`. It compares the refusal of `Projects.WIP.Post` with the text Business Central itself gives for the missing mandatory dimension in the same session, so it passes in 1033 and 1039 on W1 and Icelandic localizations. No product changes, no new object IDs; no docs impact.
+### #280
+
+- `Projects.Usage.Get`, `Projects.Usage.Link`, `Projects.WIP.Get` and `Projects.WIP.Calculate` now return `RecordNotFound` for an unknown `projectNo`, `taskNo`, `entryNo` or `lineNo`, with `parameter`, `received` and an `error` and `nextStep` in the session language. Before, they returned `BusinessCentralError` with an English text. `Projects.Usage.Link` without `lineNo` and without `createPlanningLine: true` returns `MissingParameter` for `lineNo`. The first fault is answered in the order project, task, entry, planning line, and a refused call writes nothing. All other refusals are unchanged. The errors chapter of the four types and `docs/projects.md` match. Tests extend 97101, 97102, 97106 and 97109. No new object IDs.
 
 ### #281
 
 - `Projects.Usage.List` refuses a `pending` value that is not true or false with `InvalidParameterFormat`, parameter `pending` and a localized `nextStep`. Before, any other value counted as false and the call answered with the caller's own lines. The texts `true`, `True`, `false` and `False` are still accepted.
 - `Projects.MyDay.Get` and `Projects.VisitBrief.Get` refuse a `detail` value that is an object or array with `InvalidParameterFormat`, parameter `detail`, instead of a conversion error. The localized `nextStep` for a wrong `detail` names the only allowed value, `full`.
 - Help of both types names `full`. Help of `Projects.VisitBrief.Get` says that the answer is always complete and that `detail` has no effect there. Tests extend 97153 and 97184. No new object IDs.
+
 ### #283
 
 - The help of the usage, WIP, WIP method, visit, sign-off and van message types now lists the refusal codes and response fields that their calls return: `UnknownParameter`, `PreconditionFailed` (Usage Submit, Reject and Reverse, WIP.Post), `ConfirmationRequired` and `ConfirmationMismatch` (WIP.Post), `BusinessCentralError` (VisitBrief.Get), and `hasMore`, `taskNo`, `replayed`, `status`, `photoCount` and `reversingJournalLineNo`.
