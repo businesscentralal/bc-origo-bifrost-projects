@@ -6869,8 +6869,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 941417072 - NamedType 3781420339" size-unit="char" translate="yes" xml:space="preserve">
           <source>Post or delete the waiting lines in that batch, or send a journalBatch without waiting lines.</source>
-          <target>Bókaðu eða eyddu línunum sem bíða í þeirri bók, eða sendu journalBatch án línanna sem bíða.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Bókaðu eða eyddu línunum sem bíða í þeirri bók, eða sendu journalBatch án línanna sem bíða.</note>
+          <target>Bókaðu línurnar sem bíða í þeirri bók eða eyddu þeim, eða sendu journalBatch þar sem engar línur bíða.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bókaðu línurnar sem bíða í þeirri bók eða eyddu þeim, eða sendu journalBatch þar sem engar línur bíða.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Mgt ori - NamedType WaitingLinesNextTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 941417072 - NamedType 2480524834" size-unit="char" translate="yes" xml:space="preserve">
