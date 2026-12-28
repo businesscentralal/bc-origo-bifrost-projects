@@ -191,6 +191,7 @@ codeunit 97106 "Projects WIP Tests ori"
         GLEntry: Record "G/L Entry";
         Request: JsonObject;
         Response: JsonObject;
+        ExpectedError: Text;
     begin
         Initialize();
         // Story #5, AC01 | Time: explicit 2026-10-16 | Risk: mandatory dimensions must remain enforced, no weakened native gate.
@@ -198,9 +199,11 @@ codeunit 97106 "Projects WIP Tests ori"
         Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.WIP.Calculate", Request), 'Success');
         WIPEntry.SetRange("Job No.", Request.GetText('projectNo'));
         WIPEntry.ModifyAll("Dimension Set ID", 0, true);
+        ExpectedError := NativeMissingDimensionError(CopyStr(Request.GetText('projectNo'), 1, 20));
+        Assert.AreNotEqual('', ExpectedError, 'Business Central must give a text for the missing mandatory dimension');
         Response := Library.ExecuteNative("Message Type ori"::"Projects.WIP.Post", Request);
         Assert.AreEqual('BusinessCentralError', Response.GetText('code'), 'Native mandatory-dimension posting refusal');
-        Assert.IsTrue(Response.GetText('error').ToLower().Contains('dimension'), 'Native dimension error must be surfaced');
+        Assert.IsTrue(Response.GetText('error').Contains(ExpectedError), 'Native dimension error must be surfaced. Expected: ' + ExpectedError + ' Actual: ' + Response.GetText('error'));
         GLEntry.SetRange("Document No.", Request.GetText('documentNo'));
         Assert.AreEqual(0, GLEntry.Count(), 'Rejected posting must not create financial entries');
         CleanupOwnedJobDimensionFixture();
@@ -346,6 +349,19 @@ codeunit 97106 "Projects WIP Tests ori"
         Request.Add('projectNo', ProjectRequest.GetText('projectNo'));
         Request.Add('postingDate', '2026-10-16');
         Request.Add('documentNo', 'X272');
+    end;
+
+    local procedure NativeMissingDimensionError(ProjectNo: Code[20]): Text
+    var
+        DimensionManagement: Codeunit DimensionManagement;
+        TableIDs: array[10] of Integer;
+        Numbers: array[10] of Code[20];
+    begin
+        // Issue #286: the text comes from Business Central in the session language, never from a fixed text.
+        TableIDs[1] := Database::Job;
+        Numbers[1] := ProjectNo;
+        Assert.IsFalse(DimensionManagement.CheckDimValuePosting(TableIDs, Numbers, 0), 'The project must require a dimension that dimension set 0 lacks');
+        exit(DimensionManagement.GetDimValuePostingErr());
     end;
 
     local procedure SeedEntries(ProjectNo: Code[20]; Amount: Decimal)
