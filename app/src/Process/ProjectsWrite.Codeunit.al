@@ -459,7 +459,7 @@ codeunit 70013514 "Projects Write ori"
             PlanningLine.Validate("Line No.", LineNo);
         end else
             PlanningLine.Get(ProjectNo, TaskNo, LineNo);
-        ApplyPlanningLineFields(PlanningLine, Request);
+        ApplyPlanningLineFields(PlanningLine, Request, MessageType = "Message Type ori"::"Projects.PlanningLine.Update");
         if MessageType = "Message Type ori"::"Projects.PlanningLine.Create" then
             PlanningLine.Insert(true)
         else
@@ -468,13 +468,20 @@ codeunit 70013514 "Projects Write ori"
 
     local procedure ApplyProjectFields(var Target: Record "Job"; Request: JsonObject)
     var
+        BillToUpdate: Codeunit "Proj. Bill-to Update ori";
         Token: JsonToken;
         DateValue: Date;
     begin
         if Request.Get('description', Token) then
             Target.Validate("Description", CopyStr(Token.AsValue().AsText(), 1, MaxStrLen(Target."Description")));
-        if Request.Get('billToCustomerNo', Token) then
+        if Request.Get('billToCustomerNo', Token) then begin
+            // A message has nobody to ask: the answer is Yes, and the planning lines follow the new customer.
+            Target.SetHideValidationDialog(true);
+            BindSubscription(BillToUpdate);
             Target.Validate("Bill-to Customer No.", CopyStr(Token.AsValue().AsText(), 1, MaxStrLen(Target."Bill-to Customer No.")));
+            UnbindSubscription(BillToUpdate);
+            Target.SetHideValidationDialog(false);
+        end;
         if Request.Get('personResponsible', Token) then
             Target.Validate("Person Responsible", CopyStr(Token.AsValue().AsText(), 1, MaxStrLen(Target."Person Responsible")));
         if Request.Get('startingDate', Token) then begin
@@ -509,7 +516,7 @@ codeunit 70013514 "Projects Write ori"
             Target.Validate("Indentation", Token.AsValue().AsInteger());
     end;
 
-    local procedure ApplyPlanningLineFields(var Target: Record "Job Planning Line"; Request: JsonObject)
+    local procedure ApplyPlanningLineFields(var Target: Record "Job Planning Line"; Request: JsonObject; SaveEachAmountField: Boolean)
     var
         TargetRef: RecordRef;
         EnumField: FieldRef;
@@ -528,22 +535,39 @@ codeunit 70013514 "Projects Write ori"
             ValidateEnum(EnumField, Token.AsValue().AsText());
             TargetRef.SetTable(Target);
         end;
-        if Request.Get('no', Token) then
+        if Request.Get('no', Token) then begin
             Target.Validate("No.", CopyStr(Token.AsValue().AsText(), 1, MaxStrLen(Target."No.")));
+            SaveBeforeNextAmountField(Target, SaveEachAmountField);
+        end;
         if Request.Get('description', Token) then
             Target.Validate("Description", CopyStr(Token.AsValue().AsText(), 1, MaxStrLen(Target."Description")));
         if Request.Get('planningDate', Token) then begin
             Evaluate(DateValue, Token.AsValue().AsText(), 9);
             Target.Validate("Planning Date", DateValue);
         end;
-        if Request.Get('unitOfMeasureCode', Token) then
+        if Request.Get('unitOfMeasureCode', Token) then begin
             Target.Validate("Unit of Measure Code", CopyStr(Token.AsValue().AsText(), 1, MaxStrLen(Target."Unit of Measure Code")));
-        if Request.Get('quantity', Token) then
+            SaveBeforeNextAmountField(Target, SaveEachAmountField);
+        end;
+        if Request.Get('quantity', Token) then begin
             Target.Validate("Quantity", Token.AsValue().AsDecimal());
-        if Request.Get('unitCost', Token) then
+            SaveBeforeNextAmountField(Target, SaveEachAmountField);
+        end;
+        if Request.Get('unitCost', Token) then begin
             Target.Validate("Unit Cost", Token.AsValue().AsDecimal());
-        if Request.Get('unitPrice', Token) then
+            SaveBeforeNextAmountField(Target, SaveEachAmountField);
+        end;
+        if Request.Get('unitPrice', Token) then begin
             Target.Validate("Unit Price", Token.AsValue().AsDecimal());
+            SaveBeforeNextAmountField(Target, SaveEachAmountField);
+        end;
+    end;
+
+    // Without a user interface the amount calculation compares with the saved row, so each change is saved before the next one (#297).
+    local procedure SaveBeforeNextAmountField(var Target: Record "Job Planning Line"; SaveEachAmountField: Boolean)
+    begin
+        if SaveEachAmountField then
+            Target.Modify(true);
     end;
 
     local procedure ValidateEnum(var Target: FieldRef; Name: Text)
