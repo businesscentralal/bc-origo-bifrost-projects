@@ -45,11 +45,11 @@ codeunit 70013521 "TS Line Set Contract ori"
         LimitNextLbl: Label 'Send at most 100 lines per call.', Comment = 'is-IS=Sendu að hámarki 100 línur í hverju kalli.';
         PermissionMessageLbl: Label 'The caller cannot write time sheets.', Comment = 'is-IS=Kallandinn getur ekki skrifað tímaskýrslur.';
         PermissionDescriptionLbl: Label 'This type needs write access to time sheet lines and details.', Comment = 'is-IS=Þessi tegund þarf skrifheimild á línum og dögum tímaskýrslna.';
-        PermissionNextLbl: Label 'Assign the BIFROST Full ori permission set.', Comment = 'is-IS=Úthlutaðu heimildasamstæðunni BIFROST Full ori.';
+        PermissionNextLbl: Label 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', Locked = true;
         BcMessageLbl: Label 'Business Central rejected a line.', Comment = 'is-IS=Business Central hafnaði línu.';
         BcDescriptionLbl: Label 'A Business Central validation failed, for example a blocked project or resource or a closed accounting period. The whole call is rolled back.', Comment = 'is-IS=Prófun í Business Central mistókst, til dæmis lokað verkefni eða læstur forði eða lokað reikningstímabil. Allt kallið er afturkallað.';
         BcNextLbl: Label 'Fix the line and send the call again.', Comment = 'is-IS=Lagfærðu línuna og sendu kallið aftur.';
-        PermissionPreconditionLbl: Label 'The caller has the BIFROST Full ori permission set.', Comment = 'is-IS=Kallandinn hefur heimildasamstæðuna BIFROST Full ori.';
+        PermissionPreconditionLbl: Label 'The caller has the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', Locked = true;
         StatusPreconditionLbl: Label 'Changed lines are Open or Rejected and not posted.', Comment = 'is-IS=Línur sem er breytt eru opnar eða hafnaðar og óbókaðar.';
         ChangesDescriptionLbl: Label 'Adds time sheet lines and changes Open or Rejected lines and their hours per day, all through Business Central validation. All lines of the call are committed together or not at all. Nothing is deleted: a day set to 0 keeps its row with zero hours.', Comment = 'is-IS=Bætir línum við tímaskýrslu og breytir opnum eða höfnuðum línum og klukkustundum þeirra eftir dögum, allt með prófunum Business Central. Allar línur kallsins eru staðfestar saman eða engar. Engu er eytt: dagur sem er settur á 0 heldur færslu sinni með núll klukkustundum.';
         RelatedSubmitLbl: Label 'Submit the lines for approval when they are complete.', Comment = 'is-IS=Sendu línurnar inn til samþykktar þegar þær eru tilbúnar.';
@@ -141,7 +141,7 @@ codeunit 70013521 "TS Line Set Contract ori"
         Effect.Add('effect', 'write');
         Effect.Add('changes', ChangesDescriptionLbl);
         Effect.Add('idempotent', false);
-        Effect.Add('permissionSet', 'BIFROST Full ori');
+        Effect.Add('permissionSet', 'BIFROST Full ori, PROJ TS ADMIN ori');
         Effect.Add('preconditions', Preconditions);
         exit(true);
     end;
