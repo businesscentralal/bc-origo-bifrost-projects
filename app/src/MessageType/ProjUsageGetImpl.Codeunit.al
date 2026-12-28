@@ -111,9 +111,11 @@ codeunit 70013527 "Proj. Usage Get Impl ori" implements "Msg Interface ori", "Ms
     /// <summary>Declares contract and native validation failures.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        CodeContract: Codeunit "Msg Contract Mgt ori";
         Contract: Codeunit "Projects Contract ori";
     begin
-        Errors := Contract.Errors('the project in projectNo or the task in taskNo');
+        Errors := Contract.Errors();
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The project in projectNo does not exist, or the task in taskNo does not exist in that project.', 'Send the number of an existing project in projectNo and of a task of that project in taskNo.'));
         Contract.AddUnknownKey(Errors, true);
         exit(true);
     end;

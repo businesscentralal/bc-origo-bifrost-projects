@@ -154,6 +154,17 @@ codeunit 70013512 "Projects Input ori"
         Argument.SetResponseJson(Response);
     end;
 
+    /// <summary>Refuses a project number that does not exist, with the parameter, the number sent and the next step (#280).</summary>
+    /// <param name="Argument">The message that receives the refusal.</param>
+    /// <param name="ReceivedNo">The project number as the caller sent it.</param>
+    procedure RespondWithUnknownProject(var Argument: Record "Message Argument ori"; ReceivedNo: Text)
+    var
+        MissingProjectErr: Label 'The project does not exist.', Comment = 'is-IS=Verkefnið er ekki til.';
+        MissingProjectNextLbl: Label 'Send the number of an existing project in projectNo.', Comment = 'is-IS=Sendu í projectNo númer verkefnis sem er til.';
+    begin
+        Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, MissingProjectErr, 'projectNo', ReceivedNo, '', MissingProjectNextLbl);
+    end;
+
     local procedure MaxListedSteps(): Integer
     begin
         exit(10);
