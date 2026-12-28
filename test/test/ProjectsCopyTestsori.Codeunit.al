@@ -150,11 +150,14 @@ codeunit 97104 "Projects Copy Tests ori"
         CopyRequest.Add('targetProjectNo', TargetNo);
         CopyRequest.Add('fromTaskNo', 'X200');
         CopyRequest.Add('toTaskNo', 'X100');
+        AddSourceTask(SourceRequest.GetText('projectNo'), 'X100');
+        AddSourceTask(SourceRequest.GetText('projectNo'), 'X200');
         // [WHEN] The range is copied.
         Response := Library.ExecuteNative("Message Type ori"::"Projects.Project.Copy", CopyRequest);
         // [THEN] The native contract error leaves no target behind.
         Library.AssertStatus(Response, 'Error');
-        Assert.AreEqual('BusinessCentralError', Response.GetText('code'), 'Reversed range must surface as a native contract error');
+        Assert.AreEqual('InvalidParameter', Response.GetText('code'), 'Reversed range refused');
+        Assert.AreEqual('fromTaskNo', Response.GetText('parameter'), 'First number named');
         Assert.IsFalse(Target.Get(TargetNo), 'Invalid range must not create a target');
     end;
 
@@ -178,10 +181,49 @@ codeunit 97104 "Projects Copy Tests ori"
         Response := Library.ExecuteNative("Message Type ori"::"Projects.Project.Copy", CopyRequest);
         // [THEN] The public error contract is preserved and no partial target survives.
         Library.AssertStatus(Response, 'Error');
-        Assert.AreEqual('BusinessCentralError', Response.GetText('code'), 'Native field validation must surface through the contract');
+        Assert.AreEqual('RecordNotFound', Response.GetText('code'), 'Unknown customer refused');
+        Assert.AreEqual('billToCustomerNo', Response.GetText('parameter'), 'Customer key named');
         Assert.IsFalse(Project.Get(TargetNo), 'Invalid customer must roll back the target');
         Project.Get(SourceRequest.GetText('projectNo'));
         Assert.AreEqual(SourceRequest.GetText('billToCustomerNo'), Project."Bill-to Customer No.", 'Failed copy must preserve the source customer');
+    end;
+
+    [Test]
+    procedure Issue292_UnknownRangeTask_RefusedBeforeTheCopy()
+    var
+        Target: Record Job;
+        Task: Record "Job Task";
+        SourceRequest: JsonObject;
+        CopyRequest: JsonObject;
+        TargetNo: Code[20];
+    begin
+        SourceRequest := Library.NewProjectRequest();
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.Create", SourceRequest), 'Success');
+        AddSourceTask(SourceRequest.GetText('projectNo'), 'X100');
+        AddSourceTask(SourceRequest.GetText('projectNo'), 'X200');
+        TargetNo := NewTargetNo();
+        CopyRequest.Add('projectNo', SourceRequest.GetText('projectNo'));
+        CopyRequest.Add('targetProjectNo', TargetNo);
+        CopyRequest.Add('fromTaskNo', 'NOPE');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Project.Copy", CopyRequest, "Bifrost Error Code ori"::RecordNotFound, 'fromTaskNo');
+        CopyRequest.Remove('fromTaskNo');
+        CopyRequest.Add('toTaskNo', '0001');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Project.Copy", CopyRequest, "Bifrost Error Code ori"::RecordNotFound, 'toTaskNo');
+        Assert.IsFalse(Target.Get(TargetNo), 'No empty project left');
+        CopyRequest.Replace('toTaskNo', 'x200');
+        CopyRequest.Add('fromTaskNo', 'x200');
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.Copy", CopyRequest), 'Success');
+        Task.SetRange("Job No.", TargetNo);
+        Assert.AreEqual(1, Task.Count(), 'Only the ranged task is copied');
+    end;
+
+    local procedure AddSourceTask(ProjectNo: Text; TaskNo: Text)
+    var
+        TaskRequest: JsonObject;
+    begin
+        TaskRequest.Add('projectNo', ProjectNo);
+        TaskRequest.Add('taskNo', TaskNo);
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Task.Create", TaskRequest), 'Success');
     end;
 
     local procedure NewTargetNo(): Code[20]

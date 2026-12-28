@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### #300, #290, #291, #292
+
+- Unknown project, task, customer and currency numbers in project writes and in `Projects.Statistics.Get` / `Projects.BudgetVsActual.Get` answer `RecordNotFound` with `parameter`, `received` and `nextStep`. A task that exists answers `PreconditionFailed` on `taskNo` (`tasks.taskNo` when nested). A wrong date order answers `InvalidParameter` on the date, and both dates can move to a later period in one call.
+- `Projects.Project.Create` with `currencyCode` creates the project with that currency (#290).
+- `Projects.Project.Create` with `tasks` or `copyTasksFrom` without `billToCustomerNo` answers `MissingParameter`; the copy example in the help now sends it (#291).
+- `Projects.Project.Copy` refuses a `fromTaskNo` or `toTaskNo` that is not a task of the source project instead of creating an empty project (#292).
+- No new objects.
+
 ### #307, #297
 
 - `Projects.Project.Update` with a new `billToCustomerNo` gives the planning lines the same unit price, line discount and line amount as the change on the Project Card. Before, a line with a number got a 100% line discount and a line amount of 0. There is no repair: check the line amounts of projects whose Bill-to customer was changed with this type. The help of the type says that the planning lines are updated and that the Sell-to customer follows only when it is blank.

@@ -47,8 +47,8 @@ codeunit 70013504 "Projects Contract ori"
             Result.Add(DecorateParameter(ContractMgt.Parameter('description', 'string', false, 'New description; omitted keeps the source description.'), 'string', 100, ''));
             Result.Add(DecorateParameter(ContractMgt.Parameter('billToCustomerNo', 'string', false, 'Optional replacement bill-to customer.'), 'string', 20, ''));
             Result.Add(DecorateParameter(ContractMgt.Parameter('sellToCustomerNo', 'string', false, 'Optional replacement sell-to customer.'), 'string', 20, ''));
-            Result.Add(DecorateParameter(ContractMgt.Parameter('fromTaskNo', 'string', false, 'First included task number.'), 'string', 20, ''));
-            Result.Add(DecorateParameter(ContractMgt.Parameter('toTaskNo', 'string', false, 'Last included task number.'), 'string', 20, ''));
+            Result.Add(DecorateParameter(ContractMgt.Parameter('fromTaskNo', 'string', false, 'First included task number; must exist in the source project.'), 'string', 20, ''));
+            Result.Add(DecorateParameter(ContractMgt.Parameter('toTaskNo', 'string', false, 'Last included task number; must exist in the source project.'), 'string', 20, ''));
             Result.Add(ContractMgt.Parameter('copyQuantity', 'boolean', false, 'Copy quantities; default true.'));
             Result.Add(ContractMgt.Parameter('copyPrices', 'boolean', false, 'Copy prices; default true.'));
             Result.Add(ContractMgt.Parameter('copyDimensions', 'boolean', false, 'Copy dimensions; default true.'));
@@ -64,16 +64,16 @@ codeunit 70013504 "Projects Contract ori"
             'Project':
                     if Operation <> 'Delete' then begin
                         Result.Add(DecorateParameter(ContractMgt.Parameter('description', 'string', false, 'Native description; omitted on update preserves the current value.'), 'string', 100, ''));
-                        Result.Add(DecorateParameter(ContractMgt.Parameter('billToCustomerNo', 'string', false, 'Native bill-to customer number. Optional on Create, but the project needs one before it can be invoiced (Business Central checks this when invoicing); optional on Update, where omitted preserves the current value.'), 'string', 20, ''));
+                        Result.Add(DecorateParameter(ContractMgt.Parameter('billToCustomerNo', 'string', false, 'Native bill-to customer number. Required on Create with tasks or copyTasksFrom; otherwise optional on Create, but the project needs one before it can be invoiced (Business Central checks this when invoicing); optional on Update, where omitted preserves the current value.'), 'string', 20, ''));
                         Result.Add(DecorateParameter(ContractMgt.Parameter('personResponsible', 'string', false, 'Native person responsible code.'), 'string', 20, ''));
                         Result.Add(DecorateParameter(ContractMgt.Parameter('startingDate', 'date', false, 'Native starting date in ISO format YYYY-MM-DD.'), 'date', 0, ''));
                         Result.Add(DecorateParameter(ContractMgt.Parameter('endingDate', 'date', false, 'Native ending date in ISO format YYYY-MM-DD.'), 'date', 0, ''));
                         Result.Add(DecorateParameter(ContractMgt.Parameter('currencyCode', 'string', false, 'Native currency code; empty uses local currency.'), 'string', 10, ''));
-                        Entry := ContractMgt.Parameter('tasks', 'array', false, 'New nested records inheriting the parent keys.');
+                        Entry := ContractMgt.Parameter('tasks', 'array', false, 'New nested records inheriting the parent keys. On Create a non-empty list needs billToCustomerNo.');
                         Entry.Add('children', Parameters('Task', 'Create', true));
                         Result.Add(Entry);
                         if (Operation = 'Create') and not Nested then begin
-                            Result.Add(DecorateParameter(ContractMgt.Parameter('copyTasksFrom', 'string', false, 'Existing project number to copy tasks from into the new project; cannot be combined with tasks.'), 'string', 20, ''));
+                            Result.Add(DecorateParameter(ContractMgt.Parameter('copyTasksFrom', 'string', false, 'Existing project number to copy tasks from into the new project; cannot be combined with tasks. Needs billToCustomerNo.'), 'string', 20, ''));
                             Result.Add(DecorateParameter(ContractMgt.Parameter('fromTaskNo', 'string', false, 'First source task number to copy; only with copyTasksFrom.'), 'string', 20, ''));
                             Result.Add(DecorateParameter(ContractMgt.Parameter('toTaskNo', 'string', false, 'Last source task number to copy; only with copyTasksFrom.'), 'string', 20, ''));
                             Result.Add(ContractMgt.Parameter('copyPlanningLines', 'boolean', false, 'Also copy planning lines; default false copies tasks only. Only with copyTasksFrom.'));
