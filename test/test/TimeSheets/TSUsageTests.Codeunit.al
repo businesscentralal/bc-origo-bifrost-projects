@@ -551,6 +551,96 @@ codeunit 97153 "TS Usage Tests"
     end;
 
     [Test]
+    procedure Issue281_AC01_List_PendingAccepted()
+    var
+        Usage: Record "TS Usage Line ori";
+        Request: JsonObject;
+        SheetNo: Code[20];
+    begin
+        // [SCENARIO] #281 AC1: true/false and their texts are accepted; false, its texts and no key give the unfiltered own list.
+        SheetNo := NewSheet(false);
+        NewUsage(SheetNo, 'Item', NewItem(), Usage.Status::Open);
+        NewUsage(SheetNo, 'Item', NewItem(), Usage.Status::Submitted);
+        Request.Add('timeSheetNo', SheetNo);
+        Request.Add('pending', true);
+        AssertPendingCount(Request, 1);
+        Request.Replace('pending', 'true');
+        AssertPendingCount(Request, 1);
+        Request.Replace('pending', 'True');
+        AssertPendingCount(Request, 1);
+        SheetNo := NewSheet(true);
+        NewUsage(SheetNo, 'Item', NewItem(), Usage.Status::Open);
+        NewUsage(SheetNo, 'Item', NewItem(), Usage.Status::Submitted);
+        Request.Replace('timeSheetNo', SheetNo);
+        Request.Replace('pending', false);
+        AssertPendingCount(Request, 2);
+        Request.Replace('pending', 'false');
+        AssertPendingCount(Request, 2);
+        Request.Replace('pending', 'False');
+        AssertPendingCount(Request, 2);
+        Request.Remove('pending');
+        AssertPendingCount(Request, 2);
+    end;
+
+    [Test]
+    procedure Issue281_AC01_AC04_List_PendingRefused()
+    var
+        Request: JsonObject;
+        ObjectValue: JsonObject;
+        ArrayValue: JsonArray;
+        NullValue: JsonValue;
+    begin
+        // [SCENARIO] #281 AC1, AC4: every other value is refused in 1033 and 1039, also together with valid filters.
+        ObjectValue.Add('value', true);
+        ArrayValue.Add(true);
+        NullValue.SetValueToNull();
+        Request.Add('take', 10);
+        Request.Add('pending', 'yes');
+        AssertPendingRefused(Request);
+        Request.Replace('pending', '');
+        AssertPendingRefused(Request);
+        Request.Replace('pending', 'TRUE');
+        AssertPendingRefused(Request);
+        Request.Replace('pending', 1);
+        AssertPendingRefused(Request);
+        Request.Replace('pending', 0);
+        AssertPendingRefused(Request);
+        Request.Replace('pending', NullValue);
+        AssertPendingRefused(Request);
+        Request.Replace('pending', ObjectValue);
+        AssertPendingRefused(Request);
+        Request.Replace('pending', ArrayValue);
+        AssertPendingRefused(Request);
+    end;
+
+    local procedure AssertPendingCount(Request: JsonObject; Expected: Integer)
+    var
+        Response: JsonObject;
+        RequestText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        Response := Run("Message Type ori"::"Projects.Usage.List", Request);
+        Assert.AreEqual('Success', Text(Response, 'status'), RequestText);
+        Assert.AreEqual(Expected, Response.GetArray('lines').Count(), RequestText);
+    end;
+
+    local procedure AssertPendingRefused(Request: JsonObject)
+    var
+        Library: Codeunit "Projects Test Library ori";
+        English: JsonObject;
+        Icelandic: JsonObject;
+    begin
+        English := Library.DispatchInLanguage(1033, "Message Type ori"::"Projects.Usage.List", Request);
+        Icelandic := Library.DispatchInLanguage(1039, "Message Type ori"::"Projects.Usage.List", Request);
+        AssertRefusal(English, 'InvalidParameterFormat', 'pending');
+        AssertRefusal(Icelandic, 'InvalidParameterFormat', 'pending');
+        Assert.IsFalse(English.Contains('lines') or Icelandic.Contains('lines'), 'A refusal returns no lines.');
+        Assert.AreNotEqual(Text(English, 'error'), Text(Icelandic, 'error'), 'The refusal text is translated.');
+        Assert.AreNotEqual(Text(English, 'nextStep'), Text(Icelandic, 'nextStep'), 'The next step is translated.');
+        Assert.IsTrue(Text(Icelandic, 'nextStep').Contains('pending'), 'The next step names the parameter.');
+    end;
+
+    [Test]
     procedure GenericWrite_OfStatusAndJournalFields_Restricted()
     var
         Usage: Record "TS Usage Line ori";
