@@ -251,6 +251,36 @@ codeunit 97109 "Projects Usage Tests ori"
     end;
 
     [Test]
+    procedure Scenario_288_AC2_BlankLocationAndOtherUnitStillMatch()
+    var
+        Planning: Record "Job Planning Line";
+        Location: Record Location;
+        ItemUnit: Record "Item Unit of Measure";
+        LibraryInventory: Codeunit "Library - Inventory";
+        LibraryWarehouse: Codeunit "Library - Warehouse";
+        Request: JsonObject;
+        ProjectNo: Code[20];
+        ItemNo: Code[20];
+    begin
+        // Issue #288, AC2 | Risk: the help states which planning line matches.
+        Request := NewItemUsageRequest(ProjectNo, ItemNo, 1);
+        CreateItemPlanningLine(ProjectNo, ItemNo, 1, Planning);
+        LibraryWarehouse.CreateLocationWithInventoryPostingSetup(Location);
+        SetLineValue(Request, 'locationCode', Location.Code);
+        Library.AssertStatus(Library.DispatchPublic("Message Type ori"::"Projects.ItemUsage.Post", Request), 'Success');
+        Planning.Get(Planning."Job No.", Planning."Job Task No.", Planning."Line No.");
+        Assert.AreEqual(1, Planning."Qty. Posted", 'A planning line without a location matches');
+
+        Request := NewItemUsageRequest(ProjectNo, ItemNo, 1);
+        CreateItemPlanningLine(ProjectNo, ItemNo, 2, Planning);
+        LibraryInventory.CreateItemUnitOfMeasureCode(ItemUnit, ItemNo, 2);
+        SetLineValue(Request, 'unitOfMeasureCode', ItemUnit.Code);
+        Library.AssertStatus(Library.DispatchPublic("Message Type ori"::"Projects.ItemUsage.Post", Request), 'Success');
+        Planning.Get(Planning."Job No.", Planning."Job Task No.", Planning."Line No.");
+        Assert.AreEqual(2, Planning."Qty. Posted", 'Another unit matches and counts in the base unit');
+    end;
+
+    [Test]
     procedure Scenario_288_AC1_LargerThanPlanned_PostsAll()
     var
         Planning: Record "Job Planning Line";
