@@ -514,13 +514,13 @@ codeunit 97101 "Projects Write Tests ori"
         AssertOwnErrorHelp("Message Type ori"::"Projects.Usage.Submit", true, false, Checked);
         AssertOwnErrorHelp("Message Type ori"::"Projects.Usage.Transfer", true, false, Checked);
         AssertOwnErrorHelp("Message Type ori"::"Projects.Project.Create", true, true, Checked);
-        AssertOwnErrorHelp("Message Type ori"::"Projects.Project.Update", false, false, Checked);
-        AssertOwnErrorHelp("Message Type ori"::"Projects.Project.Copy", false, false, Checked);
-        AssertOwnErrorHelp("Message Type ori"::"Projects.Task.Create", false, false, Checked);
-        AssertOwnErrorHelp("Message Type ori"::"Projects.Task.Update", false, false, Checked);
-        AssertOwnErrorHelp("Message Type ori"::"Projects.PlanningLine.Create", false, false, Checked);
-        AssertOwnErrorHelp("Message Type ori"::"Projects.PlanningLine.Update", false, false, Checked);
-        AssertOwnErrorHelp("Message Type ori"::"Projects.Statistics.Get", false, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Project.Update", true, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Project.Copy", true, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Task.Create", true, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Task.Update", true, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.PlanningLine.Create", true, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.PlanningLine.Update", true, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Statistics.Get", true, false, Checked);
         AssertOwnErrorHelp("Message Type ori"::"Projects.BudgetVsActual.Get", true, false, Checked);
         Assert.AreEqual(22, Checked, 'Every type that shares the common error list is checked');
     end;
@@ -657,9 +657,12 @@ codeunit 97101 "Projects Write Tests ori"
             Declared.Add(Entry.AsObject().GetText('name'));
         // A word such as projectNo is a request key, so it must be a key of this operation.
         foreach Entry in Errors do
-            foreach Word in (Entry.AsObject().GetText('when') + ' ' + Entry.AsObject().GetText('fix')).Split(' ', ',', ';', ':', '(', ')', '.') do
+            foreach Word in (Entry.AsObject().GetText('when') + ' ' + Entry.AsObject().GetText('fix')).Split(' ', ',', ';', ':', '(', ')') do begin
+                // A dotted path such as tasks.taskNo is a key inside the parameter it starts with.
+                Word := Word.TrimEnd('.');
                 if IsCamelCase(Word) then
-                    Assert.IsTrue(Declared.Contains(Word), 'The help names ' + Word + ', which is not a parameter of ' + Format(MessageType));
+                    Assert.IsTrue(Declared.Contains(Word.Split('.').Get(1)), 'The help names ' + Word + ', which is not a parameter of ' + Format(MessageType));
+            end;
         Checked += 1;
     end;
 
