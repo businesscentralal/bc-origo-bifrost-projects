@@ -152,6 +152,18 @@ codeunit 70013504 "Projects Contract ori"
         exit(CommonErrors('Business Central refuses validation or the record operation.', 'Correct the reported native validation error; the operation is rolled back.'));
     end;
 
+    /// <summary>Documents the common errors for an operation that also requires a key under a condition of its own (#280).</summary>
+    /// <param name="MissingCondition">English help text that says when MissingParameter is returned.</param>
+    /// <param name="MissingFix">English help text that says how to correct it.</param>
+    procedure ErrorsWithMissing(MissingCondition: Text; MissingFix: Text) Result: JsonArray
+    var
+        Contract: Codeunit "Msg Contract Mgt ori";
+    begin
+        Result := Errors();
+        // MissingParameter is the first entry of the common list.
+        Result.Set(0, Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingCondition, MissingFix));
+    end;
+
     /// <summary>Documents the common errors for an operation that answers BusinessCentralError for an unknown record.</summary>
     /// <param name="UnknownRecords">English help text that names each record and its parameter, for example: the project in projectNo.</param>
     procedure Errors(UnknownRecords: Text): JsonArray
