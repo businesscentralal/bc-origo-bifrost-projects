@@ -7,6 +7,8 @@ using Origo.Bifrost;
 codeunit 70013578 "TS Sheet Restrict ori"
 {
     Access = Internal;
+    InherentPermissions = X;
+    InherentEntitlements = X;
 
     var
         PostingHintTok: Label 'Projects.TimeSheet.Post', Locked = true;
