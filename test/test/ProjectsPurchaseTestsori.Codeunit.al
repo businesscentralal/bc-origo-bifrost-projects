@@ -4,13 +4,16 @@ using Microsoft.Inventory.Item;
 using Microsoft.Inventory.Ledger;
 using Microsoft.Projects.Project.Job;
 using Microsoft.Projects.Project.Planning;
+using Microsoft.Projects.Resources.Resource;
+using Microsoft.Projects.TimeSheet;
 using Microsoft.Purchases.Document;
 using Microsoft.Purchases.Vendor;
+using Microsoft.Utilities;
 using Origo.Bifrost;
 using Origo.Bifrost.Projects;
 using System.TestLibraries.Utilities;
 
-/// <summary>Exercises native purchase project-field validation and refusal paths on fresh unposted documents.</summary>
+/// <summary>Exercises native purchase project-field validation and refusal paths on fresh unposted documents, and the generic write guards of the app in Foundation setup mode (#326).</summary>
 codeunit 97124 "Projects Purchase Tests ori"
 {
     Subtype = Test;
@@ -19,6 +22,16 @@ codeunit 97124 "Projects Purchase Tests ori"
     var
         Assert: Codeunit "Library Assert";
         Library: Codeunit "Projects Test Library ori";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        AccessKeys: Dictionary of [Integer, Integer];
+        SavedStartedAt: DateTime;
+        SavedStartedBy: Guid;
+        SavedUntil: DateTime;
+        SavedActive: Boolean;
+        IsSaved: Boolean;
+        FollowUpHintTok: Label 'Projects.FollowUp.', Locked = true;
+        PurchaseHintTok: Label 'Projects.PurchaseLine.Link', Locked = true;
+        SourceTok: Label 'XSETUP326', Locked = true;
 
     /// <summary>The MCP fixture creates compatible owned posting setup before creating its inventory purchase.</summary>
     [Test]
@@ -264,6 +277,524 @@ codeunit 97124 "Projects Purchase Tests ori"
         end;
     end;
 
+    /// <summary>AC1: every field of Projects Setup is written in setup mode, and the answer carries no hint.</summary>
+    [Test]
+    procedure Issue326_AC1_ProjectsSetup_AllFieldsWritten()
+    var
+        ProjectsSetup: Record "Projects Setup ori";
+        SavedSetup: Record "Projects Setup ori";
+        Resource: Record Resource;
+        WorkType: Record "Work Type";
+        Fields: JsonObject;
+        Existed: Boolean;
+    begin
+        // [GIVEN] Setup mode with a source approved in the window, and saved setup values.
+        RestoreSetupMode();
+        Existed := SavedSetup.Get();
+        WorkType.Code := CopyStr(NewCode(), 1, MaxStrLen(WorkType.Code));
+        WorkType.Insert(false);
+        Resource."No." := NewCode();
+        Resource.Insert(false);
+        ActivateSetupMode();
+        // [WHEN] All fields are sent.
+        Fields.Add('Enabled', true);
+        Fields.Add('TravelWorkTypeCode', WorkType.Code);
+        Fields.Add('MileageResourceNo_', Resource."No.");
+        Fields.Add('RoundingMinutes', 17);
+        Fields.Add('ClientTimeToleranceHours', 13);
+        Fields.Add('AllowUnplannedTasks', not SavedSetup."Allow Unplanned Tasks");
+        Fields.Add('ProjectOperations', not SavedSetup."Project Operations");
+        Fields.Add('TimeSheets', not SavedSetup."Time Sheets");
+        Fields.Add('TimeSheetUsage', not SavedSetup."Time Sheet Usage");
+        Fields.Add('FieldServiceandVan', not SavedSetup."Field Service and Van");
+        Fields.Add('FollowupRequests', not SavedSetup."Follow-up Requests");
+        Fields.Add('ReportsandStatistics', not SavedSetup."Reports and Statistics");
+        Fields.Add('FollowupTaskIncrement', 37);
+        AssertWritten(Send(SetupRequest(Fields), 1033));
+        // [THEN] All of them are stored.
+        ProjectsSetup.Get();
+        Assert.IsTrue(ProjectsSetup.Enabled, 'Enabled.');
+        Assert.AreEqual(WorkType.Code, ProjectsSetup."Travel Work Type Code", 'Travel work type.');
+        Assert.AreEqual(Resource."No.", ProjectsSetup."Mileage Resource No.", 'Mileage resource.');
+        Assert.AreEqual(17, ProjectsSetup."Rounding Minutes", 'Rounding minutes.');
+        Assert.AreEqual(13, ProjectsSetup."Client Time Tolerance Hours", 'Client time tolerance.');
+        Assert.AreEqual(not SavedSetup."Allow Unplanned Tasks", ProjectsSetup."Allow Unplanned Tasks", 'Unplanned tasks.');
+        Assert.AreEqual(not SavedSetup."Project Operations", ProjectsSetup."Project Operations", 'Project operations.');
+        Assert.AreEqual(not SavedSetup."Time Sheets", ProjectsSetup."Time Sheets", 'Time sheets.');
+        Assert.AreEqual(not SavedSetup."Time Sheet Usage", ProjectsSetup."Time Sheet Usage", 'Time sheet usage.');
+        Assert.AreEqual(not SavedSetup."Field Service and Van", ProjectsSetup."Field Service and Van", 'Field service.');
+        Assert.AreEqual(not SavedSetup."Follow-up Requests", ProjectsSetup."Follow-up Requests", 'Follow-up requests.');
+        Assert.AreEqual(not SavedSetup."Reports and Statistics", ProjectsSetup."Reports and Statistics", 'Reports.');
+        Assert.AreEqual(37, ProjectsSetup."Follow-up Task Increment", 'Task increment.');
+        // Cleanup
+        ProjectsSetup.Delete(false);
+        if Existed then begin
+            ProjectsSetup := SavedSetup;
+            ProjectsSetup.Insert(false);
+        end;
+        WorkType.Delete(false);
+        Resource.Delete(false);
+        RestoreSetupMode();
+    end;
+
+    /// <summary>AC1: the four project link fields of an open purchase order line are written in setup mode.</summary>
+    [Test]
+    procedure Issue326_AC1_PurchaseLine_ProjectLinkWritten()
+    var
+        PlanningLine: Record "Job Planning Line";
+        PurchaseLine: Record "Purchase Line";
+        Fields: JsonObject;
+    begin
+        // [GIVEN] An open order line, a project task with a planning line for the same item, and setup mode.
+        RestoreSetupMode();
+        CreatePurchaseLine(PurchaseLine, PlanningLine);
+        ActivateSetupMode();
+        // [WHEN] The link is sent in the order of its dependencies.
+        Fields.Add('JobNo_', PlanningLine."Job No.");
+        Fields.Add('JobTaskNo_', PlanningLine."Job Task No.");
+        Fields.Add('JobLineType', 'Budget');
+        Fields.Add('JobPlanningLineNo_', PlanningLine."Line No.");
+        AssertWritten(Send(IdRequest(Database::"Purchase Line", PurchaseLine.SystemId, Fields), 1039));
+        // [THEN] All four fields are stored.
+        PurchaseLine.GetBySystemId(PurchaseLine.SystemId);
+        Assert.AreEqual(PlanningLine."Job No.", PurchaseLine."Job No.", 'Project.');
+        Assert.AreEqual(PlanningLine."Job Task No.", PurchaseLine."Job Task No.", 'Project task.');
+        Assert.AreEqual(PurchaseLine."Job Line Type"::Budget, PurchaseLine."Job Line Type", 'Line type.');
+        Assert.AreEqual(PlanningLine."Line No.", PurchaseLine."Job Planning Line No.", 'Planning line.');
+        RestoreSetupMode();
+    end;
+
+    /// <summary>AC1: a decided request of another person and its lines are written with all fields, and can be corrected.</summary>
+    [Test]
+    procedure Issue326_AC1_FollowUp_AllFieldsWritten()
+    var
+        Line: Record "Proj. Follow-up Req. Line ori";
+        Request: Record "Proj. Follow-up Request ori";
+        Fields: JsonObject;
+        PrimaryKey: JsonObject;
+        DecidedBy: Guid;
+        RequestedBy: Guid;
+        RequestNo: Integer;
+        Photo: InStream;
+        PhotoText: Text;
+    begin
+        // [GIVEN] Setup mode, and the next free request number.
+        RestoreSetupMode();
+        RequestNo := NextRequestNo();
+        RequestedBy := CreateGuid();
+        DecidedBy := CreateGuid();
+        ActivateSetupMode();
+        // [WHEN] A converted request made by another person is sent with every field.
+        Fields.Add('ProjectNo_', 'X326PROJECT');
+        Fields.Add('TaskNo_', 'X326TASK');
+        Fields.Add('ResourceNo_', 'X326RES');
+        Fields.Add('Description', 'X326 request');
+        Fields.Add('EstimatedHours', 2.5);
+        Fields.Add('PreferredDate', '2026-03-04');
+        Fields.Add('Urgency', 'High');
+        Fields.Add('Status', 'Converted');
+        Fields.Add('ConvertedTaskNo_', 'X326NEW');
+        Fields.Add('ResourcePlanningLineNo_', 20000);
+        Fields.Add('DecidedBy', Format(DecidedBy, 0, 4));
+        Fields.Add('DecidedAt', '2026-03-05T10:00:00Z');
+        Fields.Add('ClientRequestId', 'x326-client');
+        Fields.Add('RequestedBy', Format(RequestedBy, 0, 4));
+        Fields.Add('RejectionReason', 'X326 reason');
+        PrimaryKey.Add('EntryNo_', RequestNo);
+        AssertWritten(Send(KeyRequest(Database::"Proj. Follow-up Request ori", PrimaryKey, Fields), 1033));
+        // [THEN] Every field of the request is stored under the number that was sent.
+        Request.Get(RequestNo);
+        Assert.AreEqual('X326PROJECT', Request."Project No.", 'Project.');
+        Assert.AreEqual('X326TASK', Request."Task No.", 'Task.');
+        Assert.AreEqual('X326RES', Request."Resource No.", 'Resource.');
+        Assert.AreEqual('X326 request', Request.Description, 'Description.');
+        Assert.AreEqual(2.5, Request."Estimated Hours", 'Estimated hours.');
+        Assert.AreEqual(DMY2Date(4, 3, 2026), Request."Preferred Date", 'Preferred date.');
+        Assert.AreEqual('High', Request.Urgency, 'Urgency.');
+        Assert.AreEqual(Request.Status::Converted, Request.Status, 'Status.');
+        Assert.AreEqual('X326NEW', Request."Converted Task No.", 'Converted task.');
+        Assert.AreEqual(20000, Request."Resource Planning Line No.", 'Resource planning line.');
+        Assert.AreEqual(DecidedBy, Request."Decided By", 'Decided by.');
+        Assert.AreNotEqual(0DT, Request."Decided At", 'Decided at.');
+        Assert.AreEqual('x326-client', Request."Client Request Id", 'Client request.');
+        Assert.AreEqual(RequestedBy, Request."Requested By", 'Requested by.');
+        Assert.AreEqual('X326 reason', Request."Rejection Reason", 'Reason.');
+        // [WHEN] An item line of the converted request is sent.
+        Clear(Fields);
+        Fields.Add('ItemNo_', 'X326ITEM');
+        Fields.Add('Description', 'X326 part');
+        Fields.Add('Quantity', 3);
+        Fields.Add('PlanningLineNo_', 30000);
+        AssertWritten(Send(LineRequest(RequestNo, 10000, Fields), 1033));
+        // [WHEN] A photo line is sent without a quantity.
+        Clear(Fields);
+        Fields.Add('Photo', 'WDMyNg==');
+        Fields.Add('FileName', 'x326.png');
+        Fields.Add('ContentType', 'image/png');
+        Fields.Add('IsPhoto', true);
+        AssertWritten(Send(LineRequest(RequestNo, 20000, Fields), 1039));
+        // [THEN] Every field of the lines is stored.
+        Line.Get(RequestNo, 10000);
+        Assert.AreEqual('X326ITEM', Line."Item No.", 'Item.');
+        Assert.AreEqual('X326 part', Line.Description, 'Line description.');
+        Assert.AreEqual(3, Line.Quantity, 'Quantity.');
+        Assert.AreEqual(30000, Line."Planning Line No.", 'Planning line.');
+        Line.Get(RequestNo, 20000);
+        Line.CalcFields(Photo);
+        Line.Photo.CreateInStream(Photo);
+        Photo.ReadText(PhotoText);
+        Assert.AreEqual('X326', PhotoText, 'Photo.');
+        Assert.AreEqual('x326.png', Line."File Name", 'File name.');
+        Assert.AreEqual('image/png', Line."Content Type", 'Content type.');
+        Assert.IsTrue(Line."Is Photo", 'Photo flag.');
+        // [THEN] The content of the decided request can still be corrected in setup mode.
+        Clear(Fields);
+        Fields.Add('Description', 'X326 corrected');
+        AssertWritten(Send(KeyRequest(Database::"Proj. Follow-up Request ori", PrimaryKey, Fields), 1033));
+        Request.Get(RequestNo);
+        Assert.AreEqual('X326 corrected', Request.Description, 'Corrected description.');
+        // [THEN] Outside setup mode the same correction is refused again.
+        DeactivateSetupMode();
+        Clear(Fields);
+        Fields.Add('Description', 'X326 late');
+        AssertRejected(Send(KeyRequest(Database::"Proj. Follow-up Request ori", PrimaryKey, Fields), 1033));
+        AssertRejected(Send(LineRequest(RequestNo, 10000, Fields), 1033));
+        Request.Get(RequestNo);
+        Assert.AreEqual('X326 corrected', Request.Description, 'Refused request correction.');
+        Line.Get(RequestNo, 10000);
+        Assert.AreEqual('X326 part', Line.Description, 'Refused line correction.');
+        // Cleanup
+        Line.SetRange("Request No.", RequestNo);
+        Line.DeleteAll(false);
+        Request.Delete(false);
+        RestoreSetupMode();
+    end;
+
+    /// <summary>A line of an unknown request is refused in setup mode and nothing is stored.</summary>
+    [Test]
+    procedure Issue326_AC1_FollowUpLine_UnknownRequest_Refused()
+    var
+        Line: Record "Proj. Follow-up Req. Line ori";
+        Fields: JsonObject;
+        RequestNo: Integer;
+    begin
+        RestoreSetupMode();
+        RequestNo := NextRequestNo();
+        ActivateSetupMode();
+        Fields.Add('Description', 'X326 orphan');
+        AssertRejected(Send(LineRequest(RequestNo, 10000, Fields), 1033));
+        Assert.IsFalse(Line.Get(RequestNo, 10000), 'A line without a request must not be stored.');
+        RestoreSetupMode();
+    end;
+
+    /// <summary>Validation of the tables still applies in setup mode.</summary>
+    [Test]
+    procedure Issue326_AC1_FollowUp_InvalidHours_Refused()
+    var
+        Request: Record "Proj. Follow-up Request ori";
+        Fields: JsonObject;
+        PrimaryKey: JsonObject;
+        RequestNo: Integer;
+    begin
+        RestoreSetupMode();
+        RequestNo := NextRequestNo();
+        ActivateSetupMode();
+        Fields.Add('EstimatedHours', 0);
+        PrimaryKey.Add('EntryNo_', RequestNo);
+        AssertRejected(Send(KeyRequest(Database::"Proj. Follow-up Request ori", PrimaryKey, Fields), 1033));
+        Assert.IsFalse(Request.Get(RequestNo), 'Zero hours must not be stored.');
+        RestoreSetupMode();
+    end;
+
+    /// <summary>AC1: a user with the Full role and no other rights writes Projects Setup in setup mode.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Issue326_AC1_ProjectsSetup_RestrictedUser_Written()
+    var
+        ProjectsSetup: Record "Projects Setup ori";
+        SavedSetup: Record "Projects Setup ori";
+        Item: Record Item;
+        Fields: JsonObject;
+        Response: JsonObject;
+        Existed: Boolean;
+        Restricted: Boolean;
+    begin
+        LowerPermissions.StopLoggingNAVPermissions();
+        RestoreSetupMode();
+        Existed := SavedSetup.Get();
+        ActivateSetupMode();
+        Fields.Add('RoundingMinutes', 19);
+        LowerPermissions.StartLoggingNAVPermissions();
+        LowerPermissions.SetExactPermissionSet('ProjGuardReader ori');
+        LowerPermissions.AddPermissionSet('BIFROST API ori');
+        LowerPermissions.AddPermissionSet('BIFROST Full ori');
+        Restricted := not Item.WritePermission();
+        Response := Send(SetupRequest(Fields), 1033);
+        LowerPermissions.StopLoggingNAVPermissions();
+        Assert.IsTrue(Restricted, 'Restricted permissions must be active.');
+        AssertWritten(Response);
+        ProjectsSetup.Get();
+        Assert.AreEqual(19, ProjectsSetup."Rounding Minutes", 'Rounding minutes.');
+        ProjectsSetup.Delete(false);
+        if Existed then begin
+            ProjectsSetup := SavedSetup;
+            ProjectsSetup.Insert(false);
+        end;
+        RestoreSetupMode();
+    end;
+
+    /// <summary>AC2: Projects Setup is refused with the same answer without a window, after it, and for another source.</summary>
+    [Test]
+    procedure Issue326_AC2_ProjectsSetup_InactiveModes_Refused()
+    var
+        ProjectsSetup: Record "Projects Setup ori";
+        Fields: JsonObject;
+        Before: Text;
+    begin
+        RestoreSetupMode();
+        if ProjectsSetup.Get() then;
+        Before := Format(ProjectsSetup);
+        Fields.Add('RoundingMinutes', 23);
+        AssertRefusedWhenInactive(SetupRequest(Fields), '');
+        Clear(ProjectsSetup);
+        if ProjectsSetup.Get() then;
+        Assert.AreEqual(Before, Format(ProjectsSetup), 'Projects Setup is unchanged.');
+        RestoreSetupMode();
+    end;
+
+    /// <summary>AC2: each project link field is refused with the same answer in every inactive state.</summary>
+    [Test]
+    procedure Issue326_AC2_PurchaseLine_InactiveModes_Refused()
+    var
+        PlanningLine: Record "Job Planning Line";
+        PurchaseLine: Record "Purchase Line";
+        AllFields: JsonObject;
+        Fields: JsonObject;
+        Token: JsonToken;
+        FieldName: Text;
+    begin
+        RestoreSetupMode();
+        CreatePurchaseLine(PurchaseLine, PlanningLine);
+        AllFields.Add('JobNo_', PlanningLine."Job No.");
+        AllFields.Add('JobTaskNo_', PlanningLine."Job Task No.");
+        AllFields.Add('JobLineType', 'Budget');
+        AllFields.Add('JobPlanningLineNo_', PlanningLine."Line No.");
+        foreach FieldName in AllFields.Keys() do begin
+            AllFields.Get(FieldName, Token);
+            Clear(Fields);
+            Fields.Add(FieldName, Token);
+            AssertRefusedWhenInactive(IdRequest(Database::"Purchase Line", PurchaseLine.SystemId, Fields), PurchaseHintTok);
+        end;
+        PurchaseLine.GetBySystemId(PurchaseLine.SystemId);
+        Assert.AreEqual('', PurchaseLine."Job No.", 'The line has no project link.');
+        RestoreSetupMode();
+    end;
+
+    /// <summary>AC2: managed fields of a follow-up request and its line are refused with the same answer in every inactive state.</summary>
+    [Test]
+    procedure Issue326_AC2_FollowUp_InactiveModes_Refused()
+    var
+        Line: Record "Proj. Follow-up Req. Line ori";
+        Request: Record "Proj. Follow-up Request ori";
+        Fields: JsonObject;
+        PrimaryKey: JsonObject;
+    begin
+        RestoreSetupMode();
+        CreateRequest(Request, Line);
+        PrimaryKey.Add('EntryNo_', Request."Entry No.");
+        Fields.Add('Status', 'Converted');
+        AssertRefusedWhenInactive(KeyRequest(Database::"Proj. Follow-up Request ori", PrimaryKey, Fields), FollowUpHintTok);
+        Clear(Fields);
+        Fields.Add('PlanningLineNo_', 10000);
+        AssertRefusedWhenInactive(LineRequest(Request."Entry No.", Line."Line No.", Fields), FollowUpHintTok);
+        Request.Get(Request."Entry No.");
+        Assert.AreEqual(Request.Status::Open, Request.Status, 'The request stays open.');
+        Line.Get(Line."Request No.", Line."Line No.");
+        Assert.AreEqual(0, Line."Planning Line No.", 'The line has no planning line.');
+        Line.Delete(false);
+        Request.Delete(false);
+        RestoreSetupMode();
+    end;
+
+    /// <summary>AC3: visit status, times, hours, time sheet keys and signature stay closed in setup mode.</summary>
+    [Test]
+    procedure Issue326_AC3_FieldVisit_StaysClosed()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        AllFields: JsonObject;
+        Fields: JsonObject;
+        Token: JsonToken;
+        FieldName: Text;
+        Hint: Text;
+    begin
+        RestoreSetupMode();
+        Visit.Init();
+        Visit."Project No." := 'X326PROJECT';
+        Visit.Insert(false);
+        ActivateSetupMode();
+        AllFields.Add('Status', 1);
+        AllFields.Add('StartedAt', '2026-03-05T10:00:00Z');
+        AllFields.Add('StoppedAt', '2026-03-05T11:00:00Z');
+        AllFields.Add('HoursWritten', 1);
+        AllFields.Add('TimeSheetNo_', 'X326');
+        AllFields.Add('TimeSheetLineNo_', 10000);
+        AllFields.Add('SignerName', 'X326 signer');
+        AllFields.Add('SignedAt', '2026-03-05T11:00:00Z');
+        AllFields.Add('Signed', true);
+        AllFields.Add('Locked', true);
+        AllFields.Add('Signature', 'WDMyNg==');
+        foreach FieldName in AllFields.Keys() do begin
+            AllFields.Get(FieldName, Token);
+            Clear(Fields);
+            Fields.Add(FieldName, Token);
+            Hint := 'Projects.Visit.Start';
+            if FieldName in ['SignerName', 'SignedAt', 'Signed', 'Locked', 'Signature'] then
+                Hint := 'Projects.Visit.SignOff';
+            AssertRefused(Send(IdRequest(Database::"Proj. Field Visit ori", Visit.SystemId, Fields), 1033), Hint);
+        end;
+        Visit.GetBySystemId(Visit.SystemId);
+        Assert.AreEqual(0DT, Visit."Started At", 'No start time.');
+        Assert.IsFalse(Visit.Signed or Visit.Locked, 'No signature.');
+        Visit.Delete(false);
+        RestoreSetupMode();
+    end;
+
+    /// <summary>AC3: usage lines stay closed in setup mode: managed fields and new lines are refused, a description is free.</summary>
+    [Test]
+    procedure Issue326_AC3_UsageLine_StaysClosed()
+    var
+        Usage: Record "TS Usage Line ori";
+        Fields: JsonObject;
+        PrimaryKey: JsonObject;
+        EntryNo: Integer;
+    begin
+        RestoreSetupMode();
+        Usage.Init();
+        Usage."Time Sheet No." := 'X326';
+        Usage.Insert(false);
+        EntryNo := Usage."Entry No.";
+        ActivateSetupMode();
+        Fields.Add('Status', 1);
+        AssertRefused(Send(IdRequest(Database::"TS Usage Line ori", Usage.SystemId, Fields), 1033), 'Projects.Usage.');
+        Clear(Fields);
+        Fields.Add('Quantity', 5);
+        AssertRefused(Send(IdRequest(Database::"TS Usage Line ori", Usage.SystemId, Fields), 1039), 'Projects.Usage.');
+        Clear(Fields);
+        Fields.Add('Description', 'X326 usage');
+        AssertWritten(Send(IdRequest(Database::"TS Usage Line ori", Usage.SystemId, Fields), 1033));
+        PrimaryKey.Add('EntryNo_', EntryNo + 1);
+        AssertRefused(Send(KeyRequest(Database::"TS Usage Line ori", PrimaryKey, Fields), 1033), '');
+        Usage.Get(EntryNo);
+        Assert.AreEqual(0, Usage.Quantity, 'Quantity unchanged.');
+        Assert.AreEqual('X326 usage', Usage.Description, 'Description written.');
+        Assert.IsFalse(Usage.Get(EntryNo + 1), 'No new usage line.');
+        Usage.Get(EntryNo);
+        Usage.Delete(false);
+        RestoreSetupMode();
+    end;
+
+    /// <summary>AC3: a time sheet header stays closed in setup mode and the answer names the creation type.</summary>
+    [Test]
+    procedure Issue326_AC3_TimeSheetHeader_StaysClosed()
+    var
+        Header: Record "Time Sheet Header";
+        Fields: JsonObject;
+        PrimaryKey: JsonObject;
+        SheetNo: Code[20];
+    begin
+        RestoreSetupMode();
+        SheetNo := NewCode();
+        ActivateSetupMode();
+        PrimaryKey.Add('No_', SheetNo);
+        Fields.Add('Description', 'X326');
+        AssertRefused(Send(KeyRequest(Database::"Time Sheet Header", PrimaryKey, Fields), 1033), 'Projects.TimeSheet.Create');
+        Assert.IsFalse(Header.Get(SheetNo), 'No time sheet is created.');
+        RestoreSetupMode();
+    end;
+
+    /// <summary>AC3: time sheet lines, details, posting entries and archives stay closed in setup mode.</summary>
+    [Test]
+    procedure Issue326_AC3_TimeSheetTables_StayClosed()
+    var
+        Fields: JsonObject;
+        PrimaryKey: JsonObject;
+        Hints: Dictionary of [Integer, Text];
+        TableNo: Integer;
+    begin
+        RestoreSetupMode();
+        ActivateSetupMode();
+        Hints.Add(Database::"Time Sheet Line", 'Projects.TimeSheet.');
+        Hints.Add(Database::"Time Sheet Detail", 'Projects.TimeSheet.');
+        Hints.Add(Database::"Time Sheet Posting Entry", 'Projects.TimeSheet.Post');
+        Hints.Add(Database::"Time Sheet Header Archive", 'Projects.TimeSheet.Archive');
+        Hints.Add(Database::"Time Sheet Line Archive", 'Projects.TimeSheet.Archive');
+        Hints.Add(Database::"Time Sheet Detail Archive", 'Projects.TimeSheet.Archive');
+        Hints.Add(Database::"Time Sheet Cmt. Line Archive", 'Projects.TimeSheet.Archive');
+        PrimaryKey.Add('No_', 'X326');
+        Fields.Add('Description', 'X326');
+        foreach TableNo in Hints.Keys() do
+            AssertRefused(Send(KeyRequest(TableNo, PrimaryKey, Fields), 1033), Hints.Get(TableNo));
+        RestoreSetupMode();
+    end;
+
+    /// <summary>An explicit Field Access row of type Write or Both still closes an opened field, without the hint of the lifted guard.</summary>
+    [Test]
+    procedure Issue326_FieldAccessRow_StillClosesOpenedFields()
+    var
+        Line: Record "Proj. Follow-up Req. Line ori";
+        PlanningLine: Record "Job Planning Line";
+        PurchaseLine: Record "Purchase Line";
+        Request: Record "Proj. Follow-up Request ori";
+        Fields: JsonObject;
+        PrimaryKey: JsonObject;
+        Response: JsonObject;
+    begin
+        // [GIVEN] Setup mode, a Write row on the project of purchase lines and a Both row on the request status.
+        RestoreSetupMode();
+        CreatePurchaseLine(PurchaseLine, PlanningLine);
+        CreateRequest(Request, Line);
+        ActivateSetupMode();
+        RestrictField(Database::"Purchase Line", PurchaseLine.FieldNo("Job No."), 2);
+        RestrictField(Database::"Proj. Follow-up Request ori", Request.FieldNo(Status), 0);
+        // [WHEN] Both fields are sent. [THEN] They are refused and nothing is written.
+        Fields.Add('JobNo_', PlanningLine."Job No.");
+        Response := Send(IdRequest(Database::"Purchase Line", PurchaseLine.SystemId, Fields), 1033);
+        AssertClosedByFieldAccess(Response, 'JobNo_', PurchaseHintTok);
+        Clear(Fields);
+        Fields.Add('Status', 'Converted');
+        PrimaryKey.Add('EntryNo_', Request."Entry No.");
+        Response := Send(KeyRequest(Database::"Proj. Follow-up Request ori", PrimaryKey, Fields), 1033);
+        AssertClosedByFieldAccess(Response, 'Status', FollowUpHintTok);
+        PurchaseLine.GetBySystemId(PurchaseLine.SystemId);
+        Assert.AreEqual('', PurchaseLine."Job No.", 'No project link.');
+        Request.Get(Request."Entry No.");
+        Assert.AreEqual(Request.Status::Open, Request.Status, 'The request stays open.');
+        Line.Delete(false);
+        Request.Delete(false);
+        RestoreSetupMode();
+    end;
+
+    /// <summary>AC4: the setup mode text of the app follows earlier lines, in English and Icelandic.</summary>
+    [Test]
+    procedure Issue326_AC4_ScopeText_BothLanguages()
+    var
+        PreviousLanguage: Integer;
+        English: Text;
+        Icelandic: Text;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        English := ScopeText(1033);
+        Icelandic := ScopeText(1039);
+        GlobalLanguage(PreviousLanguage);
+        Assert.IsTrue(English.StartsWith('X326 earlier line'), 'Earlier lines are kept.');
+        Assert.IsTrue(English.Contains('for Projects Setup, for the project link of purchase lines'), 'Opened tables: ' + English);
+        Assert.IsTrue(English.Contains('all fields of project follow-up requests and their lines'), 'Opened requests: ' + English);
+        Assert.IsTrue(English.Contains('time sheet posting entries stay in force'), 'Closed tables: ' + English);
+        Assert.IsTrue(Icelandic.Contains('fyrir uppsetningu verkefna, verkefnistengingu innkaupalína'), 'Opened tables: ' + Icelandic);
+        Assert.IsTrue(Icelandic.Contains('alla reiti eftirfylgnibeiðna verkefna og lína þeirra'), 'Opened requests: ' + Icelandic);
+        Assert.IsTrue(Icelandic.Contains('bókunarfærslum tímaskýrslna gilda áfram'), 'Closed tables: ' + Icelandic);
+    end;
+
     local procedure Execute(Request: JsonObject): JsonObject
     var
         TempArgument: Record "Message Argument ori" temporary;
@@ -299,5 +830,354 @@ codeunit 97124 "Projects Purchase Tests ori"
         Request.Add('systemId', Format(PurchaseLine.SystemId, 0, 4));
         Request.Add('projectNo', Project."No.");
         Request.Add('taskNo', Task."Job Task No.");
+    end;
+
+    local procedure ScopeText(LanguageId: Integer): Text
+    var
+        BifrostSetupMode: Codeunit "Bifrost Setup Mode ori";
+        Scope: TextBuilder;
+    begin
+        GlobalLanguage(LanguageId);
+        Scope.AppendLine('X326 earlier line');
+        BifrostSetupMode.OnCollectSetupModeScope(Scope);
+        exit(Scope.ToText());
+    end;
+
+    /// <summary>Setup mode off is today's answer. An ended window and a source approved before the window give the same one.</summary>
+    local procedure AssertRefusedWhenInactive(Request: JsonObject; Hint: Text)
+    var
+        LanguageId: Integer;
+        Languages: List of [Integer];
+        Today: Text;
+    begin
+        Languages.AddRange(1033, 1039);
+        foreach LanguageId in Languages do begin
+            DeactivateSetupMode();
+            Today := AssertRefused(Send(Request, LanguageId), Hint);
+            ExpireSetupMode();
+            Assert.AreEqual(Today, AssertRefused(Send(Request, LanguageId), Hint), 'Ended window.');
+            ActivateSetupModeForOthers();
+            Assert.AreEqual(Today, AssertRefused(Send(Request, LanguageId), Hint), 'Source approved before the window.');
+        end;
+    end;
+
+    local procedure AssertRefused(Response: JsonObject; Hint: Text): Text
+    begin
+        AssertRejected(Response);
+        Assert.AreEqual('PermissionDenied', Response.GetText('code'), Format(Response));
+        Assert.IsTrue(Response.GetText('nextStep').Contains(Hint), 'The next step names the message type: ' + Format(Response));
+        exit(Response.GetText('code') + '|' + Response.GetText('error') + '|' + Response.GetText('nextStep'));
+    end;
+
+    /// <summary>Foundation answers a field that only a Field Access row closes as a field that cannot be written, and names it.</summary>
+    local procedure AssertClosedByFieldAccess(Response: JsonObject; FieldName: Text; LiftedHint: Text)
+    begin
+        AssertRejected(Response);
+        Assert.AreEqual('InvalidParameter', Response.GetText('code'), Format(Response));
+        Assert.AreEqual('data[0].fields.' + FieldName, Response.GetText('parameter'), Format(Response));
+        Assert.IsFalse(Format(Response).Contains(LiftedHint), 'The lifted guard gives no hint: ' + Format(Response));
+    end;
+
+    local procedure AssertRejected(Response: JsonObject)
+    begin
+        Assert.AreEqual('Error', Response.GetText('status'), Format(Response));
+    end;
+
+    local procedure AssertWritten(Response: JsonObject)
+    begin
+        Assert.AreEqual('Success', Response.GetText('status'), Format(Response));
+        Assert.IsFalse(Format(Response).Contains('"nextStep"') or Format(Response).Contains('Projects.'), 'A successful write gives no message type hint: ' + Format(Response));
+    end;
+
+    local procedure Send(Request: JsonObject; LanguageId: Integer) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ResponseTime: Duration;
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        RequestText: Text;
+        ResponseText: Text;
+        ContentType: Text[100];
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Data.Records.Set", "Message Version ori"::"1.0", '', SetupModeSource(), 'application/json', RequestContent, EmptyTaskId, LanguageId, MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Assert.IsTrue(Response.ReadFrom(ResponseText), 'Foundation must answer with JSON: ' + CopyStr(ResponseText, 1, 1000));
+    end;
+
+    local procedure SetupRequest(Fields: JsonObject): JsonObject
+    var
+        PrimaryKey: JsonObject;
+    begin
+        PrimaryKey.Add('PrimaryKey', '');
+        exit(KeyRequest(Database::"Projects Setup ori", PrimaryKey, Fields));
+    end;
+
+    local procedure LineRequest(RequestNo: Integer; LineNo: Integer; Fields: JsonObject): JsonObject
+    var
+        PrimaryKey: JsonObject;
+    begin
+        PrimaryKey.Add('RequestNo_', RequestNo);
+        PrimaryKey.Add('LineNo_', LineNo);
+        exit(KeyRequest(Database::"Proj. Follow-up Req. Line ori", PrimaryKey, Fields));
+    end;
+
+    local procedure KeyRequest(TableNo: Integer; PrimaryKey: JsonObject; Fields: JsonObject): JsonObject
+    var
+        Row: JsonObject;
+    begin
+        Row.Add('primaryKey', PrimaryKey);
+        exit(RowRequest(TableNo, Row, Fields));
+    end;
+
+    local procedure IdRequest(TableNo: Integer; Id: Guid; Fields: JsonObject): JsonObject
+    var
+        Row: JsonObject;
+    begin
+        Row.Add('id', Format(Id, 0, 4));
+        exit(RowRequest(TableNo, Row, Fields));
+    end;
+
+    local procedure RowRequest(TableNo: Integer; Row: JsonObject; Fields: JsonObject) Request: JsonObject
+    var
+        Rows: JsonArray;
+    begin
+        Row.Add('fields', Fields);
+        Rows.Add(Row);
+        Request.Add('tableId', TableNo);
+        Request.Add('data', Rows);
+    end;
+
+    local procedure CreatePurchaseLine(var PurchaseLine: Record "Purchase Line"; var PlanningLine: Record "Job Planning Line")
+    var
+        Item: Record Item;
+        Project: Record Job;
+        Task: Record "Job Task";
+        Header: Record "Purchase Header";
+        Vendor: Record Vendor;
+        InventoryLibrary: Codeunit "Library - Inventory";
+        JobLibrary: Codeunit "Library - Job";
+        PurchaseLibrary: Codeunit "Library - Purchase";
+    begin
+        Library.Initialize();
+        PurchaseLibrary.CreateVendor(Vendor);
+        InventoryLibrary.CreateItem(Item);
+        PurchaseLibrary.CreatePurchaseDocumentWithItem(Header, PurchaseLine, Header."Document Type"::Order, Vendor."No.", Item."No.", 1, '', WorkDate());
+        JobLibrary.CreateJob(Project);
+        Project.Validate("Apply Usage Link", true);
+        Project.Validate(Status, Project.Status::Open);
+        Project.Modify(true);
+        JobLibrary.CreateJobTask(Project, Task);
+        JobLibrary.CreateJobPlanningLine(PlanningLine."Line Type"::Budget, PlanningLine.Type::Item, Task, PlanningLine);
+        PlanningLine.Validate("No.", Item."No.");
+        PlanningLine.Validate(Quantity, 1);
+        PlanningLine.Validate("Usage Link", true);
+        PlanningLine.Modify(true);
+    end;
+
+    local procedure CreateRequest(var Request: Record "Proj. Follow-up Request ori"; var Line: Record "Proj. Follow-up Req. Line ori")
+    begin
+        Request.Init();
+        Request."Project No." := 'X326PROJECT';
+        Request.Description := 'X326 request';
+        Request."Requested By" := UserSecurityId();
+        Request.Insert(false);
+        Line.Init();
+        Line."Request No." := Request."Entry No.";
+        Line."Line No." := 10000;
+        Line.Description := 'X326 part';
+        Line.Insert(false);
+    end;
+
+    local procedure NextRequestNo(): Integer
+    var
+        Request: Record "Proj. Follow-up Request ori";
+    begin
+        if Request.FindLast() then;
+        exit(Request."Entry No." + 1);
+    end;
+
+    local procedure NewCode(): Code[20]
+    begin
+        exit(CopyStr('X326' + DelChr(Format(CreateGuid(), 0, 4), '=', '{}-'), 1, 20));
+    end;
+
+    // Foundation has no public way to start setup mode, so the window and the approval are written with RecordRef (#326).
+
+    /// <summary>The session source that the tests send.</summary>
+    local procedure SetupModeSource(): Text[250]
+    begin
+        exit(SourceTok);
+    end;
+
+    /// <summary>Setup mode is on and the source was approved in the window.</summary>
+    local procedure ActivateSetupMode()
+    var
+        StartedAt: DateTime;
+    begin
+        StartedAt := CurrentDateTime() - 60000;
+        ApproveSource(true, OpenWindow(StartedAt, CurrentDateTime() + 1800000));
+    end;
+
+    /// <summary>The source was approved in a window that has ended.</summary>
+    local procedure ExpireSetupMode()
+    var
+        StartedAt: DateTime;
+    begin
+        StartedAt := CurrentDateTime() - 7200000;
+        ApproveSource(true, OpenWindow(StartedAt, CurrentDateTime() - 60000));
+    end;
+
+    /// <summary>Setup mode is on, but the source was approved before the window.</summary>
+    local procedure ActivateSetupModeForOthers()
+    var
+        StartedAt: DateTime;
+    begin
+        StartedAt := CurrentDateTime() - 60000;
+        OpenWindow(StartedAt, CurrentDateTime() + 1800000);
+        ApproveSource(false, 0DT);
+    end;
+
+    /// <summary>Setup mode is off and the source is approved.</summary>
+    local procedure DeactivateSetupMode()
+    begin
+        SaveSetupMode();
+        WriteWindow(false, 0DT, 0DT, SavedStartedBy);
+        ApproveSource(false, 0DT);
+    end;
+
+    /// <summary>Closes a field for the current user with a Field Access row.</summary>
+    /// <param name="RestrictionType">0 = Both, 2 = Write.</param>
+    local procedure RestrictField(TableNo: Integer; FieldNo: Integer; RestrictionType: Integer)
+    var
+        AccessRef: RecordRef;
+    begin
+        RemoveFieldAccess(TableNo, FieldNo);
+        AccessRef.Open(FieldAccessTableNo());
+        AccessRef.Init();
+        AccessRef.Field(1).Value := UserSecurityId();
+        AccessRef.Field(2).Value := TableNo;
+        AccessRef.Field(3).Value := FieldNo;
+        AccessRef.Field(10).Value := RestrictionType;
+        AccessRef.Insert(false);
+        AccessRef.Close();
+        AccessKeys.Set(TableNo, FieldNo);
+        Commit();
+    end;
+
+    /// <summary>Puts the window back and removes the approved source and the Field Access rows of the tests.</summary>
+    local procedure RestoreSetupMode()
+    var
+        SourceRef: RecordRef;
+        TableNo: Integer;
+    begin
+        foreach TableNo in AccessKeys.Keys() do
+            RemoveFieldAccess(TableNo, AccessKeys.Get(TableNo));
+        Clear(AccessKeys);
+        if IsSaved then
+            WriteWindow(SavedActive, SavedStartedAt, SavedUntil, SavedStartedBy);
+        IsSaved := false;
+        SourceRef.Open(ApprovedSourceTableNo());
+        if FindSource(SourceRef) then
+            SourceRef.Delete(false);
+        SourceRef.Close();
+        Commit();
+    end;
+
+    local procedure SaveSetupMode()
+    var
+        SetupRef: RecordRef;
+    begin
+        if IsSaved then
+            exit;
+        SetupRef.Open(SetupTableNo());
+        SetupRef.FindFirst();
+        SavedActive := SetupRef.Field(39).Value();
+        SavedStartedAt := SetupRef.Field(40).Value();
+        SavedUntil := SetupRef.Field(41).Value();
+        SavedStartedBy := SetupRef.Field(42).Value();
+        SetupRef.Close();
+        IsSaved := true;
+    end;
+
+    local procedure OpenWindow(StartedAt: DateTime; EndsAt: DateTime): DateTime
+    begin
+        SaveSetupMode();
+        exit(WriteWindow(true, StartedAt, EndsAt, UserSecurityId()));
+    end;
+
+    /// <summary>Returns the end time as it is stored. The approval must carry exactly that value.</summary>
+    local procedure WriteWindow(Active: Boolean; StartedAt: DateTime; EndsAt: DateTime; StartedBy: Guid) StoredEnd: DateTime
+    var
+        SetupRef: RecordRef;
+    begin
+        SetupRef.Open(SetupTableNo());
+        SetupRef.FindFirst();
+        SetupRef.Field(39).Value := Active;
+        SetupRef.Field(40).Value := StartedAt;
+        SetupRef.Field(41).Value := EndsAt;
+        SetupRef.Field(42).Value := StartedBy;
+        SetupRef.Modify(false);
+        SetupRef.FindFirst();
+        StoredEnd := SetupRef.Field(41).Value();
+        SetupRef.Close();
+    end;
+
+    local procedure ApproveSource(InWindow: Boolean; EndsAt: DateTime)
+    var
+        SourceRef: RecordRef;
+    begin
+        SourceRef.Open(ApprovedSourceTableNo());
+        if FindSource(SourceRef) then
+            SourceRef.Delete(false);
+        SourceRef.Init();
+        SourceRef.Field(1).Value := UserSecurityId();
+        SourceRef.Field(2).Value := SetupModeSource();
+        SourceRef.Field(3).Value := CurrentDateTime();
+        SourceRef.Field(4).Value := UserSecurityId();
+        SourceRef.Field(8).Value := InWindow;
+        SourceRef.Field(9).Value := EndsAt;
+        SourceRef.Insert(false);
+        SourceRef.Close();
+        Commit();
+    end;
+
+    local procedure FindSource(var SourceRef: RecordRef): Boolean
+    begin
+        SourceRef.Field(1).SetRange(UserSecurityId());
+        SourceRef.Field(2).SetRange(SetupModeSource());
+        exit(SourceRef.FindFirst());
+    end;
+
+    local procedure RemoveFieldAccess(TableNo: Integer; FieldNo: Integer)
+    var
+        AccessRef: RecordRef;
+    begin
+        AccessRef.Open(FieldAccessTableNo());
+        AccessRef.Field(1).SetRange(UserSecurityId());
+        AccessRef.Field(2).SetRange(TableNo);
+        AccessRef.Field(3).SetRange(FieldNo);
+        if AccessRef.FindFirst() then
+            AccessRef.Delete(false);
+        AccessRef.Close();
+    end;
+
+    // The three Foundation tables are internal, so their numbers stand here instead of Database:: references.
+    local procedure SetupTableNo(): Integer
+    begin
+        exit(10077901);
+    end;
+
+    local procedure ApprovedSourceTableNo(): Integer
+    begin
+        exit(10078327);
+    end;
+
+    local procedure FieldAccessTableNo(): Integer
+    begin
+        exit(10077889);
     end;
 }
