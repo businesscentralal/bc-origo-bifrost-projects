@@ -64,7 +64,8 @@ codeunit 70013441 "Proj. Visit Contract ori"
         WorkSummaryLbl: Label 'Work started on project %1, task %2.', Comment = '%1 = project no.; %2 = task no.; is-IS=Vinna hófst á verkefni %1, verkþætti %2.';
         StopSummaryLbl: Label '%1 hours written on %2.', Comment = '%1 = hours; %2 = date; is-IS=%1 stundir skrifaðar þann %2.';
         CompleteSummaryLbl: Label 'Visit %1 completed.', Comment = '%1 = visit no.; is-IS=Heimsókn %1 lokið.';
-        MileageSummaryLbl: Label ' Mileage %1.', Comment = '%1 = kilometres; is-IS= Akstur %1.';
+        MileageSummaryLbl: Label 'Mileage %1.', Comment = '%1 = kilometres; is-IS=Akstur %1.';
+        DecimalSeparatorLbl: Label '.', Comment = 'Decimal separator of numbers inside summary sentences; is-IS=,';
         StartPermissionDeniedWhenTxt: Label 'You lack the visit permissions; you own no resource that uses time sheets; resourceNo names a resource you do not own or that does not use time sheets; or resourceNo is omitted and your Bifröst user setup names such a resource.', Locked = true;
         StartPermissionDeniedFixTxt: Label 'Assign BIFROST Read ori together with PROJ TS SELF ori and PROJ VISIT ori, or ask an administrator to set you as the owner of your resource. Fix Resource No. in your Bifröst user setup, or send resourceNo.', Locked = true;
         StartMissingParameterWhenTxt: Label 'projectNo, taskNo or kind is missing or empty.', Locked = true;
@@ -367,7 +368,7 @@ codeunit 70013441 "Proj. Visit Contract ori"
 
     procedure DiscardSummary(Day: Date): Text
     begin
-        exit(StrSubstNo(DiscardSummaryLbl, Day));
+        exit(StrSubstNo(DiscardSummaryLbl, Format(Day, 0, 9)));
     end;
 
     procedure MileageSetupNext(): Text
@@ -452,13 +453,19 @@ codeunit 70013441 "Proj. Visit Contract ori"
 
     procedure StopSummary(Hours: Decimal; Day: Date): Text
     begin
-        exit(StrSubstNo(StopSummaryLbl, Hours, Day));
+        exit(StrSubstNo(StopSummaryLbl, NumberText(Hours), Format(Day, 0, 9)));
+    end;
+
+    /// <summary>Writes a number for a summary sentence with the decimal separator of the message language, independent of regional settings.</summary>
+    procedure NumberText(Value: Decimal): Text
+    begin
+        exit(ConvertStr(Format(Value, 0, 9), '.', DecimalSeparatorLbl));
     end;
 
     procedure CompleteSummary(VisitId: Integer; Mileage: Decimal; HasMileage: Boolean): Text
     begin
         if HasMileage then
-            exit(StrSubstNo(CompleteSummaryLbl, VisitId) + StrSubstNo(MileageSummaryLbl, Mileage));
+            exit(StrSubstNo(CompleteSummaryLbl, VisitId) + ' ' + StrSubstNo(MileageSummaryLbl, NumberText(Mileage)));
         exit(StrSubstNo(CompleteSummaryLbl, VisitId));
     end;
 }
