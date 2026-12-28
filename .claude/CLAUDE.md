@@ -119,3 +119,7 @@
 ## Issue #176 object ledger
 
 - Codeunit 70013494 `Proj. Caller Resource ori` (internal): shared caller-resource rule (Bifröst user setup Resource No., else the single owned resource). Execute grants in Read/Full extensions and `PROJ VISIT ori`. Tests extend 97184, 97186, 97188, 97198 and 97160. The setup step reads the public Foundation getter `"Caller User Setup ori".GetCallerResourceNo()` (Foundation 28.0.26.0).
+
+## Issue #326 object ledger
+
+- No new app objects. Guards 70013455, 70013503 and 70013545 lift in Foundation setup mode (Gunnar 27.12.2026: everything a take-over needs opens). 70013405, 70013442, 70013577 and 70013578 stay closed. Test codeunits 97133 `Proj. Setup Mode Tests ori` and 97135 `Proj. Setup Mode Fixture ori`.

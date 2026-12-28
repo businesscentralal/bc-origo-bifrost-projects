@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### #326
+
+- Foundation setup mode opens more tables for a take-over (Gunnar 27.12.2026). While setup mode is active for a source approved in the window, `Data.Records.Set` writes `Projects Setup ori`, the project link of purchase lines (Job No., Job Task No., Job Line Type and Job Planning Line No.) and every field of `Proj. Follow-up Request ori` and `Proj. Follow-up Req. Line ori`. Requests of other people and decided requests can be written too. A line still needs an existing request. A written Status creates no task or planning line.
+- Outside setup mode, after the window and for a source that was not approved in it, the same calls are refused with the same code and hint as before. The hint is silent while the guard is lifted. Explicit Field Access rows, permissions and validation in Business Central still apply.
+- Field visits and signatures, usage lines, time sheets, their details, archives and posting entries stay closed.
+- The restriction events do not name the message type that asks. In setup mode the opened fields are therefore also open to the other Foundation types that read the same events, for example notes and change log restore, and `Help.Fields.Get` shows them as writable.
+- The Setup Mode wizard describes this scope in English and Icelandic. Changed codeunits 70013455, 70013503 and 70013545; new test codeunits 97133 `Proj. Setup Mode Tests ori` and 97135 `Proj. Setup Mode Fixture ori`. No new app objects.
+
 ### #312
 
 - A user without a permission set of this app can use the generic data types on unrelated tables again. The guards against generic reads and writes run in the caller's session, and a missing execute right stopped the whole call with "the current permissions prevented the action". Codeunits 70013405, 70013442, 70013455, 70013467, 70013545, 70013577 and 70013578 now have `InherentPermissions = X` and `InherentEntitlements = X`. The same tables and fields are refused as before, no data right is given, and no permission set changes. New test codeunit 97197 `Proj. Guard Rights Tests ori` and test-only permission set 97197 `ProjGuardReader ori`. No new app object IDs; no docs impact.

@@ -3,7 +3,7 @@ namespace Origo.Bifrost.Projects;
 using Microsoft.Purchases.Document;
 using Origo.Bifrost;
 
-/// <summary>Routes generic writes to purchase project-link fields to the dedicated safe project messages.</summary>
+/// <summary>Routes generic writes to purchase project-link fields to the dedicated safe project messages, except in setup mode (#326).</summary>
 codeunit 70013545 "Projects Purchase Restrict ori"
 {
     Access = Internal;
@@ -13,15 +13,25 @@ codeunit 70013545 "Projects Purchase Restrict ori"
     [EventSubscriber(ObjectType::Table, Database::"Message Argument ori", OnAfterIsFieldWriteRestrictedForDataRecords, '', false, false)]
     local procedure RestrictPurchaseProjectFields(TableNo: Integer; FieldNo: Integer; Force: Boolean; var IsRestricted: Boolean)
     begin
-        if IsProjectLinkField(TableNo, FieldNo) then
+        if IsClosedProjectLinkField(TableNo, FieldNo) then
             IsRestricted := true;
     end;
 
     [EventSubscriber(ObjectType::Table, Database::"Message Argument ori", OnGetDedicatedMessageTypeHintForField, '', false, false)]
     local procedure ProjectLinkHint(TableNo: Integer; FieldNo: Integer; var Hint: Text)
     begin
-        if IsProjectLinkField(TableNo, FieldNo) then
+        if IsClosedProjectLinkField(TableNo, FieldNo) then
             Hint := 'Projects.PurchaseLine.Link, Projects.ItemUsage.Post';
+    end;
+
+    /// <summary>A project link field is closed unless setup mode is active for the calling source.</summary>
+    local procedure IsClosedProjectLinkField(TableNo: Integer; FieldNo: Integer): Boolean
+    var
+        BifrostSetupMode: Codeunit "Bifrost Setup Mode ori";
+    begin
+        if not IsProjectLinkField(TableNo, FieldNo) then
+            exit(false);
+        exit(not BifrostSetupMode.IsActive());
     end;
 
     local procedure IsProjectLinkField(TableNo: Integer; FieldNo: Integer): Boolean
