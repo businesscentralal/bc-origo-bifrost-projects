@@ -15,6 +15,7 @@ codeunit 70013520 "Projects WIP ori"
     var
         Project: Record Job;
         WIP: Codeunit "Job Calculate WIP";
+        Input: Codeunit "Projects Input ori";
         Request: JsonObject;
         Response: JsonObject;
         ProjectNo: Code[20];
@@ -35,7 +36,10 @@ codeunit 70013520 "Projects WIP ori"
         end;
         Request := Argument.GetRequestJson();
         ProjectNo := CopyStr(Request.GetText('projectNo'), 1, MaxStrLen(ProjectNo));
-        Project.Get(ProjectNo);
+        if not Project.Get(ProjectNo) then begin
+            Input.RespondWithUnknownProject(Argument, Request.GetText('projectNo'));
+            exit;
+        end;
         if Argument.Type <> "Message Type ori"::"Projects.WIP.Get" then begin
             Evaluate(PostingDate, Request.GetText('postingDate'), 9);
             DocumentNo := CopyStr(Request.GetText('documentNo'), 1, MaxStrLen(DocumentNo));
