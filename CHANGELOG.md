@@ -53,6 +53,9 @@
 ### #279
 
 - Tests only: nine named tests send a valid request through the dispatcher as a caller who holds `BIFROST Full ori` only, in 1033 and 1039, for `Projects.WIP.PreviewPost`, `Projects.Usage.List`, `Submit`, `Approve`, `Reject`, `Reverse`, `Projects.Visit.Stop`, `Complete` and `Projects.TimeSheetLine.Set`. Each requires the localized `PermissionDenied` refusal without business data and without writes, then succeeds with full rights. No new objects and no product change.
+### #284
+
+- Visit summaries (`Projects.Visit.Stop`, also with `discard`, `Projects.Visit.Complete`, `Projects.Visit.SignOff`, `Projects.VisitReport.Get`): dates are written `YYYY-MM-DD` in both languages, numbers use the decimal separator of the message language (a comma in Icelandic), and the Icelandic completion summary has a space before the mileage sentence. Response fields are unchanged. No new object IDs.
 
 ### #271
 
