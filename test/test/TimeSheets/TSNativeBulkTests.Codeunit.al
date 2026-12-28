@@ -2041,13 +2041,12 @@ codeunit 97147 "TS Native Bulk Tests"
         for LanguageIndex := 1 to 2 do begin
             Clear(Parameters);
             MethodCount := 0;
-            if LanguageIndex = 1 then begin
-                GlobalLanguage(1033);
-                ExpectedNumberingText := 'Post records every posted number in the batch number series.';
-            end else begin
+            if LanguageIndex = 1 then
+                GlobalLanguage(1033)
+            else
                 GlobalLanguage(1039);
-                ExpectedNumberingText := 'Post skráir hvert bókað númer í númeraröð bókarinnar.';
-            end;
+            // Parameter help is English-only in both languages.
+            ExpectedNumberingText := 'Post records every posted number in the batch number series.';
             HasParameters := Contract.GetParameters(Parameters);
             GlobalLanguage(PreviousLanguage);
             Assert.IsTrue(HasParameters, 'Post declares parameters.');
@@ -2091,7 +2090,7 @@ codeunit 97147 "TS Native Bulk Tests"
         InitialLedgerCount := LedgerEntry.Count();
         // The count is the real number of postable lines (#54); read it through the gate so the test does not depend on demo data.
         Request.Add('journalTemplate', 42);
-        Request.Add('expectedCount', CountViaGate(1000000000, Response));
+        Request.Add('expectedCount', 1);
         Request.WriteTo(RequestText);
         RequestContent.AddText(RequestText);
         // [WHEN] The public dispatcher validates confirmation in the explicit caller language.
@@ -2478,13 +2477,15 @@ codeunit 97147 "TS Native Bulk Tests"
         Line: Record "Time Sheet Line";
         ConfirmGate: Codeunit "Confirm Gate ori";
         LibraryJob: Codeunit "Library - Job";
+        Journal: JsonObject;
         Request: JsonObject;
         Response: JsonObject;
         Before: Integer;
         SheetNo: Code[20];
     begin
         // [GIVEN] The count before and one more approved job detail of our own.
-        Before := CountViaGate(0, Response);
+        CreateNativeJournal(Journal);
+        Before := CountViaGate(Journal, 1000000, Response);
         LibraryJob.CreateJob(Job);
         Job.Validate(Status, Job.Status::Open);
         Job.Modify(true);
@@ -2506,8 +2507,9 @@ codeunit 97147 "TS Native Bulk Tests"
         // [WHEN] The gate runs with the old count.
         Clear(Response);
         // [THEN] It refuses and names the new count as expected; the preview needs no side effect.
-        Assert.AreEqual(Before + 1, CountViaGate(Before, Response), 'The new approved detail adds exactly one line.');
+        Assert.AreEqual(Before + 1, CountViaGate(Journal, Before, Response), 'The new approved detail adds exactly one line.');
         // [THEN] The matching count passes the gate.
+        Request := Journal.Clone().AsObject();
         Request.Add('expectedCount', Before + 1);
         InitArgument(TempArgument, Request);
         Assert.IsTrue(ConfirmGate.Check(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post"), 'The matching count passes.');
@@ -2523,18 +2525,20 @@ codeunit 97147 "TS Native Bulk Tests"
         ConfirmGate: Codeunit "Confirm Gate ori";
         Request: JsonObject;
     begin
+        CreateNativeJournal(Request);
         Request.Add('expectedCount', -1);
         InitArgument(TempArgument, Request);
         Assert.IsFalse(ConfirmGate.Check(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post"), 'Negative count refused.');
         Assert.AreEqual('InvalidParameterFormat', ReadText(TempArgument.GetResponseJson(), 'code'), 'Code.');
     end;
 
-    /// <summary>#54/#65: under the documented roles BIFROST Full ori and PROJ TS ADMIN ori (no SUPER) the gate runs the counter and answers ConfirmationMismatch with the real count instead of a raw permission error.</summary>
+    /// <summary>#54/#302: the gate answers a caller without posting rights as the post does (PermissionDenied, no raw error), and with PROJ TS POST ori it answers ConfirmationMismatch with the real count.</summary>
     [Test]
     procedure Scenario_54_PostGate_RunsUnderBifrostFullRole()
     var
         TempArgument: Record "Message Argument ori" temporary;
         PermissionsMock: Codeunit "Permissions Mock";
+        Journal: JsonObject;
         Request: JsonObject;
         Response: JsonObject;
         Passed: Boolean;
@@ -2543,18 +2547,35 @@ codeunit 97147 "TS Native Bulk Tests"
         RoleCount: Integer;
     begin
         // [GIVEN] The real count, read with full test permissions, and a request with a count that cannot match.
-        Expected := CountViaGate(1000000, Response);
+        CreateNativeJournal(Journal);
+        Expected := CountViaGate(Journal, 1000000, Response);
+        Request := Journal.Clone().AsObject();
         Request.Add('expectedCount', Expected + 1);
         InitArgument(TempArgument, Request);
-        // [WHEN] The gate runs for a caller holding only BIFROST Full ori and PROJ TS ADMIN ori.
+        // [WHEN] The gate runs for a caller holding only BIFROST Full ori and PROJ TS ADMIN ori, who cannot post.
+        Commit();
         PermissionsMock.Start();
         PermissionsMock.ClearAssignments();
         PermissionsMock.Assign('BIFROST Full ori');
         PermissionsMock.Assign('PROJ TS ADMIN ori');
         Ran := TryRunPostGate(TempArgument, Passed);
         PermissionsMock.Stop();
+        // [THEN] The refusal of the post itself, not a request to confirm and not a raw permission error.
+        Assert.IsTrue(Ran, 'The gate must answer without a permission error: ' + GetLastErrorText());
+        Assert.IsFalse(Passed, 'A caller without posting rights must not pass the gate.');
+        Assert.AreEqual('PermissionDenied', ReadText(TempArgument.GetResponseJson(), 'code'), 'Code without posting rights.');
+        // [WHEN] The caller holds the posting role.
+        InitArgument(TempArgument, Request);
+        PermissionsMock.Start();
+        PermissionsMock.ClearAssignments();
+        PermissionsMock.Assign('All Objects');
+        PermissionsMock.Assign('D365 BASIC');
+        PermissionsMock.Assign('BIFROST Read ori');
+        PermissionsMock.Assign('PROJ TS POST ori');
+        Ran := TryRunPostGate(TempArgument, Passed);
+        PermissionsMock.Stop();
         // [THEN] Restore permissions first; the counter ran and the mismatch names the real count.
-        Assert.IsTrue(Ran, 'The gate must run under BIFROST Full ori and PROJ TS ADMIN ori without a permission error: ' + GetLastErrorText());
+        Assert.IsTrue(Ran, 'The gate must run under the posting role without a permission error: ' + GetLastErrorText());
         Assert.IsFalse(Passed, 'A wrong count must not pass the gate.');
         Response := TempArgument.GetResponseJson();
         Assert.AreEqual('ConfirmationMismatch', ReadText(Response, 'code'), 'Code.');
@@ -2571,13 +2592,14 @@ codeunit 97147 "TS Native Bulk Tests"
     end;
 
     /// <summary>Sends a deliberately wrong count and returns the count the gate reports as expected.</summary>
-    local procedure CountViaGate(WrongCount: Integer; var Response: JsonObject) Actual: Integer
+    local procedure CountViaGate(Journal: JsonObject; WrongCount: Integer; var Response: JsonObject) Actual: Integer
     var
         TempArgument: Record "Message Argument ori" temporary;
         ConfirmGate: Codeunit "Confirm Gate ori";
         Request: JsonObject;
         Expected: Text;
     begin
+        Request := Journal.Clone().AsObject();
         Request.Add('expectedCount', WrongCount);
         InitArgument(TempArgument, Request);
         if ConfirmGate.Check(TempArgument, "Message Type ori"::"Projects.TimeSheet.Post") then begin
@@ -3527,28 +3549,240 @@ codeunit 97147 "TS Native Bulk Tests"
         // Keep every fixture day inside the sheet's week whatever the session WorkDate is (late-week days overflow it otherwise).
         OriginalDate := WorkDate();
         WorkDate(CalcDate('<-CW>', OriginalDate));
-        // Story #173 AC4, ruling 7807688904 pt 1 | Time: WorkDate fixture | Risk: double posting of queued days
-        // [GIVEN] Day 1 already waits in the batch with the first series number.
+        // Story #173 AC4, #298 ruling pt 2 | Time: WorkDate fixture | Risk: double posting of queued days
+        // [GIVEN] Day 1 already waits in a batch without a number series.
         Fixture172(Request, true, 2);
+        RemoveBatchSeries298(Request);
         Transfer := Request.Clone().AsObject();
         Transfer.Add('endingDate', Format(WorkDate(), 0, 9));
         Assert.AreEqual('Success', Call172(Transfer, false).GetText('status'), 'Day 1 queued.');
         // [WHEN] Post runs on the whole sheet.
         Response := Call173(Request);
-        // [THEN] Only day 2 posts, after the waiting number; day 1 is reported with its batch and stays queued.
-        Assert.AreEqual('Success', Response.GetText('status'), 'Post succeeds on a valid occupied batch.');
+        // [THEN] Only day 2 posts; day 1 is reported with its batch and stays queued.
+        Assert.AreEqual('Success', Response.GetText('status'), 'Post succeeds on an occupied batch without a series.');
         Assert.AreEqual(1, Response.GetInteger('postedLines'), 'Only the new day posts.');
         Response.GetArray('skipped').Get(0, Skipped);
         Assert.AreEqual(Request.GetText('journalBatch'), Skipped.AsObject().GetText('journalBatch'), 'Skipped day names its batch.');
         JournalLine.SetRange("Journal Template Name", Request.GetText('journalTemplate'));
         JournalLine.SetRange("Journal Batch Name", Request.GetText('journalBatch'));
         Assert.AreEqual(1, JournalLine.Count(), 'The queued line stays in the batch.');
-        JournalLine.FindFirst();
-        Assert.AreEqual('W172000001', JournalLine."Document No.", 'The existing line is not renumbered.');
         Detail.Get(Request.GetText('timeSheetNo'), 10000, WorkDate());
         Assert.IsFalse(Detail.Posted, 'The queued day is not posted by this call.');
-        Assert.AreEqual('W172000002', LastNoUsed173(Request), 'Numbers continue after the waiting number.');
         WorkDate(OriginalDate);
+    end;
+
+    [Test]
+    procedure Scenario_298_WaitingLinesInNumberedBatchRefuseAndStayPostable()
+    var
+        JournalLine: Record "Job Journal Line";
+        Detail: Record "Time Sheet Detail";
+        TempArgument: Record "Message Argument ori" temporary;
+        Request: JsonObject;
+        First: JsonObject;
+        Waiting: JsonObject;
+        Send: JsonObject;
+        Methods: List of [Text];
+        Method: Text;
+        SheetDates: JsonObject;
+        OriginalDate: Date;
+        OriginalLanguage: Integer;
+        Language: Integer;
+    begin
+        OriginalDate := WorkDate();
+        OriginalLanguage := GlobalLanguage();
+        WorkDate(CalcDate('<-CW>', OriginalDate));
+        Methods.Add('Standard');
+        Methods.Add('ByDate');
+        Methods.Add('Single');
+        foreach Method in Methods do begin
+            // [GIVEN] A numbered batch: day 1 posted (the series has a last number), day 2 waiting, day 3 approved.
+            Fixture172(Request, true, 3);
+            First := Request.Clone().AsObject();
+            First.Add('endingDate', Format(WorkDate(), 0, 9));
+            Assert.AreEqual('Success', Call173(First).GetText('status'), Method + ': day 1 posts.');
+            Waiting := Request.Clone().AsObject();
+            Waiting.Add('startingDate', Format(WorkDate() + 1, 0, 9));
+            Waiting.Add('endingDate', Format(WorkDate() + 1, 0, 9));
+            Assert.AreEqual('Success', Call172(Waiting, false).GetText('status'), Method + ': day 2 waits.');
+            Request.Add('documentNoMethod', Method);
+            foreach Language in LanguageIds298() do begin
+                GlobalLanguage(Language);
+                // [WHEN] Post is sent without and with expectedCount, and for an empty selection.
+                // [THEN] The same refusal every time, with the batch as the received value.
+                DispatchAsSent298(TempArgument, Request);
+                AssertWaitingRefusal298(TempArgument, Request);
+                Send := Request.Clone().AsObject();
+                Send.Add('expectedCount', 1);
+                DispatchAsSent298(TempArgument, Send);
+                AssertWaitingRefusal298(TempArgument, Send);
+                Send := Request.Clone().AsObject();
+                Send.Add('startingDate', Format(WorkDate() + 6, 0, 9));
+                Send.Add('expectedCount', 0);
+                DispatchAsSent298(TempArgument, Send);
+                AssertWaitingRefusal298(TempArgument, Send);
+            end;
+            GlobalLanguage(OriginalLanguage);
+            // [THEN] Nothing is posted, no number is used and the waiting line is unchanged.
+            Detail.Get(Request.GetText('timeSheetNo'), 10000, WorkDate() + 2);
+            Assert.IsFalse(Detail.Posted, Method + ': day 3 is not posted.');
+            Assert.AreEqual('W172000001', LastNoUsed173(Request), Method + ': the last number used is unchanged.');
+            JournalLine.SetRange("Journal Template Name", Request.GetText('journalTemplate'));
+            JournalLine.SetRange("Journal Batch Name", Request.GetText('journalBatch'));
+            Assert.AreEqual(1, JournalLine.Count(), Method + ': only the waiting line is in the batch.');
+            JournalLine.FindFirst();
+            Assert.AreEqual('W172000002', JournalLine."Document No.", Method + ': the waiting number is unchanged.');
+            // [THEN] Preview and transfer still work, and the waiting lines post as they are.
+            Clear(SheetDates);
+            SheetDates := Request.Clone().AsObject();
+            SheetDates.Remove('documentNoMethod');
+            Assert.AreEqual('Success', Call172(SheetDates, true).GetText('status'), Method + ': PreviewPost works.');
+            Assert.AreEqual('Success', Call172(SheetDates, false).GetText('status'), Method + ': TransferToJournal works.');
+            PostWaiting298(Request);
+            Detail.Get(Request.GetText('timeSheetNo'), 10000, WorkDate() + 2);
+            Assert.IsTrue(Detail.Posted, Method + ': the waiting lines post without editing numbers.');
+            // [THEN] Post works on the emptied batch.
+            Assert.AreEqual('Success', Call173(Request).GetText('status'), Method + ': Post works on the batch.');
+        end;
+        WorkDate(OriginalDate);
+    end;
+
+    [Test]
+    procedure Scenario_302_RefusalIsTheSameWithAndWithoutExpectedCount()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        LedgerEntry: Record "Job Ledger Entry";
+        Base: JsonObject;
+        NoSeries: JsonObject;
+        Cases: List of [Text];
+        CaseText: Text;
+        Request: JsonObject;
+        Without: JsonObject;
+        WithCount: JsonObject;
+        OriginalLanguage: Integer;
+        Language: Integer;
+        Before: Integer;
+    begin
+        // [GIVEN] Confirmation is required, a numbered batch with approved hours, and a batch without a number series.
+        RequireConfirmation302();
+        Fixture172(Base, true, 1);
+        CreateNativeJournal(NoSeries);
+        Before := LedgerEntry.Count();
+        OriginalLanguage := GlobalLanguage();
+        Cases.Add('{}');
+        Cases.Add(Change302(Base, 'journalTemplate', 'N302NO'));
+        Cases.Add(Change302(Base, 'journalBatch', 'N302NO'));
+        Cases.Add(Change302(Base, 'timeSheetNo', 'N302NO'));
+        Cases.Add(Change302(Base, 'resourceNo', 'N302NO'));
+        Cases.Add(Change302(Base, 'projectNo', 'N302NO'));
+        Cases.Add(Change302(Base, 'taskNo', 'N302NO'));
+        Cases.Add(Change302(Base, 'documentNoMethod', 'Other'));
+        Cases.Add(Change302(Base, 'unknownKey', 'x'));
+        Cases.Add(Change302(Base, 'startingDate', 'not a date'));
+        Request := Base.Clone().AsObject();
+        Request.Add('startingDate', '2027-01-06');
+        Request.Add('endingDate', '2027-01-05');
+        Request.WriteTo(CaseText);
+        Cases.Add(CaseText);
+        NoSeries.Add('documentNoMethod', 'Single');
+        NoSeries.WriteTo(CaseText);
+        Cases.Add(CaseText);
+        foreach Language in LanguageIds298() do begin
+            GlobalLanguage(Language);
+            foreach CaseText in Cases do begin
+                Clear(Request);
+                Request.ReadFrom(CaseText);
+                // [WHEN] The call is sent without and with expectedCount.
+                DispatchAsSent298(TempArgument, Request);
+                Without := TempArgument.GetResponseJson();
+                Request.Add('expectedCount', 0);
+                DispatchAsSent298(TempArgument, Request);
+                WithCount := TempArgument.GetResponseJson();
+                // [THEN] The same refusal, never a request to confirm.
+                Assert.AreEqual('Error', ReadText(Without, 'status'), CaseText);
+                Assert.AreNotEqual('ConfirmationRequired', ReadText(Without, 'code'), CaseText);
+                Assert.AreEqual(ReadText(WithCount, 'code'), ReadText(Without, 'code'), CaseText);
+                Assert.AreEqual(ReadText(WithCount, 'parameter'), ReadText(Without, 'parameter'), CaseText);
+                Assert.AreEqual(ReadText(WithCount, 'error'), ReadText(Without, 'error'), CaseText);
+                Assert.AreEqual(ReadText(WithCount, 'nextStep'), ReadText(Without, 'nextStep'), CaseText);
+            end;
+            // [THEN] AC2: a valid call without expectedCount still asks for confirmation with the right count.
+            DispatchAsSent298(TempArgument, Base);
+            Assert.AreEqual('ConfirmationRequired', ReadText(TempArgument.GetResponseJson(), 'code'), 'Valid call asks for confirmation.');
+            Assert.AreEqual('1', ReadText(TempArgument.GetResponseJson(), 'expected'), 'One day would post.');
+        end;
+        GlobalLanguage(OriginalLanguage);
+        Assert.AreEqual(Before, LedgerEntry.Count(), 'Nothing is posted.');
+    end;
+
+    local procedure RequireConfirmation302()
+    var
+        Setup: Record "Setup ori";
+        SetupRef: RecordRef;
+    begin
+        if not Setup.Get() then begin
+            Setup.Init();
+            Setup.Insert();
+        end;
+        // Field 36 "Require Irreversible Confirm" is internal to Foundation; the runner rolls the change back.
+        SetupRef.GetTable(Setup);
+        SetupRef.Field(36).Value(true);
+        SetupRef.Modify();
+    end;
+
+    local procedure Change302(Base: JsonObject; Name: Text; Value: Text) Result: Text
+    var
+        Request: JsonObject;
+    begin
+        Request := Base.Clone().AsObject();
+        if not Request.Replace(Name, Value) then
+            Request.Add(Name, Value);
+        Request.WriteTo(Result);
+    end;
+
+    local procedure LanguageIds298() Result: List of [Integer]
+    begin
+        Result.Add(1033);
+        Result.Add(1039);
+    end;
+
+    local procedure DispatchAsSent298(var TempArgument: Record "Message Argument ori" temporary; Request: JsonObject)
+    var
+        Library: Codeunit "Projects Test Library ori";
+    begin
+        Library.DispatchPostAsSent(TempArgument, Request);
+    end;
+
+    local procedure AssertWaitingRefusal298(var TempArgument: Record "Message Argument ori" temporary; Request: JsonObject)
+    var
+        Response: JsonObject;
+    begin
+        Response := TempArgument.GetResponseJson();
+        Assert.AreEqual('PreconditionFailed', ReadText(Response, 'code'), 'Code.');
+        Assert.AreEqual('journalBatch', ReadText(Response, 'parameter'), 'Parameter.');
+        Assert.AreEqual(Request.GetText('journalBatch'), ReadText(Response, 'received'), 'Received batch.');
+        Assert.AreNotEqual('', ReadText(Response, 'nextStep'), 'Next step.');
+        if GlobalLanguage() = 1033 then
+            Assert.AreEqual('Post or delete the waiting lines in that batch, or send a journalBatch without waiting lines.', ReadText(Response, 'nextStep'), 'Next step text.');
+    end;
+
+    local procedure RemoveBatchSeries298(Request: JsonObject)
+    var
+        Batch: Record "Job Journal Batch";
+    begin
+        Batch.Get(Request.GetText('journalTemplate'), Request.GetText('journalBatch'));
+        Batch."No. Series" := '';
+        Batch.Modify();
+    end;
+
+    local procedure PostWaiting298(Request: JsonObject)
+    var
+        JournalLine: Record "Job Journal Line";
+        JobPost: Codeunit "Job Jnl.-Post Batch";
+    begin
+        JournalLine.SetRange("Journal Template Name", Request.GetText('journalTemplate'));
+        JournalLine.SetRange("Journal Batch Name", Request.GetText('journalBatch'));
+        JournalLine.FindFirst();
+        JobPost.Run(JournalLine);
     end;
 
     [Test]

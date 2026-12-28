@@ -58,7 +58,7 @@ Both types call standard **Suggest Lines from Time Sheets**. A day already waiti
 
 Responses separate new `lines` and `totals` from actual preview `entries`. The preview posts the **whole resulting batch**, including `existingLineCount` existing lines. It leaves no journal, ledger, register, planning-line or number-series changes. Blocking errors include source time sheet, line and date only when identified; existing-line/setup errors carry batch and known journal line instead. Both types require `PROJ TS POST ori` together with `BIFROST Read ori`.
 
-Workflow: preview; transfer the same filters; review and post the batch in the Business Central project journal. `Projects.TimeSheet.Post` remains the separate immediate-posting operation. Approved item/resource usage uses `Projects.Usage.Transfer`.
+Workflow: preview; transfer the same filters; review and post the batch in the Business Central project journal. `Projects.TimeSheet.Post` remains the separate immediate-posting operation. It refuses, with `PreconditionFailed` on `journalBatch`, a batch that has a number series and lines waiting to be posted (post or delete them, or name another batch); a batch without a number series keeps its waiting lines. Post also runs all its checks before it asks for confirmation. Approved item/resource usage uses `Projects.Usage.Transfer`.
 
 Dates are inclusive; either omitted bound is unbounded. An inverted range identifies `endingDate`. `Standard` preserves standard report order (sheet, line, day); `ByDate` and `Single` stably order by posting date. Transfer locks source owners/days before checking queued lines across batches, so concurrent transfers of the same source cannot both append it.
 

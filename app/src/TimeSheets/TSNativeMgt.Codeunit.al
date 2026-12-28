@@ -573,10 +573,27 @@ codeunit 70013566 "TS Native Mgt ori"
     /// <summary>Posts approved lines under the native name.</summary>
     procedure ExecutePost(var Argument: Record "Message Argument ori")
     var
+        JournalMgt: Codeunit "TS Journal Mgt ori";
+    begin
+        if CheckPostRequest(Argument) then
+            JournalMgt.ExecutePost(Argument);
+    end;
+
+    /// <summary>Every check Post makes before it selects hours, without writing (#302).</summary>
+    procedure ValidatePost(var Argument: Record "Message Argument ori"): Boolean
+    var
+        JournalMgt: Codeunit "TS Journal Mgt ori";
+    begin
+        if not CheckPostRequest(Argument) then
+            exit(false);
+        exit(JournalMgt.ValidatePost(Argument));
+    end;
+
+    local procedure CheckPostRequest(var Argument: Record "Message Argument ori"): Boolean
+    var
         Batch: Record "Job Journal Batch";
         JournalTemplateRecord: Record "Job Journal Template";
         Parts: Codeunit "TS Contract Parts ori";
-        JournalMgt: Codeunit "TS Journal Mgt ori";
         Allowed: List of [Text];
         Parameters: JsonArray;
         Parameter: JsonToken;
@@ -588,7 +605,7 @@ codeunit 70013566 "TS Native Mgt ori"
     begin
         if not CanPostSheets() then begin
             Fail(Argument, "Bifrost Error Code ori"::PermissionDenied, AssignSetMsg, '', AssignSetNextTxt);
-            exit;
+            exit(false);
         end;
         RequestJson := Argument.GetRequestJson();
         // The filters, documentNoMethod, expectedCount and archive of the shared #172 selection (#173).
@@ -597,48 +614,48 @@ codeunit 70013566 "TS Native Mgt ori"
         foreach Parameter in Parameters do
             Allowed.Add(Parameter.AsObject().GetText('name'));
         if not AllowOnly(Argument, RequestJson, Allowed) then
-            exit;
+            exit(false);
         if RequestJson.Get('journalTemplate', TemplateToken) then begin
             if not IsJsonString(TemplateToken) then begin
                 Fail(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, TypeMsg, 'journalTemplate', TypeNextTxt);
-                exit;
+                exit(false);
             end;
             if StrLen(TemplateToken.AsValue().AsText()) > MaxStrLen(JournalTemplate) then begin
                 Fail(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, JournalLengthMsg, 'journalTemplate', TypeNextTxt);
-                exit;
+                exit(false);
             end;
             JournalTemplate := CopyStr(TemplateToken.AsValue().AsText(), 1, MaxStrLen(JournalTemplate));
         end;
         if RequestJson.Get('journalBatch', BatchToken) then begin
             if not IsJsonString(BatchToken) then begin
                 Fail(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, TypeMsg, 'journalBatch', TypeNextTxt);
-                exit;
+                exit(false);
             end;
             if StrLen(BatchToken.AsValue().AsText()) > MaxStrLen(JournalBatch) then begin
                 Fail(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, JournalLengthMsg, 'journalBatch', TypeNextTxt);
-                exit;
+                exit(false);
             end;
             JournalBatch := CopyStr(BatchToken.AsValue().AsText(), 1, MaxStrLen(JournalBatch));
         end;
         if JournalTemplate = '' then begin
             Fail(Argument, "Bifrost Error Code ori"::MissingParameter, MissingJournalMsg, 'journalTemplate', MissingKeyNextTxt);
-            exit;
+            exit(false);
         end;
         if JournalBatch = '' then begin
             Fail(Argument, "Bifrost Error Code ori"::MissingParameter, MissingJournalMsg, 'journalBatch', MissingKeyNextTxt);
-            exit;
+            exit(false);
         end;
         JournalTemplateRecord.ReadIsolation := IsolationLevel::ReadCommitted;
         Batch.ReadIsolation := IsolationLevel::ReadCommitted;
         if not JournalTemplateRecord.Get(JournalTemplate) then begin
             Fail(Argument, "Bifrost Error Code ori"::RecordNotFound, JournalIdentifierMsg, 'journalTemplate', IdentifierNextTxt);
-            exit;
+            exit(false);
         end;
         if not Batch.Get(JournalTemplate, JournalBatch) then begin
             Fail(Argument, "Bifrost Error Code ori"::RecordNotFound, JournalIdentifierMsg, 'journalBatch', IdentifierNextTxt);
-            exit;
+            exit(false);
         end;
-        JournalMgt.ExecutePost(Argument);
+        exit(true);
     end;
 
     /// <summary>Archives posted time sheets under the native name.</summary>

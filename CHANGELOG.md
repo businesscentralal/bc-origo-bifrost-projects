@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### #298
+
+- `Projects.TimeSheet.Post` refuses a project journal batch that has a number series and already holds lines waiting to be posted: `PreconditionFailed`, parameter `journalBatch`. Nothing is posted and no number is used; post or delete the waiting lines, or send a `journalBatch` without waiting lines. Before, the call took numbers after the waiting lines, which then could not be posted. A batch without a number series works as before. `PreviewPost` and `TransferToJournal` are unchanged.
+- A batch that is already stuck is not repaired: correct the document numbers of the waiting lines once in the project journal.
+- The help of `Projects.TimeSheet.Post` says what happens with waiting lines. No new object IDs.
+
+### #302
+
+- `Projects.TimeSheet.Post` checks rights, parameters, journal, identifiers, dates, `documentNoMethod` and the batch before it counts for confirmation. A call that cannot run gets the same refusal with and without `expectedCount`, instead of `ConfirmationRequired` for 0 lines. Valid input that matches no hours is unchanged. No new object IDs.
+
 ### #312
 
 - A user without a permission set of this app can use the generic data types on unrelated tables again. The guards against generic reads and writes run in the caller's session, and a missing execute right stopped the whole call with "the current permissions prevented the action". Codeunits 70013405, 70013442, 70013455, 70013467, 70013545, 70013577 and 70013578 now have `InherentPermissions = X` and `InherentEntitlements = X`. The same tables and fields are refused as before, no data right is given, and no permission set changes. New test codeunit 97197 `Proj. Guard Rights Tests ori` and test-only permission set 97197 `ProjGuardReader ori`. No new app object IDs; no docs impact.
