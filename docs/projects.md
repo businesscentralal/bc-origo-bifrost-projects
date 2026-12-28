@@ -83,9 +83,8 @@ update key or duplicate create key produces a native error and rolls back the en
 BC validates task totaling/indentation and resource, item and G/L planning fields.
 Normal BC prerequisites still apply.
 
-`billToCustomerNo` is required on `Projects.Project.Create` with a non-empty `tasks[]` or with `copyTasksFrom`
-(`MissingParameter` without it), because Business Central refuses a task on a project without a bill-to customer.
-Otherwise the project is created without it (verified on BC 29 W1 and IS). The project needs a bill-to customer before it can be invoiced; Business Central checks this when
+`billToCustomerNo` is optional on `Projects.Project.Create`: the project is created without it (verified on BC 29 W1
+and IS). The project needs a bill-to customer before it can be invoiced; Business Central checks this when
 invoicing, so set it early (see the example). On `Projects.Project.Update` omitted preserves the current value.
 
 ## Responses and errors

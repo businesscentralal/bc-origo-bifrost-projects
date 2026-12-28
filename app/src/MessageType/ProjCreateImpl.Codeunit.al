@@ -26,7 +26,7 @@ codeunit 70013505 "Proj. Create Impl ori" implements "Msg Interface ori", "Msg D
     /// <summary>Describes this operation in the session language.</summary>
     procedure GetDescription(): Text[250]
     var
-        DescriptionLbl: Label 'Creates project headers with optional tasks and planning lines. billToCustomerNo is required with tasks or copyTasksFrom; without them it is needed before invoicing.', Comment = 'is-IS=Stofnar nýtt verkefni með valfrjálsum verkhlutum og áætlunarlínum. billToCustomerNo er nauðsynlegt með tasks eða copyTasksFrom; án þeirra þarf það áður en reikningsfært er.';
+        DescriptionLbl: Label 'Creates project headers with optional tasks and planning lines. billToCustomerNo is optional at creation, but the project needs a bill-to customer before it can be invoiced.', Comment = 'is-IS=Stofnar nýtt verkefni með valfrjálsum verkhlutum og áætlunarlínum. billToCustomerNo er valfrjálst við stofnun, en verkefnið þarf reikningsviðskiptavin áður en hægt er að reikningsfæra það.';
     begin
         exit(DescriptionLbl);
     end;
@@ -99,7 +99,7 @@ codeunit 70013505 "Proj. Create Impl ori" implements "Msg Interface ori", "Msg D
         CodeContract: Codeunit "Msg Contract Mgt ori";
         Contract: Codeunit "Projects Contract ori";
     begin
-        Errors := Contract.ErrorsWithMissing('A required key is missing or empty, or billToCustomerNo is not sent with copyTasksFrom or tasks.', 'Supply the key named by parameter.');
+        Errors := Contract.Errors();
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'copyTasksFrom, billToCustomerNo, currencyCode or tasks.taskNo with operation Update names a record that does not exist.', 'Send an existing record in the key named by parameter.'));
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'tasks sends the same new task number twice. Nothing was written.', 'Send each new task number once.'));
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The project would start after it ends. Nothing was written.', 'Send startingDate and endingDate in the right order.'));
@@ -138,7 +138,6 @@ codeunit 70013505 "Proj. Create Impl ori" implements "Msg Interface ori", "Msg D
     begin
         Examples.Add(Contract.Example('Projects.Project.Create', '{"type":"Projects.Project.Create","version":"1.0","data":{"projectNo":"XPROJECT","billToCustomerNo":"XCUSTOMER","description":"Example project"}}', '{"status":"Success","projectNo":"XPROJECT"}'));
         Request.Add('projectNo', 'PROJECT-002');
-        Request.Add('billToCustomerNo', 'CUSTOMER');
         Request.Add('description', 'Copy of the standard installation project');
         Request.Add('copyTasksFrom', 'PROJECT-001');
         Request.Add('fromTaskNo', '1000');
@@ -158,7 +157,7 @@ codeunit 70013505 "Proj. Create Impl ori" implements "Msg Interface ori", "Msg D
     /// <summary>Documents nested write behavior.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'billToCustomerNo is required on Create when tasks or copyTasksFrom is sent, because Business Central refuses a task on a project without a bill-to customer. Otherwise a project is created without it, but it needs a bill-to customer before it can be invoiced (Business Central checks this when invoicing), so set it early; see the example. Only supplied fields change. Nested records default to Create; operation Update explicitly changes an existing task or planning line. All changes roll back on a native error. No time sheets are processed. Send copyTasksFrom with an existing project number to copy its tasks into the new project, as the Copy Project Tasks action does; fromTaskNo and toTaskNo limit the task range. Planning lines are copied only when copyPlanningLines is true; copyPrices, copyQuantity and planningLineType then apply, and copyDimensions applies to the tasks. copyTasksFrom cannot be combined with tasks, and the copy options need copyTasksFrom.', Comment = 'is-IS=billToCustomerNo er nauðsynlegt við Create þegar tasks eða copyTasksFrom er sent, því Business Central hafnar verkhluta á verkefni án reikningsviðskiptavinar. Annars er verkefni stofnað án þess, en það þarf reikningsviðskiptavin áður en hægt er að reikningsfæra það (Business Central athugar það við reikningsfærslu), svo stilltu hann snemma; sjá dæmið. Aðeins innsendar upplýsingar breytast. Innfelldar færslur eru sjálfgefið stofnaðar; aðgerðin Update breytir fyrirliggjandi verkhluta eða áætlunarlínu. Allar breytingar eru afturkallaðar við innbyggða villu. Tímaskýrslur eru ekki unnar. Sendu copyTasksFrom með númeri fyrirliggjandi verkefnis til að afrita verkhluta þess í nýja verkefnið, eins og aðgerðin Afrita verkhluta gerir; fromTaskNo og toTaskNo afmarka bil verkhluta. Áætlunarlínur eru aðeins afritaðar þegar copyPlanningLines er true; copyPrices, copyQuantity og planningLineType gilda þá og copyDimensions gildir um verkhluta. Ekki er hægt að nota copyTasksFrom með tasks og afritunarvalkostirnir krefjast copyTasksFrom.';
+        NotesLbl: Label 'billToCustomerNo is optional on Create: a project is created without it, but it needs a bill-to customer before it can be invoiced (Business Central checks this when invoicing), so set it early; see the example. Only supplied fields change. Nested records default to Create; operation Update explicitly changes an existing task or planning line. All changes roll back on a native error. No time sheets are processed. Send copyTasksFrom with an existing project number to copy its tasks into the new project, as the Copy Project Tasks action does; fromTaskNo and toTaskNo limit the task range. Planning lines are copied only when copyPlanningLines is true; copyPrices, copyQuantity and planningLineType then apply, and copyDimensions applies to the tasks. copyTasksFrom cannot be combined with tasks, and the copy options need copyTasksFrom.', Comment = 'is-IS=billToCustomerNo er valfrjálst við Create: verkefni er stofnað án þess, en það þarf reikningsviðskiptavin áður en hægt er að reikningsfæra það (Business Central athugar það við reikningsfærslu), svo stilltu hann snemma; sjá dæmið. Aðeins innsendar upplýsingar breytast. Innfelldar færslur eru sjálfgefið stofnaðar; aðgerðin Update breytir fyrirliggjandi verkhluta eða áætlunarlínu. Allar breytingar eru afturkallaðar við innbyggða villu. Tímaskýrslur eru ekki unnar. Sendu copyTasksFrom með númeri fyrirliggjandi verkefnis til að afrita verkhluta þess í nýja verkefnið, eins og aðgerðin Afrita verkhluta gerir; fromTaskNo og toTaskNo afmarka bil verkhluta. Áætlunarlínur eru aðeins afritaðar þegar copyPlanningLines er true; copyPrices, copyQuantity og planningLineType gilda þá og copyDimensions gildir um verkhluta. Ekki er hægt að nota copyTasksFrom með tasks og afritunarvalkostirnir krefjast copyTasksFrom.';
     begin
         Notes := NotesLbl;
         exit(true);

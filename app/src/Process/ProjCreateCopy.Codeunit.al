@@ -37,9 +37,6 @@ codeunit 70013457 "Proj. Create Copy ori"
             foreach OptionKey in OptionKeys().Split(',') do
                 if Request.Contains(OptionKey) then
                     exit(Input.Refuse(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, OptionKey, NeedSourceLbl));
-            if Request.Get('tasks', Token) then
-                if Token.AsArray().Count() > 0 then
-                    exit(RequireCustomer(Argument, Request));
             exit(true);
         end;
         foreach OptionKey in 'copyPlanningLines,copyPrices,copyQuantity,copyDimensions'.Split(',') do
@@ -74,19 +71,7 @@ codeunit 70013457 "Proj. Create Copy ori"
         end;
         if not SourceProject.Get(CopyStr(Request.GetText('copyTasksFrom'), 1, MaxStrLen(SourceProject."No."))) then
             exit(Input.Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, 'copyTasksFrom', FindLbl));
-        exit(RequireCustomer(Argument, Request));
-    end;
-
-    // Business Central refuses a project task while the project has no bill-to customer (#291).
-    local procedure RequireCustomer(var Argument: Record "Message Argument ori"; Request: JsonObject): Boolean
-    var
-        NeedCustomerErr: Label 'A project needs a bill-to customer before it can have tasks.', Comment = 'is-IS=Verkefni þarf reikningsviðskiptamann áður en það getur fengið verkhluta.';
-        NeedCustomerNextLbl: Label 'Send billToCustomerNo, or create the project without copyTasksFrom and tasks and use Projects.Task.CopyFrom when the customer is set.', Comment = 'is-IS=Sendu billToCustomerNo, eða stofnaðu verkefnið án copyTasksFrom og tasks og notaðu Projects.Task.CopyFrom þegar viðskiptamaðurinn hefur verið settur.';
-    begin
-        if OptionalText(Request, 'billToCustomerNo') <> '' then
-            exit(true);
-        Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, NeedCustomerErr, 'billToCustomerNo', '', '', NeedCustomerNextLbl);
-        exit(false);
+        exit(true);
     end;
 
     /// <summary>Copies tasks (and optionally planning lines) into the new project inside the write transaction.</summary>

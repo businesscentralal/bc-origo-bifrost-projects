@@ -2,11 +2,10 @@
 
 ## Unreleased
 
-### #300, #290, #291, #292
+### #300, #290, #292
 
 - Unknown project, task, customer and currency numbers in project writes and in `Projects.Statistics.Get` / `Projects.BudgetVsActual.Get` answer `RecordNotFound` with `parameter`, `received` and `nextStep`. A task that exists answers `PreconditionFailed` on `taskNo` (`tasks.taskNo` when nested). A wrong date order answers `InvalidParameter` on the date, and both dates can move to a later period in one call.
 - `Projects.Project.Create` with `currencyCode` creates the project with that currency (#290).
-- `Projects.Project.Create` with `tasks` or `copyTasksFrom` without `billToCustomerNo` answers `MissingParameter`; the copy example in the help now sends it (#291).
 - `Projects.Project.Copy` refuses a `fromTaskNo` or `toTaskNo` that is not a task of the source project instead of creating an empty project (#292).
 - No new objects.
 
