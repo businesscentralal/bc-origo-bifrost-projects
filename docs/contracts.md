@@ -14,7 +14,17 @@ The test extension includes an explicit owned allocation fixture page (97128). I
 
 `Projects.ItemUsage.Post` posts a nonempty array of positive item quantities to an open, unblocked project task. Each line takes `itemNo`, `quantity` and optional `variantCode`, `locationCode`, `binCode`, `unitOfMeasureCode`, `lotNo` and `serialNo`. Optional `postingDate` defaults to the work date; `documentNo` defaults to a task-specific value. Success returns `firstEntryNo`, `lastEntryNo` and the exact `entryNos`. Posting commits the whole successful task; retries can post again. Native tracking, stock and warehouse rules still apply. Unplanned/overrun usage behavior remains subject to the recorded product decision.
 
-Both types require BIFROST Full and the corresponding native purchase/project/inventory permissions. Generic writes to the purchase line project-link fields are blocked and direct callers to these dedicated messages. Request types and keys are strict; refusals include an actionable `nextStep`.
+Both types require BIFROST Full and the corresponding native purchase/project/inventory permissions. Generic writes to the purchase line project-link fields are blocked and direct callers to these dedicated messages; they open only in Foundation setup mode (see [Setup mode](#setup-mode-326)). Request types and keys are strict; refusals include an actionable `nextStep`.
+
+## Setup mode (#326)
+
+While Foundation setup mode is active and the calling session source was approved in that window, `Data.Records.Set` can write:
+
+- Projects Setup
+- on purchase lines: Job No., Job Task No., Job Line Type and Job Planning Line No. Send them in this order.
+- all fields of project follow-up requests and their lines, also for requests of other people and decided requests. Send key values in `primaryKey`, and write the request before its lines. A written status creates no task or planning line.
+
+The restrictions on field visits and their signatures, usage lines, time sheets, their details, archives and posting entries stay in force. Explicit Field Access rows, permissions and validation in Business Central still apply. Outside setup mode nothing changes.
 
 ## Projects.WIPMethod.Get / Projects.WIPMethod.Set (#16)
 
