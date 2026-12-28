@@ -458,6 +458,76 @@ codeunit 97126 "Projects Report Tests ori"
         AssertEveryTaskWithAmount(Rows, Planning.GetText('taskNo'), 'budgetCostLCY', 'Actual to budget');
     end;
 
+    /// <summary>Analysis json leaves out every task without amounts, also heading and total tasks (#303).</summary>
+    [Test]
+    procedure NativeAnalysis_LeavesOutTasksWithoutAmounts()
+    var
+        Task: Record "Job Task";
+        Adapter: Codeunit "Projects Report ori";
+        Planning: JsonObject;
+        Request: JsonObject;
+        Rows: JsonArray;
+        Token: JsonToken;
+        ProjectNo: Code[20];
+        TaskNo: Text;
+        Seen: List of [Text];
+    begin
+        Planning := Library.NewPlanningRequest('Item');
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.PlanningLine.Create", Planning), 'Success');
+        ProjectNo := CopyStr(Planning.GetText('projectNo'), 1, MaxStrLen(ProjectNo));
+        InsertTask(ProjectNo, '0000H', Task."Job Task Type"::Heading, '');
+        InsertTask(ProjectNo, 'ZZEMPTY', Task."Job Task Type"::Posting, '');
+        InsertTask(ProjectNo, 'ZZTOTAL', Task."Job Task Type"::Total, '0000H..ZZEMPTY');
+        Request.Add('report', 'analysis');
+        Request.Add('format', 'json');
+        Request.Add('projectNo', ProjectNo);
+
+        Rows := Adapter.RenderJson(Request);
+
+        foreach Token in Rows do begin
+            TaskNo := Token.AsObject().GetText('taskNo');
+            Seen.Add(TaskNo);
+            Assert.AreEqual(33, Token.AsObject().GetDecimal('budgetPriceLCY'), 'Amount of task ' + TaskNo);
+        end;
+        Assert.AreEqual(2, Seen.Count(), 'Only the tasks with amounts');
+        Assert.IsTrue(Seen.Contains(Planning.GetText('taskNo')), 'Posting task with an amount');
+        Assert.IsTrue(Seen.Contains('ZZTOTAL'), 'Total task with an amount');
+    end;
+
+    /// <summary>A project with only a heading gives an empty analysis list and still a valid PDF (#303).</summary>
+    [Test]
+    procedure NativeAnalysis_HeadingOnlyProject_ReturnsEmptyListAndPdf()
+    var
+        Task: Record "Job Task";
+        Adapter: Codeunit "Projects Report ori";
+        Project: JsonObject;
+        Request: JsonObject;
+        ProjectNo: Code[20];
+    begin
+        Project := Library.NewProjectRequest();
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.Create", Project), 'Success');
+        ProjectNo := CopyStr(Project.GetText('projectNo'), 1, MaxStrLen(ProjectNo));
+        InsertTask(ProjectNo, 'HEAD', Task."Job Task Type"::Heading, '');
+        Request.Add('report', 'analysis');
+        Request.Add('format', 'json');
+        Request.Add('projectNo', ProjectNo);
+
+        Assert.AreEqual(0, Adapter.RenderJson(Request).Count(), 'No row for a heading without amounts');
+        Request.Replace('format', 'pdf');
+        Assert.IsTrue(Adapter.RenderPdf(Request).StartsWith('JVBERi0'), 'Valid PDF');
+    end;
+
+    local procedure InsertTask(ProjectNo: Code[20]; TaskNo: Code[20]; TaskType: Enum "Job Task Type"; Totaling: Text)
+    var
+        Task: Record "Job Task";
+    begin
+        Task."Job No." := ProjectNo;
+        Task."Job Task No." := TaskNo;
+        Task."Job Task Type" := TaskType;
+        Task.Totaling := CopyStr(Totaling, 1, MaxStrLen(Task.Totaling));
+        Task.Insert(true);
+    end;
+
     local procedure AssertEveryTaskWithAmount(Rows: JsonArray; FirstTaskNo: Text; AmountKey: Text; Context: Text)
     var
         Token: JsonToken;

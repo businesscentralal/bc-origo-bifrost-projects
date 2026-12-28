@@ -542,6 +542,8 @@ codeunit 70013535 "Projects Report ori"
     var
         NativeFlag: XmlNode;
         Names: List of [Text];
+        Amounts: array[8] of Decimal;
+        HasAmount: Boolean;
         Index: Integer;
     begin
         if ColumnText(Node, 'JobTaskNo_JobTask') = '' then
@@ -549,6 +551,13 @@ codeunit 70013535 "Projects Report ori"
         if Node.SelectSingleNode('.//Column[@name="ShowIntBody1"]', NativeFlag) then
             if not (ColumnBoolean(Node, 'ShowIntBody1') or ColumnBoolean(Node, 'ShowIntBody2') or ColumnBoolean(Node, 'ShowIntBody3')) then
                 exit;
+        // The standard report prints heading and total tasks also without amounts; the answer leaves them out (#303).
+        for Index := 1 to ArrayLen(Amounts) do begin
+            Amounts[Index] := ColumnDecimal(Node, 'Amt' + Format(Index, 0, 9));
+            HasAmount := HasAmount or (Amounts[Index] <> 0);
+        end;
+        if not HasAmount then
+            exit;
         Row.Add('projectNo', ColumnText(Node, 'No_Job'));
         Row.Add('taskNo', ColumnText(Node, 'JobTaskNo_JobTask'));
         Row.Add('description', ColumnText(Node, 'Indentation_JobTask'));
@@ -561,7 +570,7 @@ codeunit 70013535 "Projects Report ori"
         Names.Add('billableCostLCY');
         Names.Add('invoicedCostLCY');
         for Index := 1 to Names.Count() do
-            Row.Add(Names.Get(Index), ColumnDecimal(Node, 'Amt' + Format(Index, 0, 9)));
+            Row.Add(Names.Get(Index), Amounts[Index]);
     end;
 
     local procedure ShapeWip(Node: XmlNode; AccountNo: Text; AccountName: Text; var Row: JsonObject)
