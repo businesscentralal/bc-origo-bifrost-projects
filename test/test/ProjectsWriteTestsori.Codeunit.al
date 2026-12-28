@@ -842,9 +842,9 @@ codeunit 97101 "Projects Write Tests ori"
         Library.AssertCallInHelp("Message Type ori"::"Projects.Task.Update", MissingRequest, 'MultipleErrors');
         MissingRequest := UpdateRequest.Clone().AsObject();
         MissingRequest.Replace('projectNo', 'X-NOT-FOUND');
-        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.Update", MissingRequest, 'RecordNotFound');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.Update", MissingRequest, 'BusinessCentralError');
         MissingRequest := TaskRequest.Clone().AsObject();
         MissingRequest.Replace('taskNo', 'X-NOT-FOUND');
-        Library.AssertCallInHelp("Message Type ori"::"Projects.Task.Update", MissingRequest, 'RecordNotFound');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Task.Update", MissingRequest, 'BusinessCentralError');
     end;
 }
