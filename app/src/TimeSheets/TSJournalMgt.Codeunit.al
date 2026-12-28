@@ -28,6 +28,7 @@ codeunit 70013469 "TS Journal Mgt ori"
         ArchivePermissionTxt: Label 'archive=true needs the rights to archive time sheets. Nothing was posted.', Comment = 'is-IS=archive=true krefst heimilda til að setja tímaskýrslur í safn. Ekkert var bókað.';
         ArchivePermissionNextTxt: Label 'Assign PROJ TS POST ori (time sheet archive rights) or send the request without archive.', Comment = 'is-IS=Úthlutaðu PROJ TS POST ori (heimildum til að setja tímaskýrslur í safn) eða sendu beiðnina án archive.';
         RetryTxt: Label 'Review the identified time sheet day or journal batch and correct its setup, then retry.', Comment = 'is-IS=Farðu yfir tilgreindan tímaskýrsludag eða verkbók, leiðréttu uppsetninguna og reyndu aftur.';
+        CountNextTxt: Label 'Run Projects.TimeSheet.PreviewPost with the same filters and send the count it returns as expectedCount.', Comment = 'is-IS=Keyrðu Projects.TimeSheet.PreviewPost með sömu síum og sendu fjöldann sem það skilar sem expectedCount.';
 
     /// <summary>Runs the checks of Post without writing. The confirmation count uses it, so both give the same refusal (#302).</summary>
     procedure ValidatePost(var Argument: Record "Message Argument ori"): Boolean
@@ -117,6 +118,8 @@ codeunit 70013469 "TS Journal Mgt ori"
         Failure: JsonObject;
         ErrorText: Text;
         Succeeded: Boolean;
+        RequestedCount: Integer;
+        ActualCount: Integer;
     begin
         Request := Argument.GetRequestJson();
         if not Validate(Argument, Request, Preview, PostMode) then
@@ -162,11 +165,16 @@ codeunit 70013469 "TS Journal Mgt ori"
             if PostMode and Batch.Get(Request.GetText('journalTemplate'), Request.GetText('journalBatch')) and HasWaitingLines(Batch) then
                 RespondWaitingLines(Argument, Request.GetText('journalBatch'))
             else begin
-                Argument.RespondWithError("Bifrost Error Code ori"::BusinessCentralError, ErrorText, 'journalBatch', Request.GetText('journalBatch'), '', RetryTxt);
+                // A wrong expectedCount is no fault of the batch or of a day, so blockingErrors stays empty (#299).
+                if Context.GetCountMismatch(RequestedCount, ActualCount) then
+                    Argument.RespondWithError("Bifrost Error Code ori"::ConfirmationMismatch, ErrorText, 'expectedCount', Format(RequestedCount, 0, 9), Format(ActualCount, 0, 9), CountNextTxt)
+                else begin
+                    Argument.RespondWithError("Bifrost Error Code ori"::BusinessCentralError, ErrorText, 'journalBatch', Request.GetText('journalBatch'), '', RetryTxt);
+                    Failure := Context.GetSource();
+                    Failure.Add('message', ErrorText);
+                    Errors.Add(Failure);
+                end;
                 Response := Argument.GetResponseJson();
-                Failure := Context.GetSource();
-                Failure.Add('message', ErrorText);
-                Errors.Add(Failure);
                 Response.Add('blockingErrors', Errors);
                 Argument.SetResponseJson(Response);
             end;

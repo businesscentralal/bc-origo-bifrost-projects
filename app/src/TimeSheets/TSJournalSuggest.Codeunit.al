@@ -107,8 +107,10 @@ codeunit 70013477 "TS Journal Suggest ori"
                 until TempDetail.Next() = 0;
         end;
         if Request.Get('expectedCount', Expected) then
-            if Expected.AsValue().AsInteger() <> Lines.Count() then
+            if Expected.AsValue().AsInteger() <> Lines.Count() then begin
+                Context.SetCountMismatch(Expected.AsValue().AsInteger(), Lines.Count());
                 Error(CountErr, Expected.AsValue().AsInteger(), Lines.Count());
+            end;
         if Context.IsPostMode() then
             PostCreatedLines(Batch, Created, NoSeriesBatch);
         Response.Add('status', 'Success');
