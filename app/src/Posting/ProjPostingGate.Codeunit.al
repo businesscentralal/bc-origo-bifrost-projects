@@ -17,6 +17,7 @@ codeunit 70013522 "Proj. Posting Gate ori"
     procedure AssertCanPost(var Argument: Record "Message Argument ori"): Boolean
     var
         PostingDeniedErr: Label 'Posting denied: missing ''%1'' permission set.', Comment = '%1 = permission set name, is-IS=Bókun hafnað: vantar ''%1'' heimildasett.';
+        PostingNextStepTxt: Label 'Ask an administrator for the %1 permission set.', Comment = '%1 = permission set name, is-IS=Biddu kerfisstjóra um heimildasamstæðuna %1.';
         PermissionSetNameTok: Label 'BIFROST Full ori', Locked = true;
     begin
         if HasPostingPermission() then
@@ -25,7 +26,7 @@ codeunit 70013522 "Proj. Posting Gate ori"
         Argument.RespondWithError(
             "Bifrost Error Code ori"::PermissionDenied,
             StrSubstNo(PostingDeniedErr, PermissionSetNameTok),
-            '', '', '', '');
+            '', '', '', StrSubstNo(PostingNextStepTxt, PermissionSetNameTok));
         exit(false);
     end;
 

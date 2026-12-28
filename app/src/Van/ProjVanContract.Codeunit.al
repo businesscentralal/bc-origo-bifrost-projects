@@ -32,6 +32,35 @@ codeunit 70013476 "Proj. Van Contract ori"
         SerialNextLbl: Label 'Send one line per serial number with quantity 1.', Comment = 'is-IS=Sendu eina línu fyrir hvert raðnúmer með magn 1.';
         TrackedNextLbl: Label 'Send lotNo or serialNo, as the item tracking code requires.', Comment = 'is-IS=Sendu lotNo eða serialNo, eins og rekjanleikakóði vörunnar krefst.';
         BlockedNextLbl: Label 'Use an item that is not blocked.', Comment = 'is-IS=Notaðu vöru sem er ekki lokuð.';
+        RegisterPermissionDeniedWhenTxt: Label 'You lack the field technician permissions; you own no resource that uses time sheets; resourceNo names a resource you do not own or that does not use time sheets; or resourceNo is omitted and your Bifröst user setup names such a resource.', Locked = true;
+        RegisterPermissionDeniedFixTxt: Label 'Assign BIFROST Read ori together with PROJ FIELD TECH ori, or ask an administrator to set you as the owner of your resource. Fix Resource No. in your Bifröst user setup, or send resourceNo.', Locked = true;
+        RegisterMissingParameterWhenTxt: Label 'projectNo, taskNo or items is missing or empty, or an entry in items has none of itemNo, reference and description, or no quantity.', Locked = true;
+        RegisterMissingParameterFixTxt: Label 'Send the key named by parameter.', Locked = true;
+        RegisterInvalidParameterFormatWhenTxt: Label 'date, items, clientRequestId, resourceNo or a value inside items has the wrong type, length or format; items has more than 50 entries; quantity is not a positive number; serialNo is sent with a quantity other than one base unit; or description has no text to search for.', Locked = true;
+        RegisterInvalidParameterFormatFixTxt: Label 'Send the key named by parameter with the documented type, length and format.', Locked = true;
+        RegisterUnknownParameterWhenTxt: Label 'data or an entry in items has a key this type does not declare. Always refused; nothing is written.', Locked = true;
+        RegisterUnknownParameterFixTxt: Label 'Remove the key named by parameter.', Locked = true;
+        RegisterRecordNotFoundWhenTxt: Label 'projectNo, taskNo (a posting task), itemNo, reference, description, unitOfMeasure, binCode or resourceNo names nothing that exists.', Locked = true;
+        RegisterRecordNotFoundFixTxt: Label 'Send an existing value in the key named by parameter.', Locked = true;
+        RegisterConflictingIdentifiersWhenTxt: Label 'reference names another item than itemNo; or resourceNo is omitted, you own more than one time sheet resource and your Bifröst user setup names none of them; expected lists them.', Locked = true;
+        RegisterConflictingIdentifiersFixTxt: Label 'Send itemNo or reference, or make both name the same item. You own more than one resource. Send resourceNo with one of the listed resources.', Locked = true;
+        RegisterPreconditionFailedWhenTxt: Label 'You have no van location; you have no time sheet for date; the time sheet line of the task is submitted or approved; an item is blocked; lotNo or serialNo is missing for a tracked item; or the call runs inside another uncommitted transaction.', Locked = true;
+        RegisterPreconditionFailedFixTxt: Label 'Ask an administrator to set your van location on the Technician Setup page; create the week with Projects.MyTimeSheet.Create; use an open or rejected line and an item that is not blocked; send lotNo or serialNo; or run the call outside an uncommitted batch.', Locked = true;
+        RegisterBusinessCentralErrorWhenTxt: Label 'Business Central stops the write with its own error. Nothing was changed.', Locked = true;
+        RegisterBusinessCentralErrorFixTxt: Label 'Correct the reported Business Central error and retry.', Locked = true;
+        StockPermissionDeniedWhenTxt: Label 'You lack the field technician permissions; you own no resource that uses time sheets; resourceNo names a resource you do not own or that does not use time sheets; or resourceNo is omitted and your Bifröst user setup names such a resource.', Locked = true;
+        StockPermissionDeniedFixTxt: Label 'Assign BIFROST Read ori together with PROJ FIELD TECH ori, or ask an administrator to set you as the owner of your resource. Fix Resource No. in your Bifröst user setup, or send resourceNo.', Locked = true;
+        StockInvalidParameterFormatWhenTxt: Label 'itemFilter, belowMinimumOnly or resourceNo has the wrong type, length or format.', Locked = true;
+        StockInvalidParameterFormatFixTxt: Label 'Send the key named by parameter with the documented type, length and format.', Locked = true;
+        StockUnknownParameterWhenTxt: Label 'data has a key this type does not declare. Always refused.', Locked = true;
+        StockUnknownParameterFixTxt: Label 'Remove the key named by parameter.', Locked = true;
+        StockRecordNotFoundWhenTxt: Label 'The resource in resourceNo does not exist.', Locked = true;
+        StockRecordNotFoundFixTxt: Label 'Send an existing resourceNo.', Locked = true;
+        StockConflictingIdentifiersWhenTxt: Label 'resourceNo is omitted, you own more than one time sheet resource and your Bifröst user setup names none of them; expected lists them.', Locked = true;
+        StockConflictingIdentifiersFixTxt: Label 'You own more than one resource. Send resourceNo with one of the listed resources.', Locked = true;
+        StockPreconditionFailedWhenTxt: Label 'You have no van location, or the call runs inside another uncommitted transaction.', Locked = true;
+        StockPreconditionFailedFixTxt: Label 'Ask an administrator to set your van location on the Technician Setup page, or run the call outside an uncommitted batch.', Locked = true;
+        ReplayedRespTxt: Label 'True, and only present, when clientRequestId was used before and nothing new was written.', Locked = true;
         StatusLbl: Label 'Success, Ambiguous or Error.', Comment = 'is-IS=Success, Ambiguous eða Error.';
         LinesRespLbl: Label 'The open usage lines written, with the van location, bin, lot and serial number.', Comment = 'is-IS=Opnu notkunarlínurnar sem voru skrifaðar, með bílstaðsetningu, hólfi, lotu og raðnúmeri.';
         AmbiguousRespLbl: Label 'Inputs with more than one match and their candidates. When present nothing was written.', Comment = 'is-IS=Færslur með fleiri en eina samsvörun og valkostir þeirra. Þegar til staðar var engu skrifað.';
@@ -77,6 +106,7 @@ codeunit 70013476 "Proj. Van Contract ori"
         Fields.Add(Contract.ResponseField('lines', 'array', LinesRespLbl));
         Fields.Add(Contract.ResponseField('ambiguous', 'array', AmbiguousRespLbl));
         Fields.Add(Contract.ResponseField('shortages', 'array', ShortagesRespLbl));
+        Fields.Add(Contract.ResponseField('replayed', 'boolean', ReplayedRespTxt));
         Fields.Add(Contract.ResponseField('summary', 'string', SummaryRespLbl));
         Fields.Add(Contract.ResponseField('nextSteps', 'array', NextRespLbl));
         Response.Add('contentType', 'text/json');
@@ -97,21 +127,32 @@ codeunit 70013476 "Proj. Van Contract ori"
         Response.Add('fields', Fields);
     end;
 
-    /// <summary>Documents the refusals of both types.</summary>
-    procedure AddErrors(var Errors: JsonArray)
+    /// <summary>Documents the refusals of VisitItem.Register, one entry per code (#283).</summary>
+    procedure AddRegisterErrors(var Errors: JsonArray)
     var
         Contract: Codeunit "Msg Contract Mgt ori";
-        CallerResource: Codeunit "Proj. Caller Resource ori";
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, RefusedLbl, PermissionNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, RefusedLbl, MissingNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, RefusedLbl, FormatNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, RefusedLbl, UnknownNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RefusedLbl, NotFoundNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, RefusedLbl, ConflictNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, RefusedLbl, PreconditionNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, RefusedLbl, RetryNextLbl));
-        CallerResource.AddErrors(Errors);
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, RegisterPermissionDeniedWhenTxt, RegisterPermissionDeniedFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, RegisterMissingParameterWhenTxt, RegisterMissingParameterFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, RegisterInvalidParameterFormatWhenTxt, RegisterInvalidParameterFormatFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, RegisterUnknownParameterWhenTxt, RegisterUnknownParameterFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RegisterRecordNotFoundWhenTxt, RegisterRecordNotFoundFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, RegisterConflictingIdentifiersWhenTxt, RegisterConflictingIdentifiersFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, RegisterPreconditionFailedWhenTxt, RegisterPreconditionFailedFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, RegisterBusinessCentralErrorWhenTxt, RegisterBusinessCentralErrorFixTxt));
+    end;
+
+    /// <summary>Documents the refusals of VanStock.Get, one entry per code (#283).</summary>
+    procedure AddStockErrors(var Errors: JsonArray)
+    var
+        Contract: Codeunit "Msg Contract Mgt ori";
+    begin
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, StockPermissionDeniedWhenTxt, StockPermissionDeniedFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, StockInvalidParameterFormatWhenTxt, StockInvalidParameterFormatFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, StockUnknownParameterWhenTxt, StockUnknownParameterFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, StockRecordNotFoundWhenTxt, StockRecordNotFoundFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, StockConflictingIdentifiersWhenTxt, StockConflictingIdentifiersFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, StockPreconditionFailedWhenTxt, StockPreconditionFailedFixTxt));
     end;
 
     procedure RefusedText(): Text

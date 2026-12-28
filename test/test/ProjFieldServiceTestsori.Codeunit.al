@@ -150,6 +150,138 @@ codeunit 97184 "Proj. Field Service Tests ori"
         AssertCode(Execute(true, Data), 'InvalidParameterFormat');
     end;
 
+    /// <summary>#281 AC2, AC4: every detail value other than the text full is a typed, translated refusal in both types.</summary>
+    [Test]
+    procedure Issue281_AC02_AC04_DetailRefused()
+    var
+        ObjectValue: JsonObject;
+        ArrayValue: JsonArray;
+        NullValue: JsonValue;
+        Data: JsonObject;
+    begin
+        ObjectValue.Add('malformed', true);
+        ArrayValue.Add('full');
+        NullValue.SetValueToNull();
+        Data.Add('detail', ObjectValue);
+        AssertDetailRefused(Data);
+        Clear(ObjectValue);
+        Data.Replace('detail', ObjectValue);
+        AssertDetailRefused(Data);
+        Data.Replace('detail', ArrayValue);
+        AssertDetailRefused(Data);
+        Data.Replace('detail', 42);
+        AssertDetailRefused(Data);
+        Data.Replace('detail', true);
+        AssertDetailRefused(Data);
+        Data.Replace('detail', NullValue);
+        AssertDetailRefused(Data);
+        Data.Replace('detail', '');
+        AssertDetailRefused(Data);
+        Data.Replace('detail', 'all');
+        AssertDetailRefused(Data);
+        Data.Replace('detail', 'Full');
+        AssertDetailRefused(Data);
+        Data.Replace('detail', 'fuller');
+        AssertDetailRefused(Data);
+    end;
+
+    /// <summary>#281 AC2: detail full works for the technician role in both types, and that role gets the typed refusal.</summary>
+    [Test]
+    procedure Issue281_AC02_DetailTechnicianRole()
+    var
+        Lower: Codeunit "Library - Lower Permissions";
+        Malformed: JsonObject;
+        Manifest: JsonObject;
+        Data: JsonObject;
+        Brief: Boolean;
+    begin
+        Manifest := Fixture.Seed(2);
+        Lower.PushPermissionSetWithoutDefaults('BIFROST Read ori');
+        Lower.AddPermissionSet('PROJ FIELD TECH ori');
+        // As in AC05_TechnicianRole: this role cannot delete the fixture; the test runner's isolation rolls it back.
+        foreach Brief in BothTypes() do begin
+            Data := Request(Manifest, Brief);
+            Data.Add('detail', 'full');
+            AssertStatus(Execute(Brief, Data), 'Success');
+            Data.Replace('detail', Malformed);
+            AssertCode(Execute(Brief, Data), 'InvalidParameterFormat');
+        end;
+    end;
+
+    /// <summary>#281 AC5 (Architect ruling 27.12.2026): the brief is always complete, so detail does not change it.</summary>
+    [Test]
+    procedure Issue281_AC05_BriefSameWithDetail()
+    var
+        Manifest: JsonObject;
+        Data: JsonObject;
+        Compact: Text;
+        Full: Text;
+    begin
+        Manifest := Fixture.Seed(2);
+        Data := Request(Manifest, true);
+        AssertStatus(Execute(true, Data), 'Success');
+        Execute(true, Data).WriteTo(Compact);
+        Data.Add('detail', 'full');
+        Execute(true, Data).WriteTo(Full);
+        Assert.AreEqual(Compact, Full, 'The brief is the same with and without detail');
+        Fixture.Cleanup(Manifest);
+    end;
+
+    /// <summary>#281 AC3: the help of both types names full as the only allowed value, in both languages.</summary>
+    [Test]
+    procedure Issue281_AC03_HelpNamesFull()
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Library: Codeunit "Projects Test Library ori";
+        Contract: JsonObject;
+        PreviousLanguage: Integer;
+        LanguageId: Integer;
+        DayHelp: Text;
+        BriefHelp: Text;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        foreach LanguageId in Library.SupportedLanguages() do begin
+            GlobalLanguage(LanguageId);
+            Clear(Contract);
+            ContractMgt.GetContract("Message Type ori"::"Projects.MyDay.Get", Contract);
+            DayHelp := ParameterHelp(Contract, 'detail');
+            Clear(Contract);
+            ContractMgt.GetContract("Message Type ori"::"Projects.VisitBrief.Get", Contract);
+            BriefHelp := ParameterHelp(Contract, 'detail');
+            GlobalLanguage(PreviousLanguage);
+            Assert.IsTrue(DayHelp.Contains('only allowed value is full'), 'MyDay help names full: ' + DayHelp);
+            Assert.IsTrue(BriefHelp.Contains('only allowed value is full'), 'VisitBrief help names full: ' + BriefHelp);
+            Assert.IsTrue(BriefHelp.Contains('no effect') and BriefHelp.Contains('always complete'), 'VisitBrief help says that detail has no effect: ' + BriefHelp);
+        end;
+    end;
+
+    local procedure AssertDetailRefused(Data: JsonObject)
+    var
+        Library: Codeunit "Projects Test Library ori";
+        MessageType: Enum "Message Type ori";
+        Types: List of [Enum "Message Type ori"];
+        English: JsonObject;
+        Icelandic: JsonObject;
+    begin
+        Types.AddRange("Message Type ori"::"Projects.MyDay.Get", "Message Type ori"::"Projects.VisitBrief.Get");
+        foreach MessageType in Types do begin
+            English := Library.DispatchInLanguage(1033, MessageType, Data);
+            Icelandic := Library.DispatchInLanguage(1039, MessageType, Data);
+            AssertCode(English, 'InvalidParameterFormat');
+            AssertCode(Icelandic, 'InvalidParameterFormat');
+            Assert.AreEqual('detail', English.GetText('parameter'), 'Refused parameter');
+            Assert.AreEqual('detail', Icelandic.GetText('parameter'), 'Refused parameter in Icelandic');
+            Assert.AreNotEqual(English.GetText('error'), Icelandic.GetText('error'), 'Translated refusal');
+            Assert.AreNotEqual(English.GetText('nextStep'), Icelandic.GetText('nextStep'), 'Translated next step');
+            Assert.IsTrue(English.GetText('nextStep').Contains('full') and Icelandic.GetText('nextStep').Contains('full'), 'The next step names full');
+        end;
+    end;
+
+    local procedure BothTypes() Briefs: List of [Boolean]
+    begin
+        Briefs.AddRange(false, true);
+    end;
+
     /// <summary>AC04: unknown project/task and foreign resource never return data.</summary>
     [Test]
     procedure AC04_NotFoundAndForeign()
@@ -761,16 +893,21 @@ codeunit 97184 "Proj. Field Service Tests ori"
         Entry: JsonToken;
     begin
         foreach Entry in Contract.GetArray('errors') do
-            if (Entry.AsObject().GetText('code') = ErrorCode) and (Entry.AsObject().GetText('fix') = Fix) then
+            if (Entry.AsObject().GetText('code') = ErrorCode) and Entry.AsObject().GetText('fix').Contains(Fix) then
                 Found += 1;
     end;
 
     local procedure Caller176ResourceNoHelp(Contract: JsonObject): Text
+    begin
+        exit(ParameterHelp(Contract, 'resourceNo'));
+    end;
+
+    local procedure ParameterHelp(Contract: JsonObject; Name: Text): Text
     var
         Entry: JsonToken;
     begin
         foreach Entry in Contract.GetArray('parameters') do
-            if Entry.AsObject().GetText('name') = 'resourceNo' then
+            if Entry.AsObject().GetText('name') = Name then
                 exit(Entry.AsObject().GetText('description'));
     end;
 
@@ -833,5 +970,26 @@ codeunit 97184 "Proj. Field Service Tests ori"
         Assert.AreEqual('resourceNo', Response.GetText('parameter'), 'AC3: the refusal names resourceNo');
         Assert.AreEqual(SetupNo, Response.GetText('received'), 'AC3: received is the setup Resource No.');
         Assert.IsTrue(Response.GetText('nextStep') <> '', 'AC3: actionable next step');
+    end;
+
+    [Test]
+    procedure Scenario_283_AC1_BriefHelp_NativeRefusalAndFields()
+    var
+        Library: Codeunit "Projects Test Library ori";
+        Manifest: JsonObject;
+        LanguageId: Integer;
+        PreviousLanguage: Integer;
+    begin
+        // [SCENARIO] #283: VisitBrief.Get documents BusinessCentralError, and its success fields are in the help.
+        PreviousLanguage := GlobalLanguage();
+        Manifest := Fixture.Seed(2);
+        foreach LanguageId in Library.SupportedLanguages() do begin
+            GlobalLanguage(LanguageId);
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.VisitBrief.Get", Execute(true, Request(Manifest, true)), '');
+        end;
+        GlobalLanguage(PreviousLanguage);
+        Assert.IsTrue(Library.HelpListsCode("Message Type ori"::"Projects.VisitBrief.Get", 'BusinessCentralError'), 'Native refusal is documented.');
+        Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.VisitBrief.Get");
+        Fixture.Cleanup(Manifest);
     end;
 }

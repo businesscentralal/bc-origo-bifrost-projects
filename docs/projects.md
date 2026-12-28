@@ -403,7 +403,7 @@ Usage lines record items and resources a user used on a time sheet line (tools, 
 | `Projects.Usage.Reject` | approver | Submitted lines become Rejected, optional `comment` (at most 250 characters). The owner can submit them again. |
 | `Projects.Usage.Transfer` | approver | Creates journal lines for Approved lines, once, in one transaction; nothing is posted. |
 | `Projects.Usage.Reverse` | approver | Flags a Posted line Reversed, once. With `createJournalLine: true` it also creates a journal line with negative quantity. |
-| `Projects.Usage.List` | owner, approver | Read-only, paged (`skip`, `take` at most 200). Filters `timeSheetNo`, `status`, `pending` (Submitted lines addressed to the caller as approver). |
+| `Projects.Usage.List` | owner, approver | Read-only, paged (`skip`, `take` at most 200). Filters `timeSheetNo`, `status`, `pending` (`true`: Submitted lines addressed to the caller as approver; `false` or omitted: no such filter; any other value is refused with `InvalidParameterFormat`). |
 
 States: Open, Submitted, Approved, Rejected, Transferred, Posted. Transferred means a journal line exists. Posting that journal line sets Posted and stores the ledger entry number; deleting the journal line before posting returns the line to Approved.
 
@@ -459,7 +459,7 @@ Use `Projects.PlanningLine.CreatePurchaseOrder` to preview uncovered item demand
 
 Assign `BIFROST Read ori` together with `PROJ FIELD TECH ori`. The role includes the time-sheet self-service bundle and read-only project/site/stock data, with RIM (no delete) on usage lines and no project journal or project/task/planning writes. The dedicated Team Member SaaS Effective Permissions check is NOT_RUN until the test user exists on 23 November 2026.
 
-Ask `Projects.MyDay.Get` with optional ISO `date` (today by default), an optional own `resourceNo` (when omitted, the Resource No. of the caller's Bifröst user setup is used first, otherwise the only resource the caller owns; required when the caller owns several and the setup names none), and `include: ["items", "address"]` (default: address). The response contains `technician`, ordered `visits`, `nextVisit` or null, a one-sentence `summary`, and ready-made `nextSteps`. Each visit is a Resource planning line for the selected resource and date; ties sort by task, line and project. Resource quantities are reported as plannedHours; configure resource units as hours. Logged hours come from the caller's own sheet details on the requested date, and openUsage counts unreversed Open usage on that task/date. `detail: "full"` includes the optional sections by default.
+Ask `Projects.MyDay.Get` with optional ISO `date` (today by default), an optional own `resourceNo` (when omitted, the Resource No. of the caller's Bifröst user setup is used first, otherwise the only resource the caller owns; required when the caller owns several and the setup names none), and `include: ["items", "address"]` (default: address). The response contains `technician`, ordered `visits`, `nextVisit` or null, a one-sentence `summary`, and ready-made `nextSteps`. Each visit is a Resource planning line for the selected resource and date; ties sort by task, line and project. Resource quantities are reported as plannedHours; configure resource units as hours. Logged hours come from the caller's own sheet details on the requested date, and openUsage counts unreversed Open usage on that task/date. `detail: "full"` includes the optional sections by default; `full` is the only allowed value.
 
 Ask `Projects.VisitBrief.Get` with required `projectNo` and `taskNo` (and optional owned `resourceNo`). It returns project/task descriptions, the project's ship-to snapshot, remaining planned resources/items, own task time across all dates, own usage, project/task systemIds in `recordIds`, summary and nextSteps. `history` and `followUps` are currently empty, reserved for #83/#87. Projects does not read attachments or depend on another feature app.
 
@@ -472,3 +472,9 @@ A missing current sheet or task line is a successful read: nextSteps offers `Pro
 ```
 
 Project managers keep time-registration guidance in these native project comments: for example, all time on an internal project is not chargeable, task 1010 is not chargeable, or use work type DV. Read and follow the comments before using `Projects.MyTimeSheetLine.Set` or `Projects.TimeSheetLine.Set`; the planning Help for `Projects.MyTimeSheet.Get` and `Projects.MyDay.Get` points to the same source. No fields are added to Project or Project Task.
+
+## Descriptive follow-up parts
+
+`Projects.FollowUp.Convert` turns `{ "description": "Hose 3 m", "quantity": 2 }` into a text planning line described as `2 x Hose 3 m`. Preview returns the same description.
+
+The quantity is always written first, including `1`. Numbers use a decimal point without trailing zeros in both languages, for example `1.5 x Hose 3 m`. The combined description is cut at 100 characters at the end so the quantity remains visible. The follow-up request keeps its original description and quantity. Parts with `itemNo` retain their native item planning line and quantity.
