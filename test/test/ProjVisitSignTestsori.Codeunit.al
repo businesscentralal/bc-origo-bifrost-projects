@@ -1091,6 +1091,33 @@ codeunit 97194 "Proj. Visit Sign Tests ori"
         Assert.AreEqual(Visit."Entry No.", Token.AsValue().AsInteger(), 'Visit id.');
     end;
 
+    [Test]
+    procedure Scenario_284_ReportSummaryHours()
+    var
+        Visit: Record "Proj. Field Visit ori";
+        Language: Integer;
+        OldLanguage: Integer;
+    begin
+        // [GIVEN] A synthetic completed visit of 2.5 hours.
+        Fixture.Seed(Visit);
+        OldLanguage := GlobalLanguage();
+        foreach Language in Library.RefusalLanguages() do begin
+            GlobalLanguage(Language);
+            // [WHEN] The report is read with decimal and with whole hours. [THEN] The separator follows the message language.
+            Visit."Hours Written" := 2.5;
+            Visit.Modify(false);
+            Assert.AreEqual(
+                StrSubstNo(Library.LocalizedText('Visit %1: 2.5 hours.', 'Heimsókn %1: 2,5 stundir.'), Visit."Entry No."),
+                TextOf(Run("Message Type ori"::"Projects.VisitReport.Get", ById(Visit)), 'summary'), 'Decimal hours.');
+            Visit."Hours Written" := 3;
+            Visit.Modify(false);
+            Assert.AreEqual(
+                StrSubstNo(Library.LocalizedText('Visit %1: 3 hours.', 'Heimsókn %1: 3 stundir.'), Visit."Entry No."),
+                TextOf(Run("Message Type ori"::"Projects.VisitReport.Get", ById(Visit)), 'summary'), 'Whole hours.');
+        end;
+        GlobalLanguage(OldLanguage);
+    end;
+
     local procedure ById(Visit: Record "Proj. Field Visit ori") Request: JsonObject
     begin
         Request.Add('visitId', Visit."Entry No.");
