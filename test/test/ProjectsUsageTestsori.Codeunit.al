@@ -8,6 +8,7 @@ using Microsoft.Inventory.Item;
 using Microsoft.Inventory.Location;
 using Microsoft.Projects.Project.Journal;
 using Microsoft.Projects.Project.Posting;
+using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
 /// <summary>Owned native usage fixtures prove linking, transfer, remaining quantities and validation isolation.</summary>
 codeunit 97109 "Projects Usage Tests ori"
@@ -146,26 +147,151 @@ codeunit 97109 "Projects Usage Tests ori"
         ProjectNo: Text;
         EntryNo: Integer;
     begin
-        // Issue #272, AC03 | Time: explicit 2026-10-16 | Risk: native refusals stay BusinessCentralError until #280
+        // Issue #272, AC03 | Time: explicit 2026-10-16 | Risk: help and refusal name different codes or keys (#280)
         Request := NewUsageRequest(EntryNo);
         ProjectNo := Request.GetText('projectNo');
         Request.Replace('projectNo', 'X272UNKNOWN');
-        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Get", Request, "Bifrost Error Code ori"::BusinessCentralError, 'projectNo');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Get", Request, "Bifrost Error Code ori"::RecordNotFound, 'projectNo');
         Request.Replace('projectNo', ProjectNo);
         Request.Replace('taskNo', 'X272UNKNOWN');
-        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Get", Request, "Bifrost Error Code ori"::BusinessCentralError, 'taskNo');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Get", Request, "Bifrost Error Code ori"::RecordNotFound, 'taskNo');
         Request.Add('entryNo', EntryNo);
         Request.Add('lineNo', 10000);
-        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Link", Request, "Bifrost Error Code ori"::BusinessCentralError, 'taskNo');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Link", Request, "Bifrost Error Code ori"::RecordNotFound, 'taskNo');
         Request.Replace('taskNo', 'X100');
         Request.Replace('projectNo', 'X272UNKNOWN');
-        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Link", Request, "Bifrost Error Code ori"::BusinessCentralError, 'projectNo');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Link", Request, "Bifrost Error Code ori"::RecordNotFound, 'projectNo');
         Request.Replace('projectNo', ProjectNo);
         Request.Replace('entryNo', 2147483647);
-        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Link", Request, "Bifrost Error Code ori"::BusinessCentralError, 'entryNo');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Link", Request, "Bifrost Error Code ori"::RecordNotFound, 'entryNo');
         Request.Replace('entryNo', EntryNo);
         Request.Replace('lineNo', 99990000);
-        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Link", Request, "Bifrost Error Code ori"::BusinessCentralError, 'lineNo');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Link", Request, "Bifrost Error Code ori"::RecordNotFound, 'lineNo');
+        Request.Remove('lineNo');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Link", Request, "Bifrost Error Code ori"::MissingParameter, 'lineNo');
+    end;
+
+    [Test]
+    procedure Scenario_280_AC01_AC02_UsageGet_UnknownProjectOrTask_RefusedWithoutWrites()
+    var
+        Request: JsonObject;
+        ProjectNo: Text;
+        EntryNo: Integer;
+    begin
+        // Issue #280, AC01/AC02/AC03 | Time: explicit 2026-10-16 | Risk: a wrong number looks like a posting problem
+        Request := NewUsageRequest(EntryNo);
+        ProjectNo := Request.GetText('projectNo');
+        // Both numbers are unknown: the project is answered first, exactly as it was sent.
+        Request.Replace('projectNo', 'x280unknown');
+        Request.Replace('taskNo', 'x280task');
+        Library.AssertUnknownRecord("Message Type ori"::"Projects.Usage.Get", Request, 'projectNo', 'x280unknown');
+        Request.Replace('projectNo', ProjectNo);
+        Library.AssertUnknownRecord("Message Type ori"::"Projects.Usage.Get", Request, 'taskNo', 'x280task');
+        Request.Replace('taskNo', 'X100');
+        Library.AssertStatus(Library.DispatchPublic("Message Type ori"::"Projects.Usage.Get", Request), 'Success');
+    end;
+
+    [Test]
+    procedure Scenario_280_AC01_AC02_UsageLink_UnknownRecord_AnswersFirstFaultWithoutWrites()
+    var
+        Request: JsonObject;
+        ProjectNo: Text;
+        EntryNo: Integer;
+    begin
+        // Issue #280, AC01/AC02/AC03 | Time: explicit 2026-10-16 | Risk: order of checks, or a link written before a refusal
+        Request := NewUsageRequest(EntryNo);
+        ProjectNo := Request.GetText('projectNo');
+        Request.Replace('projectNo', 'x280unknown');
+        Request.Replace('taskNo', 'x280task');
+        Request.Add('entryNo', 2147483647);
+        Request.Add('lineNo', 99990000);
+        Library.AssertUnknownRecord("Message Type ori"::"Projects.Usage.Link", Request, 'projectNo', 'x280unknown');
+        Request.Replace('projectNo', ProjectNo);
+        Library.AssertUnknownRecord("Message Type ori"::"Projects.Usage.Link", Request, 'taskNo', 'x280task');
+        Request.Replace('taskNo', 'X100');
+        Library.AssertUnknownRecord("Message Type ori"::"Projects.Usage.Link", Request, 'entryNo', '2147483647');
+        Request.Replace('entryNo', EntryNo);
+        Library.AssertUnknownRecord("Message Type ori"::"Projects.Usage.Link", Request, 'lineNo', '99990000');
+        // The same request with the existing line is accepted, so only the number caused the refusal.
+        Request.Replace('lineNo', 10000);
+        Library.AssertStatus(Library.DispatchPublic("Message Type ori"::"Projects.Usage.Link", Request), 'Success');
+    end;
+
+    [Test]
+    procedure Scenario_280_AC01_AC02_UsageLink_MissingLineNo_NamesParameterWithoutWrites()
+    var
+        Request: JsonObject;
+        EntryNo: Integer;
+    begin
+        // Issue #280, AC01/AC02/AC03 | Time: explicit 2026-10-16 | Risk: createPlanningLine false must answer the same as a missing key
+        Request := NewUsageRequest(EntryNo);
+        Request.Add('entryNo', EntryNo);
+        AssertMissingLineNo(Request);
+        Request.Add('createPlanningLine', false);
+        AssertMissingLineNo(Request);
+        // An unknown entry is answered before the missing line number.
+        Request.Replace('entryNo', 2147483647);
+        Library.AssertUnknownRecord("Message Type ori"::"Projects.Usage.Link", Request, 'entryNo', '2147483647');
+    end;
+
+    [Test]
+    procedure Scenario_280_AC01_UsageLink_CreatePlanningLine_IgnoresLineNoAndKeepsOlderRefusals()
+    var
+        Link: Record "Job Usage Link";
+        Request: JsonObject;
+        Response: JsonObject;
+        Before: Text;
+        EntryNo: Integer;
+    begin
+        // Issue #280, AC01/AC02 | Time: explicit 2026-10-16 | Risk: the new checks hide an older refusal or look up an unused lineNo
+        Request := NewUsageRequest(EntryNo);
+        Request.Add('entryNo', EntryNo);
+        Request.Add('lineNo', 99990000);
+        Request.Add('createPlanningLine', true);
+        Library.AssertStatus(Library.DispatchPublic("Message Type ori"::"Projects.Usage.Link", Request), 'Success');
+        Link.SetRange("Entry No.", EntryNo);
+        Assert.RecordIsNotEmpty(Link);
+        // The entry is linked now: that refusal still comes before the missing line number.
+        Request.Remove('lineNo');
+        Request.Remove('createPlanningLine');
+        Before := Library.BusinessSnapshot();
+        Response := Library.DispatchPublic("Message Type ori"::"Projects.Usage.Link", Request);
+        Assert.AreEqual('BusinessCentralError', Response.GetText('code'), 'An already linked entry keeps its refusal');
+        Assert.IsTrue(Before = Library.BusinessSnapshot(), 'A refused request must not change business data');
+    end;
+
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_280_AC01_ReadOnlyCaller_UnknownProject_NamesParameter()
+    var
+        PermissionsMock: Codeunit "Permissions Mock";
+        Request: JsonObject;
+        UsageResponse: JsonObject;
+        WIPResponse: JsonObject;
+    begin
+        // Issue #280, AC01 | Time: none | Risk: a caller without write rights gets another answer for the same mistake
+        Request.Add('projectNo', 'X280UNKNOWN');
+        PermissionsMock.ClearAssignments();
+        PermissionsMock.Assign('BIFROST Read ori');
+        PermissionsMock.Assign('D365 READ');
+        PermissionsMock.Assign('BIFROST API ori');
+        WIPResponse := Library.DispatchPublic("Message Type ori"::"Projects.WIP.Get", Request);
+        Request.Add('taskNo', 'X100');
+        UsageResponse := Library.DispatchPublic("Message Type ori"::"Projects.Usage.Get", Request);
+        PermissionsMock.ClearAssignments();
+        PermissionsMock.Assign('SUPER');
+        PermissionsMock.Stop();
+        Assert.AreEqual('RecordNotFound', WIPResponse.GetText('code'), 'WIP.Get: ' + Format(WIPResponse));
+        Assert.AreEqual('projectNo', WIPResponse.GetText('parameter'), 'WIP.Get parameter');
+        Assert.AreEqual('RecordNotFound', UsageResponse.GetText('code'), 'Usage.Get: ' + Format(UsageResponse));
+        Assert.AreEqual('projectNo', UsageResponse.GetText('parameter'), 'Usage.Get parameter');
+    end;
+
+    local procedure AssertMissingLineNo(Request: JsonObject)
+    begin
+        Library.AssertExactRefusal("Message Type ori"::"Projects.Usage.Link", Request, "Bifrost Error Code ori"::MissingParameter, 'lineNo', '',
+            'lineNo is required unless createPlanningLine is true.', 'lineNo er skylda nema createPlanningLine sé true.',
+            'Send a positive lineNo or set createPlanningLine to true.', 'Sendu jákvætt lineNo eða stilltu createPlanningLine á true.');
     end;
 
     [Test]

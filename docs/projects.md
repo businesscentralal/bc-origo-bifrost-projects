@@ -97,6 +97,9 @@ Malformed or null values, overlong codes, invalid dates/enums and wrong-shaped
 nested arrays return `InvalidParameterFormat`; missing/empty identifiers return
 `MissingParameter`. Multiple problems return `MultipleErrors` with every parameter
 path. Native validation and duplicate/missing records return `BusinessCentralError`.
+`Projects.Usage.Get`, `Projects.Usage.Link`, `Projects.WIP.Get` and
+`Projects.WIP.Calculate` instead return `RecordNotFound` for an unknown record, with
+`parameter`, `received` and a translated `error` and `nextStep`.
 Permission checks return `PermissionDenied` before licensing or writes. All native
 writes use validation and table triggers in one rollback boundary. Foundation's
 `Omit Commit` flag preserves the caller transaction: errors then propagate to the
@@ -248,6 +251,11 @@ Apply Usage Link enabled. An entry from another project/task or an already linke
 entry is rejected before changes. Existing planning lines must match the entry's
 type, number, unit, location, variant and work type. Native validation and
 rollback are retained. No journal or financial entry is posted by this message.
+
+An unknown `projectNo`, `taskNo`, `entryNo` or `lineNo` returns `RecordNotFound` and
+names the first one at fault, in that order. A missing `lineNo` without
+`createPlanningLine: true` returns `MissingParameter` for `lineNo`. With
+`createPlanningLine: true`, `lineNo` is not used.
 
 ## Standard project reports
 

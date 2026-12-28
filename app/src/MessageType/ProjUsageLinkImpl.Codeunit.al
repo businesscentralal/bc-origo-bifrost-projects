@@ -111,9 +111,11 @@ codeunit 70013528 "Proj. Usage Link Impl ori" implements "Msg Interface ori", "M
     /// <summary>Declares contract and native validation failures.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        CodeContract: Codeunit "Msg Contract Mgt ori";
         Contract: Codeunit "Projects Contract ori";
     begin
-        Errors := Contract.Errors('the project in projectNo, the task in taskNo, the usage entry in entryNo or the planning line in lineNo');
+        Errors := Contract.ErrorsWithMissing('A required key is missing or empty, or lineNo is missing while createPlanningLine is not true.', 'Supply the key named by parameter. For lineNo, send a positive lineNo or set createPlanningLine to true.');
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The project in projectNo, the task in taskNo, the usage entry in entryNo or the planning line in lineNo does not exist. The first one that is missing is named by parameter.', 'Send the number of an existing project, a task of that project, a usage entry of the project or a planning line of that task.'));
         Contract.AddUnknownKey(Errors, false);
         exit(true);
     end;
