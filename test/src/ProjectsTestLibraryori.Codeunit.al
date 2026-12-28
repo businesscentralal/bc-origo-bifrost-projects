@@ -32,6 +32,7 @@ codeunit 97102 "Projects Test Library ori"
 
     var
         RefusalContextTok: Label '%1 in %2: %3', Locked = true, Comment = '%1 = message type, %2 = language ID, %3 = response';
+        UnknownKeyErr: Label 'No expected refusal is defined for %1.', Comment = '%1 = request key', Locked = true;
         TableVersionTok: Label '%1:%2:%3', Locked = true, Comment = '%1 = table ID, %2 = row count, %3 = highest row version';
 
     trigger OnRun()
@@ -471,6 +472,9 @@ codeunit 97102 "Projects Test Library ori"
         AddTableValues(Result, Database::"Time Sheet Detail");
         AddTableValues(Result, Database::"Job Journal Line");
         AddTableValues(Result, Database::"No. Series Line");
+        AddTableValues(Result, Database::"Job Usage Link");
+        AddTableCount(Result, Database::"Job WIP Entry");
+        AddTableCount(Result, Database::"Job WIP G/L Entry");
         AddTableCount(Result, Database::"Job Ledger Entry");
         AddTableCount(Result, Database::"Res. Ledger Entry");
         AddTableCount(Result, Database::"G/L Entry");
@@ -619,6 +623,67 @@ codeunit 97102 "Projects Test Library ori"
         end;
         if ErrorCode <> ErrorCode::BusinessCentralError then
             Assert.AreNotEqual(Messages.Get(1), Messages.Get(2), 'The refusal text is localized: ' + Context);
+    end;
+
+    /// <summary>Requires the exact RecordNotFound refusal for one request key in 1033 and 1039, and unchanged business data (#280).</summary>
+    /// <param name="MessageType">The message type to call.</param>
+    /// <param name="Request">The request with one or more unknown numbers.</param>
+    /// <param name="ParameterName">The first key at fault: projectNo, taskNo, entryNo or lineNo.</param>
+    /// <param name="ReceivedNo">The number sent in that key.</param>
+    procedure AssertUnknownRecord(MessageType: Enum "Message Type ori"; Request: JsonObject; ParameterName: Text; ReceivedNo: Text)
+    begin
+        case ParameterName of
+            'projectNo':
+                AssertExactRefusal(MessageType, Request, "Bifrost Error Code ori"::RecordNotFound, ParameterName, ReceivedNo,
+                    'The project does not exist.', 'Verkefnið er ekki til.',
+                    'Send the number of an existing project in projectNo.', 'Sendu í projectNo númer verkefnis sem er til.');
+            'taskNo':
+                AssertExactRefusal(MessageType, Request, "Bifrost Error Code ori"::RecordNotFound, ParameterName, ReceivedNo,
+                    'The task does not exist in the project.', 'Verkhlutinn er ekki til í verkefninu.',
+                    'Send the number of a task of that project in taskNo.', 'Sendu í taskNo númer verkhluta í verkefninu.');
+            'entryNo':
+                AssertExactRefusal(MessageType, Request, "Bifrost Error Code ori"::RecordNotFound, ParameterName, ReceivedNo,
+                    'The usage entry does not exist.', 'Notkunarfærslan er ekki til.',
+                    'Send the number of a usage entry of the project in entryNo.', 'Sendu í entryNo númer notkunarfærslu verkefnisins.');
+            'lineNo':
+                AssertExactRefusal(MessageType, Request, "Bifrost Error Code ori"::RecordNotFound, ParameterName, ReceivedNo,
+                    'The planning line does not exist in the task.', 'Áætlunarlínan er ekki til í verkhlutanum.',
+                    'Send the number of a planning line of that task in lineNo.', 'Sendu í lineNo númer áætlunarlínu í verkhlutanum.');
+            else
+                Error(UnknownKeyErr, ParameterName);
+        end;
+    end;
+
+    /// <summary>Requires the exact code, parameter, received value and texts of a refusal in 1033 and 1039, and unchanged business data (#280).</summary>
+    procedure AssertExactRefusal(MessageType: Enum "Message Type ori"; Request: JsonObject; ErrorCode: Enum "Bifrost Error Code ori"; ParameterName: Text; ReceivedValue: Text; EnglishError: Text; IcelandicError: Text; EnglishNextStep: Text; IcelandicNextStep: Text)
+    var
+        Assert: Codeunit "Library Assert";
+        Response: JsonObject;
+        Before: Text;
+        Context: Text;
+        ReceivedText: Text;
+        LanguageId: Integer;
+    begin
+        foreach LanguageId in SupportedLanguages() do begin
+            Before := BusinessSnapshot();
+            Response := DispatchInLanguage(LanguageId, MessageType, Request);
+            Context := StrSubstNo(RefusalContextTok, MessageType, LanguageId, Response);
+            AssertStatus(Response, 'Error');
+            Assert.AreEqual(ErrorCodeName(ErrorCode), Response.GetText('code'), 'Refusal code: ' + Context);
+            Assert.AreEqual(ParameterName, Response.GetText('parameter'), 'Refused parameter: ' + Context);
+            Clear(ReceivedText);
+            if Response.Contains('received') then
+                ReceivedText := Response.GetText('received');
+            Assert.AreEqual(ReceivedValue, ReceivedText, 'Received value: ' + Context);
+            if LanguageId = 1039 then begin
+                Assert.AreEqual(IcelandicError, Response.GetText('error'), 'Icelandic error: ' + Context);
+                Assert.AreEqual(IcelandicNextStep, Response.GetText('nextStep'), 'Icelandic next step: ' + Context);
+            end else begin
+                Assert.AreEqual(EnglishError, Response.GetText('error'), 'English error: ' + Context);
+                Assert.AreEqual(EnglishNextStep, Response.GetText('nextStep'), 'English next step: ' + Context);
+            end;
+            Assert.IsTrue(Before = BusinessSnapshot(), 'A refused request must not change business data: ' + Context);
+        end;
     end;
 
     /// <summary>The two languages every refusal and help test covers.</summary>
