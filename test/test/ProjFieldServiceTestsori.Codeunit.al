@@ -4,7 +4,10 @@ using Microsoft.Projects.Project.Job;
 using Microsoft.Projects.Project.Journal;
 using Microsoft.Projects.Project.Planning;
 using Microsoft.Projects.Resources.Resource;
+using Microsoft.Projects.Resources.Setup;
 using Microsoft.Projects.TimeSheet;
+using Microsoft.Foundation.NoSeries;
+using Microsoft.Foundation.Period;
 using Origo.Bifrost;
 using Origo.Bifrost.Projects;
 using System.Utilities;
@@ -109,7 +112,7 @@ codeunit 97184 "Proj. Field Service Tests ori"
         Response := Execute(true, Request(Manifest, true));
         AssertStatus(Response, 'Success');
         Assert.AreEqual('Projects.MyTimeSheetLine.Set', Response.GetArray('nextSteps').GetObject(0).GetText('type'), 'Suggested task line');
-        Assert.AreEqual('Job', Response.GetArray('nextSteps').GetObject(0).GetObject('parameters').GetText('type'), 'Native line type');
+        Assert.AreEqual('Job', Response.GetArray('nextSteps').GetObject(0).GetObject('parameters').GetArray('lines').GetObject(0).GetText('type'), 'Native line type');
         Assert.IsFalse(Line.Get(Manifest.GetText('timeSheetNo'), 10000), 'No line written');
         Fixture.Cleanup(Manifest);
     end;
@@ -652,6 +655,323 @@ codeunit 97184 "Proj. Field Service Tests ori"
         Assert.IsTrue(NoneOwned, 'NoneOwned flags the caller-specific refusal');
         Fixture.Cleanup(Second);
         Fixture.Cleanup(First);
+    end;
+
+    /// <summary>#294 AC1/AC2: every day-plan step is executable, duplicate plans share a step, distinct tasks keep theirs.</summary>
+    [Test]
+    procedure Scenario_294_AC1_AC2_DaySteps()
+    var
+        Manifest: JsonObject;
+        Response: JsonObject;
+    begin
+        // Story #294, AC1/AC2 | Time: Today() matches the fixture visits | Risk: None.
+        Manifest := Fixture.Seed(2);
+        Remove294Lines(Manifest);
+        Duplicate294Planning(Manifest);
+        Response := Dispatch294("Message Type ori"::"Projects.MyDay.Get", Request(Manifest, false));
+        Assert.AreEqual(3, Response.GetArray('visits').Count(), 'Duplicate planning line stays visible');
+        Assert294LineSteps(Response, Manifest, 2);
+        Assert294NoSteps(Manifest);
+        Fixture.Cleanup(Manifest);
+        Commit();
+    end;
+
+    /// <summary>#294 AC1/AC2: VisitBrief uses the same executable lines envelope.</summary>
+    [Test]
+    procedure Scenario_294_AC1_AC2_BriefSteps()
+    var
+        Manifest: JsonObject;
+        Response: JsonObject;
+    begin
+        // Story #294, AC1/AC2 | Time: Today() selects the current sheet | Risk: None.
+        Manifest := Fixture.Seed(1);
+        Remove294Lines(Manifest);
+        Response := Dispatch294("Message Type ori"::"Projects.VisitBrief.Get", Request(Manifest, true));
+        Assert294LineSteps(Response, Manifest, 1);
+        Assert294NoSteps(Manifest);
+        Fixture.Cleanup(Manifest);
+        Commit();
+    end;
+
+    /// <summary>#294 AC2 and ruling 2: two visits without a sheet produce one successful create step.</summary>
+    [Test]
+    procedure Scenario_294_AC2_OneCreateForDay()
+    begin
+        // Story #294, AC2 | Time: Today(), Monday-first period | Risk: None.
+        Check294AccountingPeriod(false, 0, true);
+        Check294AccountingPeriod(false, 0, false);
+    end;
+
+    /// <summary>#294 AC2: the brief create step respects a non-Monday first weekday.</summary>
+    [Test]
+    procedure Scenario_294_AC2_BriefCreateWeekday()
+    begin
+        // Story #294, AC2 | Time: Today(), Sunday-first period | Risk: None.
+        Check294AccountingPeriod(true, 6, true);
+        Check294AccountingPeriod(true, 6, false);
+    end;
+
+    /// <summary>#294 AC2: an empty day has no suggested writes.</summary>
+    [Test]
+    procedure Scenario_294_AC2_EmptyDay()
+    var
+        Manifest: JsonObject;
+        Data: JsonObject;
+        Response: JsonObject;
+    begin
+        // Story #294, AC2 | Time: fixture plans only Today() and Today()+1 | Risk: None.
+        Manifest := Fixture.Seed(1);
+        Data := Request(Manifest, false);
+        Data.Add('date', Format(Today() + 14, 0, 9));
+        Response := Dispatch294("Message Type ori"::"Projects.MyDay.Get", Data);
+        AssertStatus(Response, 'Success');
+        Assert.AreEqual(0, Response.GetArray('visits').Count(), 'Empty day');
+        Assert.AreEqual(0, Response.GetArray('nextSteps').Count(), 'No empty-day writes');
+        Fixture.Cleanup(Manifest);
+        Commit();
+    end;
+
+    /// <summary>#294: seeds an own-tenant fixture for MCP, without changing a product message contract.</summary>
+    [Test]
+    procedure Mcp294SeedOwnedFixture()
+    var
+        Resource: Record Resource;
+        Manifest: JsonObject;
+    begin
+        Resource.SetRange(Name, 'X294 MCP next steps');
+        Assert.IsTrue(Resource.IsEmpty(), 'Clean the earlier X294 MCP fixture first');
+        Manifest := Fixture.Seed(2);
+        Remove294Lines(Manifest);
+        Duplicate294Planning(Manifest);
+        Resource.Get(Manifest.GetText('resourceNo'));
+        Resource.Name := 'X294 MCP next steps';
+        Resource.Modify(false);
+        Commit();
+    end;
+
+    /// <summary>#294: removes only this run's synthetic MCP fixture; this is no message type.</summary>
+    [Test]
+    procedure Mcp294CleanupOwnedFixture()
+    var
+        Resource: Record Resource;
+        Project: Record Job;
+        Projects: JsonArray;
+        Manifest: JsonObject;
+        Index: Integer;
+        ProjectNo: Code[20];
+    begin
+        Resource.SetRange(Name, 'X294 MCP next steps');
+        if not Resource.FindFirst() then
+            exit;
+        // Seed(2) owns exactly three projects; avoid wildcard expansion in a Code filter.
+        for Index := 1 to 3 do
+            Projects.Add(Resource."No." + Format(Index, 0, 9));
+        Manifest.Add('resourceNo', Resource."No.");
+        Manifest.Add('projects', Projects);
+        Manifest.Add('unit', CopyStr(Resource."No.", 1, 10));
+        Fixture.Cleanup(Manifest);
+        for Index := 1 to 3 do begin
+            ProjectNo := CopyStr(Resource."No." + Format(Index, 0, 9), 1, MaxStrLen(ProjectNo));
+            Assert.IsFalse(Project.Get(ProjectNo), 'Owned MCP project removed');
+        end;
+        Commit();
+    end;
+
+    local procedure Remove294Lines(Manifest: JsonObject)
+    var
+        Line: Record "Time Sheet Line";
+        Detail: Record "Time Sheet Detail";
+        Resource: Record Resource;
+    begin
+        Resource.Get(Manifest.GetText('resourceNo'));
+        Resource."Time Sheet Approver User ID" := CopyStr(UpperCase(UserId()), 1, MaxStrLen(Resource."Time Sheet Approver User ID"));
+        Resource.Modify(false);
+        Detail.SetRange("Time Sheet No.", Manifest.GetText('timeSheetNo'));
+        Detail.DeleteAll(false);
+        Line.SetRange("Time Sheet No.", Manifest.GetText('timeSheetNo'));
+        Line.DeleteAll(false);
+    end;
+
+    local procedure Duplicate294Planning(Manifest: JsonObject)
+    var
+        Planning: Record "Job Planning Line";
+    begin
+        Planning.Get(Manifest.GetText('projectNo'), Manifest.GetText('taskNo'), 10000);
+        Planning."Line No." := 30000;
+        Planning.Insert(false);
+    end;
+
+    local procedure Dispatch294(MessageType: Enum "Message Type ori"; Data: JsonObject): JsonObject
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+    begin
+        NewArgument(TempArgument, MessageType, Data);
+        Commit();
+        Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+        exit(TempArgument.GetResponseJson());
+    end;
+
+    local procedure Dispatch294Steps(Response: JsonObject)
+    var
+        MessageType: Enum "Message Type ori";
+        Entry: JsonToken;
+        TypeName: Text;
+    begin
+        foreach Entry in Response.GetArray('nextSteps') do begin
+            TypeName := Entry.AsObject().GetText('type');
+            Assert.IsTrue(MessageType.Names().Contains(TypeName), 'Registered suggested type');
+            MessageType := "Message Type ori".FromInteger(MessageType.Ordinals().Get(MessageType.Names().IndexOf(TypeName)));
+            AssertStatus(Dispatch294(MessageType, Entry.AsObject().GetObject('parameters')), 'Success');
+        end;
+    end;
+
+    local procedure Assert294LineSteps(Response: JsonObject; Manifest: JsonObject; ExpectedCount: Integer)
+    var
+        Line: Record "Time Sheet Line";
+        Detail: Record "Time Sheet Detail";
+        Entry: JsonToken;
+        Params: JsonObject;
+        LineParams: JsonObject;
+    begin
+        AssertStatus(Response, 'Success');
+        Assert.AreEqual(ExpectedCount, Response.GetArray('nextSteps').Count(), 'One step per missing task');
+        Line.SetRange("Time Sheet No.", Manifest.GetText('timeSheetNo'));
+        Assert.AreEqual(0, Line.Count(), 'Read leaves missing lines absent');
+        foreach Entry in Response.GetArray('nextSteps') do begin
+            Assert.AreEqual('Projects.MyTimeSheetLine.Set', Entry.AsObject().GetText('type'), 'Line suggestion');
+            Params := Entry.AsObject().GetObject('parameters');
+            Assert.AreEqual(2, Params.Keys().Count(), 'Only timeSheetNo and lines at top level');
+            Assert.AreEqual(Manifest.GetText('timeSheetNo'), Params.GetText('timeSheetNo'), 'Own sheet');
+            Assert.AreEqual(1, Params.GetArray('lines').Count(), 'One missing task per step');
+            LineParams := Params.GetArray('lines').GetObject(0);
+            Assert.AreEqual(3, LineParams.Keys().Count(), 'Only type, projectNo and taskNo; no hours');
+            Assert.AreEqual('Job', LineParams.GetText('type'), 'Job line');
+        end;
+        Dispatch294Steps(Response);
+        Assert.AreEqual(ExpectedCount, Line.Count(), 'Each task creates exactly one line');
+        foreach Entry in Response.GetArray('nextSteps') do begin
+            LineParams := Entry.AsObject().GetObject('parameters').GetArray('lines').GetObject(0);
+            Line.SetRange("Job No.", LineParams.GetText('projectNo'));
+            Line.SetRange("Job Task No.", LineParams.GetText('taskNo'));
+            Assert.AreEqual(1, Line.Count(), 'Correct project and task written');
+        end;
+        Detail.SetRange("Time Sheet No.", Manifest.GetText('timeSheetNo'));
+        Assert.AreEqual(0, Detail.Count(), 'Suggestions never register hours');
+    end;
+
+    local procedure Assert294NoSteps(Manifest: JsonObject)
+    var
+        Response: JsonObject;
+    begin
+        Response := Dispatch294("Message Type ori"::"Projects.MyDay.Get", Request(Manifest, false));
+        AssertStatus(Response, 'Success');
+        Assert.AreEqual(0, Response.GetArray('nextSteps').Count(), 'Day has no missing task');
+        Response := Dispatch294("Message Type ori"::"Projects.VisitBrief.Get", Request(Manifest, true));
+        AssertStatus(Response, 'Success');
+        Assert.AreEqual(0, Response.GetArray('nextSteps').Count(), 'Brief has no missing task');
+    end;
+
+    local procedure Check294AccountingPeriod(Brief: Boolean; FirstWeekday: Integer; InitiallyClosed: Boolean)
+    var
+        AccountingPeriod: Record "Accounting Period";
+        StartingDate: Date;
+        WasClosed: Boolean;
+    begin
+        StartingDate := Today() - ((Date2DWY(Today(), 1) - FirstWeekday - 1 + 7) mod 7);
+        AccountingPeriod.SetFilter("Starting Date", '..%1', StartingDate);
+        Assert.IsTrue(AccountingPeriod.FindLast(), 'Accounting period exists for the suggested week');
+        WasClosed := AccountingPeriod.Closed;
+        AccountingPeriod.Closed := InitiallyClosed;
+        AccountingPeriod.Modify(false);
+        Missing294Sheet(Brief, FirstWeekday);
+        AccountingPeriod.Get(AccountingPeriod."Starting Date");
+        Assert.AreEqual(InitiallyClosed, AccountingPeriod.Closed, 'Fixture restores the original period state');
+        AccountingPeriod.Closed := WasClosed;
+        AccountingPeriod.Modify(false);
+        Commit();
+    end;
+
+    local procedure Missing294Sheet(Brief: Boolean; FirstWeekday: Integer)
+    var
+        AccountingPeriod: Record "Accounting Period";
+        Header: Record "Time Sheet Header";
+        Line: Record "Time Sheet Line";
+        Resource: Record Resource;
+        Setup: Record "Resources Setup";
+        SavedSetup: Record "Resources Setup";
+        Series: Record "No. Series";
+        SeriesLine: Record "No. Series Line";
+        Manifest: JsonObject;
+        Response: JsonObject;
+        Params: JsonObject;
+        SetupExisted: Boolean;
+        PeriodWasClosed: Boolean;
+        StartingDate: Date;
+    begin
+        Manifest := Fixture.Seed(2);
+        Remove294Lines(Manifest);
+        Header.Get(Manifest.GetText('timeSheetNo'));
+        Header.Delete(false);
+        Resource.Get(Manifest.GetText('resourceNo'));
+        Resource."Time Sheet Approver User ID" := CopyStr(UpperCase(UserId()), 1, MaxStrLen(Resource."Time Sheet Approver User ID"));
+        Resource.Modify(false);
+        SetupExisted := Setup.Get();
+        SavedSetup := Setup;
+        if not SetupExisted then begin
+            Setup.Init();
+            Setup.Insert(false);
+        end;
+        Series.Code := CopyStr(Manifest.GetText('unit'), 1, MaxStrLen(Series.Code));
+        Series."Default Nos." := true;
+        Series.Insert(false);
+        SeriesLine."Series Code" := Series.Code;
+        SeriesLine."Line No." := 10000;
+        SeriesLine."Starting No." := CopyStr(Series.Code + '001', 1, MaxStrLen(SeriesLine."Starting No."));
+        SeriesLine."Ending No." := CopyStr(Series.Code + '999', 1, MaxStrLen(SeriesLine."Ending No."));
+        SeriesLine."Increment-by No." := 1;
+        SeriesLine.Insert(false);
+        Setup."Time Sheet Nos." := Series.Code;
+        Setup."Time Sheet First Weekday" := FirstWeekday;
+        Setup.Modify(false);
+        if Brief then
+            Response := Dispatch294("Message Type ori"::"Projects.VisitBrief.Get", Request(Manifest, true))
+        else
+            Response := Dispatch294("Message Type ori"::"Projects.MyDay.Get", Request(Manifest, false));
+        AssertStatus(Response, 'Success');
+        Assert.AreEqual(1, Response.GetArray('nextSteps').Count(), 'One create step for the week');
+        Assert.AreEqual('Projects.MyTimeSheet.Create', Response.GetArray('nextSteps').GetObject(0).GetText('type'), 'Create suggestion');
+        Params := Response.GetArray('nextSteps').GetObject(0).GetObject('parameters');
+        Evaluate(StartingDate, Params.GetText('startingDate'), 9);
+        Assert.AreEqual(FirstWeekday + 1, Date2DWY(StartingDate, 1), 'Configured first weekday');
+        Assert.IsTrue((StartingDate <= Today()) and (StartingDate + 6 >= Today()), 'Current week');
+        Header.SetRange("Resource No.", Resource."No.");
+        Assert.AreEqual(0, Header.Count(), 'Read does not create a sheet');
+        // Native sheet creation validates its starting date against the accounting period.
+        AccountingPeriod.SetFilter("Starting Date", '..%1', StartingDate);
+        Assert.IsTrue(AccountingPeriod.FindLast(), 'Accounting period exists for the suggested week');
+        PeriodWasClosed := AccountingPeriod.Closed;
+        AccountingPeriod.Closed := false;
+        AccountingPeriod.Modify(false);
+        Dispatch294Steps(Response);
+        Assert.AreEqual(1, Header.Count(), 'Exactly one sheet created');
+        Header.FindFirst();
+        Line.SetRange("Time Sheet No.", Header."No.");
+        Assert.AreEqual(0, Line.Count(), 'Create suggestion does not create hours or lines');
+        Header.Delete(false);
+        Fixture.Cleanup(Manifest);
+        Setup.Get();
+        if SetupExisted then begin
+            Setup."Time Sheet Nos." := SavedSetup."Time Sheet Nos.";
+            Setup."Time Sheet First Weekday" := SavedSetup."Time Sheet First Weekday";
+            Setup.Modify(false);
+        end else
+            Setup.Delete(false);
+        SeriesLine.Get(Series.Code, 10000);
+        SeriesLine.Delete(false);
+        Series.Delete(false);
+        AccountingPeriod.Closed := PeriodWasClosed;
+        AccountingPeriod.Modify(false);
+        Commit();
     end;
 
     local procedure IsolateCaller()
