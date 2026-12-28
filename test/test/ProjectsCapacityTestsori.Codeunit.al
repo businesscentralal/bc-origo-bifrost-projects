@@ -295,6 +295,7 @@ codeunit 97166 "Projects Capacity Tests ori"
         EnglishDescription: Text;
         EnglishNextStep: Text;
         EnglishParameters: Text;
+        Notes: Text;
         OriginalLanguage: Integer;
     begin
         // Story #51, AC04/AC05 | Time: fixed dates in request/help example | Risk: XLF synchronization
@@ -311,6 +312,9 @@ codeunit 97166 "Projects Capacity Tests ori"
         EnglishParameters := Format(Parameters);
         Response := Execute(Request);
         EnglishNextStep := Response.GetText('nextStep');
+        // [THEN] The notes name the time sheet header as the source of the hours (#306).
+        Assert.IsTrue(Contract.GetNotes(Notes), 'Notes chapter exists');
+        Assert.IsTrue(Notes.Contains('found through the time sheet header'), 'Notes describe the header lookup');
         // [WHEN] Switching to Icelandic.
         GlobalLanguage(1039);
         Clear(Parameters);
