@@ -3340,10 +3340,16 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType MileageSetupNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4129493450 - NamedType 3718857012" size-unit="char" translate="yes" xml:space="preserve">
-          <source> Mileage %1.</source>
+          <source>Mileage %1.</source>
           <target>Akstur %1.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = kilometres; is-IS= Akstur %1.</note>
+          <note from="Developer" annotates="general" priority="2">%1 = kilometres; is-IS=Akstur %1.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType MileageSummaryLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4129493450 - NamedType 338418584" size-unit="char" translate="yes" xml:space="preserve">
+          <source>.</source>
+          <target>,</target>
+          <note from="Developer" annotates="general" priority="2">Decimal separator of numbers inside summary sentences; is-IS=,</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType DecimalSeparatorLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4129493450 - NamedType 3129818787" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send the missing key.</source>
