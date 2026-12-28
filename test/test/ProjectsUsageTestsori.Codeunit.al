@@ -4,6 +4,10 @@ using Origo.Bifrost.Projects;
 using Microsoft.Projects.Project.Job;
 using Microsoft.Projects.Project.Planning;
 using Microsoft.Projects.Project.Ledger;
+using Microsoft.Inventory.Item;
+using Microsoft.Inventory.Location;
+using Microsoft.Projects.Project.Journal;
+using Microsoft.Projects.Project.Posting;
 using System.TestLibraries.Utilities;
 /// <summary>Owned native usage fixtures prove linking, transfer, remaining quantities and validation isolation.</summary>
 codeunit 97109 "Projects Usage Tests ori"
@@ -13,6 +17,7 @@ codeunit 97109 "Projects Usage Tests ori"
     var
         Assert: Codeunit "Library Assert";
         Library: Codeunit "Projects Test Library ori";
+        ConfirmAsked: Boolean;
 
     [Test]
     procedure Scenario_AC01_UsageFixture_SkipsOccupiedLinkEntry()
@@ -161,6 +166,247 @@ codeunit 97109 "Projects Usage Tests ori"
         Request.Replace('entryNo', EntryNo);
         Request.Replace('lineNo', 99990000);
         Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Usage.Link", Request, "Bifrost Error Code ori"::BusinessCentralError, 'lineNo');
+    end;
+
+    [Test]
+    procedure Scenario_288_AC1_AC4_NoPlanningLine_PostsUnlinked()
+    var
+        Planning: Record "Job Planning Line";
+        Link: Record "Job Usage Link";
+        Request: JsonObject;
+        ProjectNo: Code[20];
+        ItemNo: Code[20];
+        LanguageId: Integer;
+    begin
+        // Issue #288, AC1/AC4 | Risk: an API session cannot answer the native unmatched-usage question.
+        foreach LanguageId in Library.RefusalLanguages() do begin
+            Request := NewItemUsageRequest(ProjectNo, ItemNo, 1);
+            Library.AssertStatus(Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.ItemUsage.Post", Request), 'Success');
+            AssertUsagePosted(ProjectNo, 1);
+            Planning.SetRange("Job No.", ProjectNo);
+            Assert.IsTrue(Planning.IsEmpty(), 'No planning line is created');
+            Link.SetRange("Job No.", ProjectNo);
+            Assert.IsTrue(Link.IsEmpty(), 'Nothing is linked');
+        end;
+    end;
+
+    [Test]
+    procedure Scenario_288_AC4_OtherVariantOrLocation_PostsUnlinked()
+    var
+        Planning: Record "Job Planning Line";
+        Link: Record "Job Usage Link";
+        Variant: Record "Item Variant";
+        Location: Record Location;
+        LibraryInventory: Codeunit "Library - Inventory";
+        LibraryWarehouse: Codeunit "Library - Warehouse";
+        Request: JsonObject;
+        ProjectNo: Code[20];
+        ItemNo: Code[20];
+        Difference: Text;
+    begin
+        // Issue #288, AC4 | Risk: a planning line exists but the usage differs from it.
+        foreach Difference in 'variantCode,locationCode'.Split(',') do begin
+            Request := NewItemUsageRequest(ProjectNo, ItemNo, 1);
+            CreateItemPlanningLine(ProjectNo, ItemNo, 1, Planning);
+            if Difference = 'variantCode' then begin
+                LibraryInventory.CreateItemVariant(Variant, ItemNo);
+                Planning.Validate("Variant Code", Variant.Code);
+                LibraryInventory.CreateItemVariant(Variant, ItemNo);
+                SetLineValue(Request, Difference, Variant.Code);
+            end else begin
+                LibraryWarehouse.CreateLocationWithInventoryPostingSetup(Location);
+                Planning.Validate("Location Code", Location.Code);
+                LibraryWarehouse.CreateLocationWithInventoryPostingSetup(Location);
+                SetLineValue(Request, Difference, Location.Code);
+            end;
+            Planning.Modify(true);
+            Library.AssertStatus(Library.DispatchPublic("Message Type ori"::"Projects.ItemUsage.Post", Request), 'Success');
+            AssertUsagePosted(ProjectNo, 1);
+            Planning.Get(Planning."Job No.", Planning."Job Task No.", Planning."Line No.");
+            Assert.AreEqual(0, Planning."Qty. Posted", 'The planning line for something else is untouched: ' + Difference);
+            Link.SetRange("Job No.", ProjectNo);
+            Assert.IsTrue(Link.IsEmpty(), 'Nothing is linked: ' + Difference);
+        end;
+    end;
+
+    [Test]
+    procedure Scenario_288_AC3_MatchingLine_IsLinked()
+    var
+        Planning: Record "Job Planning Line";
+        Link: Record "Job Usage Link";
+        Request: JsonObject;
+        ProjectNo: Code[20];
+        ItemNo: Code[20];
+    begin
+        // Issue #288, AC3 | Risk: answering the question must not replace native matching.
+        Request := NewItemUsageRequest(ProjectNo, ItemNo, 1);
+        CreateItemPlanningLine(ProjectNo, ItemNo, 2, Planning);
+        Library.AssertStatus(Library.DispatchPublic("Message Type ori"::"Projects.ItemUsage.Post", Request), 'Success');
+        Planning.Get(Planning."Job No.", Planning."Job Task No.", Planning."Line No.");
+        Assert.AreEqual(1, Planning."Qty. Posted", 'Posted on the matching line');
+        Assert.AreEqual(1, Planning."Remaining Qty.", 'Remaining on the matching line');
+        Link.SetRange("Job No.", ProjectNo);
+        Link.SetRange("Line No.", Planning."Line No.");
+        Assert.AreEqual(1, Link.Count(), 'The entry is linked to the line');
+    end;
+
+    [Test]
+    procedure Scenario_288_AC1_LargerThanPlanned_PostsAll()
+    var
+        Planning: Record "Job Planning Line";
+        Link: Record "Job Usage Link";
+        Request: JsonObject;
+        ProjectNo: Code[20];
+        ItemNo: Code[20];
+    begin
+        // Issue #288, ruling 8119748502 point 3 | Risk: the excess raises the same native question.
+        Request := NewItemUsageRequest(ProjectNo, ItemNo, 3);
+        CreateItemPlanningLine(ProjectNo, ItemNo, 1, Planning);
+        Library.AssertStatus(Library.DispatchPublic("Message Type ori"::"Projects.ItemUsage.Post", Request), 'Success');
+        AssertUsagePosted(ProjectNo, 3);
+        Planning.Get(Planning."Job No.", Planning."Job Task No.", Planning."Line No.");
+        Assert.AreEqual(1, Planning."Qty. Posted", 'Only the planned part is linked');
+        Assert.AreEqual(0, Planning."Remaining Qty.", 'The line is used up');
+        Link.SetRange("Job No.", ProjectNo);
+        Assert.AreEqual(1, Link.Count(), 'One link, to the planned line');
+        Planning.SetRange("Job No.", ProjectNo);
+        Assert.AreEqual(1, Planning.Count(), 'No planning line is created for the excess');
+    end;
+
+    [Test]
+    [HandlerFunctions('DeclineConfirm')]
+    procedure Scenario_288_ProjectJournal_StillAsks()
+    var
+        Task: Record "Job Task";
+        Journal: Record "Job Journal Line";
+        LibraryJob: Codeunit "Library - Job";
+        JobPost: Codeunit "Job Jnl.-Post Line";
+        Request: JsonObject;
+        ProjectNo: Code[20];
+        ItemNo: Code[20];
+    begin
+        // Issue #288 | Risk: the answer must stay bound to the API posting only.
+        Request := NewItemUsageRequest(ProjectNo, ItemNo, 1);
+        Library.AssertStatus(Library.DispatchPublic("Message Type ori"::"Projects.ItemUsage.Post", Request), 'Success');
+        Task.Get(ProjectNo, 'X100');
+        LibraryJob.CreateJobJournalLineForType(Journal."Line Type"::" ", Journal.Type::Item, Task, Journal);
+        Journal.Validate("No.", ItemNo);
+        Journal.Validate(Quantity, 1);
+        Journal.Modify(true);
+        ConfirmAsked := false;
+        asserterror JobPost.RunWithCheck(Journal);
+        Assert.IsTrue(ConfirmAsked, 'The Project Journal still asks its question');
+    end;
+
+    [Test]
+    procedure Scenario_288_AC2_HelpExampleRunsAndListsCodes()
+    var
+        Contract: Interface "Msg Contract ori";
+        Examples: JsonArray;
+        Errors: JsonArray;
+        Example: JsonToken;
+        Request: JsonObject;
+        Data: JsonObject;
+        Line: JsonToken;
+        Response: JsonObject;
+        Codes: Text;
+        Notes: Text;
+        ProjectNo: Code[20];
+        ItemNo: Code[20];
+    begin
+        // Issue #288, AC2 | Risk: the published example is refused as written.
+        Contract := "Message Type ori"::"Projects.ItemUsage.Post";
+        Assert.IsTrue(Contract.GetNotes(Notes), 'Notes');
+        Assert.IsTrue(Notes.Contains('posted and not linked') and Notes.Contains('Projects.Usage.Link'), 'Unmatched usage is described');
+        Assert.IsTrue(Contract.GetErrors(Errors), 'Errors');
+        Errors.WriteTo(Codes);
+        Assert.IsTrue(Codes.Contains('"BusinessCentralError"') and Codes.Contains('"ConfirmationRequired"') and Codes.Contains('"ConfirmationMismatch"'), Codes);
+        NewItemUsageRequest(ProjectNo, ItemNo, 1);
+        Assert.IsTrue(Contract.GetExamples(Examples), 'Example');
+        Examples.Get(0, Example);
+        Data := Example.AsObject().GetObject('request').GetObject('data');
+        Data.Replace('projectNo', ProjectNo);
+        Data.Replace('taskNo', 'X100');
+        Data.GetArray('lines').Get(0, Line);
+        Line.AsObject().Replace('itemNo', ItemNo);
+        Request := Data.Clone().AsObject();
+        Request.Replace('expectedCount', 2);
+        Response := Library.DispatchPublic("Message Type ori"::"Projects.ItemUsage.Post", Request);
+        Assert.AreEqual('ConfirmationMismatch', Response.GetText('code'), 'Wrong count posts nothing');
+        AssertUsagePosted(ProjectNo, 0);
+        Library.AssertStatus(Library.DispatchPublic("Message Type ori"::"Projects.ItemUsage.Post", Data), 'Success');
+        AssertUsagePosted(ProjectNo, 1);
+    end;
+
+    [ConfirmHandler]
+    procedure DeclineConfirm(Question: Text[1024]; var Reply: Boolean)
+    begin
+        ConfirmAsked := true;
+        Reply := false;
+    end;
+
+    local procedure NewItemUsageRequest(var ProjectNo: Code[20]; var ItemNo: Code[20]; Quantity: Decimal) Request: JsonObject
+    var
+        Project: Record Job;
+        Task: Record "Job Task";
+        Item: Record Item;
+        LibraryJob: Codeunit "Library - Job";
+        LibraryInventory: Codeunit "Library - Inventory";
+        Line: JsonObject;
+        Lines: JsonArray;
+    begin
+        Library.Initialize();
+        LibraryInventory.CreateItem(Item);
+        LibraryJob.CreateJob(Project);
+        Project.Validate("Apply Usage Link", true);
+        Project.Validate(Status, Project.Status::Open);
+        Project.Modify(true);
+        Task.Init();
+        Task."Job No." := Project."No.";
+        Task."Job Task No." := 'X100';
+        Task.Insert(true);
+        ProjectNo := Project."No.";
+        ItemNo := Item."No.";
+        Line.Add('itemNo', ItemNo);
+        Line.Add('quantity', Quantity);
+        Lines.Add(Line);
+        Request.Add('projectNo', ProjectNo);
+        Request.Add('taskNo', 'X100');
+        Request.Add('expectedCount', 1);
+        Request.Add('lines', Lines);
+    end;
+
+    local procedure CreateItemPlanningLine(ProjectNo: Code[20]; ItemNo: Code[20]; Quantity: Decimal; var Planning: Record "Job Planning Line")
+    begin
+        Planning.Init();
+        Planning.Validate("Job No.", ProjectNo);
+        Planning.Validate("Job Task No.", 'X100');
+        Planning."Line No." := 10000;
+        Planning.Insert(true);
+        Planning.Validate("Line Type", Planning."Line Type"::Budget);
+        Planning.Validate(Type, Planning.Type::Item);
+        Planning.Validate("No.", ItemNo);
+        Planning.Validate(Quantity, Quantity);
+        Planning.Validate("Usage Link", true);
+        Planning.Modify(true);
+    end;
+
+    local procedure SetLineValue(var Request: JsonObject; KeyName: Text; Value: Text)
+    var
+        Line: JsonToken;
+    begin
+        Request.GetArray('lines').Get(0, Line);
+        Line.AsObject().Add(KeyName, Value);
+    end;
+
+    local procedure AssertUsagePosted(ProjectNo: Code[20]; Quantity: Decimal)
+    var
+        Ledger: Record "Job Ledger Entry";
+    begin
+        Ledger.SetRange("Job No.", ProjectNo);
+        Ledger.SetRange("Entry Type", Ledger."Entry Type"::Usage);
+        Ledger.CalcSums(Quantity);
+        Assert.AreEqual(Quantity, Ledger.Quantity, 'Posted project usage');
     end;
 
     local procedure NewUsageRequest(var EntryNo: Integer) Request: JsonObject
