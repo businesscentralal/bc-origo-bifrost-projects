@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### #301
+
+- `Projects.PurchaseLine.Link` names the value that is wrong and gives a next step that fits it. An unknown document is refused on `documentNo`, an unknown line on `lineNo`, an unknown project on `projectNo` and an unknown task on `taskNo` (`RecordNotFound`). A total or heading task asks for a posting task. A planning line that does not fit the purchase line (type, No., Usage Link off, or created by the system) is refused with `InvalidParameter` on `planningLineNo` before anything is written; before, the raw Business Central error came back. The refusals for a blocked project and for `lineType` against a planning line have their own texts; their codes and parameters are unchanged. Repeating an existing link still returns `changed: false`.
+- The errors help of the type lists each code once and says when it occurs. Tests extend 97124, in 1033 and 1039. No new object IDs; no docs impact.
+
 ### #312
 
 - A user without a permission set of this app can use the generic data types on unrelated tables again. The guards against generic reads and writes run in the caller's session, and a missing execute right stopped the whole call with "the current permissions prevented the action". Codeunits 70013405, 70013442, 70013455, 70013467, 70013545, 70013577 and 70013578 now have `InherentPermissions = X` and `InherentEntitlements = X`. The same tables and fields are refused as before, no data right is given, and no permission set changes. New test codeunit 97197 `Proj. Guard Rights Tests ori` and test-only permission set 97197 `ProjGuardReader ori`. No new app object IDs; no docs impact.
