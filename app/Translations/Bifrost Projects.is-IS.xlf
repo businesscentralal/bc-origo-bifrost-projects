@@ -3237,6 +3237,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Dagurinn sem stundunum var bætt við.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType DayRespLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 4129493450 - NamedType 338418584" size-unit="char" translate="yes" xml:space="preserve">
+          <source>.</source>
+          <target>,</target>
+          <note from="Developer" annotates="general" priority="2">Decimal separator of numbers inside summary sentences; is-IS=,</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType DecimalSeparatorLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 4129493450 - NamedType 2126316087" size-unit="char" translate="yes" xml:space="preserve">
           <source>True when discard ended the visit and no time was recorded.</source>
           <target>Satt þegar discard lauk heimsókninni og enginn tími var skráður.</target>
@@ -3332,12 +3338,6 @@
           <target>Akstur %1.</target>
           <note from="Developer" annotates="general" priority="2">%1 = kilometres; is-IS=Akstur %1.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType MileageSummaryLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 4129493450 - NamedType 338418584" size-unit="char" translate="yes" xml:space="preserve">
-          <source>.</source>
-          <target>,</target>
-          <note from="Developer" annotates="general" priority="2">Decimal separator of numbers inside summary sentences; is-IS=,</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType DecimalSeparatorLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4129493450 - NamedType 3129818787" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send the missing key.</source>
@@ -6866,6 +6866,12 @@
           <target>archive=true krefst heimilda til að setja tímaskýrslur í safn. Ekkert var bókað.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=archive=true krefst heimilda til að setja tímaskýrslur í safn. Ekkert var bókað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Mgt ori - NamedType ArchivePermissionTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 941417072 - NamedType 2465029968" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Run Projects.TimeSheet.PreviewPost with the same filters and send the count it returns as expectedCount.</source>
+          <target>Keyrðu Projects.TimeSheet.PreviewPost með sömu síum og sendu fjöldann sem það skilar sem expectedCount.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Keyrðu Projects.TimeSheet.PreviewPost með sömu síum og sendu fjöldann sem það skilar sem expectedCount.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Mgt ori - NamedType CountNextTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 941417072 - NamedType 1666454473" size-unit="char" translate="yes" xml:space="preserve">
           <source>startingDate must be on or before endingDate.</source>
