@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### #307, #297
+
+- `Projects.Project.Update` with a new `billToCustomerNo` gives the planning lines the same unit price, line discount and line amount as the change on the Project Card. Before, a line with a number got a 100% line discount and a line amount of 0. There is no repair: check the line amounts of projects whose Bill-to customer was changed with this type. The help of the type says that the planning lines are updated and that the Sell-to customer follows only when it is blank.
+- A planning line update that sends `no`, `unitOfMeasureCode`, `quantity`, `unitCost` or `unitPrice` in one call gives the same amounts as separate calls, also for lines nested in `Projects.Task.Update` and `Projects.Project.Update`. Before, the line amount could keep the old price and show a discount that nobody had entered.
+- New object: codeunit 70013433 "Proj. Bill-to Update ori"; test codeunits 97133 and 97135.
+
 ### #312
 
 - A user without a permission set of this app can use the generic data types on unrelated tables again. The guards against generic reads and writes run in the caller's session, and a missing execute right stopped the whole call with "the current permissions prevented the action". Codeunits 70013405, 70013442, 70013455, 70013467, 70013545, 70013577 and 70013578 now have `InherentPermissions = X` and `InherentEntitlements = X`. The same tables and fields are refused as before, no data right is given, and no permission set changes. New test codeunit 97197 `Proj. Guard Rights Tests ori` and test-only permission set 97197 `ProjGuardReader ori`. No new app object IDs; no docs impact.
