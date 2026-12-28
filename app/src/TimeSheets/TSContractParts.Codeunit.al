@@ -10,7 +10,7 @@ codeunit 70013556 "TS Contract Parts ori"
     var
         SubmitPermissionWhenTxt: Label 'The caller cannot write time sheets, or is not the owner of the time sheet.', Locked = true;
         SubmitPermissionFixTxt: Label 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets, or ask the owner to submit.', Locked = true;
-        SubmitPreconditionWhenTxt: Label 'The time sheet has no open lines to submit, the call runs inside another uncommitted transaction, or the Projects domain of this type is turned off.', Locked = true;
+        SubmitPreconditionWhenTxt: Label 'The time sheet has neither open nor submitted lines, or lineNos is empty and there are no open lines; the call runs inside another uncommitted transaction; or the Projects domain of this type is turned off.', Locked = true;
         SubmitPreconditionFixTxt: Label 'Add lines first, run the call outside an uncommitted batch, or ask an administrator to turn on the domain in Projects Setup.', Locked = true;
         DecisionPermissionWhenTxt: Label 'The caller lacks access to a table used by this action, or is not the approver named on the time sheet.', Locked = true;
         DecisionPermissionFixTxt: Label 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets, or ask the approver named on the time sheet to decide.', Locked = true;
