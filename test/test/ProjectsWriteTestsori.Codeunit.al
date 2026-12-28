@@ -151,6 +151,7 @@ codeunit 97101 "Projects Write Tests ori"
     [Test]
     procedure Issue300_AC1_UnknownCustomerAndCurrency_NameTheKey()
     var
+        Project: Record Job;
         Request: JsonObject;
     begin
         Request := Library.NewProjectRequest();
@@ -159,6 +160,8 @@ codeunit 97101 "Projects Write Tests ori"
         Request := Library.NewProjectRequest();
         Request.Add('currencyCode', 'X300');
         Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Project.Create", Request, "Bifrost Error Code ori"::RecordNotFound, 'currencyCode');
+        Assert.AreEqual('X300', Library.ExecuteNative("Message Type ori"::"Projects.Project.Create", Request).GetText('received'), 'The unknown currency is returned');
+        Assert.IsFalse(Project.Get(Request.GetText('projectNo')), 'Nothing created');
         Request.Remove('currencyCode');
         Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.Create", Request), 'Success');
         Request.Add('currencyCode', 'X300');
@@ -166,6 +169,11 @@ codeunit 97101 "Projects Write Tests ori"
         Request.Remove('currencyCode');
         Request.Replace('billToCustomerNo', 'X300NOCUST');
         Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Project.Update", Request, "Bifrost Error Code ori"::RecordNotFound, 'billToCustomerNo');
+        Assert.AreEqual('X300NOCUST', Library.ExecuteNative("Message Type ori"::"Projects.Project.Update", Request).GetText('received'), 'The unknown customer is returned');
+        // Empty values are not looked up.
+        Request.Replace('billToCustomerNo', '');
+        Request.Add('currencyCode', '');
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.Update", Request), 'Success');
     end;
 
     [Test]
@@ -514,13 +522,13 @@ codeunit 97101 "Projects Write Tests ori"
         AssertOwnErrorHelp("Message Type ori"::"Projects.Usage.Submit", true, false, Checked);
         AssertOwnErrorHelp("Message Type ori"::"Projects.Usage.Transfer", true, false, Checked);
         AssertOwnErrorHelp("Message Type ori"::"Projects.Project.Create", true, true, Checked);
-        AssertOwnErrorHelp("Message Type ori"::"Projects.Project.Update", false, false, Checked);
-        AssertOwnErrorHelp("Message Type ori"::"Projects.Project.Copy", false, false, Checked);
-        AssertOwnErrorHelp("Message Type ori"::"Projects.Task.Create", false, false, Checked);
-        AssertOwnErrorHelp("Message Type ori"::"Projects.Task.Update", false, false, Checked);
-        AssertOwnErrorHelp("Message Type ori"::"Projects.PlanningLine.Create", false, false, Checked);
-        AssertOwnErrorHelp("Message Type ori"::"Projects.PlanningLine.Update", false, false, Checked);
-        AssertOwnErrorHelp("Message Type ori"::"Projects.Statistics.Get", false, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Project.Update", true, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Project.Copy", true, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Task.Create", true, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Task.Update", true, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.PlanningLine.Create", true, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.PlanningLine.Update", true, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Statistics.Get", true, false, Checked);
         AssertOwnErrorHelp("Message Type ori"::"Projects.BudgetVsActual.Get", true, false, Checked);
         Assert.AreEqual(22, Checked, 'Every type that shares the common error list is checked');
     end;
@@ -653,13 +661,17 @@ codeunit 97101 "Projects Write Tests ori"
         Assert.AreEqual(MessageType = "Message Type ori"::"Projects.Project.Create", Format(Errors).Contains('copyTasksFrom'), 'copyTasksFrom: ' + Format(MessageType));
         Contract := MessageType;
         Contract.GetParameters(Parameters);
-        foreach Entry in Parameters do
+        foreach Entry in Parameters do begin
             Declared.Add(Entry.AsObject().GetText('name'));
+            // The nested task number is written as in the refusal: tasks.taskNo.
+            if (Entry.AsObject().GetText('name') = 'tasks') and Format(Entry).Contains('"taskNo"') then
+                Declared.Add('tasks.taskNo');
+        end;
         // A word such as projectNo is a request key, so it must be a key of this operation.
         foreach Entry in Errors do
-            foreach Word in (Entry.AsObject().GetText('when') + ' ' + Entry.AsObject().GetText('fix')).Split(' ', ',', ';', ':', '(', ')', '.') do
-                if IsCamelCase(Word) then
-                    Assert.IsTrue(Declared.Contains(Word), 'The help names ' + Word + ', which is not a parameter of ' + Format(MessageType));
+            foreach Word in (Entry.AsObject().GetText('when') + ' ' + Entry.AsObject().GetText('fix')).Split(' ', ',', ';', ':', '(', ')') do
+                if IsCamelCase(Word.TrimEnd('.')) then
+                    Assert.IsTrue(Declared.Contains(Word.TrimEnd('.')), 'The help names ' + Word + ', which is not a parameter of ' + Format(MessageType));
         Checked += 1;
     end;
 

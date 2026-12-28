@@ -215,6 +215,14 @@ codeunit 97104 "Projects Copy Tests ori"
         Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.Copy", CopyRequest), 'Success');
         Task.SetRange("Job No.", TargetNo);
         Assert.AreEqual(1, Task.Count(), 'Only the ranged task is copied');
+        // One number leaves the range open at the other end.
+        TargetNo := NewTargetNo();
+        CopyRequest.Replace('targetProjectNo', TargetNo);
+        CopyRequest.Remove('toTaskNo');
+        CopyRequest.Replace('fromTaskNo', 'X100');
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.Copy", CopyRequest), 'Success');
+        Task.SetRange("Job No.", TargetNo);
+        Assert.AreEqual(2, Task.Count(), 'All tasks from the first number are copied');
     end;
 
     local procedure AddSourceTask(ProjectNo: Text; TaskNo: Text)

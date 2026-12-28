@@ -120,6 +120,10 @@ codeunit 70013514 "Projects Write ori"
             exit(false);
         if not CheckDates(Argument, Request, Project) then
             exit(false);
+        // A project number that is already used is refused by the insert; its tasks are not what is wrong.
+        if Operation = 'Create' then
+            if Project.Get(ProjectNo) then
+                exit(true);
         exit(CheckNestedTasks(Argument, Request, ProjectNo));
     end;
 

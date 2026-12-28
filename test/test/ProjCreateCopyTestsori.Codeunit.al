@@ -414,6 +414,52 @@ codeunit 97158 "Proj. Create Copy Tests ori"
     end;
 
     [Test]
+    procedure Issue290_CurrencyCode_WithNestedTasksAndLines()
+    var
+        Currency: Record Currency;
+        Project: Record Job;
+        PlanningLine: Record "Job Planning Line";
+        Request: JsonObject;
+        TaskRequest: JsonObject;
+        LineRequest: JsonObject;
+        Tasks: JsonArray;
+        Lines: JsonArray;
+        ProjectNo: Code[20];
+    begin
+        NewCurrency(Currency);
+        Request := Library.NewProjectRequest();
+        ProjectNo := CopyStr(Request.GetText('projectNo'), 1, MaxStrLen(ProjectNo));
+        LineRequest.Add('lineNo', 10000);
+        LineRequest.Add('type', 'Resource');
+        LineRequest.Add('no', 'X290NORESOURCE');
+        Lines.Add(LineRequest);
+        TaskRequest.Add('taskNo', 'X100');
+        TaskRequest.Add('planningLines', Lines);
+        Tasks.Add(TaskRequest);
+        Request.Add('currencyCode', Currency.Code);
+        Request.Add('tasks', Tasks);
+        // A refused planning line leaves no project, although the project is inserted before the currency.
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.Create", Request), 'Error');
+        Assert.IsFalse(Project.Get(ProjectNo), 'The refused planning line rolls back the project');
+        LineRequest.Replace('type', 'Text');
+        LineRequest.Remove('no');
+        LineRequest.Add('description', 'X text line');
+        Clear(Lines);
+        Lines.Add(LineRequest);
+        TaskRequest.Replace('planningLines', Lines);
+        Clear(Tasks);
+        Tasks.Add(TaskRequest);
+        Request.Replace('tasks', Tasks);
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.Create", Request), 'Success');
+        Project.Get(ProjectNo);
+        Assert.AreEqual(Currency.Code, Project."Currency Code", 'The new project has the currency');
+        PlanningLine.Get(ProjectNo, 'X100', 10000);
+        Assert.AreEqual(Currency.Code, PlanningLine."Currency Code", 'The nested planning line has the currency');
+        // The used project number is what is wrong, not the task in it.
+        Assert.AreNotEqual('PreconditionFailed', Library.ExecuteNative("Message Type ori"::"Projects.Project.Create", Request).GetText('code'), 'A used project number is not reported as a used task');
+    end;
+
+    [Test]
     procedure Issue291_TasksWithoutCustomer_AreMissingParameter()
     var
         Project: Record Job;
