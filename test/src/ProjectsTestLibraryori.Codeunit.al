@@ -1133,20 +1133,19 @@ codeunit 97102 "Projects Test Library ori"
     end;
 
     /// <summary>#305: a missing key, an unknown key and a wrong JSON type are refused with codes the help lists, in both languages.</summary>
-    /// <param name="MessageType">The message type under test.</param>
+    /// <param name="MessageType">The message type under test; it checks its own keys or writes.</param>
     /// <param name="ValidRequest">A request the type accepts.</param>
     /// <param name="RequiredKey">A required text key of the request; it is sent as an array.</param>
     procedure AssertSharedRefusalsInHelp(MessageType: Enum "Message Type ori"; ValidRequest: JsonObject; RequiredKey: Text)
     var
         Request: JsonObject;
-        EmptyRequest: JsonObject;
         WrongType: JsonArray;
     begin
-        AssertCallInHelp(MessageType, EmptyRequest, 'MissingParameter');
+        Request := ValidRequest.Clone().AsObject();
+        Request.Remove(RequiredKey);
+        AssertCallInHelp(MessageType, Request, 'MissingParameter');
         Request := ValidRequest.Clone().AsObject();
         Request.Add('unexpectedKey', 1);
-        // A read type refuses an unknown key only in strict mode, unless it checks its own keys.
-        Request.Add('strict', true);
         AssertCallInHelp(MessageType, Request, 'UnknownParameter');
         Request := ValidRequest.Clone().AsObject();
         Request.Replace(RequiredKey, WrongType);

@@ -3981,38 +3981,32 @@ codeunit 97147 "TS Native Bulk Tests"
     begin
         Library.AssertErrorHelpOncePerCode(MessageType);
         foreach LanguageId in Library.SupportedLanguages() do begin
-            // [WHEN] The first call has one new line, the second has none and answers with message.
+            // [WHEN] The first call has one new line, the second selects no days and answers with message.
+            // The shared dispatch helper adds the count that Post needs.
             Fixture172(Request, true, 1);
-            Library.AssertAnswerInHelp(MessageType, Library.DispatchInLanguage(LanguageId, MessageType, WithCount305(MessageType, Request, 1)), '');
-            if MessageType <> MessageType::"Projects.TimeSheet.PreviewPost" then
-                Library.AssertAnswerInHelp(MessageType, Library.DispatchInLanguage(LanguageId, MessageType, WithCount305(MessageType, Request, 0)), '');
+            Library.AssertAnswerInHelp(MessageType, Library.DispatchInLanguage(LanguageId, MessageType, Request.Clone().AsObject()), '');
+            Request.Add('startingDate', '2099-01-01');
+            Library.AssertAnswerInHelp(MessageType, Library.DispatchInLanguage(LanguageId, MessageType, Request.Clone().AsObject()), '');
         end;
         Fixture172(Request, true, 1);
-        BadRequest := WithCount305(MessageType, Request, 1);
+        BadRequest := Request.Clone().AsObject();
         BadRequest.Add('unexpectedKey', 1);
         Library.AssertCallInHelp(MessageType, BadRequest, 'UnknownParameter');
-        BadRequest := WithCount305(MessageType, Request, 0);
+        BadRequest := Request.Clone().AsObject();
         BadRequest.Remove('journalBatch');
         Library.AssertCallInHelp(MessageType, BadRequest, 'MissingParameter');
-        BadRequest := WithCount305(MessageType, Request, 1);
+        BadRequest := Request.Clone().AsObject();
         BadRequest.Add('startingDate', 'not a date');
         Library.AssertCallInHelp(MessageType, BadRequest, 'InvalidParameterFormat');
-        BadRequest := WithCount305(MessageType, Request, 0);
+        BadRequest := Request.Clone().AsObject();
         BadRequest.Replace('timeSheetNo', 'X-NOT-FOUND');
         Library.AssertCallInHelp(MessageType, BadRequest, 'RecordNotFound');
-        BadRequest := WithCount305(MessageType, Request, 1);
+        BadRequest := Request.Clone().AsObject();
         BadRequest.Add('documentNoMethod', 'ByDate');
         Batch.Get(Request.GetText('journalTemplate'), Request.GetText('journalBatch'));
         Batch."No. Series" := '';
         Batch.Modify(false);
         Library.AssertCallInHelp(MessageType, BadRequest, 'PreconditionFailed');
-    end;
-
-    local procedure WithCount305(MessageType: Enum "Message Type ori"; Request: JsonObject; ExpectedCount: Integer) Result: JsonObject
-    begin
-        Result := Request.Clone().AsObject();
-        if MessageType = MessageType::"Projects.TimeSheet.Post" then
-            Result.Add('expectedCount', ExpectedCount);
     end;
 
     /// <summary>#305 AC2/AC3: the Post help example works with confirmation turned on when only the identifiers and the count are replaced.</summary>

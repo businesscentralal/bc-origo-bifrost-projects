@@ -516,13 +516,19 @@ codeunit 97164 "TS Sheet Get Tests"
         Header: Record "Time Sheet Header";
         Library: Codeunit "Projects Test Library ori";
         Request: JsonObject;
+        SelectorRequest: JsonObject;
     begin
         CreateSheet(Header, NewResource(), UserId(), 'XOTHER', 20990105D);
         CreateLine(Header, "Time Sheet Status"::Open, 0);
         Request.Add('timeSheetNo', Header."No.");
         Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.TimeSheet.Get");
         Library.AssertCallInHelp("Message Type ori"::"Projects.TimeSheet.Get", Request, '');
-        Library.AssertSharedRefusalsInHelp("Message Type ori"::"Projects.TimeSheet.Get", Request, 'timeSheetNo');
+        // Without a selector the type returns every sheet of the caller; date needs resourceNo.
+        SelectorRequest.Add('date', '2099-01-05');
+        SelectorRequest.Add('resourceNo', Header."Resource No.");
+        Library.AssertSharedRefusalsInHelp("Message Type ori"::"Projects.TimeSheet.Get", SelectorRequest, 'resourceNo');
+        SelectorRequest.Add('take', 1);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.TimeSheet.Get", SelectorRequest, 'ConflictingIdentifiers');
         Header."Owner User ID" := 'XOTHER';
         Header.Modify(false);
         Library.AssertCallInHelp("Message Type ori"::"Projects.TimeSheet.Get", Request, 'PermissionDenied');

@@ -1118,11 +1118,12 @@ codeunit 97126 "Projects Report Tests ori"
         Planning := Library.NewPlanningRequest('Item');
         Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.PlanningLine.Create", Planning), 'Success');
         Request.Add('report', 'actualToBudget');
+        Request.Add('format', 'json');
         Request.Add('projectNo', Planning.GetText('projectNo'));
         Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.Report.Get");
         Library.AssertCallInHelp("Message Type ori"::"Projects.Report.Get", Request, '');
         Library.AssertSharedRefusalsInHelp("Message Type ori"::"Projects.Report.Get", Request, 'report');
-        Request.Add('format', 'pdf');
+        Request.Replace('format', 'pdf');
         Library.AssertCallInHelp("Message Type ori"::"Projects.Report.Get", Request, '');
         Request.Add('output', 'staged');
         Library.AssertCallInHelp("Message Type ori"::"Projects.Report.Get", Request, '');

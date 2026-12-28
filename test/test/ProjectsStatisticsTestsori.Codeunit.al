@@ -229,16 +229,42 @@ codeunit 97108 "Projects Statistics Tests ori"
     var
         Contract: Interface "Msg Contract ori";
         Request: JsonObject;
+        EmptyRequest: JsonObject;
         Effect: JsonObject;
     begin
         Request.Add('projectNo', NewStatisticsProject());
         Library.AssertCallInHelp("Message Type ori"::"Projects.Statistics.Get", Request, '');
-        Library.AssertSharedRefusalsInHelp("Message Type ori"::"Projects.Statistics.Get", Request, 'projectNo');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Statistics.Get", EmptyRequest, 'MissingParameter');
+        // An unknown key is ignored with a warning, and refused only when the call sends strict true.
+        Request.Add('unexpectedKey', 1);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Statistics.Get", Request, '');
+        Library.AssertAnswerInHelp("Message Type ori"::"Projects.Statistics.Get", DispatchStrict305(Request), 'UnknownParameter');
+        Request.Remove('unexpectedKey');
+        Request.Replace('projectNo', 1);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Statistics.Get", Request, 'InvalidParameterFormat');
         Request.Replace('projectNo', 'X-NO-SUCH-PROJECT');
         Library.AssertCallInHelp("Message Type ori"::"Projects.Statistics.Get", Request, 'BusinessCentralError');
         Contract := "Message Type ori"::"Projects.Statistics.Get";
         Contract.GetEffect(Effect);
         Assert.AreEqual('read', Effect.GetText('effect'), 'Statistics only reads');
         Assert.IsTrue(Effect.GetText('changes').StartsWith('Nothing is changed'), 'The effect says that nothing changes: ' + Effect.GetText('changes'));
+    end;
+
+    /// <summary>Sends Statistics.Get with strict true; Foundation answers in the default language of the setup.</summary>
+    local procedure DispatchStrict305(Request: JsonObject) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Commit();
+        Dispatcher.ExecuteStrict("Message Type ori"::"Projects.Statistics.Get", "Message Version ori"::"1.0", '', 'XPROJECTS305', 'application/json', RequestContent, ResponseContent, ContentType, false);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
     end;
 }

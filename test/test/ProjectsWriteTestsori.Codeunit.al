@@ -838,6 +838,8 @@ codeunit 97101 "Projects Write Tests ori"
         Library.AssertSharedRefusalsInHelp("Message Type ori"::"Projects.Project.Update", UpdateRequest, 'projectNo');
         Library.AssertSharedRefusalsInHelp("Message Type ori"::"Projects.Task.Create", TaskRequest, 'projectNo');
         Library.AssertSharedRefusalsInHelp("Message Type ori"::"Projects.Task.Update", TaskRequest, 'projectNo');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Task.Create", MissingRequest, 'MultipleErrors');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Task.Update", MissingRequest, 'MultipleErrors');
         MissingRequest := UpdateRequest.Clone().AsObject();
         MissingRequest.Replace('projectNo', 'X-NOT-FOUND');
         Library.AssertCallInHelp("Message Type ori"::"Projects.Project.Update", MissingRequest, 'RecordNotFound');
