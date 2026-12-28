@@ -138,7 +138,7 @@ codeunit 70013506 "Proj. Update Impl ori" implements "Msg Interface ori", "Msg D
     /// <summary>Documents nested write behavior.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Only supplied fields change. Nested records default to Create; operation Update explicitly changes an existing task or planning line. All changes roll back on a native error. No time sheets are processed.', Comment = 'is-IS=Aðeins innsendar upplýsingar breytast. Innfelldar færslur eru sjálfgefið stofnaðar; aðgerðin Update breytir fyrirliggjandi verkhluta eða áætlunarlínu. Allar breytingar eru afturkallaðar við innbyggða villu. Tímaskýrslur eru ekki unnar.';
+        NotesLbl: Label 'Only supplied fields change. Nested records default to Create; operation Update explicitly changes an existing task or planning line. All changes roll back on a native error. No time sheets are processed. A new billToCustomerNo updates the planning lines, as on the Project Card when the question is answered Yes. The Sell-to customer follows only when it is blank. A new customer with a currency sets the invoice currency and clears the project currency.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);

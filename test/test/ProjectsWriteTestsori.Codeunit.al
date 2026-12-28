@@ -423,13 +423,13 @@ codeunit 97101 "Projects Write Tests ori"
         Checked: Integer;
     begin
         // Issue #272, AC01 | Time: none | Risk: the 22 types that share the common error list
-        AssertOwnErrorHelp("Message Type ori"::"Projects.WIP.Calculate", false, false, Checked);
-        AssertOwnErrorHelp("Message Type ori"::"Projects.WIP.Get", false, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.WIP.Calculate", true, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.WIP.Get", true, false, Checked);
         AssertOwnErrorHelp("Message Type ori"::"Projects.WIP.Post", true, false, Checked);
         AssertOwnErrorHelp("Message Type ori"::"Projects.WIP.PreviewPost", true, false, Checked);
         AssertOwnErrorHelp("Message Type ori"::"Projects.Usage.Approve", true, false, Checked);
-        AssertOwnErrorHelp("Message Type ori"::"Projects.Usage.Get", false, false, Checked);
-        AssertOwnErrorHelp("Message Type ori"::"Projects.Usage.Link", false, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Usage.Get", true, false, Checked);
+        AssertOwnErrorHelp("Message Type ori"::"Projects.Usage.Link", true, false, Checked);
         AssertOwnErrorHelp("Message Type ori"::"Projects.Usage.List", false, false, Checked);
         AssertOwnErrorHelp("Message Type ori"::"Projects.Usage.Register", true, false, Checked);
         AssertOwnErrorHelp("Message Type ori"::"Projects.Usage.Reject", true, false, Checked);
