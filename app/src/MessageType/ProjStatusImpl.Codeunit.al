@@ -88,6 +88,7 @@ codeunit 70013516 "Proj. Status Impl ori" implements "Msg Interface ori", "Msg D
         Clear(Field);
         Field.Add('name', 'projectNo');
         Field.Add('type', 'string');
+        Field.Add('description', 'Number of the project.');
         Fields.Add(Field);
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
@@ -96,6 +97,7 @@ codeunit 70013516 "Proj. Status Impl ori" implements "Msg Interface ori", "Msg D
     /// <summary>Declares contract and native validation failures.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        ProjectsContract: Codeunit "Projects Contract ori";
         Contract: Codeunit "Msg Contract Mgt ori";
     begin
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'Neither status nor blocked was sent, or projectNo is missing.', 'Send projectNo and at least one of status or blocked.'));
@@ -104,6 +106,7 @@ codeunit 70013516 "Proj. Status Impl ori" implements "Msg Interface ori", "Msg D
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller lacks the native table permission.', 'Ask an administrator for the required Business Central role.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'status Completed was refused because the project has time sheet lines that are not posted. Nothing was changed.', 'Post or delete the time sheet lines named in nextStep, then send status again.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central refuses the status or blocked change.', 'Correct the reported native validation error; the operation is rolled back.'));
+        ProjectsContract.AddUnknownKey(Errors, false);
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>

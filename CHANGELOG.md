@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### #296
+
+- The help of the planning line, project, follow-up, budget, purchase order, journal transfer, archive, item usage, day plan and pending approval types matches the calls. Added codes and fields that were missing (`UnknownParameter`, `request`, `currency`, `projectNo`), and each code says when it occurs, once per type. Removed codes that cannot occur (`ConfirmationRequired` and `ConfirmationMismatch` for `PlanningLine.CreatePurchaseOrder`, `MissingParameter` for `MyDay.Get`, `InvalidParameter` for `Project.Archive`, three codes for `FollowUp.List`).
+- The four FollowUp types list only their own fields and show a full example answer. `PlanningLine.Update` says that a new quantity runs the standard price lookup.
+- Error help of these types is English only. 22 unused Icelandic translation units were removed. No code, field or refusal behaviour changed. No new object IDs.
+
 ### #312
 
 - A user without a permission set of this app can use the generic data types on unrelated tables again. The guards against generic reads and writes run in the caller's session, and a missing execute right stopped the whole call with "the current permissions prevented the action". Codeunits 70013405, 70013442, 70013455, 70013467, 70013545, 70013577 and 70013578 now have `InherentPermissions = X` and `InherentEntitlements = X`. The same tables and fields are refused as before, no data right is given, and no permission set changes. New test codeunit 97197 `Proj. Guard Rights Tests ori` and test-only permission set 97197 `ProjGuardReader ori`. No new app object IDs; no docs impact.

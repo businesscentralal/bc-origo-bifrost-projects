@@ -10,13 +10,6 @@ codeunit 70013534 "Proj. Item Usage Impl ori" implements "Msg Interface ori", "M
 
     var
         PermissionLbl: Label 'Ask an administrator for BIFROST Full ori and native purchase/project or inventory posting permissions.', Comment = 'is-IS=Biddu kerfisstjóra um BIFROST Full ori og innbyggðar innkaupa-, verkefna- eða birgðabókunarheimildir.';
-        MissingLbl: Label 'Send the parameter named in the refusal.', Comment = 'is-IS=Sendu viðfangið sem nefnt er í synjuninni.';
-        FormatLbl: Label 'Use the parameter type and length listed in the help.', Comment = 'is-IS=Notaðu gagnategund og lengd viðfangs sem tilgreind eru í hjálpinni.';
-        UnknownLbl: Label 'Remove the unknown parameter.', Comment = 'is-IS=Fjarlægðu óþekkta viðfangið.';
-        IdentifierLbl: Label 'Check the project and task nos.', Comment = 'is-IS=Athugaðu verkefnis- og verkhlutanúmerin.';
-        RefusedLbl: Label 'The request cannot be executed with the supplied parameters or permissions.', Comment = 'is-IS=Ekki er hægt að framkvæma beiðnina með sendum viðföngum eða heimildum.';
-        ConflictLbl: Label 'Use identifiers belonging to the same purchase line, project/task, or item/location.', Comment = 'is-IS=Notaðu auðkenni sem tilheyra sömu innkaupalínu, verkefni og verkhluta eða vöru og birgðageymslu.';
-        StatusLbl: Label 'Change the status with Projects.Project.SetStatus.', Comment = 'is-IS=Breyttu stöðunni með Projects.Project.SetStatus.';
 
     /// <summary>Checks native operation permissions before advertising availability.</summary>
     procedure IsEnabled(): Boolean
@@ -115,15 +108,31 @@ codeunit 70013534 "Proj. Item Usage Impl ori" implements "Msg Interface ori", "M
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         Contract: Codeunit "Msg Contract Mgt ori";
+        MissingParameterWhenTxt: Label 'A required key is missing or empty (projectNo, taskNo or lines, or itemNo or quantity on a line), or lines is an empty array.', Locked = true;
+        MissingParameterNextTxt: Label 'Send the key named by parameter.', Locked = true;
+        InvalidParameterFormatWhenTxt: Label 'A key has the wrong JSON type, length or date format, or an entry in lines is not an object.', Locked = true;
+        InvalidParameterFormatNextTxt: Label 'Correct the key named by parameter.', Locked = true;
+        UnknownParameterWhenTxt: Label 'data or a line has a key this type does not declare. Always refused; nothing is posted.', Locked = true;
+        UnknownParameterNextTxt: Label 'Remove the key named by parameter.', Locked = true;
+        InvalidParameterWhenTxt: Label 'postingDate is not a real date, quantity on a line is zero or less, or a line with serialNo is not for exactly one base unit.', Locked = true;
+        InvalidParameterNextTxt: Label 'Send a real postingDate, a quantity above zero and, with serialNo, a quantity of one base unit.', Locked = true;
+        RecordNotFoundWhenTxt: Label 'The project in projectNo, the task in taskNo, or the itemNo, variantCode, locationCode or unitOfMeasureCode of a line does not exist.', Locked = true;
+        RecordNotFoundNextTxt: Label 'Send an existing value for the key named by parameter.', Locked = true;
+        ConflictingIdentifiersWhenTxt: Label 'binCode on a line is not a bin of its locationCode.', Locked = true;
+        ConflictingIdentifiersNextTxt: Label 'Send a bin of the location named in locationCode.', Locked = true;
+        PreconditionFailedWhenTxt: Label 'The project in projectNo is not open or is blocked, or the task in taskNo is not a posting task.', Locked = true;
+        PreconditionFailedNextTxt: Label 'Open and unblock the project with Projects.Project.SetStatus, or send a posting task in taskNo.', Locked = true;
+        PermissionDeniedWhenTxt: Label 'The caller lacks the posting permissions, the app setup is off, or posting through Bifrost is not allowed.', Locked = true;
+        PermissionDeniedNextTxt: Label 'Ask an administrator for BIFROST Full ori and native project and inventory posting permissions.', Locked = true;
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, RefusedLbl, MissingLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, RefusedLbl, FormatLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, RefusedLbl, UnknownLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, RefusedLbl, FormatLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RefusedLbl, IdentifierLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, RefusedLbl, ConflictLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, RefusedLbl, StatusLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, RefusedLbl, PermissionLbl));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingParameterWhenTxt, MissingParameterNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, InvalidParameterFormatWhenTxt, InvalidParameterFormatNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownParameterWhenTxt, UnknownParameterNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidParameterWhenTxt, InvalidParameterNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RecordNotFoundWhenTxt, RecordNotFoundNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, ConflictingIdentifiersWhenTxt, ConflictingIdentifiersNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, PreconditionFailedWhenTxt, PreconditionFailedNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionDeniedWhenTxt, PermissionDeniedNextTxt));
         exit(true);
     end;
 

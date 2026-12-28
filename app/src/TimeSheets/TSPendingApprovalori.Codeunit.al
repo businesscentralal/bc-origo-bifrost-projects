@@ -127,14 +127,28 @@ codeunit 70013568 "TS Pending Approval ori" implements "Msg Interface ori", "Msg
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         Contract: Codeunit "Msg Contract Mgt ori";
+        PermissionDeniedWhenTxt: Label 'The caller lacks the permissions to read time sheets, or the app setup is off.', Locked = true;
+        PermissionDeniedNextTxt: Label 'Ask an administrator for the Bifrost and native time sheet read permissions.', Locked = true;
+        InvalidParameterWhenTxt: Label 'from is later than to (parameter from,to).', Locked = true;
+        InvalidParameterNextTxt: Label 'Send a from date on or before the to date.', Locked = true;
+        MissingParameterWhenTxt: Label 'Only one of from and to was sent (parameter from,to).', Locked = true;
+        MissingParameterNextTxt: Label 'Send both from and to, or neither.', Locked = true;
+        InvalidParameterFormatWhenTxt: Label 'A value has the wrong JSON type or is out of range: resourceNo is empty or over 20 characters, resourceId is not a non-empty GUID, from or to is not a YYYY-MM-DD date, type is not a time sheet line type, take is not a whole number from 1 to 1000, or skip is not a whole number of 0 or more.', Locked = true;
+        InvalidParameterFormatNextTxt: Label 'Correct the value of the key named by parameter.', Locked = true;
+        UnknownParameterWhenTxt: Label 'data has a key this type does not declare. Always refused; nothing is read.', Locked = true;
+        UnknownParameterNextTxt: Label 'Remove the key named by parameter.', Locked = true;
+        RecordNotFoundWhenTxt: Label 'No resource has the number in resourceNo or the id in resourceId.', Locked = true;
+        RecordNotFoundNextTxt: Label 'Send an existing resource, or omit both.', Locked = true;
+        ConflictingIdentifiersWhenTxt: Label 'resourceNo and resourceId name different resources.', Locked = true;
+        ConflictingIdentifiersNextTxt: Label 'Send one of them, or two that name the same resource.', Locked = true;
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, RefusedLbl, PermissionLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, RefusedLbl, DateLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, RefusedLbl, MissingLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, RefusedLbl, FormatLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, RefusedLbl, UnknownLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RefusedLbl, RecordLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, RefusedLbl, ConflictLbl));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionDeniedWhenTxt, PermissionDeniedNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidParameterWhenTxt, InvalidParameterNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingParameterWhenTxt, MissingParameterNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, InvalidParameterFormatWhenTxt, InvalidParameterFormatNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownParameterWhenTxt, UnknownParameterNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RecordNotFoundWhenTxt, RecordNotFoundNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, ConflictingIdentifiersWhenTxt, ConflictingIdentifiersNextTxt));
         exit(true);
     end;
 

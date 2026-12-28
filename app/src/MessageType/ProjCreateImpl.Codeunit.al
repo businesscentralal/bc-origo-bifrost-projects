@@ -88,6 +88,7 @@ codeunit 70013505 "Proj. Create Impl ori" implements "Msg Interface ori", "Msg D
         Clear(ResponseField);
         ResponseField.Add('name', 'projectNo');
         ResponseField.Add('type', 'string');
+        ResponseField.Add('description', 'Number of the created project.');
         Fields.Add(ResponseField);
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
@@ -102,6 +103,7 @@ codeunit 70013505 "Proj. Create Impl ori" implements "Msg Interface ori", "Msg D
         Errors := Contract.Errors();
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The project in copyTasksFrom does not exist.', 'Send an existing project in copyTasksFrom.'));
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, 'copyTasksFrom was sent together with tasks.', 'Send either copyTasksFrom or tasks; copy first and then call Projects.Task.Create, or create with tasks and then call Projects.Task.CopyFrom.'));
+        Contract.AddUnknownKey(Errors, false);
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>

@@ -67,11 +67,12 @@ codeunit 70013430 "Proj. Field Contract ori"
     end;
 
     /// <summary>Documents every typed refusal and its corrective action.</summary>
-    procedure GetErrors(var Errors: JsonArray): Boolean
+    procedure GetErrors(Brief: Boolean; var Errors: JsonArray): Boolean
     var
         Contract: Codeunit "Msg Contract Mgt ori";
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'A required identifier is missing.', 'Send projectNo and taskNo.'));
+        if Brief then
+            Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'A required identifier is missing.', 'Send projectNo and taskNo.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'A value has the wrong type or format.', 'Use the documented types and ISO dates.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'An unknown key was supplied.', 'Remove the unknown parameter.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The resource, project or task does not exist.', 'Use an existing identifier.'));

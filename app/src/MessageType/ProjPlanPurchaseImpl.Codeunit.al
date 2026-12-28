@@ -105,6 +105,7 @@ codeunit 70013424 "Proj. Plan Purchase Impl ori" implements "Msg Interface ori",
         Fields: JsonArray;
     begin
         Fields.Add(Contract.ResponseField('status', 'string', 'Success after preview rollback or purchase creation.'));
+        Fields.Add(Contract.ResponseField('projectNo', 'string', 'Number of the project.'));
         Fields.Add(Contract.ResponseField('proposals', 'array', 'planningLineNo, taskNo, itemNo, variantCode, locationCode, quantityToOrder, vendorNo, expectedReceiptDate.'));
         Fields.Add(Contract.ResponseField('purchaseOrders', 'array', 'number, vendorNo and lines with lineNo, taskNo and planningLineNo. Empty in preview.'));
         Fields.Add(Contract.ResponseField('skipped', 'array', 'planningLineNo, taskNo and reason: coveredByStockOrSupply, notItem or billableOnly.'));
@@ -118,19 +119,31 @@ codeunit 70013424 "Proj. Plan Purchase Impl ori" implements "Msg Interface ori",
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         Contract: Codeunit "Msg Contract Mgt ori";
-        NextStepLbl: Label 'Check the named parameter, project status, vendor and permissions. Finish or clear your lines on the Order Planning page before retrying.', Comment = 'is-IS=Athugaðu tilgreint viðfang, stöðu verkefnis, lánardrottin og heimildir. Ljúktu eða hreinsaðu línurnar þínar á síðunni Pöntunaráætlun áður en þú reynir aftur.';
-        RefusedLbl: Label 'The purchase request cannot be processed; nothing was changed.', Comment = 'is-IS=Ekki er hægt að vinna innkaupabeiðnina; engu var breytt.';
+        MissingParameterWhenTxt: Label 'projectNo is missing or empty, or an entry in vendorOverrides has no planningLineNo or vendorNo.', Locked = true;
+        MissingParameterNextTxt: Label 'Send the key named by parameter.', Locked = true;
+        UnknownParameterWhenTxt: Label 'data or an entry in vendorOverrides has a key this type does not declare. Always refused; nothing is written.', Locked = true;
+        UnknownParameterNextTxt: Label 'Remove the key named by parameter.', Locked = true;
+        InvalidParameterFormatWhenTxt: Label 'A key has the wrong JSON type or length: projectNo, taskNo, preview, planningLineNos (positive unique integers) or vendorOverrides (objects with planningLineNo and vendorNo).', Locked = true;
+        InvalidParameterFormatNextTxt: Label 'Correct the key named by parameter.', Locked = true;
+        RecordNotFoundWhenTxt: Label 'The project in projectNo, the task in taskNo, a line in planningLineNos, or the vendorNo or planningLineNo of an override does not exist or is not selected.', Locked = true;
+        RecordNotFoundNextTxt: Label 'Send existing values for the key named by parameter.', Locked = true;
+        ConflictingIdentifiersWhenTxt: Label 'taskNo and planningLineNos were both sent, a number in planningLineNos is on several tasks, or two overrides name the same planningLineNo.', Locked = true;
+        ConflictingIdentifiersNextTxt: Label 'Send taskNo or planningLineNos, and name each line once.', Locked = true;
+        PreconditionFailedWhenTxt: Label 'The project is not open or is blocked (projectNo), you have lines on the Order Planning page (no parameter), or an item line has no vendor or a blocked vendor (vendorNo).', Locked = true;
+        PreconditionFailedNextTxt: Label 'Open and unblock the project, finish or clear your Order Planning lines, or send an unblocked vendor in vendorOverrides.', Locked = true;
+        PermissionDeniedWhenTxt: Label 'The caller lacks the purchase and planning permissions or the app setup is off.', Locked = true;
+        PermissionDeniedNextTxt: Label 'Ask an administrator for BIFROST Full ori and native project and purchase permissions.', Locked = true;
+        BusinessCentralErrorWhenTxt: Label 'Business Central refuses the planning or purchase order creation. All changes are rolled back.', Locked = true;
+        BusinessCentralErrorNextTxt: Label 'Correct the reported native error and retry.', Locked = true;
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, RefusedLbl, NextStepLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, RefusedLbl, NextStepLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, RefusedLbl, NextStepLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RefusedLbl, NextStepLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, RefusedLbl, NextStepLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, RefusedLbl, NextStepLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, RefusedLbl, NextStepLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConfirmationRequired, RefusedLbl, NextStepLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConfirmationMismatch, RefusedLbl, NextStepLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, RefusedLbl, NextStepLbl));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingParameterWhenTxt, MissingParameterNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownParameterWhenTxt, UnknownParameterNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, InvalidParameterFormatWhenTxt, InvalidParameterFormatNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RecordNotFoundWhenTxt, RecordNotFoundNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, ConflictingIdentifiersWhenTxt, ConflictingIdentifiersNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, PreconditionFailedWhenTxt, PreconditionFailedNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionDeniedWhenTxt, PermissionDeniedNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, BusinessCentralErrorWhenTxt, BusinessCentralErrorNextTxt));
         exit(true);
     end;
 

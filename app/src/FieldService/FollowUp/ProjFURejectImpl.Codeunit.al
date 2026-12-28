@@ -87,7 +87,7 @@ codeunit 70013451 "Proj. FU Reject Impl ori" implements "Msg Interface ori", "Ms
     var
         VisitContract: Codeunit "Proj. Follow-up Contract ori";
     begin
-        VisitContract.AddResponse(Response);
+        VisitContract.AddResponse(Response, 4);
         exit(true);
     end;
 
@@ -96,7 +96,7 @@ codeunit 70013451 "Proj. FU Reject Impl ori" implements "Msg Interface ori", "Ms
     var
         VisitContract: Codeunit "Proj. Follow-up Contract ori";
     begin
-        VisitContract.AddErrors(Errors);
+        VisitContract.AddErrors(Errors, 4);
         exit(true);
     end;
 
@@ -134,7 +134,7 @@ codeunit 70013451 "Proj. FU Reject Impl ori" implements "Msg Interface ori", "Ms
     var
         Contract: Codeunit "Msg Contract Mgt ori";
     begin
-        Examples.Add(Contract.Example('Follow-up reject', '{"type":"Projects.FollowUp.Reject","data":{"requestId":1,"reason":"Already covered"}}', '{"status":"Success","summary":"Follow-up request processed."}'));
+        Examples.Add(Contract.Example('Follow-up rejection', '{"type":"Projects.FollowUp.Reject","data":{"requestId":1,"reason":"Already covered"}}', '{"status":"Success","requestId":1,"requestStatus":"Rejected","request":{"requestId":1,"projectNo":"P00010","taskNo":"1000","resourceNo":"TECH01","description":"Replace valve","estimatedHours":3,"urgency":"normal","status":"Rejected","convertedTaskNo":"","resourcePlanningLineNo":0,"reason":"Already covered","items":[],"photos":[]},"summary":"Follow-up request 1 is Rejected."}'));
         exit(true);
     end;
 

@@ -89,10 +89,12 @@ codeunit 70013515 "Proj. Copy Impl ori" implements "Msg Interface ori", "Msg Dis
         Clear(ResponseField);
         ResponseField.Add('name', 'projectNo');
         ResponseField.Add('type', 'string');
+        ResponseField.Add('description', 'Number of the new project.');
         Fields.Add(ResponseField);
         Clear(ResponseField);
         ResponseField.Add('name', 'sourceProjectNo');
         ResponseField.Add('type', 'string');
+        ResponseField.Add('description', 'Number of the project that was copied.');
         Fields.Add(ResponseField);
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
@@ -106,6 +108,7 @@ codeunit 70013515 "Proj. Copy Impl ori" implements "Msg Interface ori", "Msg Dis
     begin
         Errors := Contract.Errors('the source project in projectNo');
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'targetProjectNo already exists. Nothing was copied.', 'Send a new targetProjectNo that does not exist.'));
+        Contract.AddUnknownKey(Errors, false);
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>

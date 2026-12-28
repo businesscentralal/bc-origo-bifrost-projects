@@ -90,14 +90,17 @@ codeunit 70013510 "Proj. Plan Update Impl ori" implements "Msg Interface ori", "
         Clear(ResponseField);
         ResponseField.Add('name', 'projectNo');
         ResponseField.Add('type', 'string');
+        ResponseField.Add('description', 'Number of the project.');
         Fields.Add(ResponseField);
         Clear(ResponseField);
         ResponseField.Add('name', 'taskNo');
         ResponseField.Add('type', 'string');
+        ResponseField.Add('description', 'Project task number of the planning line.');
         Fields.Add(ResponseField);
         Clear(ResponseField);
         ResponseField.Add('name', 'lineNo');
         ResponseField.Add('type', 'integer');
+        ResponseField.Add('description', 'Number of the changed planning line.');
         Fields.Add(ResponseField);
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
@@ -109,6 +112,7 @@ codeunit 70013510 "Proj. Plan Update Impl ori" implements "Msg Interface ori", "
         Contract: Codeunit "Projects Contract ori";
     begin
         Errors := Contract.Errors('the project in projectNo, the task in taskNo or the planning line in lineNo');
+        Contract.AddUnknownKey(Errors, false);
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>
@@ -148,7 +152,7 @@ codeunit 70013510 "Proj. Plan Update Impl ori" implements "Msg Interface ori", "
     /// <summary>Documents nested write behavior.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Only supplied fields change. Nested records default to Create; operation Update explicitly changes an existing task or planning line. All changes roll back on a native error. No time sheets are processed.', Comment = 'is-IS=Aðeins innsendar upplýsingar breytast. Innfelldar færslur eru sjálfgefið stofnaðar; aðgerðin Update breytir fyrirliggjandi verkhluta eða áætlunarlínu. Allar breytingar eru afturkallaðar við innbyggða villu. Tímaskýrslur eru ekki unnar.';
+        NotesLbl: Label 'Only supplied fields change, with one exception: a new quantity runs the standard price lookup, which can replace a unit cost and unit price set by hand. Send unitCost and unitPrice in the same call to keep them. Nested records default to Create; operation Update explicitly changes an existing task or planning line. All changes roll back on a native error. No time sheets are processed.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);

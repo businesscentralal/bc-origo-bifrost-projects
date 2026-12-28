@@ -89,7 +89,7 @@ codeunit 70013431 "Proj. My Day Impl ori" implements "Msg Interface ori", "Msg D
     var
         Contract: Codeunit "Proj. Field Contract ori";
     begin
-        exit(Contract.GetErrors(Errors));
+        exit(Contract.GetErrors(false, Errors));
     end;
 
     /// <summary>Documents the effect.</summary>

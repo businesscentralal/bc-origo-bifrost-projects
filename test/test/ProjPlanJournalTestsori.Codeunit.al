@@ -302,7 +302,7 @@ codeunit 97179 "Proj. Plan Journal Tests ori"
         Assert.AreEqual(EnglishOverview, Overview, 'English-only help');
         Impl.GetErrors(Errors);
         Errors.WriteTo(IcelandicErrors);
-        Assert.AreNotEqual(EnglishErrors, IcelandicErrors, 'Refusals and next steps translated');
+        Assert.AreEqual(EnglishErrors, IcelandicErrors, 'English-only error help (#296)');
         Impl.GetEffect(Effect);
         Assert.AreEqual('write', Effect.GetText('effect'), 'No confirmation needed');
         GlobalLanguage(PreviousLanguage);

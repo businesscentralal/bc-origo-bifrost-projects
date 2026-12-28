@@ -90,9 +90,11 @@ codeunit 70013539 "Proj. Archive Impl ori" implements "Msg Interface ori", "Msg 
     var
         Contract: Codeunit "Msg Contract Mgt ori";
         Fields: JsonArray;
-        DescriptionLbl: Label 'The new archived version number, or archived versions including tasks and planning lines when versionNo selects one version.', Comment = 'is-IS=Númer nýrrar vistaðrar útgáfu eða vistaðar útgáfur með verkhlutum og áætlunarlínum þegar versionNo velur eina útgáfu.';
+        ProjectNoTxt: Label 'Number of the archived project.', Locked = true;
+        VersionNoTxt: Label 'Number of the new archive version.', Locked = true;
     begin
-        Fields.Add(Contract.Parameter('versionNo', 'integer', true, DescriptionLbl));
+        Fields.Add(Contract.Parameter('projectNo', 'string', true, ProjectNoTxt));
+        Fields.Add(Contract.Parameter('versionNo', 'integer', true, VersionNoTxt));
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
         exit(true);
@@ -102,23 +104,28 @@ codeunit 70013539 "Proj. Archive Impl ori" implements "Msg Interface ori", "Msg 
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         Contract: Codeunit "Msg Contract Mgt ori";
-        InvalidLbl: Label 'The named parameter is invalid or missing.', Comment = 'is-IS=Tilgreint viðfang er ógilt eða vantar.';
-        MissingLbl: Label 'Send the parameter named in the refusal.', Comment = 'is-IS=Sendu viðfangið sem nefnt er í synjuninni.';
-        FormatLbl: Label 'Use the parameter type and length listed in the help.', Comment = 'is-IS=Notaðu gagnategund og lengd viðfangs sem tilgreind eru í hjálpinni.';
-        UnknownLbl: Label 'Remove the unknown parameter.', Comment = 'is-IS=Fjarlægðu óþekkta viðfangið.';
-        VersionLbl: Label 'List versions with Projects.ProjectArchive.Get.', Comment = 'is-IS=Sýndu útgáfur með Projects.ProjectArchive.Get.';
-        SetupLbl: Label 'Turn on Archive Projects in Jobs Setup.', Comment = 'is-IS=Kveiktu á vistun verkefnaútgáfa í uppsetningu verkefna.';
-        PermissionsLbl: Label 'Ask an administrator for BIFROST Full ori to archive, or BIFROST Read ori to read archives, and the native project permissions.', Comment = 'is-IS=Biddu kerfisstjóra um BIFROST Full ori til að vista útgáfu eða BIFROST Read ori til að lesa vistaðar útgáfur og innbyggðar verkefnaheimildir.';
-        NativeLbl: Label 'Correct the native validation error and retry; the failed archive is rolled back.', Comment = 'is-IS=Leiðréttu innbyggðu villuna og reyndu aftur; misheppnuð vistun er afturkölluð.';
+        MissingParameterWhenTxt: Label 'projectNo is missing or empty.', Locked = true;
+        MissingParameterNextTxt: Label 'Send the project number in projectNo.', Locked = true;
+        InvalidParameterFormatWhenTxt: Label 'projectNo is not a JSON string of at most 20 characters.', Locked = true;
+        InvalidParameterFormatNextTxt: Label 'Send projectNo as a string of at most 20 characters.', Locked = true;
+        UnknownParameterWhenTxt: Label 'data has a key other than projectNo. Always refused; nothing is archived.', Locked = true;
+        UnknownParameterNextTxt: Label 'Remove the key named by parameter.', Locked = true;
+        RecordNotFoundWhenTxt: Label 'The project in projectNo does not exist.', Locked = true;
+        RecordNotFoundNextTxt: Label 'Send an existing project in projectNo.', Locked = true;
+        PreconditionFailedWhenTxt: Label 'Archive Projects is set to Never in Jobs Setup, or Jobs Setup does not exist (parameter projectNo).', Locked = true;
+        PreconditionFailedNextTxt: Label 'Turn on Archive Projects in Jobs Setup.', Locked = true;
+        PermissionDeniedWhenTxt: Label 'The caller lacks the archive permissions or the app setup is off.', Locked = true;
+        PermissionDeniedNextTxt: Label 'Ask an administrator for BIFROST Full ori and the native project permissions.', Locked = true;
+        BusinessCentralErrorWhenTxt: Label 'Business Central refuses the native archive action. Nothing is archived.', Locked = true;
+        BusinessCentralErrorNextTxt: Label 'Correct the reported native error and retry.', Locked = true;
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, InvalidLbl, MissingLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, InvalidLbl, FormatLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, InvalidLbl, UnknownLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidLbl, VersionLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, InvalidLbl, VersionLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, InvalidLbl, SetupLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, InvalidLbl, PermissionsLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, InvalidLbl, NativeLbl));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingParameterWhenTxt, MissingParameterNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, InvalidParameterFormatWhenTxt, InvalidParameterFormatNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownParameterWhenTxt, UnknownParameterNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RecordNotFoundWhenTxt, RecordNotFoundNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, PreconditionFailedWhenTxt, PreconditionFailedNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionDeniedWhenTxt, PermissionDeniedNextTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, BusinessCentralErrorWhenTxt, BusinessCentralErrorNextTxt));
         exit(true);
     end;
 

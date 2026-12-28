@@ -807,4 +807,288 @@ codeunit 97101 "Projects Write Tests ori"
         end;
         GlobalLanguage(PreviousLanguage);
     end;
+
+    // #296: planning line, project, follow-up and day plan calls compared with their help.
+    [Test]
+    procedure ErrorsAreOncePerCodeAndSayWhen()
+    var
+        MessageType: Enum "Message Type ori";
+        Entry: JsonToken;
+        Conditions: List of [Text];
+        Condition: Text;
+    begin
+        foreach MessageType in AllTypes() do begin
+            Library.AssertErrorHelpOncePerCode(MessageType);
+            Clear(Conditions);
+            foreach Entry in Library.ErrorHelp(1033, MessageType) do begin
+                Condition := Entry.AsObject().GetText('when');
+                Assert.IsFalse(Conditions.Contains(Condition), 'Two codes share one condition: ' + Format(MessageType) + ' ' + Condition);
+                Conditions.Add(Condition);
+            end;
+        end;
+    end;
+
+    [Test]
+    procedure CodesThatCannotOccurStayOut()
+    begin
+        AssertNotListed("Message Type ori"::"Projects.PlanningLine.CreatePurchaseOrder", 'ConfirmationRequired');
+        AssertNotListed("Message Type ori"::"Projects.PlanningLine.CreatePurchaseOrder", 'ConfirmationMismatch');
+        AssertNotListed("Message Type ori"::"Projects.MyDay.Get", 'MissingParameter');
+        AssertNotListed("Message Type ori"::"Projects.Project.Archive", 'InvalidParameter');
+        AssertNotListed("Message Type ori"::"Projects.FollowUp.List", 'MissingParameter');
+        AssertNotListed("Message Type ori"::"Projects.FollowUp.List", 'PreconditionFailed');
+        AssertNotListed("Message Type ori"::"Projects.FollowUp.List", 'BusinessCentralError');
+        Assert.IsTrue(Library.HelpListsCode("Message Type ori"::"Projects.VisitBrief.Get", 'MissingParameter'), 'The visit brief keeps MissingParameter.');
+    end;
+
+    [Test]
+    procedure FieldsHaveDescriptionsAndExamplesAreFull()
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Contract: Interface "Msg Contract ori";
+        MessageType: Enum "Message Type ori";
+        Served: JsonObject;
+        Field: JsonToken;
+        Examples: JsonArray;
+        Example: JsonObject;
+        Token: JsonToken;
+        Answer: Text;
+    begin
+        foreach MessageType in AllTypes() do begin
+            Clear(Served);
+            Assert.IsTrue(ContractMgt.GetContract(MessageType, Served), 'Help contract: ' + Format(MessageType));
+            if MessageType <> "Message Type ori"::"Projects.ItemUsage.Post" then
+                foreach Field in Served.GetObject('response').GetArray('fields') do
+                    Assert.IsTrue(Field.AsObject().Contains('description'), 'No description: ' + Format(MessageType) + ' ' + Field.AsObject().GetText('name'));
+        end;
+        foreach MessageType in FollowUpTypes() do begin
+            Contract := MessageType;
+            Clear(Examples);
+            Contract.GetExamples(Examples);
+            Examples.Get(0, Token);
+            Example := Token.AsObject();
+            Example.WriteTo(Answer);
+            Clear(Served);
+            Contract.GetResponse(Served);
+            foreach Field in Served.GetArray('fields') do
+                Assert.IsTrue(Answer.Contains(Field.AsObject().GetText('name')), 'The example lacks a field: ' + Format(MessageType) + ' ' + Answer);
+        end;
+    end;
+
+    [Test]
+    procedure UndeclaredKeyIsRefusedAsDocumented()
+    var
+        MessageType: Enum "Message Type ori";
+        Types: List of [Enum "Message Type ori"];
+        Request: JsonObject;
+    begin
+        Library.Initialize();
+        Types.Add("Message Type ori"::"Projects.PlanningLine.Create");
+        Types.Add("Message Type ori"::"Projects.PlanningLine.Update");
+        Types.Add("Message Type ori"::"Projects.Project.Create");
+        Types.Add("Message Type ori"::"Projects.Project.Copy");
+        Types.Add("Message Type ori"::"Projects.Project.SetStatus");
+        Request.Add('noSuchKey', 'X');
+        foreach MessageType in Types do
+            Library.AssertCallInHelp(MessageType, Request, 'UnknownParameter');
+    end;
+
+    [Test]
+    procedure ProjectAndPlanningAnswersAreInHelp()
+    var
+        JobsSetup: Record "Jobs Setup";
+        Fixture: Codeunit "Proj. Plan Purch Fixture ori";
+        Request: JsonObject;
+        Line: JsonObject;
+        ProjectNo: Text;
+        Answers: List of [JsonObject];
+        Answer: JsonObject;
+        Usage: JsonObject;
+        ArchiveSetting: Enum "Job Archive Option";
+        LanguageId: Integer;
+    begin
+        ProjectNo := Fixture.Seed(true).GetText('projectNo');
+
+        // Previewed before the next line adds an item without a vendor.
+        Request.Add('projectNo', ProjectNo);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PlanningLine.CreatePurchaseOrder", WithValue(Request, 'preview', true), '');
+        Clear(Request);
+        Line := Fixture.NewItemRequest(CopyStr(ProjectNo, 1, 20), 20000);
+        Line.Remove('lineNo');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PlanningLine.Create", Line, '');
+        Request.Add('projectNo', ProjectNo);
+        Request.Add('taskNo', 'X100');
+        Request.Add('lineNo', 10000);
+        Request.Add('description', 'X296 changed');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PlanningLine.Update", Request, '');
+
+        Clear(Request);
+        Request.Add('projectNo', ProjectNo);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.BudgetVsActual.Get", Request, '');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.BudgetVsActual.Get", WithText(Request, 'taskNo', 'X296NONE'), 'RecordNotFound');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.SetStatus", WithText(Request, 'blocked', 'None'), '');
+
+        foreach LanguageId in Library.SupportedLanguages() do begin
+            Clear(Request);
+            Request.Add('projectNo', NewNo());
+            Request.Add('description', 'X296 created');
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.Project.Create", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.Project.Create", Request), '');
+            Clear(Request);
+            Request.Add('projectNo', ProjectNo);
+            Request.Add('targetProjectNo', NewNo());
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.Project.Copy", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.Project.Copy", Request), '');
+        end;
+
+        JobsSetup.Get();
+        ArchiveSetting := JobsSetup."Archive Jobs";
+        JobsSetup."Archive Jobs" := JobsSetup."Archive Jobs"::Question;
+        JobsSetup.Modify(false);
+        Clear(Request);
+        Request.Add('projectNo', ProjectNo);
+        foreach LanguageId in Library.SupportedLanguages() do
+            Answers.Add(Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.Project.Archive", Request));
+        // Restored before asserting: the calls commit.
+        JobsSetup.Get();
+        JobsSetup."Archive Jobs" := ArchiveSetting;
+        JobsSetup.Modify(false);
+        Commit();
+        foreach Answer in Answers do
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.Project.Archive", Answer, '');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.Archive", WithText(Request, 'versionNo', '1'), 'UnknownParameter');
+        Request.Replace('projectNo', 'X296NONE');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.Archive", Request, 'RecordNotFound');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PlanningLine.CreatePurchaseOrder", Request, 'RecordNotFound');
+        Usage := WithText(Request, 'taskNo', 'X100');
+        Usage.Add('lines', EmptyLines());
+        Usage.Add('expectedCount', 1);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.ItemUsage.Post", Usage, 'RecordNotFound');
+    end;
+
+    [Test]
+    procedure JournalTransferAnswerIsInHelp()
+    var
+        Fixture: Codeunit "Proj. Plan Journal Fixture ori";
+        Request: JsonObject;
+    begin
+        Request := Fixture.Seed();
+        // One call only: a second transfer of the same planning lines asks for confirmation.
+        Library.AssertAnswerInHelp("Message Type ori"::"Projects.PlanningLine.TransferToJournal", Library.DispatchInLanguage(1039, "Message Type ori"::"Projects.PlanningLine.TransferToJournal", Request), '');
+        Request.Replace('batchName', 'X296NONE');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PlanningLine.TransferToJournal", Request, 'RecordNotFound');
+    end;
+
+    [Test]
+    procedure FollowUpDayPlanAndApprovalAnswersAreInHelp()
+    var
+        Fixture: Codeunit "Proj. Follow-up Fixture ori";
+        Manifest: JsonObject;
+        Request: JsonObject;
+        Answer: JsonObject;
+        Id: Integer;
+        LanguageId: Integer;
+    begin
+        Library.Initialize();
+        Manifest := Fixture.Seed();
+        foreach LanguageId in Library.SupportedLanguages() do begin
+            Clear(Request);
+            Request.Add('projectNo', Manifest.GetText('projectNo'));
+            Request.Add('taskNo', Manifest.GetText('taskNo'));
+            Request.Add('description', 'X296 follow-up');
+            Request.Add('estimatedHours', 1);
+            Answer := Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.FollowUp.Request", Request);
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.FollowUp.Request", Answer, '');
+            Id := Answer.GetInteger('requestId');
+
+            Clear(Request);
+            Request.Add('projectNo', Manifest.GetText('projectNo'));
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.FollowUp.List", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.FollowUp.List", Request), '');
+
+            Clear(Request);
+            Request.Add('requestId', Id);
+            Request.Add('target', 'existingTask');
+            Request.Add('preview', true);
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.FollowUp.Convert", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.FollowUp.Convert", Request), '');
+            if LanguageId = 1033 then begin
+                Request.Replace('preview', false);
+                Library.AssertAnswerInHelp("Message Type ori"::"Projects.FollowUp.Convert", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.FollowUp.Convert", Request), '');
+            end else begin
+                Clear(Request);
+                Request.Add('requestId', Id);
+                Request.Add('reason', 'X296 covered');
+                Library.AssertAnswerInHelp("Message Type ori"::"Projects.FollowUp.Reject", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.FollowUp.Reject", Request), '');
+            end;
+        end;
+
+        Clear(Request);
+        Request.Add('take', 0);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.FollowUp.List", Request, 'InvalidParameterFormat');
+        Clear(Request);
+        Request.Add('requestId', 2147483000);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.FollowUp.Reject", Request, 'MissingParameter');
+        Request.Add('target', 'existingTask');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.FollowUp.Convert", Request, 'RecordNotFound');
+
+        Clear(Request);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.MyDay.Get", Request, '');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PendingApproval.Get", Request, '');
+        Request.Add('from', '2026-01-01');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PendingApproval.Get", Request, 'MissingParameter');
+        Fixture.Cleanup(Manifest);
+    end;
+
+    local procedure AssertNotListed(MessageType: Enum "Message Type ori"; ErrorCode: Text)
+    begin
+        Assert.IsFalse(Library.HelpListsCode(MessageType, ErrorCode), Format(MessageType) + ' lists ' + ErrorCode);
+    end;
+
+    local procedure WithText(Request: JsonObject; KeyName: Text; Value: Text) Result: JsonObject
+    begin
+        Result := Request.Clone().AsObject();
+        Result.Add(KeyName, Value);
+    end;
+
+    local procedure WithValue(Request: JsonObject; KeyName: Text; Value: Boolean) Result: JsonObject
+    begin
+        Result := Request.Clone().AsObject();
+        Result.Add(KeyName, Value);
+    end;
+
+    local procedure EmptyLines() Lines: JsonArray
+    var
+        Line: JsonObject;
+    begin
+        Line.Add('itemNo', 'X296NONE');
+        Line.Add('quantity', 1);
+        Lines.Add(Line);
+    end;
+
+    local procedure NewNo(): Text
+    begin
+        exit(CopyStr('X' + DelChr(Format(CreateGuid(), 0, 4), '=', '{}-'), 1, 20));
+    end;
+
+    local procedure FollowUpTypes() Types: List of [Enum "Message Type ori"]
+    begin
+        Types.Add("Message Type ori"::"Projects.FollowUp.Request");
+        Types.Add("Message Type ori"::"Projects.FollowUp.List");
+        Types.Add("Message Type ori"::"Projects.FollowUp.Convert");
+        Types.Add("Message Type ori"::"Projects.FollowUp.Reject");
+    end;
+
+    local procedure AllTypes() Types: List of [Enum "Message Type ori"]
+    begin
+        Types := FollowUpTypes();
+        Types.Add("Message Type ori"::"Projects.PlanningLine.Create");
+        Types.Add("Message Type ori"::"Projects.PlanningLine.Update");
+        Types.Add("Message Type ori"::"Projects.PlanningLine.CreatePurchaseOrder");
+        Types.Add("Message Type ori"::"Projects.PlanningLine.TransferToJournal");
+        Types.Add("Message Type ori"::"Projects.Project.Create");
+        Types.Add("Message Type ori"::"Projects.Project.Copy");
+        Types.Add("Message Type ori"::"Projects.Project.SetStatus");
+        Types.Add("Message Type ori"::"Projects.Project.Archive");
+        Types.Add("Message Type ori"::"Projects.BudgetVsActual.Get");
+        Types.Add("Message Type ori"::"Projects.PendingApproval.Get");
+        Types.Add("Message Type ori"::"Projects.ItemUsage.Post");
+        Types.Add("Message Type ori"::"Projects.MyDay.Get");
+    end;
 }

@@ -24,9 +24,13 @@ codeunit 70013538 "Projects Archive ori"
     var
         Input: Codeunit "Projects Followup Input ori";
         ProjectLbl: Label 'Exact project number to archive or list archived versions for.', Comment = 'is-IS=Nákvæmt verkefnisnúmer til að vista útgáfu af eða lesa vistaðar útgáfur fyrir.';
+        ArchiveProjectTxt: Label 'Exact number of the project to archive.', Locked = true;
         VersionLbl: Label 'Optional positive archived version number; omitted lists all versions.', Comment = 'is-IS=Valfrjálst jákvætt númer vistaðrar útgáfu; ef því er sleppt birtast allar útgáfur.';
     begin
-        Result.Add(Input.Parameter('projectNo', 'string', true, ProjectLbl, 20));
+        if CreateVersion then
+            Result.Add(Input.Parameter('projectNo', 'string', true, ArchiveProjectTxt, 20))
+        else
+            Result.Add(Input.Parameter('projectNo', 'string', true, ProjectLbl, 20));
         if not CreateVersion then
             Result.Add(Input.Parameter('versionNo', 'integer', false, VersionLbl, 0));
     end;
