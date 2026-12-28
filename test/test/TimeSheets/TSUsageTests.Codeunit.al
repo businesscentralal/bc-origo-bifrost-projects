@@ -228,6 +228,20 @@ codeunit 97153 "TS Usage Tests"
     end;
 
     [Test]
+    procedure Approve_ByOwner_RefusalTextsNameOnlyApprover_1033_1039()
+    begin
+        // [SCENARIO] #282: the Approve refusal names only the approver, in English and Icelandic.
+        AssertApproverRefusalTexts("Message Type ori"::"Projects.Usage.Approve");
+    end;
+
+    [Test]
+    procedure Reject_ByOwner_RefusalTextsNameOnlyApprover_1033_1039()
+    begin
+        // [SCENARIO] #282: the Reject refusal names only the approver, in English and Icelandic.
+        AssertApproverRefusalTexts("Message Type ori"::"Projects.Usage.Reject");
+    end;
+
+    [Test]
     procedure Approve_OwnerIsApprover_Succeeds()
     var
         Usage: Record "TS Usage Line ori";
@@ -1127,6 +1141,37 @@ codeunit 97153 "TS Usage Tests"
         Assert.AreEqual(ExpectedCode, Text(Response, 'code'), 'Refusal code.');
         Assert.AreEqual(ExpectedParameter, Text(Response, 'parameter'), 'Refusal parameter.');
         Assert.AreNotEqual('', Text(Response, 'nextStep'), 'A next step is given.');
+    end;
+
+    // The caller owns the sheet but is not its approver.
+    local procedure AssertApproverRefusalTexts(MessageType: Enum "Message Type ori")
+    var
+        Usage: Record "TS Usage Line ori";
+        SheetNo: Code[20];
+        EntryNo: Integer;
+        Previous: Integer;
+        Request: JsonObject;
+        English: JsonObject;
+        Icelandic: JsonObject;
+    begin
+        SheetNo := NewSheet(true);
+        EntryNo := NewUsage(SheetNo, 'Item', NewItem(), Usage.Status::Submitted);
+        Request.Add('timeSheetNo', SheetNo);
+        Previous := GlobalLanguage();
+        GlobalLanguage(1033);
+        English := Run(MessageType, Request);
+        GlobalLanguage(1039);
+        Icelandic := Run(MessageType, Request);
+        GlobalLanguage(Previous);
+
+        AssertRefusal(English, 'PermissionDenied', 'timeSheetNo');
+        Assert.AreEqual('The caller is not the approver named on the time sheet.', Text(English, 'error'), 'English message.');
+        Assert.AreEqual('Only the approver named on the time sheet can do this.', Text(English, 'nextStep'), 'English next step.');
+        AssertRefusal(Icelandic, 'PermissionDenied', 'timeSheetNo');
+        Assert.AreEqual('Kallandinn er ekki samþykktaraðilinn sem er nefndur á tímaskýrslunni.', Text(Icelandic, 'error'), 'Icelandic message.');
+        Assert.AreEqual('Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur gert þetta.', Text(Icelandic, 'nextStep'), 'Icelandic next step.');
+        Usage.Get(EntryNo);
+        Assert.AreEqual(Usage.Status::Submitted, Usage.Status, 'Unchanged.');
     end;
 
     local procedure Text(Response: JsonObject; Name: Text): Text
