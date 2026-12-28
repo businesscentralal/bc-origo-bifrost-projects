@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### #326
+
+- Foundation setup mode opens more tables for a take-over (Gunnar 27.12.2026). While setup mode is active for a source approved in the window, `Data.Records.Set` writes `Projects Setup ori`, the project link of purchase lines (Job No., Job Task No., Job Line Type and Job Planning Line No.) and every field of `Proj. Follow-up Request ori` and `Proj. Follow-up Req. Line ori`. Requests of other people and decided requests can be written too. A line still needs an existing request. A written Status creates no task or planning line.
+- Outside setup mode, after the window and for a source that was not approved in it, the same calls are refused with the same code and hint as before. The hint is silent while the guard is lifted. Explicit Field Access rows, permissions and validation in Business Central still apply.
+- Field visits and signatures, usage lines, time sheets, their details, archives and posting entries stay closed.
+- The restriction events do not name the message type that asks. In setup mode the opened fields are therefore also open to the other Foundation types that read the same events, for example notes and change log restore, and `Help.Fields.Get` shows them as writable.
+- The Setup Mode wizard describes this scope in English and Icelandic. Changed codeunits 70013455, 70013503 and 70013545; tests extend 97124. No new object IDs.
 ### #300, #290, #292
 
 - Unknown project, task, customer and currency numbers in project writes and in `Projects.Statistics.Get` / `Projects.BudgetVsActual.Get` answer `RecordNotFound` with `parameter`, `received` and `nextStep`. A task that exists answers `PreconditionFailed` on `taskNo` (`tasks.taskNo` when nested). A wrong date order answers `InvalidParameter` on the date, and both dates can move to a later period in one call.
@@ -14,6 +21,9 @@
 - `Projects.Project.Update` with a new `billToCustomerNo` gives the planning lines the same unit price, line discount and line amount as the change on the Project Card. Before, a line with a number got a 100% line discount and a line amount of 0. There is no repair: check the line amounts of projects whose Bill-to customer was changed with this type. The help of the type says that the planning lines are updated and that the Sell-to customer follows only when it is blank.
 - A planning line update that sends `no`, `unitOfMeasureCode`, `quantity`, `unitCost` or `unitPrice` in one call gives the same amounts as separate calls, also for lines nested in `Projects.Task.Update` and `Projects.Project.Update`. Before, the line amount could keep the old price and show a discount that nobody had entered.
 - New object: codeunit 70013433 "Proj. Bill-to Update ori"; test codeunits 97133 and 97135.
+### #299
+
+- `Projects.TimeSheet.TransferToJournal` with a wrong `expectedCount` answers `ConfirmationMismatch` on `expectedCount`, with the count sent and the count of lines, an empty `blockingErrors` and a next step to preview again. It no longer points at the journal batch. The type help lists the code.
 
 ### #312
 
