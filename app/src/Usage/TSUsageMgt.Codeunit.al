@@ -39,8 +39,8 @@ codeunit 70013400 "TS Usage Mgt ori"
         QuantityNextTxt: Label 'Send a quantity greater than zero.', Comment = 'is-IS=Sendu magn sem er stærra en núll.';
         OwnerMsg: Label 'The caller is not the owner of the time sheet.', Comment = 'is-IS=Kallandinn er ekki eigandi tímaskýrslunnar.';
         OwnerNextTxt: Label 'Only the owner of the time sheet can do this.', Comment = 'is-IS=Aðeins eigandi tímaskýrslunnar getur gert þetta.';
-        ApproverMsg: Label 'The caller is not the approver named on the time sheet, or is its owner.', Comment = 'is-IS=Kallandinn er ekki samþykktaraðilinn sem er nefndur á tímaskýrslunni, eða er eigandi hennar.';
-        ApproverNextTxt: Label 'Only the approver named on the time sheet, never its owner, can do this.', Comment = 'is-IS=Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni, aldrei eigandinn, getur gert þetta.';
+        ApproverMsg: Label 'The caller is not the approver named on the time sheet.', Comment = 'is-IS=Kallandinn er ekki samþykktaraðilinn sem er nefndur á tímaskýrslunni.';
+        ApproverNextTxt: Label 'Only the approver named on the time sheet can do this.', Comment = 'is-IS=Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur gert þetta.';
         StateMsg: Label 'The usage line is in a state that does not allow this action.', Comment = 'is-IS=Notkunarlínan er í stöðu sem leyfir ekki þessa aðgerð.';
         StateNextTxt: Label 'Check the state with Projects.Usage.List.', Comment = 'is-IS=Athugaðu stöðuna með Projects.Usage.List.';
         PermissionMsg: Label 'The caller lacks permission for this usage action.', Comment = 'is-IS=Kallandi hefur ekki heimild fyrir þessari notkunaraðgerð.';
