@@ -6,6 +6,8 @@ using Origo.Bifrost;
 codeunit 70013405 "TS Usage Restrict ori"
 {
     Access = Internal;
+    InherentPermissions = X;
+    InherentEntitlements = X;
 
     var
         HintTxt: Label 'Projects.Usage.Register, Projects.Usage.Submit, Projects.Usage.Approve, Projects.Usage.Reject, Projects.Usage.Transfer or Projects.Usage.Reverse', Comment = 'is-IS=Projects.Usage.Register, Projects.Usage.Submit, Projects.Usage.Approve, Projects.Usage.Reject, Projects.Usage.Transfer eða Projects.Usage.Reverse';

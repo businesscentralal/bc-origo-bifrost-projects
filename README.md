@@ -169,6 +169,7 @@ Team Member SaaS effective-permission evidence (AC06) is **NOT_RUN**, explicitly
 | codeunit | 70013472-70013476 | van parts: `Proj. VisitItem Reg Impl ori`, `Proj. VanStock Get Impl ori`, `Proj. Van Mgt ori`, `Proj. Van Runner ori`, `Proj. Van Contract ori` |
 | test codeunit | 97186 | `Proj. Visit Tests ori` |
 | test codeunit | 97187 | `Proj. Visit Perm Tests ori` |
+| test codeunit / permission set | 97197 | `Proj. Guard Rights Tests ori` / `ProjGuardReader ori` |
 | codeunit | 70013424 | `Proj. Plan Purchase Impl ori` |
 | codeunit | 70013421 | `Proj. Plan Purchase Proc ori` |
 | codeunit | 70013422 | `Proj. Plan Purchase Result ori` |

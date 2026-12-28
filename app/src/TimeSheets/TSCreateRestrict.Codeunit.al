@@ -7,6 +7,8 @@ using Origo.Bifrost;
 codeunit 70013577 "TS Create Restrict ori"
 {
     Access = Internal;
+    InherentPermissions = X;
+    InherentEntitlements = X;
 
     [EventSubscriber(ObjectType::Table, Database::"Message Argument ori", OnAfterIsTableWriteRestrictedForDataRecords, '', false, false)]
     local procedure RestrictHeader(TableNo: Integer; var IsRestricted: Boolean)

@@ -7,6 +7,8 @@ using Origo.Bifrost;
 codeunit 70013467 "TS Read Restrict ori"
 {
     Access = Internal;
+    InherentPermissions = X;
+    InherentEntitlements = X;
 
     var
         ReadHintLbl: Label 'Projects.TimeSheet.Get, Projects.MyTimeSheet.Get or Projects.TimeSheetApproval.Get', Comment = 'is-IS=Projects.TimeSheet.Get, Projects.MyTimeSheet.Get eða Projects.TimeSheetApproval.Get';
