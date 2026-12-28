@@ -122,6 +122,14 @@ After creating your own customer `XCUSTOMER` (send it as `billToCustomerNo`), se
 }
 ```
 
+A new `billToCustomerNo` on `Projects.Project.Update` updates the planning lines, as on
+the Project Card when the question is answered Yes. The Sell-to customer follows only when
+it is blank. A new customer with a currency sets the invoice currency and clears the project
+currency.
+
+On update, `quantity`, `unitCost`, `unitPrice`, `no` and `unitOfMeasureCode` sent in one call
+give the same amounts as separate calls, and a line discount per cent is kept.
+
 ## Create a project with tasks copied from another project
 
 `Projects.Project.Create` accepts an optional `copyTasksFrom` (an existing project number, 20 characters maximum) and copies that project's tasks into the new project, as Business Central's Copy Project Tasks action does. The new header still comes from `projectNo`, `billToCustomerNo`, `description`, the dates and `currencyCode`.
