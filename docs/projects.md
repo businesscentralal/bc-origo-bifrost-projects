@@ -383,9 +383,9 @@ Returns `status`, `periodType` and `rows`. Each row contains `resourceNo`, `from
 | `periodType` | Required: `day`, `week`, `month`, `quarter` or `year`. |
 | `fromDate`, `toDate` | Required inclusive ISO dates. Partial periods are clipped; weeks end Sunday. Maximum 53 periods. |
 
-`capacity` sums Res. Capacity Entry quantities. `timeSheetHours` sums active and archived Time Sheet Detail quantities for all statuses and types by work date. `usage` sums Res. Ledger Entry **Usage** quantities in the resource base unit by posting date, including negative corrections; Sale entries are excluded. Capacity and usage use the resource base unit. Time-sheet quantities are native hours. Time-sheet hours can overlap posted usage: do not add them together. Missing entries return zero.
+`capacity` sums Res. Capacity Entry quantities. `timeSheetHours` sums the day entries of the resource's open and archived time sheets (found through the time sheet header), on the days inside each period. Every status and line type counts, absence too. `usage` sums Res. Ledger Entry **Usage** quantities in the resource base unit by posting date, including negative corrections; Sale entries are excluded. Capacity and usage use the resource base unit. Time-sheet quantities are native hours. Time-sheet hours can overlap posted usage: do not add them together. Missing entries return zero.
 
-The call changes no business data. It requires Projects to be enabled and the caller to have read access to Resource, Resource Group, Res. Capacity Entry, Res. Ledger Entry, Time Sheet Detail and Time Sheet Detail Archive. Business Central security filters continue to apply.
+The call changes no business data. It requires Projects to be enabled and the caller to have read access to Resource, Resource Group, Res. Capacity Entry, Res. Ledger Entry, Time Sheet Header, Time Sheet Header Archive, Time Sheet Detail and Time Sheet Detail Archive. Business Central security filters continue to apply.
 
 Invalid period types return `InvalidParameter`; more than 53 periods returns `LimitExceeded`. Missing/invalid/unknown parameters, nonexistent selectors and conflicting resource/group selectors return a Bifröst error code with a localized `nextStep`. Help is available in en-US (1033) and is-IS (1039).
 

@@ -1222,9 +1222,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Capacity Impl ori - NamedType Text10Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 243122955 - NamedType 3419189944" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Each row contains resourceNo, fromDate, toDate, capacity, timeSheetHours and usage. Capacity and usage use the resource base unit; timeSheetHours is the native time-sheet quantity.</source>
-          <target>Hver lína inniheldur resourceNo, fromDate, toDate, capacity, timeSheetHours og usage. Afkastageta og notkun eru í grunneiningu forðans; timeSheetHours er magn úr tímaskýrslum.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Hver lína inniheldur resourceNo, fromDate, toDate, capacity, timeSheetHours og usage. Afkastageta og notkun eru í grunneiningu forðans; timeSheetHours er magn úr tímaskýrslum.</note>
+          <source>Each row contains resourceNo, fromDate, toDate, capacity, timeSheetHours and usage. Capacity and usage use the resource base unit; timeSheetHours is the native time-sheet quantity. It counts every time-sheet status and line type, absence included, on the days inside the period.</source>
+          <target>Hver lína inniheldur resourceNo, fromDate, toDate, capacity, timeSheetHours og usage. Afkastageta og notkun eru í grunneiningu forðans; timeSheetHours er magn úr tímaskýrslum. Allar stöður tímaskýrslu og allar línutegundir teljast með, líka fjarvera, fyrir dagana innan tímabilsins.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Hver lína inniheldur resourceNo, fromDate, toDate, capacity, timeSheetHours og usage. Afkastageta og notkun eru í grunneiningu forðans; timeSheetHours er magn úr tímaskýrslum. Allar stöður tímaskýrslu og allar línutegundir teljast með, líka fjarvera, fyrir dagana innan tímabilsins.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Capacity Impl ori - NamedType Text12Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 243122955 - NamedType 1040320215" size-unit="char" translate="yes" xml:space="preserve">
