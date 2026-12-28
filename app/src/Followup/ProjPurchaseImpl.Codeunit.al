@@ -110,7 +110,7 @@ codeunit 70013531 "Proj. Purchase Impl ori" implements "Msg Interface ori", "Msg
         ProjectsContract: Codeunit "Projects Contract ori";
         PermissionWhenTxt: Label 'You lack BIFROST Full ori, write permission to purchase lines, or read permission to purchase documents, projects, tasks or planning lines.', Locked = true;
         PermissionFixTxt: Label 'Ask an administrator for BIFROST Full ori and the native purchase and project permissions.', Locked = true;
-        MissingWhenTxt: Label 'projectNo or taskNo is missing or empty; or the line is not identified: without systemId, all of documentType, documentNo and lineNo are required.', Locked = true;
+        MissingWhenTxt: Label 'projectNo or taskNo is missing or empty; or part of the document key is missing: documentType, documentNo and lineNo are all required when systemId is omitted or when any one of them is sent.', Locked = true;
         MissingFixTxt: Label 'Send the key named by parameter.', Locked = true;
         FormatWhenTxt: Label 'A key has the wrong type, length or format, or lineNo or planningLineNo is negative.', Locked = true;
         FormatFixTxt: Label 'Send the key named by parameter with the documented type, length and format.', Locked = true;

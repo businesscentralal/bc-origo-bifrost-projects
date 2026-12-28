@@ -445,6 +445,21 @@ codeunit 97124 "Projects Purchase Tests ori"
         AssertRefused(Request, PurchaseLine, 'PreconditionFailed', 'projectNo', 'Unblock the project: call Projects.Project.SetStatus with blocked None.', 'Opnaðu verkefnið: kallaðu á Projects.Project.SetStatus með blocked None.');
     end;
 
+    /// <summary>Part of the document key is refused as missing, also when systemId identifies the line.</summary>
+    [Test]
+    procedure Scenario_301_AC02_PartOfDocumentKey_IsMissingParameter()
+    var
+        PurchaseLine: Record "Purchase Line";
+        Request: JsonObject;
+    begin
+        // [SCENARIO #301] The help says that all three keys are required when any one of them is sent.
+        Request := NewRequest(PurchaseLine);
+        Request.Add('documentNo', PurchaseLine."Document No.");
+        AssertRefused(Request, PurchaseLine, 'MissingParameter', 'documentType', 'Pass systemId or documentType, documentNo and lineNo.', 'Sendu systemId eða documentType, documentNo og lineNo.');
+        Request.Add('documentType', 'Order');
+        AssertRefused(Request, PurchaseLine, 'MissingParameter', 'lineNo', 'Pass systemId or documentType, documentNo and lineNo.', 'Sendu systemId eða documentType, documentNo og lineNo.');
+    end;
+
     /// <summary>The errors help lists each code once and names every parameter that the code can return.</summary>
     [Test]
     procedure Scenario_301_AC02_ErrorsHelp_SaysWhenEachCodeOccurs()
