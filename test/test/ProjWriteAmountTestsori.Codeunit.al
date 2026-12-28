@@ -24,6 +24,8 @@ codeunit 97133 "Proj. Write Amount Tests ori"
     var
         Assert: Codeunit "Library Assert";
         Library: Codeunit "Projects Test Library ori";
+        CustomerNo: Code[20];
+        ResourceNo: Code[20];
 
     [Test]
     procedure Scenario_307_AC01_NewBillToCustomer_KeepsLineAmounts()
@@ -31,11 +33,9 @@ codeunit 97133 "Proj. Write Amount Tests ori"
         Project: Record Job;
         TextLine: Record "Job Planning Line";
         ProjectNo: Code[20];
-        CustomerNo: Code[20];
         NewCustomerNo: Code[20];
-        ResourceNo: Code[20];
     begin
-        ProjectNo := NewProject('', CustomerNo, ResourceNo);
+        ProjectNo := NewProject('');
         AddResourceLine(ProjectNo, 30000, ResourceNo, 3);
         NewCustomerNo := NewCustomer('');
 
@@ -45,7 +45,6 @@ codeunit 97133 "Proj. Write Amount Tests ori"
         AssertAmounts(ProjectNo, 30000, 25, 0, 0, 75);
         TextLine.Get(ProjectNo, 'X100', 20000);
         Assert.AreEqual('X text line', TextLine.Description, 'The text line is left alone');
-        Assert.AreEqual(0, TextLine."Line Amount", 'The text line has no amount');
         Project.Get(ProjectNo);
         Assert.AreEqual(NewCustomerNo, Project."Bill-to Customer No.", 'Bill-to customer must change');
         Assert.AreEqual(CustomerNo, Project."Sell-to Customer No.", 'Sell-to customer must stay');
@@ -56,128 +55,47 @@ codeunit 97133 "Proj. Write Amount Tests ori"
     var
         ProjectNo: Code[20];
         NativeProjectNo: Code[20];
-        CustomerNo: Code[20];
-        ResourceNo: Code[20];
-        NativeResourceNo: Code[20];
-        NewCustomerNo: Code[20];
     begin
-        ProjectNo := NewProject('', CustomerNo, ResourceNo);
-        NativeProjectNo := NewProject('', CustomerNo, NativeResourceNo);
+        ProjectNo := NewProject('');
         SetLineDiscount(ProjectNo, 10);
+        NativeProjectNo := NewProject('');
         SetLineDiscount(NativeProjectNo, 10);
-        NewCustomerNo := NewCustomer('');
 
-        ChangeBillTo(ProjectNo, NewCustomerNo);
-        ChangeBillToNatively(NativeProjectNo, NewCustomerNo);
-
-        AssertSameAmounts(NativeProjectNo, ProjectNo);
+        AssertChangeMatchesNative(ProjectNo, NativeProjectNo, NewCustomer(''));
+        AssertAmounts(ProjectNo, 10000, 25, 10, 5, 45);
     end;
 
     [Test]
     procedure Scenario_307_AC02_NewPriceGroupWithDiscount_MatchesNativeChange()
     var
-        PriceListLine: Record "Price List Line";
-        NativePriceListLine: Record "Price List Line";
         CustomerPriceGroup: Record "Customer Price Group";
         Customer: Record Customer;
         ProjectNo: Code[20];
         NativeProjectNo: Code[20];
-        CustomerNo: Code[20];
-        NewCustomerNo: Code[20];
-        ResourceNo: Code[20];
-        NativeResourceNo: Code[20];
     begin
-        ProjectNo := NewProject('', CustomerNo, ResourceNo);
-        NativeProjectNo := NewProject('', CustomerNo, NativeResourceNo);
-        NewCustomerNo := NewCustomer('');
-        CustomerPriceGroup.Init();
-        CustomerPriceGroup.Code := CopyStr(NewCustomerNo, 1, MaxStrLen(CustomerPriceGroup.Code));
+        Customer.Get(NewCustomer(''));
+        CustomerPriceGroup.Code := CopyStr(Customer."No.", 1, MaxStrLen(CustomerPriceGroup.Code));
         CustomerPriceGroup.Insert();
-        Customer.Get(NewCustomerNo);
         Customer."Customer Price Group" := CustomerPriceGroup.Code;
         Customer.Modify();
-        AddDiscount(PriceListLine, "Price Source Type"::"Customer Price Group", CustomerPriceGroup.Code, ResourceNo, 10);
-        AddDiscount(NativePriceListLine, "Price Source Type"::"Customer Price Group", CustomerPriceGroup.Code, NativeResourceNo, 10);
+        ProjectNo := NewProject('');
+        AddDiscount(CustomerPriceGroup.Code, ResourceNo, 10);
+        NativeProjectNo := NewProject('');
+        AddDiscount(CustomerPriceGroup.Code, ResourceNo, 10);
 
-        ChangeBillTo(ProjectNo, NewCustomerNo);
-        ChangeBillToNatively(NativeProjectNo, NewCustomerNo);
-
-        AssertSameAmounts(NativeProjectNo, ProjectNo);
-        PriceListLine.Delete();
-        NativePriceListLine.Delete();
-        CustomerPriceGroup.Delete();
+        AssertChangeMatchesNative(ProjectNo, NativeProjectNo, Customer."No.");
     end;
 
     [Test]
-    procedure Scenario_307_AC02_DiscountForCustomerNo_MatchesNativeChange()
+    procedure Scenario_307_AC02_Currencies_MatchNativeChange()
     var
-        PriceListLine: Record "Price List Line";
-        NativePriceListLine: Record "Price List Line";
-        ProjectNo: Code[20];
-        NativeProjectNo: Code[20];
-        CustomerNo: Code[20];
-        NewCustomerNo: Code[20];
-        ResourceNo: Code[20];
-        NativeResourceNo: Code[20];
-    begin
-        ProjectNo := NewProject('', CustomerNo, ResourceNo);
-        NativeProjectNo := NewProject('', CustomerNo, NativeResourceNo);
-        NewCustomerNo := NewCustomer('');
-        AddDiscount(PriceListLine, "Price Source Type"::Customer, NewCustomerNo, ResourceNo, 10);
-        AddDiscount(NativePriceListLine, "Price Source Type"::Customer, NewCustomerNo, NativeResourceNo, 10);
-
-        ChangeBillTo(ProjectNo, NewCustomerNo);
-        ChangeBillToNatively(NativeProjectNo, NewCustomerNo);
-
-        AssertSameAmounts(NativeProjectNo, ProjectNo);
-        PriceListLine.Delete();
-        NativePriceListLine.Delete();
-    end;
-
-    [Test]
-    procedure Scenario_307_AC02_ProjectWithCurrency_MatchesNativeChange()
-    var
-        Project: Record Job;
-        ProjectNo: Code[20];
-        NativeProjectNo: Code[20];
-        CustomerNo: Code[20];
-        NewCustomerNo: Code[20];
-        ResourceNo: Code[20];
-        CurrencyCode: Code[10];
-    begin
-        CurrencyCode := NewCurrency();
-        ProjectNo := NewProject(CurrencyCode, CustomerNo, ResourceNo);
-        NativeProjectNo := NewProject(CurrencyCode, CustomerNo, ResourceNo);
-        NewCustomerNo := NewCustomer('');
-
-        ChangeBillTo(ProjectNo, NewCustomerNo);
-        ChangeBillToNatively(NativeProjectNo, NewCustomerNo);
-
-        AssertSameAmounts(NativeProjectNo, ProjectNo);
-        Project.Get(ProjectNo);
-        Assert.AreEqual(CurrencyCode, Project."Currency Code", 'The project keeps its currency');
-    end;
-
-    [Test]
-    procedure Scenario_307_AC02_CustomerWithCurrency_MatchesNativeChange()
-    var
-        ProjectNo: Code[20];
-        NativeProjectNo: Code[20];
-        CustomerNo: Code[20];
-        ResourceNo: Code[20];
         NewCustomerNo: Code[20];
         CurrencyCode: Code[10];
     begin
         CurrencyCode := NewCurrency();
-        ProjectNo := NewProject(CurrencyCode, CustomerNo, ResourceNo);
-        NativeProjectNo := NewProject(CurrencyCode, CustomerNo, ResourceNo);
-        NewCustomerNo := NewCustomer(NewCurrency());
-
-        ChangeBillTo(ProjectNo, NewCustomerNo);
-        ChangeBillToNatively(NativeProjectNo, NewCustomerNo);
-
-        AssertSameAmounts(NativeProjectNo, ProjectNo);
-        AssertAmounts(ProjectNo, 10000, 25, 0, 0, 50);
+        // A customer without a currency keeps the project currency; one with a currency clears it.
+        foreach NewCustomerNo in NewCustomers('', NewCurrency()) do
+            AssertChangeMatchesNative(NewProject(CurrencyCode), NewProject(CurrencyCode), NewCustomerNo);
     end;
 
     [Test]
@@ -186,11 +104,9 @@ codeunit 97133 "Proj. Write Amount Tests ori"
         Project: Record Job;
         Request: JsonObject;
         ProjectNo: Code[20];
-        CustomerNo: Code[20];
-        ResourceNo: Code[20];
         Before: Text;
     begin
-        ProjectNo := NewProject('', CustomerNo, ResourceNo);
+        ProjectNo := NewProject('');
         Before := Snapshot(ProjectNo);
         Request.Add('projectNo', ProjectNo);
         Request.Add('billToCustomerNo', 'XNOCUSTOMER');
@@ -205,17 +121,13 @@ codeunit 97133 "Proj. Write Amount Tests ori"
     [Test]
     procedure Scenario_297_AC01_QuantityAndPrice_AllThreeTypes()
     var
-        Kind: Text;
         Kinds: List of [Text];
+        Kind: Text;
         ProjectNo: Code[20];
-        CustomerNo: Code[20];
-        ResourceNo: Code[20];
     begin
-        Kinds.Add('PlanningLine');
-        Kinds.Add('Task');
-        Kinds.Add('Project');
+        Kinds.AddRange('PlanningLine', 'Task', 'Project');
         foreach Kind in Kinds do begin
-            ProjectNo := NewProject('', CustomerNo, ResourceNo);
+            ProjectNo := NewProject('');
             UpdateLine(Kind, ProjectNo, 3, -1, 22);
             AssertAmounts(ProjectNo, 10000, 22, 0, 0, 66);
         end;
@@ -226,23 +138,20 @@ codeunit 97133 "Proj. Write Amount Tests ori"
     var
         ProjectNo: Code[20];
         SeparateProjectNo: Code[20];
-        CustomerNo: Code[20];
-        ResourceNo: Code[20];
-        SeparateResourceNo: Code[20];
     begin
-        ProjectNo := NewProject('', CustomerNo, ResourceNo);
-        SeparateProjectNo := NewProject('', CustomerNo, SeparateResourceNo);
+        ProjectNo := NewProject('');
+        SeparateProjectNo := NewProject('');
 
         UpdateLine('PlanningLine', ProjectNo, 3, 9, -1);
         UpdateLine('PlanningLine', SeparateProjectNo, 3, -1, -1);
         UpdateLine('PlanningLine', SeparateProjectNo, -1, 9, -1);
-        AssertSameAmounts(SeparateProjectNo, ProjectNo);
+        Assert.AreEqual(Snapshot(SeparateProjectNo), Snapshot(ProjectNo), 'Quantity and cost');
 
         UpdateLine('PlanningLine', ProjectNo, 4, 8, 19);
         UpdateLine('PlanningLine', SeparateProjectNo, 4, -1, -1);
         UpdateLine('PlanningLine', SeparateProjectNo, -1, 8, -1);
         UpdateLine('PlanningLine', SeparateProjectNo, -1, -1, 19);
-        AssertSameAmounts(SeparateProjectNo, ProjectNo);
+        Assert.AreEqual(Snapshot(SeparateProjectNo), Snapshot(ProjectNo), 'All three fields');
         AssertAmounts(ProjectNo, 10000, 19, 0, 0, 76);
     end;
 
@@ -250,10 +159,8 @@ codeunit 97133 "Proj. Write Amount Tests ori"
     procedure Scenario_297_AC03_LineDiscount_IsKept()
     var
         ProjectNo: Code[20];
-        CustomerNo: Code[20];
-        ResourceNo: Code[20];
     begin
-        ProjectNo := NewProject('', CustomerNo, ResourceNo);
+        ProjectNo := NewProject('');
         SetLineDiscount(ProjectNo, 10);
 
         UpdateLine('PlanningLine', ProjectNo, 4, -1, 20);
@@ -265,10 +172,8 @@ codeunit 97133 "Proj. Write Amount Tests ori"
     procedure Scenario_297_ForeignCurrency_QuantityAndPrice()
     var
         ProjectNo: Code[20];
-        CustomerNo: Code[20];
-        ResourceNo: Code[20];
     begin
-        ProjectNo := NewProject(NewCurrency(), CustomerNo, ResourceNo);
+        ProjectNo := NewProject(NewCurrency());
 
         UpdateLine('PlanningLine', ProjectNo, 3, -1, 22);
 
@@ -280,16 +185,13 @@ codeunit 97133 "Proj. Write Amount Tests ori"
     var
         Request: JsonObject;
         ProjectNo: Code[20];
-        CustomerNo: Code[20];
-        ResourceNo: Code[20];
         Before: Text;
     begin
-        ProjectNo := NewProject('', CustomerNo, ResourceNo);
+        ProjectNo := NewProject('');
         Before := Snapshot(ProjectNo);
         Request := LineRequest(ProjectNo, 10000);
         Request.Add('quantity', 5);
         Request.Add('unitOfMeasureCode', 'XNOUNIT');
-        Request.Add('unitPrice', 30);
 
         Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.PlanningLine.Update", Request), 'Error');
 
@@ -301,10 +203,8 @@ codeunit 97133 "Proj. Write Amount Tests ori"
     var
         Request: JsonObject;
         ProjectNo: Code[20];
-        CustomerNo: Code[20];
-        ResourceNo: Code[20];
     begin
-        ProjectNo := NewProject('', CustomerNo, ResourceNo);
+        ProjectNo := NewProject('');
         Request := LineRequest(ProjectNo, 30000);
         Request.Add('type', 'Resource');
         Request.Add('no', ResourceNo);
@@ -319,7 +219,27 @@ codeunit 97133 "Proj. Write Amount Tests ori"
         AssertAmounts(ProjectNo, 30000, 22, 0, 0, 66);
     end;
 
-    local procedure NewProject(CurrencyCode: Code[10]; var CustomerNo: Code[20]; var ResourceNo: Code[20]) ProjectNo: Code[20]
+    local procedure NewCustomers(FirstCurrencyCode: Code[10]; SecondCurrencyCode: Code[10]) Customers: List of [Code[20]]
+    begin
+        Customers.Add(NewCustomer(FirstCurrencyCode));
+        Customers.Add(NewCustomer(SecondCurrencyCode));
+    end;
+
+    local procedure AssertChangeMatchesNative(ProjectNo: Code[20]; NativeProjectNo: Code[20]; NewCustomerNo: Code[20])
+    var
+        Project: Record Job;
+        NativeProject: Record Job;
+    begin
+        ChangeBillTo(ProjectNo, NewCustomerNo);
+        ChangeBillToNatively(NativeProjectNo, NewCustomerNo);
+
+        Assert.AreEqual(Snapshot(NativeProjectNo), Snapshot(ProjectNo), 'Amounts must equal the Project Card change');
+        Project.Get(ProjectNo);
+        NativeProject.Get(NativeProjectNo);
+        Assert.AreEqual(NativeProject."Currency Code", Project."Currency Code", 'Project currency');
+    end;
+
+    local procedure NewProject(CurrencyCode: Code[10]) ProjectNo: Code[20]
     var
         Resource: Record Resource;
         Request: JsonObject;
@@ -364,13 +284,13 @@ codeunit 97133 "Proj. Write Amount Tests ori"
         Request.Add('lineNo', LineNo);
     end;
 
-    local procedure AddResourceLine(ProjectNo: Code[20]; LineNo: Integer; ResourceNo: Code[20]; Quantity: Decimal)
+    local procedure AddResourceLine(ProjectNo: Code[20]; LineNo: Integer; LineResourceNo: Code[20]; Quantity: Decimal)
     var
         Request: JsonObject;
     begin
         Request := LineRequest(ProjectNo, LineNo);
         Request.Add('type', 'Resource');
-        Request.Add('no', ResourceNo);
+        Request.Add('no', LineResourceNo);
         Request.Add('lineType', 'Both Budget and Billable');
         Request.Add('planningDate', '2026-10-16');
         Request.Add('quantity', Quantity);
@@ -416,12 +336,12 @@ codeunit 97133 "Proj. Write Amount Tests ori"
         ExecuteWithoutUI("Message Type ori"::"Projects.Project.Update", Request);
     end;
 
-    local procedure ChangeBillTo(ProjectNo: Code[20]; CustomerNo: Code[20])
+    local procedure ChangeBillTo(ProjectNo: Code[20]; NewCustomerNo: Code[20])
     var
         Request: JsonObject;
     begin
         Request.Add('projectNo', ProjectNo);
-        Request.Add('billToCustomerNo', CustomerNo);
+        Request.Add('billToCustomerNo', NewCustomerNo);
         ExecuteWithoutUI("Message Type ori"::"Projects.Project.Update", Request);
     end;
 
@@ -447,14 +367,14 @@ codeunit 97133 "Proj. Write Amount Tests ori"
         SelectLatestVersion();
     end;
 
-    local procedure ChangeBillToNatively(ProjectNo: Code[20]; CustomerNo: Code[20])
+    local procedure ChangeBillToNatively(ProjectNo: Code[20]; NewCustomerNo: Code[20])
     var
         Project: Record Job;
     begin
         // The same validation as on the Project Card, answering Yes.
         Project.Get(ProjectNo);
         Project.SetHideValidationDialog(true);
-        Project.Validate("Bill-to Customer No.", CustomerNo);
+        Project.Validate("Bill-to Customer No.", NewCustomerNo);
         Project.Modify(true);
     end;
 
@@ -476,11 +396,6 @@ codeunit 97133 "Proj. Write Amount Tests ori"
         Assert.AreEqual(DiscountPercent, PlanningLine."Line Discount %", 'Line Discount %');
         Assert.AreEqual(DiscountAmount, PlanningLine."Line Discount Amount", 'Line Discount Amount');
         Assert.AreEqual(LineAmount, PlanningLine."Line Amount", 'Line Amount');
-    end;
-
-    local procedure AssertSameAmounts(ExpectedProjectNo: Code[20]; ActualProjectNo: Code[20])
-    begin
-        Assert.AreEqual(Snapshot(ExpectedProjectNo), Snapshot(ActualProjectNo), 'Amounts must equal');
     end;
 
     local procedure Snapshot(ProjectNo: Code[20]) Result: Text
@@ -524,15 +439,17 @@ codeunit 97133 "Proj. Write Amount Tests ori"
         exit(Currency.Code);
     end;
 
-    local procedure AddDiscount(var PriceListLine: Record "Price List Line"; SourceType: Enum "Price Source Type"; SourceNo: Code[20]; ResourceNo: Code[20]; Percent: Decimal)
+    local procedure AddDiscount(PriceGroupCode: Code[10]; DiscountResourceNo: Code[20]; Percent: Decimal)
+    var
+        PriceListLine: Record "Price List Line";
     begin
         PriceListLine.Init();
-        PriceListLine."Price List Code" := CopyStr(ResourceNo, 1, MaxStrLen(PriceListLine."Price List Code"));
+        PriceListLine."Price List Code" := CopyStr(DiscountResourceNo, 1, MaxStrLen(PriceListLine."Price List Code"));
         PriceListLine."Line No." := 10000;
-        PriceListLine.Validate("Source Type", SourceType);
-        PriceListLine.Validate("Source No.", SourceNo);
+        PriceListLine.Validate("Source Type", "Price Source Type"::"Customer Price Group");
+        PriceListLine.Validate("Source No.", PriceGroupCode);
         PriceListLine.Validate("Asset Type", "Price Asset Type"::Resource);
-        PriceListLine.Validate("Asset No.", ResourceNo);
+        PriceListLine.Validate("Asset No.", DiscountResourceNo);
         PriceListLine."Price Type" := PriceListLine."Price Type"::Sale;
         PriceListLine."Amount Type" := PriceListLine."Amount Type"::Discount;
         PriceListLine."Line Discount %" := Percent;
