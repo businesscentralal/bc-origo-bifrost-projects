@@ -1086,6 +1086,81 @@ codeunit 97147 "TS Native Bulk Tests"
         Response.ReadFrom(ResponseText);
     end;
 
+    [Test]
+    procedure Scenario_AC1_AC2_299_WrongExpectedCountIsConfirmationMismatch()
+    var
+        JournalLine: Record "Job Journal Line";
+        Request: JsonObject;
+        Response: JsonObject;
+        PreviousLanguage: Integer;
+        Language: Integer;
+        WrongCount: Integer;
+        OriginalDate: Date;
+    begin
+        // Story #299 AC1/AC2 | Risk: a wrong count blamed on the batch or on a day
+        OriginalDate := WorkDate();
+        WorkDate(CalcDate('<-CW>', OriginalDate));
+        PreviousLanguage := GlobalLanguage();
+        Fixture172(Request, true, 3);
+        Request.Add('expectedCount', 9);
+        for Language := 1 to 2 do begin
+            if Language = 1 then
+                GlobalLanguage(1033)
+            else
+                GlobalLanguage(1039);
+            // Too many and zero are both wrong for three days.
+            foreach WrongCount in ListOfCounts299() do begin
+                Request.Replace('expectedCount', WrongCount);
+                Response := DispatchTransfer225(Request);
+                Assert.AreEqual('Error', Response.GetText('status'), 'Refused.');
+                Assert.AreEqual('ConfirmationMismatch', Response.GetText('code'), 'Code.');
+                Assert.AreEqual('expectedCount', Response.GetText('parameter'), 'Parameter.');
+                Assert.AreEqual(Format(WrongCount, 0, 9), Response.GetText('received'), 'Received is the count sent.');
+                Assert.AreEqual('3', Response.GetText('expected'), 'Expected is the count of lines.');
+                Assert.IsTrue(Response.GetText('nextStep').Contains('Projects.TimeSheet.PreviewPost'), 'Next step is to preview again.');
+                Assert.AreEqual(0, Response.GetArray('blockingErrors').Count(), 'No day or batch is blamed.');
+                JournalLine.SetRange("Time Sheet No.", Request.GetText('timeSheetNo'));
+                Assert.IsTrue(JournalLine.IsEmpty(), 'No line stays.');
+                Assert.AreEqual('', LastNoUsed173(Request), 'No number is used.');
+            end;
+        end;
+        GlobalLanguage(PreviousLanguage);
+        // The count in the answer transfers the same selection.
+        Request.Replace('expectedCount', 3);
+        Response := DispatchTransfer225(Request);
+        Assert.AreEqual(3, Response.GetInteger('created'), 'The returned count is accepted.');
+        WorkDate(OriginalDate);
+    end;
+
+    [Test]
+    procedure Scenario_AC3_299_TransferHelpListsConfirmationMismatch()
+    var
+        Implementation: Interface "Msg Contract ori";
+        MessageType: Enum "Message Type ori";
+        Errors: JsonArray;
+        Text: Text;
+    begin
+        // Story #299 AC3
+        MessageType := MessageType::"Projects.TimeSheet.TransferToJournal";
+        Implementation := MessageType;
+        Assert.IsTrue(Implementation.GetErrors(Errors), 'Errors are documented.');
+        Errors.WriteTo(Text);
+        Assert.IsTrue(Text.Contains('ConfirmationMismatch'), 'The help of TransferToJournal lists the code.');
+        // PreviewPost takes no expectedCount and so never answers it.
+        MessageType := MessageType::"Projects.TimeSheet.PreviewPost";
+        Implementation := MessageType;
+        Clear(Errors);
+        Assert.IsTrue(Implementation.GetErrors(Errors), 'Errors are documented.');
+        Errors.WriteTo(Text);
+        Assert.IsFalse(Text.Contains('ConfirmationMismatch'), 'PreviewPost does not list the code.');
+    end;
+
+    local procedure ListOfCounts299() Counts: List of [Integer]
+    begin
+        Counts.Add(9);
+        Counts.Add(0);
+    end;
+
     local procedure Snapshot172(): Text
     var
         Journal: Record "Job Journal Line";
@@ -3989,6 +4064,13 @@ codeunit 97147 "TS Native Bulk Tests"
             Library.AssertAnswerInHelp(MessageType, Library.DispatchInLanguage(LanguageId, MessageType, Request.Clone().AsObject()), '');
         end;
         Fixture172(Request, true, 1);
+        // Preview takes no count; Transfer and Post refuse a wrong one with its own code (#299).
+        Assert.AreEqual(MessageType <> MessageType::"Projects.TimeSheet.PreviewPost", Library.HelpListsCode(MessageType, 'ConfirmationMismatch'), Format(MessageType) + ' ConfirmationMismatch');
+        if MessageType <> MessageType::"Projects.TimeSheet.PreviewPost" then begin
+            BadRequest := Request.Clone().AsObject();
+            BadRequest.Add('expectedCount', 7);
+            Library.AssertCallInHelp(MessageType, BadRequest, 'ConfirmationMismatch');
+        end;
         BadRequest := Request.Clone().AsObject();
         BadRequest.Add('unexpectedKey', 1);
         Library.AssertCallInHelp(MessageType, BadRequest, 'UnknownParameter');

@@ -6561,6 +6561,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=archive=true krefst heimilda til að setja tímaskýrslur í safn. Ekkert var bókað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Mgt ori - NamedType ArchivePermissionTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 941417072 - NamedType 2465029968" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Run Projects.TimeSheet.PreviewPost with the same filters and send the count it returns as expectedCount.</source>
+          <target>Keyrðu Projects.TimeSheet.PreviewPost með sömu síum og sendu fjöldann sem það skilar sem expectedCount.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Keyrðu Projects.TimeSheet.PreviewPost með sömu síum og sendu fjöldann sem það skilar sem expectedCount.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Mgt ori - NamedType CountNextTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 941417072 - NamedType 1666454473" size-unit="char" translate="yes" xml:space="preserve">
           <source>startingDate must be on or before endingDate.</source>
           <target>startingDate verður að vera á eða fyrir endingDate.</target>

@@ -12,6 +12,9 @@
 - `Projects.Project.Update` with a new `billToCustomerNo` gives the planning lines the same unit price, line discount and line amount as the change on the Project Card. Before, a line with a number got a 100% line discount and a line amount of 0. There is no repair: check the line amounts of projects whose Bill-to customer was changed with this type. The help of the type says that the planning lines are updated and that the Sell-to customer follows only when it is blank.
 - A planning line update that sends `no`, `unitOfMeasureCode`, `quantity`, `unitCost` or `unitPrice` in one call gives the same amounts as separate calls, also for lines nested in `Projects.Task.Update` and `Projects.Project.Update`. Before, the line amount could keep the old price and show a discount that nobody had entered.
 - New object: codeunit 70013433 "Proj. Bill-to Update ori"; test codeunits 97133 and 97135.
+### #299
+
+- `Projects.TimeSheet.TransferToJournal` with a wrong `expectedCount` answers `ConfirmationMismatch` on `expectedCount`, with the count sent and the count of lines, an empty `blockingErrors` and a next step to preview again. It no longer points at the journal batch. The type help lists the code.
 
 ### #312
 

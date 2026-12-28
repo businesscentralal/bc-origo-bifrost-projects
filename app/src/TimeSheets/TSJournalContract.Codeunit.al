@@ -112,6 +112,7 @@ codeunit 70013468 "TS Journal Contract ori"
         TotalsTxt: Label 'Totals of the new lines in local currency: currencyBasis, currencyCode, quantityByUnitOfMeasure, cost and price, and quantity when all lines use one unit of measure or there are no lines.', Locked = true;
         MessageTxt: Label 'Only when there are no new lines: says that no approved, unposted project hours match the selection.', Locked = true;
         BlockingErrorsTxt: Label 'Only when the call is refused with BusinessCentralError: the batch and journal line where known, the time sheet, line and date when a source day caused it, and message.', Locked = true;
+        RefusedLinesTxt: Label 'Only when the call is refused while it creates or posts the lines. With BusinessCentralError: the batch and journal line where known, the time sheet, line and date when a source day caused it, and message. With ConfirmationMismatch: an empty list.', Locked = true;
         AfterCallTxt: Label 'What to do after this call.', Locked = true;
     begin
         Fields.Add(Mgt.ResponseField('existingLineCount', 'integer', ExistingTxt));
@@ -122,7 +123,10 @@ codeunit 70013468 "TS Journal Contract ori"
         Fields.Add(Mgt.ResponseField('totals', 'object', TotalsTxt));
         Fields.Add(Mgt.ResponseField('message', 'string', MessageTxt));
         Fields.Add(Mgt.ResponseField('nextStep', 'string', AfterCallTxt));
-        Fields.Add(Mgt.ResponseField('blockingErrors', 'array', BlockingErrorsTxt));
+        if IsPreview then
+            Fields.Add(Mgt.ResponseField('blockingErrors', 'array', BlockingErrorsTxt))
+        else
+            Fields.Add(Mgt.ResponseField('blockingErrors', 'array', RefusedLinesTxt));
     end;
 
     /// <summary>Documents each refusal code of preview, transfer and Projects.TimeSheet.Post once, with all its causes (#305).</summary>
@@ -135,13 +139,14 @@ codeunit 70013468 "TS Journal Contract ori"
         NotFoundWhenTxt: Label 'journalTemplate, journalBatch, resourceNo, projectNo, taskNo or timeSheetNo names no existing record. When projectNo is sent, taskNo must exist in that project.', Locked = true;
         PreconditionWhenTxt: Label 'documentNoMethod is ByDate or Single and the journal batch has no number series, or the Projects domain of this type is turned off.', Locked = true;
         PreconditionFixTxt: Label 'Send Standard or use a batch with a number series, or ask an administrator to turn on the domain in Projects Setup.', Locked = true;
-        NativeWhenTxt: Label 'Business Central refuses a line, its setup or the posting; a line waiting in the batch has a document number that does not follow the number series; or expectedCount is not the number of new lines when they are created. Everything is rolled back and blockingErrors names the source.', Locked = true;
-        NativeFixTxt: Label 'Correct the time sheet day, the setup or the waiting line named in blockingErrors, or the count, and retry.', Locked = true;
+        NativeWhenTxt: Label 'Business Central refuses a line, its setup or the posting; or a line waiting in the batch has a document number that does not follow the number series. Everything is rolled back and blockingErrors names the source.', Locked = true;
+        NativeFixTxt: Label 'Correct the time sheet day, the setup or the waiting line named in blockingErrors, and retry.', Locked = true;
         PostPermissionWhenTxt: Label 'The caller cannot write the time sheet, journal and posting records, or archive is true and the caller cannot archive time sheets. Nothing was posted.', Locked = true;
         PostPermissionFixTxt: Label 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets. For archive, assign PROJ TS POST ori or leave archive out.', Locked = true;
         PermissionWhenTxt: Label 'The caller cannot read time sheets or write project journal lines.', Locked = true;
         RequiredWhenTxt: Label 'Require Confirmation for Irreversible Messages is turned on in Bifrost Setup and expectedCount is missing. Nothing was posted; expected holds the number of journal lines.', Locked = true;
         RequiredFixTxt: Label 'Check the number and send the same request with expectedCount set to expected.', Locked = true;
+        TransferMismatchWhenTxt: Label 'expectedCount is not the number of journal lines this call creates. Nothing is transferred, blockingErrors is empty and expected holds the current number.', Locked = true;
         MismatchWhenTxt: Label 'expectedCount is not the number of journal lines the call would post now. Nothing was posted; expected holds the current number.', Locked = true;
         MismatchFixTxt: Label 'Review the selection with Projects.TimeSheet.PreviewPost and the same filters, then send the current number.', Locked = true;
     begin
@@ -153,6 +158,8 @@ codeunit 70013468 "TS Journal Contract ori"
         Contract.AddUnknownKey(Errors, false);
         if MessageType <> MessageType::"Projects.TimeSheet.Post" then begin
             Contract.DocumentError(Errors, "Bifrost Error Code ori"::PermissionDenied, PermissionWhenTxt, PermissionTxt);
+            if MessageType = MessageType::"Projects.TimeSheet.TransferToJournal" then
+                Contract.DocumentError(Errors, "Bifrost Error Code ori"::ConfirmationMismatch, TransferMismatchWhenTxt, MismatchFixTxt);
             exit(true);
         end;
         Contract.DocumentError(Errors, "Bifrost Error Code ori"::PermissionDenied, PostPermissionWhenTxt, PostPermissionFixTxt);
