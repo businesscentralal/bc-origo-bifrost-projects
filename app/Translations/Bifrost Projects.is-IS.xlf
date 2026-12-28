@@ -4653,6 +4653,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Valfrjáls síðasti bókunardagur, meðtalinn, á ISO-sniðinu YYYY-MM-DD; krefst fromDate.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Report ori - Method Parameters - NamedType ToLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3354656931 - Method 1935351212 - NamedType 1618117332" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Bifrost Projects: setup mode opens Data.Records.Set writes for Projects Setup, for the project link of purchase lines (project, project task, project line type and project planning line) and for all fields of project follow-up requests and their lines. The write restrictions on field visits and their signatures, time sheet usage lines, time sheets, their details and archives, and time sheet posting entries stay in force. Explicit Field Access rows and Business Central permissions and validation still apply.</source>
+          <target>Bifrost Projects: Uppsetningarhamur opnar skrif með Data.Records.Set fyrir uppsetningu verkefna, verkefnistengingu innkaupalína (verkefni, verkhluta, tegund verkefnislínu og áætlunarlínu verkefnis) og alla reiti eftirfylgnibeiðna verkefna og lína þeirra. Skrifhömlur á vettvangsheimsóknum og undirskriftum þeirra, notkunarlínum tímaskýrslna, tímaskýrslum, sundurliðun þeirra og geymslu og bókunarfærslum tímaskýrslna gilda áfram. Skráðar línur reitaaðgangs og heimildir og sannprófun Business Central gilda einnig áfram.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bifrost Projects: Uppsetningarhamur opnar skrif með Data.Records.Set fyrir uppsetningu verkefna, verkefnistengingu innkaupalína (verkefni, verkhluta, tegund verkefnislínu og áætlunarlínu verkefnis) og alla reiti eftirfylgnibeiðna verkefna og lína þeirra. Skrifhömlur á vettvangsheimsóknum og undirskriftum þeirra, notkunarlínum tímaskýrslna, tímaskýrslum, sundurliðun þeirra og geymslu og bókunarfærslum tímaskýrslna gilda áfram. Skráðar línur reitaaðgangs og heimildir og sannprófun Business Central gilda einnig áfram.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Setup Restrict ori - Method AppendSetupModeScope - NamedType ScopeLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2603485745 - Method 1561766673 - NamedType 2969446904" size-unit="char" translate="yes" xml:space="preserve">
           <source>The requested posting task does not exist in this project.</source>
           <target>Umbeðinn bókunarverkhluti er ekki til í þessu verkefni.</target>
@@ -6740,6 +6746,12 @@
           <target>archive=true krefst heimilda til að setja tímaskýrslur í safn. Ekkert var bókað.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=archive=true krefst heimilda til að setja tímaskýrslur í safn. Ekkert var bókað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Mgt ori - NamedType ArchivePermissionTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 941417072 - NamedType 2465029968" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Run Projects.TimeSheet.PreviewPost with the same filters and send the count it returns as expectedCount.</source>
+          <target>Keyrðu Projects.TimeSheet.PreviewPost með sömu síum og sendu fjöldann sem það skilar sem expectedCount.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Keyrðu Projects.TimeSheet.PreviewPost með sömu síum og sendu fjöldann sem það skilar sem expectedCount.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Mgt ori - NamedType CountNextTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 941417072 - NamedType 1666454473" size-unit="char" translate="yes" xml:space="preserve">
           <source>startingDate must be on or before endingDate.</source>
