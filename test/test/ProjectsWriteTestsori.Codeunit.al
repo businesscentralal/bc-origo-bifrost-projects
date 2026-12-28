@@ -904,7 +904,7 @@ codeunit 97101 "Projects Write Tests ori"
         Answers: List of [JsonObject];
         Answer: JsonObject;
         Usage: JsonObject;
-        ArchiveSetting: Enum "Job Archive Option";
+        ArchiveSetting: Text;
         LanguageId: Integer;
     begin
         ProjectNo := Fixture.Seed(true).GetText('projectNo');
@@ -940,7 +940,7 @@ codeunit 97101 "Projects Write Tests ori"
         end;
 
         JobsSetup.Get();
-        ArchiveSetting := JobsSetup."Archive Jobs";
+        ArchiveSetting := Format(JobsSetup."Archive Jobs");
         JobsSetup."Archive Jobs" := JobsSetup."Archive Jobs"::Question;
         JobsSetup.Modify(false);
         Clear(Request);
@@ -949,7 +949,7 @@ codeunit 97101 "Projects Write Tests ori"
             Answers.Add(Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.Project.Archive", Request));
         // Restored before asserting: the calls commit.
         JobsSetup.Get();
-        JobsSetup."Archive Jobs" := ArchiveSetting;
+        Evaluate(JobsSetup."Archive Jobs", ArchiveSetting);
         JobsSetup.Modify(false);
         Commit();
         foreach Answer in Answers do
