@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### #289, #293
+
+- `Projects.Absence.Register` refuses hours below 0 or above 24 with `InvalidParameter`, on `quantity` for the short form and on `hours` for the list. The limit is for each entry; 0 and 24 are allowed. Before, such hours were written to the time sheet and could be submitted. The help states the range.
+- An unknown key in an `hours` entry of `Projects.Absence.Register` is refused with `UnknownParameter`, for example on `hours.y`. Before, the key was ignored.
+- `Projects.MyTimeSheetLine.Set` refuses the same date twice on one line with `InvalidParameter` on `lines.days`, as its help already says, for both `hours` and `days`. Before, only the last value was kept. The same date on two different lines is still allowed.
+- A refused call writes nothing, and stored lines are not changed. Tests extend 97132 and 97142. No new object IDs.
+
 ### #312
 
 - A user without a permission set of this app can use the generic data types on unrelated tables again. The guards against generic reads and writes run in the caller's session, and a missing execute right stopped the whole call with "the current permissions prevented the action". Codeunits 70013405, 70013442, 70013455, 70013467, 70013545, 70013577 and 70013578 now have `InherentPermissions = X` and `InherentEntitlements = X`. The same tables and fields are refused as before, no data right is given, and no permission set changes. New test codeunit 97197 `Proj. Guard Rights Tests ori` and test-only permission set 97197 `ProjGuardReader ori`. No new app object IDs; no docs impact.

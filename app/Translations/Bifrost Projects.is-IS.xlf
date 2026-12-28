@@ -3249,6 +3249,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Dagurinn sem stundunum var bætt við.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType DayRespLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 4129493450 - NamedType 338418584" size-unit="char" translate="yes" xml:space="preserve">
+          <source>.</source>
+          <target>,</target>
+          <note from="Developer" annotates="general" priority="2">Decimal separator of numbers inside summary sentences; is-IS=,</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType DecimalSeparatorLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 4129493450 - NamedType 2126316087" size-unit="char" translate="yes" xml:space="preserve">
           <source>True when discard ended the visit and no time was recorded.</source>
           <target>Satt þegar discard lauk heimsókninni og enginn tími var skráður.</target>
@@ -3344,12 +3350,6 @@
           <target>Akstur %1.</target>
           <note from="Developer" annotates="general" priority="2">%1 = kilometres; is-IS=Akstur %1.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType MileageSummaryLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 4129493450 - NamedType 338418584" size-unit="char" translate="yes" xml:space="preserve">
-          <source>.</source>
-          <target>,</target>
-          <note from="Developer" annotates="general" priority="2">Decimal separator of numbers inside summary sentences; is-IS=,</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Contract ori - NamedType DecimalSeparatorLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4129493450 - NamedType 3129818787" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send the missing key.</source>
@@ -5145,12 +5145,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Skráðar klukkustundir eftir dögum.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Absence Contract ori - NamedType HoursDescriptionLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 2970237504 - NamedType 1166202756" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Days as objects with date and quantity. Do not combine with quantity.</source>
-          <target>Dagar sem hlutir með date og quantity. Ekki nota með quantity.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Dagar sem hlutir með date og quantity. Ekki nota með quantity.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Absence Contract ori - NamedType HoursParameterLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 2970237504 - NamedType 1969710609" size-unit="char" translate="yes" xml:space="preserve">
           <source>The time sheet, resource or cause was not found.</source>
           <target>Tímaskýrslan, forðinn eða fjarvistarástæðan fannst ekki.</target>
@@ -5246,12 +5240,6 @@
           <target>Kallandinn hefur heimildasamstæðurnar BIFROST Full ori og PROJ TS ADMIN ori.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn hefur heimildasamstæðurnar BIFROST Full ori og PROJ TS ADMIN ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Absence Contract ori - NamedType PermissionPreconditionLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2970237504 - NamedType 3258586172" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Hours on date. Send with timeSheetNo plus date, or with resourceNo and date. Do not combine with hours.</source>
-          <target>Klukkustundir á date. Sendu með timeSheetNo ásamt date eða með resourceNo og date. Ekki nota með hours.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Klukkustundir á date. Sendu með timeSheetNo ásamt date eða með resourceNo og date. Ekki nota með hours.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Absence Contract ori - NamedType QuantityParameterLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2970237504 - NamedType 2691920837" size-unit="char" translate="yes" xml:space="preserve">
           <source>The type is also listed with the other message types.</source>
@@ -5390,6 +5378,18 @@
           <target>Lagfærðu línuna og sendu aftur inn.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Lagfærðu línuna og sendu aftur inn.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Absence Mgt ori - NamedType FixLineNextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2461216604 - NamedType 3795031239" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Hours must be from 0 to 24 for each date.</source>
+          <target>Klukkustundir verða að vera frá 0 til 24 fyrir hverja dagsetningu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Klukkustundir verða að vera frá 0 til 24 fyrir hverja dagsetningu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Absence Mgt ori - NamedType HoursRangeMsg</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2461216604 - NamedType 2271257581" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send hours from 0 to 24 for each date.</source>
+          <target>Sendu klukkustundir frá 0 til 24 fyrir hverja dagsetningu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu klukkustundir frá 0 til 24 fyrir hverja dagsetningu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Absence Mgt ori - NamedType HoursRangeNextTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2461216604 - NamedType 2087608894" size-unit="char" translate="yes" xml:space="preserve">
           <source>The identifier does not match a record.</source>

@@ -16,6 +16,8 @@ codeunit 97132 "Proj. Own Line 128 Tests ori"
     var
         Assert: Codeunit "Library Assert";
         Fixture: Codeunit "TS Self Service Fixture ori";
+        DayNextEnTok: Label 'Use dates inside the time sheet period and hours from 0 to 24.', Locked = true;
+        DayNextIsTok: Label 'Notaðu dagsetningar innan tímabils tímaskýrslunnar og stundir frá 0 til 24.', Locked = true;
 
     [Test]
     procedure AC01_NewLine_ChargeableFalse()
@@ -394,6 +396,74 @@ codeunit 97132 "Proj. Own Line 128 Tests ori"
         Assert.AreEqual(LineCount, Line.Count(), 'A refused direct call writes no time sheet line.');
         Assert.AreEqual(DetailCount, Detail.Count(), 'A refused direct call writes no time sheet detail.');
         Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'A refused direct call sends no response.');
+        Fixture.Cleanup();
+    end;
+
+    /// <summary>#293 AC1: the same date twice on one line is refused for both key names, languages and equal hours.</summary>
+    [Test]
+    procedure AC01_293_SameDateTwice_Refused()
+    var
+        Day: Text;
+        LanguageId: Integer;
+        LanguageIds: List of [Integer];
+        PreviousLanguage: Integer;
+    begin
+        LanguageIds.Add(1033);
+        LanguageIds.Add(1039);
+        PreviousLanguage := GlobalLanguage();
+        foreach LanguageId in LanguageIds do begin
+            GlobalLanguage(LanguageId);
+            Day := '{"date":"2099-11-03","hours":1}';
+            AssertDuplicateRefused('[{"type":"Resource","days":[' + Day + ',{"date":"2099-11-03","hours":2}]}]');
+            AssertDuplicateRefused('[{"type":"Resource","days":[' + Day + ',' + Day + ']}]');
+            AssertDuplicateRefused('[{"lineNo":10000,"days":[' + Day + ',{"date":"2099-11-04","hours":1},{"date":"2099-11-03","hours":0}]}]');
+            Day := '{"date":"2099-11-03","quantity":1}';
+            AssertDuplicateRefused('[{"type":"resource","hours":[' + Day + ',{"date":"2099-11-03","quantity":2}]}]');
+            AssertDuplicateRefused('[{"lineNo":10000,"hours":[' + Day + ',' + Day + ']}]');
+        end;
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    /// <summary>#293: a correct line before the wrong one is not written either.</summary>
+    [Test]
+    procedure AC01_293_OneWrongLine_RefusesWholeCall()
+    begin
+        AssertDuplicateRefused('[{"type":"resource","hours":[{"date":"2099-11-03","quantity":1}]},{"type":"resource","hours":[{"date":"2099-11-04","quantity":1},{"date":"2099-11-04","quantity":2}]}]');
+    end;
+
+    /// <summary>#293 AC2: the same date on two different lines is stored on both.</summary>
+    [Test]
+    procedure AC02_293_SameDateOnTwoLines_Accepted()
+    var
+        Detail: Record "Time Sheet Detail";
+    begin
+        Seed();
+        AssertSuccess(RunBatch('[{"type":"resource","hours":[{"date":"2099-11-03","quantity":1}]},{"type":"Resource","days":[{"date":"2099-11-03","hours":2}]}]'));
+        Detail.Get('X38M-OWN1', 30000, 20991103D);
+        Assert.AreEqual(1, Detail.Quantity, 'Hours of the first line.');
+        Detail.Get('X38M-OWN1', 40000, 20991103D);
+        Assert.AreEqual(2, Detail.Quantity, 'Hours of the second line.');
+        Fixture.Cleanup();
+    end;
+
+    local procedure AssertDuplicateRefused(Entries: Text)
+    var
+        Detail: Record "Time Sheet Detail";
+        Line: Record "Time Sheet Line";
+        Library: Codeunit "Projects Test Library ori";
+        Response: JsonObject;
+        DetailCount: Integer;
+    begin
+        Seed();
+        Detail.SetRange("Time Sheet No.", 'X38M-OWN1');
+        DetailCount := Detail.Count();
+        Response := RunBatch(Entries);
+        AssertCode(Response, 'InvalidParameter');
+        Assert.AreEqual('lines.days', Response.GetText('parameter'), 'Refused parameter.');
+        Assert.AreEqual(Library.LocalizedText(DayNextEnTok, DayNextIsTok), Response.GetText('nextStep'), 'Refusal next step.');
+        Line.SetRange("Time Sheet No.", 'X38M-OWN1');
+        Assert.AreEqual(2, Line.Count(), 'A refused call writes no line.');
+        Assert.AreEqual(DetailCount, Detail.Count(), 'A refused call writes no hours.');
         Fixture.Cleanup();
     end;
 
