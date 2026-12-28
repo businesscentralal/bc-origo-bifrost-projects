@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### #312
+
+- A user without a permission set of this app can use the generic data types on unrelated tables again. The guards against generic reads and writes run in the caller's session, and a missing execute right stopped the whole call with "the current permissions prevented the action". Codeunits 70013405, 70013442, 70013455, 70013467, 70013545, 70013577 and 70013578 now have `InherentPermissions = X` and `InherentEntitlements = X`. The same tables and fields are refused as before, no data right is given, and no permission set changes. New test codeunit 97197 `Proj. Guard Rights Tests ori` and test-only permission set 97197 `ProjGuardReader ori`. No new app object IDs; no docs impact.
 ### #294
 
 - `Projects.MyDay.Get` and `Projects.VisitBrief.Get` return executable `Projects.MyTimeSheetLine.Set` suggestions with the line inside `parameters.lines`. Identical suggestions appear once, including one sheet creation for several visits in the same week. Suggestions create lines without hours. Dispatcher regression tests extend codeunit 97184; no new object IDs and no docs impact.
@@ -18,6 +21,11 @@
 ### #285
 
 - `Projects.Visit.SignOff` and `Projects.VisitReport.Get` now resolve an omitted `resourceNo` like the other visit types (#176): the Resource No. of your Bifröst user setup, otherwise your only resource. A setup resource you do not own is refused with `PermissionDenied`. A `visitId` made by another of your resources is refused with `ConflictingIdentifiers` on `resourceNo`, and `nextStep` says to send the resource of the visit. A visit of a resource you do not own stays `PermissionDenied`. Tests in codeunit 97194, 1033 and 1039. No new object IDs; no docs impact.
+### #281
+
+- `Projects.Usage.List` refuses a `pending` value that is not true or false with `InvalidParameterFormat`, parameter `pending` and a localized `nextStep`. Before, any other value counted as false and the call answered with the caller's own lines. The texts `true`, `True`, `false` and `False` are still accepted.
+- `Projects.MyDay.Get` and `Projects.VisitBrief.Get` refuse a `detail` value that is an object or array with `InvalidParameterFormat`, parameter `detail`, instead of a conversion error. The localized `nextStep` for a wrong `detail` names the only allowed value, `full`.
+- Help of both types names `full`. Help of `Projects.VisitBrief.Get` says that the answer is always complete and that `detail` has no effect there. Tests extend 97153 and 97184. No new object IDs.
 ### #283
 
 - The help of the usage, WIP, WIP method, visit, sign-off and van message types now lists the refusal codes and response fields that their calls return: `UnknownParameter`, `PreconditionFailed` (Usage Submit, Reject and Reverse, WIP.Post), `ConfirmationRequired` and `ConfirmationMismatch` (WIP.Post), `BusinessCentralError` (VisitBrief.Get), and `hasMore`, `taskNo`, `replayed`, `status`, `photoCount` and `reversingJournalLineNo`.

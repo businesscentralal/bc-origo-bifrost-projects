@@ -6,6 +6,8 @@ using Origo.Bifrost;
 codeunit 70013442 "Proj. Visit Restrict ori"
 {
     Access = Internal;
+    InherentPermissions = X;
+    InherentEntitlements = X;
 
     var
         HintLbl: Label 'Projects.Visit.Start, Projects.Visit.Stop or Projects.Visit.Complete', Comment = 'is-IS=Projects.Visit.Start, Projects.Visit.Stop eða Projects.Visit.Complete';
