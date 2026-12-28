@@ -21,6 +21,8 @@ codeunit 70013468 "TS Journal Contract ori"
         PermissionTxt: Label 'Assign PROJ TS POST ori together with BIFROST Read ori.', Locked = true, Comment = 'is-IS=Úthlutaðu PROJ TS POST ori ásamt BIFROST Read ori.';
         ReadTxt: Label 'Simulates suggestion and standard whole-batch posting, then rolls back every write, including number series. Returns no predicted entries.', Locked = true, Comment = 'is-IS=Hermir tillögur og staðlaða bókun allrar bókarinnar og afturkallar síðan öll skrif, þar á meðal númeraraðir. Skilar engum áætluðum færslum.';
         WriteTxt: Label 'Appends journal lines only. Posts nothing, changes no existing line and never advances the number series. A failed call rolls back all its journal writes.', Locked = true, Comment = 'is-IS=Bætir aðeins við verkbókarlínum. Bókar ekkert, breytir engri fyrirliggjandi línu og færir númeraröð aldrei áfram. Misheppnað kall afturkallar öll eigin skrif í verkbók.';
+        CountMismatchTxt: Label 'expectedCount is not the number of journal lines this call creates. Nothing is transferred, and blockingErrors is empty.', Locked = true, Comment = 'is-IS=expectedCount er ekki fjöldi verkbókarlína sem kallið stofnar. Ekkert er flutt og blockingErrors er tómur.';
+        CountNextTxt: Label 'Run Projects.TimeSheet.PreviewPost with the same filters and send the count it returns as expectedCount.', Locked = true, Comment = 'is-IS=Keyrðu Projects.TimeSheet.PreviewPost með sömu síum og sendu fjöldann sem það skilar sem expectedCount.';
         RetryTxt: Label 'Correct the named parameter, time sheet day or batch setup and retry. Allowed documentNoMethod values: Standard, ByDate, Single.', Locked = true, Comment = 'is-IS=Leiðréttu tilgreint viðfang, tímaskýrsludag eða bókaruppsetningu og reyndu aftur. Leyfileg gildi documentNoMethod: Standard, ByDate, Single.';
 
     /// <summary>Declares the shared selection and transfer-only count check.</summary>
@@ -102,6 +104,8 @@ codeunit 70013468 "TS Journal Contract ori"
         Errors.Add(Mgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, FilterTxt, FilterTxt, RetryTxt));
         Errors.Add(Mgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, MethodTxt, MethodTxt, RetryTxt));
         Errors.Add(Mgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionTxt, PermissionTxt, PermissionTxt));
+        if MessageType = MessageType::"Projects.TimeSheet.TransferToJournal" then
+            Errors.Add(Mgt.ErrorEntry("Bifrost Error Code ori"::ConfirmationMismatch, CountMismatchTxt, CountMismatchTxt, CountNextTxt));
         Errors.Add(Mgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, ErrorsTxt, ErrorsTxt, RetryTxt));
         exit(true);
     end;
