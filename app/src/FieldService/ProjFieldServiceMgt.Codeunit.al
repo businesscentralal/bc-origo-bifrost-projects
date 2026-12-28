@@ -298,6 +298,8 @@ codeunit 70013429 "Proj. Field Service Mgt ori"
         FirstWeekday: Integer;
         Step: JsonObject;
         Params: JsonObject;
+        LineParams: JsonObject;
+        Lines: JsonArray;
         NullValue: JsonValue;
         StepDate: Date;
     begin
@@ -351,9 +353,11 @@ codeunit 70013429 "Proj. Field Service Mgt ori"
             if HasSheet then begin
                 Step.Add('type', 'Projects.MyTimeSheetLine.Set');
                 Params.Add('timeSheetNo', SheetNo);
-                Params.Add('type', 'Job');
-                Params.Add('projectNo', ProjectNo);
-                Params.Add('taskNo', TaskNo);
+                LineParams.Add('type', 'Job');
+                LineParams.Add('projectNo', ProjectNo);
+                LineParams.Add('taskNo', TaskNo);
+                Lines.Add(LineParams);
+                Params.Add('lines', Lines);
             end else begin
                 Step.Add('type', 'Projects.MyTimeSheet.Create');
                 StepDate := RequestedDate;
@@ -367,8 +371,24 @@ codeunit 70013429 "Proj. Field Service Mgt ori"
                 Params.Add('resourceNo', Resource."No.");
             end;
             Step.Add('parameters', Params);
-            Steps.Add(Step);
+            AddTimeStep(Steps, Step);
         end;
+    end;
+
+    local procedure AddTimeStep(var Steps: JsonArray; Step: JsonObject)
+    var
+        Existing: JsonToken;
+        StepText: Text;
+        ExistingText: Text;
+    begin
+        // BuildTime emits keys in the same order: equal requests must be offered only once.
+        Step.WriteTo(StepText);
+        foreach Existing in Steps do begin
+            Existing.WriteTo(ExistingText);
+            if ExistingText = StepText then
+                exit;
+        end;
+        Steps.Add(Step);
     end;
 
     local procedure OpenUsage(Resource: Record Resource; ProjectNo: Code[20]; TaskNo: Code[20]; RequestedDate: Date): Integer

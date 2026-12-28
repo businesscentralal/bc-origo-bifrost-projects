@@ -727,6 +727,74 @@ codeunit 97186 "Proj. Visit Tests ori"
         AssertRefusal(Response, 'PreconditionFailed', 'visitId', Library.LocalizedText('Start a visit', 'Byrjaðu heimsókn'));
     end;
 
+    [Test]
+    procedure Scenario_284_StopAndCompleteSummaries()
+    var
+        Language: Integer;
+        OldLanguage: Integer;
+        Hour: Integer;
+        VisitId: Integer;
+        ResourceNo: Code[20];
+        SheetNo: Code[20];
+        ProjectNo: Code[20];
+        TaskNo: Code[20];
+        Day: Date;
+        IsoDay: Text;
+    begin
+        // [GIVEN] A planned task, an open week and a mileage resource for the caller.
+        Day := Today();
+        IsoDay := Format(Day, 0, 9);
+        Prepare(ResourceNo, SheetNo, ProjectNo, TaskNo, Day, true, 1, false);
+        OldLanguage := GlobalLanguage();
+        Hour := 1;
+        foreach Language in Library.RefusalLanguages() do begin
+            GlobalLanguage(Language);
+            // [WHEN] A visit with decimal hours and mileage is stopped and completed.
+            VisitId := StartedVisit(ProjectNo, TaskNo, 'work', Clock(Day, 000000T + Hour * 3600000));
+            // [THEN] ISO date, the decimal separator of the message language and a space between the sentences.
+            AssertSummary(
+                Library.LocalizedText('1.5 hours written on ', '1,5 stundir skrifaðar þann ') + IsoDay + '.',
+                Run("Message Type ori"::"Projects.Visit.Stop", StopJson(VisitId, Clock(Day, 000000T + Hour * 3600000 + 5400000))));
+            AssertSummary(
+                StrSubstNo(Library.LocalizedText('Visit %1 completed. Mileage 42.5.', 'Heimsókn %1 lokið. Akstur 42,5.'), VisitId),
+                Run("Message Type ori"::"Projects.Visit.Complete", CompleteJson(VisitId, ProjectNo, TaskNo, 42.5, '', '')));
+            // [WHEN] A visit with whole hours and whole mileage. [THEN] No decimal separator.
+            VisitId := StartedVisit(ProjectNo, TaskNo, 'work', Clock(Day, 000000T + (Hour + 2) * 3600000));
+            AssertSummary(
+                Library.LocalizedText('2 hours written on ', '2 stundir skrifaðar þann ') + IsoDay + '.',
+                Run("Message Type ori"::"Projects.Visit.Stop", StopJson(VisitId, Clock(Day, 000000T + (Hour + 4) * 3600000))));
+            AssertSummary(
+                StrSubstNo(Library.LocalizedText('Visit %1 completed. Mileage 42.', 'Heimsókn %1 lokið. Akstur 42.'), VisitId),
+                Run("Message Type ori"::"Projects.Visit.Complete", CompleteJson(VisitId, ProjectNo, TaskNo, 42, '', '')));
+            // [WHEN] No mileage. [THEN] One sentence without a trailing space.
+            VisitId := StartedVisit(ProjectNo, TaskNo, 'work', Clock(Day, 000000T + (Hour + 5) * 3600000));
+            Run("Message Type ori"::"Projects.Visit.Stop", StopJson(VisitId, Clock(Day, 000000T + (Hour + 6) * 3600000)));
+            AssertSummary(
+                StrSubstNo(Library.LocalizedText('Visit %1 completed.', 'Heimsókn %1 lokið.'), VisitId),
+                Run("Message Type ori"::"Projects.Visit.Complete", CompleteJson(VisitId, ProjectNo, TaskNo, 0, '', '')));
+            // [WHEN] A running visit is discarded. [THEN] The date is ISO.
+            VisitId := StartedVisit(ProjectNo, TaskNo, 'work', Clock(Day, 000000T + (Hour + 7) * 3600000));
+            AssertSummary(
+                Library.LocalizedText('The visit was ended on ', 'Heimsókninni var lokið þann ') + IsoDay +
+                Library.LocalizedText('. No time was recorded.', '. Enginn tími var skráður.'),
+                Run("Message Type ori"::"Projects.Visit.Stop", DiscardJson(VisitId, Clock(Day, 000000T + (Hour + 8) * 3600000))));
+            Hour += 9;
+        end;
+        GlobalLanguage(OldLanguage);
+    end;
+
+    local procedure AssertSummary(Expected: Text; Response: JsonObject)
+    begin
+        Assert.AreEqual(Expected, TextOf(Response, 'summary'), Dump(Response));
+    end;
+
+    local procedure DiscardJson(VisitId: Integer; At: Text) Request: JsonObject
+    begin
+        Request.Add('visitId', VisitId);
+        Request.Add('at', At);
+        Request.Add('discard', true);
+    end;
+
     local procedure SetTravelWorkType(WorkTypeCode: Code[10])
     var
         Setup: Record "Projects Setup ori";
