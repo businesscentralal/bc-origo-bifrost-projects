@@ -17,6 +17,9 @@ codeunit 70013478 "TS Journal Context ori"
         Preview: Boolean;
         PostMode: Boolean;
         ExistingLastLineNo: Integer;
+        CountMismatch: Boolean;
+        RequestedCount: Integer;
+        ActualCount: Integer;
 
     /// <summary>Starts an isolated operation, clearing every prior request and result.</summary>
     procedure Initialize(NewRequest: JsonObject; NewPreview: Boolean)
@@ -24,6 +27,22 @@ codeunit 70013478 "TS Journal Context ori"
         ClearAll();
         Request := NewRequest;
         Preview := NewPreview;
+    end;
+
+    /// <summary>Keeps both counts of a wrong expectedCount, so the caller can be answered without reading the error text (#299).</summary>
+    procedure SetCountMismatch(NewRequestedCount: Integer; NewActualCount: Integer)
+    begin
+        CountMismatch := true;
+        RequestedCount := NewRequestedCount;
+        ActualCount := NewActualCount;
+    end;
+
+    /// <summary>Returns the counts when the operation stopped on a wrong expectedCount.</summary>
+    procedure GetCountMismatch(var Requested: Integer; var Actual: Integer): Boolean
+    begin
+        Requested := RequestedCount;
+        Actual := ActualCount;
+        exit(CountMismatch);
     end;
 
     /// <summary>Returns the validated request.</summary>
