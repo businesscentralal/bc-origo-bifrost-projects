@@ -197,6 +197,7 @@ codeunit 70013462 "Proj. Visit Sign Mgt ori"
         Job: Record Job;
         Contact: Record Contact;
         Usage: Record "TS Usage Line ori";
+        Texts: Codeunit "Proj. Visit Contract ori";
         VisitJson: JsonObject;
         ReportJson: JsonObject;
         UsageJson: JsonObject;
@@ -238,7 +239,7 @@ codeunit 70013462 "Proj. Visit Sign Mgt ori"
         Response.Add('photoCount', Visit.Photos.Count());
         Response.Add('recipient', Recipient);
         Response.Add('report', ReportJson);
-        Response.Add('summary', StrSubstNo(SummaryLbl, Visit."Entry No.", Visit."Hours Written"));
+        Response.Add('summary', StrSubstNo(SummaryLbl, Visit."Entry No.", Texts.NumberText(Visit."Hours Written")));
         Response.Add('nextSteps', NextSteps);
     end;
 
