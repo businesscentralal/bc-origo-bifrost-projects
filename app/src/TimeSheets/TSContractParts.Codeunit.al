@@ -8,13 +8,22 @@ codeunit 70013556 "TS Contract Parts ori"
     Access = Internal;
 
     var
+        SubmitPermissionWhenTxt: Label 'The caller cannot write time sheets, or is not the owner of the time sheet.', Locked = true;
+        SubmitPermissionFixTxt: Label 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets, or ask the owner to submit.', Locked = true;
+        SubmitPreconditionWhenTxt: Label 'The time sheet has no open lines to submit, the call runs inside another uncommitted transaction, or the Projects domain of this type is turned off.', Locked = true;
+        SubmitPreconditionFixTxt: Label 'Add lines first, run the call outside an uncommitted batch, or ask an administrator to turn on the domain in Projects Setup.', Locked = true;
+        DecisionPermissionWhenTxt: Label 'The caller lacks access to a table used by this action, or is not the approver named on the time sheet.', Locked = true;
+        DecisionPermissionFixTxt: Label 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets, or ask the approver named on the time sheet to decide.', Locked = true;
+        DecisionPreconditionWhenTxt: Label 'The call runs inside another uncommitted transaction, or the Projects domain of this type is turned off.', Locked = true;
+        DecisionPreconditionFixTxt: Label 'Run the call outside an uncommitted batch, or ask an administrator to turn on the domain in Projects Setup.', Locked = true;
+        PostExampleTxt: Label 'Post the approved hours of one time sheet. Read expectedCount first with Projects.TimeSheet.PreviewPost and the same filters; when confirmation is turned on in Bifrost Setup, a call without it is refused.', Locked = true;
         ProjectGuidanceLbl: Label 'Project managers: keep time-registration guidance in the project comments (Comment Line, Table Name = Job, No. = project number). Before writing time sheet lines, read and follow those comments, including chargeable, task and work type instructions. Read them with Data.Records.Get, subject "Comment Line", data.tableView "WHERE(Table Name=CONST(Job),No.=CONST(<projectNo>))". For example: internal project, all lines not chargeable; task 1010 not chargeable; use work type DV. No project or project task fields are added.', Comment = 'is-IS=Verkefnastjórar: geymið leiðbeiningar um tímaskráningu í athugasemdum verkefnis (Comment Line, Table Name = Job, No. = verkefnisnúmer). Áður en tímaskýrslulínur eru skrifaðar skal lesa athugasemdirnar og fylgja þeim, þar á meðal fyrirmælum um reikningshæfni, verkhluta og vinnugerð. Lesið þær með Data.Records.Get, subject "Comment Line", data.tableView "WHERE(Table Name=CONST(Job),No.=CONST(<projectNo>))". Dæmi: innra verkefni, allar línur óreikningshæfar; verkhluti 1010 óreikningshæfur; notið vinnugerð DV. Engum reitum er bætt við verkefni eða verkhluta.';
         SubmitSheetTxt: Label 'Time sheet number. Send this or resourceNo plus date.', Comment = 'is-IS=Númer tímaskýrslu. Sendu þetta eða resourceNo ásamt date.';
         SubmitResourceTxt: Label 'Resource number, together with date, when timeSheetNo is omitted.', Comment = 'is-IS=Númer forða ásamt date þegar timeSheetNo er sleppt.';
         SubmitDateTxt: Label 'ISO date inside the time sheet, together with resourceNo.', Comment = 'is-IS=ISO-dagsetning innan tímaskýrslunnar ásamt resourceNo.';
         SubmitLinesTxt: Label 'Optional line numbers. Omit for all open lines. An empty array selects none.', Comment = 'is-IS=Valfrjáls línunúmer. Sleppt til að velja allar opnar línur. Tómt fylki velur engar.';
         SubmitSuccessTxt: Label 'Success.', Comment = 'is-IS=Tókst.';
-        SubmitResponseTxt: Label 'Lines with timeSheetNo, lineNo, status and changed. Submitted lines return changed false. Empty lines follow the Business Central submission policy.', Comment = 'is-IS=Línur með timeSheetNo, lineNo, status og changed. Innsendar línur skila changed false. Tómar línur fylgja innsendingarstefnu Business Central.';
+        SubmitResponseTxt: Label 'Lines with timeSheetNo, lineNo, status, changed and lineType. lineType is the English name of the time sheet line type: Resource, Job, Service, Absence or Assembly Order. Submitted lines return changed false. Empty lines follow the Business Central submission policy.', Locked = true;
         SubmitMissingTxt: Label 'A required key is missing.', Comment = 'is-IS=Nauðsynlegur lykill vantar.';
         SubmitMissingNextTxt: Label 'Send the missing key.', Comment = 'is-IS=Sendu lykilinn sem vantar.';
         SubmitTypeTxt: Label 'A key has the wrong JSON type.', Comment = 'is-IS=Lykill er af röngu JSON-tagi.';
@@ -25,12 +34,6 @@ codeunit 70013556 "TS Contract Parts ori"
         SubmitNotFoundNextTxt: Label 'Use an identifier that exists.', Comment = 'is-IS=Notaðu auðkenni sem er til.';
         SubmitConflictTxt: Label 'The request names the time sheet in more than one way.', Comment = 'is-IS=Beiðnin nefnir tímaskýrsluna á fleiri en einn hátt.';
         SubmitConflictNextTxt: Label 'Send only one identifier for the time sheet.', Comment = 'is-IS=Sendu aðeins eitt auðkenni fyrir tímaskýrsluna.';
-        SubmitPermissionTxt: Label 'The caller cannot write time sheets.', Comment = 'is-IS=Kallandinn getur ekki skrifað tímaskýrslur.';
-        SubmitPermissionNextTxt: Label 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', Comment = 'is-IS=Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.';
-        SubmitOwnerTxt: Label 'The caller is not the owner of the time sheet.', Comment = 'is-IS=Kallandinn er ekki eigandi tímaskýrslunnar.';
-        SubmitOwnerNextTxt: Label 'Only the owner can submit; ask the owner.', Comment = 'is-IS=Aðeins eigandinn getur sent inn. Biddu eigandann.';
-        SubmitEmptyTxt: Label 'The time sheet has no open lines.', Comment = 'is-IS=Tímaskýrslan hefur engar opnar línur.';
-        SubmitEmptyNextTxt: Label 'Add lines first.', Comment = 'is-IS=Bættu við línum fyrst.';
         SubmitLineTxt: Label 'Business Central rejected the line.', Comment = 'is-IS=Business Central hafnaði línunni.';
         SubmitLineNextTxt: Label 'Fix the line and submit again.', Comment = 'is-IS=Lagfærðu línuna og sendu aftur inn.';
         SubmitEffectTxt: Label 'Submits selected open lines. Each successful call commits. If any line fails, all changes from this call roll back.', Comment = 'is-IS=Sendir valdar opnar línur inn. Hvert heppnað kall staðfestir breytingar. Ef einhver lína bregst eru allar breytingar kallsins afturkallaðar.';
@@ -42,7 +45,7 @@ codeunit 70013556 "TS Contract Parts ori"
         CommentTxt: Label 'Optional rejection comment, at most 80 characters, stored on every rejected line.', Comment = 'is-IS=Valfrjáls höfnunarathugasemd, að hámarki 80 stafir, vistuð á hverri hafnaðri línu.';
         EnvelopeTxt: Label 'Identify the time sheet in data.', Comment = 'is-IS=Auðkenndu tímaskýrsluna í data.';
         StatusTxt: Label 'Success or Error.', Comment = 'is-IS=Success eða Error.';
-        ResponseTxt: Label 'Selected lines: timeSheetNo, lineNo, status (Approved or Rejected), changed. Already approved selected lines return changed false for approval.', Comment = 'is-IS=Valdar línur: timeSheetNo, lineNo, status (Approved eða Rejected), changed. Þegar samþykktar valdar línur skila changed false við samþykki.';
+        ResponseTxt: Label 'Selected lines: timeSheetNo, lineNo, status (Approved or Rejected) and changed. When every selected line was already approved, Projects.TimeSheet.Approve changes nothing and each line has changed false and decision true. Projects.TimeSheet.Reject never returns decision, because it refuses a line that is not Submitted.', Locked = true;
         PermissionTxt: Label 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', Comment = 'is-IS=Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.';
         ApproverTxt: Label 'Only the approver named on the time sheet can approve.', Comment = 'is-IS=Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur samþykkt.';
         SubmitTxt: Label 'Submit it first with Projects.TimeSheet.Submit.', Comment = 'is-IS=Sendu hana fyrst inn með Projects.TimeSheet.Submit.';
@@ -56,13 +59,9 @@ codeunit 70013556 "TS Contract Parts ori"
         NotFoundNextTxt: Label 'Use an identifier that exists.', Comment = 'is-IS=Notaðu auðkenni sem er til.';
         ConflictTxt: Label 'Both timeSheetNo and timeSheetId were supplied.', Comment = 'is-IS=Bæði timeSheetNo og timeSheetId voru send.';
         ConflictNextTxt: Label 'Send only one identifier for the time sheet.', Comment = 'is-IS=Sendu aðeins eitt auðkenni fyrir tímaskýrsluna.';
-        PermissionErrorTxt: Label 'The caller lacks access to a table used by this action.', Comment = 'is-IS=Kallandinn hefur ekki aðgang að töflu sem aðgerðin notar.';
-        ApproverErrorTxt: Label 'The caller is not the named approver.', Comment = 'is-IS=Kallandinn er ekki tilgreindur samþykktaraðili.';
         InvalidLineTxt: Label 'The selected line is not Submitted. Approval alone accepts an already Approved line as unchanged.', Comment = 'is-IS=Valin lína er ekki innsend. Aðeins samþykki tekur við þegar samþykktri línu án breytinga.';
         RuntimeTxt: Label 'Business Central refused the action; all selected changes were rolled back.', Comment = 'is-IS=Business Central hafnaði aðgerðinni; allar valdar breytingar voru afturkallaðar.';
         RuntimeNextTxt: Label 'Correct the Business Central error and retry.', Comment = 'is-IS=Leiðréttu Business Central villuna og reyndu aftur.';
-        IsolatedTxt: Label 'This action requires an isolated transaction.', Comment = 'is-IS=Þessi aðgerð krefst einangraðrar færslu.';
-        IsolatedNextTxt: Label 'Run this action outside an uncommitted batch.', Comment = 'is-IS=Keyrðu þessa aðgerð utan óstaðfestrar lotu.';
         EffectTxt: Label 'Approves or rejects selected submitted lines atomically through the native time sheet action. A successful call commits; a failed action rolls back all selected changes. Approving absence lines also posts their absence entries.', Comment = 'is-IS=Samþykkir eða hafnar völdum innsendum línum í einni færslu með innbyggðri tímaskýrsluaðgerð. Heppnað kall staðfestir; misheppnuð aðgerð afturkallar allar valdar breytingar. Samþykki fjarvistarlína bókar einnig fjarvistarfærslur.';
         OverviewTxt: Label 'Manager approval and rejection of submitted time sheet lines. Only the sheet approver may act; the owner may act when the resource setup makes them the approver, as in Business Central. Segregation of duties comes from the resource''s approver setup in Business Central. Unknown keys are refused.', Comment = 'is-IS=Samþykki stjórnanda og höfnun innsendra tímaskýrslulína. Aðeins samþykktaraðili skýrslunnar má framkvæma aðgerðina; eigandinn má það ef uppsetning forðans gerir hann að samþykkjanda, eins og í Business Central. Aðskilnaður starfa kemur frá uppsetningu samþykkjanda á forðanum í Business Central. Óþekktum lyklum er hafnað.';
         NotesTxt: Label 'Omitted lineNos selects only submitted lines. Empty lineNos returns an empty list. Approval of an explicitly selected approved line returns changed false. Rejection requires Submitted for every selected line. Status is returned in a language-independent form. A successful action commits.', Comment = 'is-IS=Sé lineNos sleppt eru aðeins innsendar línur valdar. Tómt lineNos skilar tómum lista. Samþykki sérstaklega valinnar samþykktrar línu skilar changed false. Höfnun krefst þess að allar valdar línur séu innsendar. Staða er skilað óháð tungumáli. Heppnuð aðgerð staðfestir.';
@@ -79,20 +78,6 @@ codeunit 70013556 "TS Contract Parts ori"
         PostArchivedLbl: Label 'Only when archive is true: the time sheets archived by this call.', Comment = 'is-IS=Aðeins þegar archive er true: tímaskýrslur sem þessi köllun setti í geymslu.';
         PostNotArchivedLbl: Label 'Only when archive is true: the time sheets not archived, with the reason UnpostedLines, OpenLines or PeriodNotEnded.', Comment = 'is-IS=Aðeins þegar archive er true: tímaskýrslur sem voru ekki settar í geymslu, ásamt ástæðunni UnpostedLines, OpenLines eða PeriodNotEnded.';
         ArchivedCountLbl: Label 'Time sheets archived.', Comment = 'is-IS=Tímaskýrslur sem voru settar í geymslu.';
-        MissingHelpLbl: Label 'A required key is missing.', Comment = 'is-IS=Nauðsynlegur lykill vantar.';
-        MissingNextLbl: Label 'Send the missing key.', Comment = 'is-IS=Sendu lykilinn sem vantar.';
-        FormatHelpLbl: Label 'A key has the wrong JSON type.', Comment = 'is-IS=Lykill er af röngu JSON-tagi.';
-        FormatNextLbl: Label 'Send the key with the documented type.', Comment = 'is-IS=Sendu lykilinn með skráðu tagi.';
-        UnknownHelpLbl: Label 'The request contains an unknown key.', Comment = 'is-IS=Beiðnin inniheldur óþekktan lykil.';
-        UnknownNextLbl: Label 'Remove the unknown key.', Comment = 'is-IS=Fjarlægðu óþekkta lykilinn.';
-        NotFoundHelpLbl: Label 'The journal identifier does not match a record.', Comment = 'is-IS=Auðkenni verkbókar passar ekki við færslu.';
-        NotFoundNextLbl: Label 'Use an identifier that exists.', Comment = 'is-IS=Notaðu auðkenni sem er til.';
-        ConflictHelpLbl: Label 'The request names a record in more than one way.', Comment = 'is-IS=Beiðnin nefnir færslu á fleiri en einn hátt.';
-        ConflictNextLbl: Label 'Send only one identifier.', Comment = 'is-IS=Sendu aðeins eitt auðkenni.';
-        PermissionHelpLbl: Label 'The caller cannot write the required time sheet or journal records.', Comment = 'is-IS=Kallandinn getur ekki skrifað nauðsynlegar tímaskýrslu- eða verkbókarfærslur.';
-        PermissionNextLbl: Label 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', Comment = 'is-IS=Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.';
-        RuntimeHelpLbl: Label 'Business Central rejected the operation.', Comment = 'is-IS=Business Central hafnaði aðgerðinni.';
-        RetryHelpLbl: Label 'Review the time sheet and journal setup, then retry the call.', Comment = 'is-IS=Farðu yfir tímaskýrsluna og uppsetningu verkbókar og reyndu kallið aftur.';
         // LegacyHelpLbl and LegacyNextLbl described the retired Clockify.TimeSheet alias. 28.0.0.0 does not keep that alias.
         BulkPreconditionLbl: Label 'The caller has the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', Comment = 'is-IS=Kallandinn hefur heimildasamstæðurnar BIFROST Full ori og PROJ TS ADMIN ori.';
         BulkChangesLbl: Label 'Changes eligible Business Central time sheets. A refused operation rolls back its own writes.', Comment = 'is-IS=Breytir gjaldgengum tímaskýrslum í Business Central. Ef aðgerð er hafnað eru eigin skrif hennar afturkölluð.';
@@ -190,6 +175,7 @@ codeunit 70013556 "TS Contract Parts ori"
     procedure GetResponse(MessageType: Enum "Message Type ori"; var Response: JsonObject): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        JournalContract: Codeunit "TS Journal Contract ori";
         Fields: JsonArray;
     begin
         if IsBulkMessageType(MessageType) then begin
@@ -205,6 +191,7 @@ codeunit 70013556 "TS Contract Parts ori"
                         Fields.Add(ContractMgt.ResponseField('warnings', 'array', PostWarningsLbl));
                         Fields.Add(ContractMgt.ResponseField('archivedTimeSheets', 'array', PostArchivedLbl));
                         Fields.Add(ContractMgt.ResponseField('notArchivedTimeSheets', 'array', PostNotArchivedLbl));
+                        JournalContract.AddSummaryFields(Fields, false);
                     end;
                 MessageType::"Projects.TimeSheet.Archive":
                     Fields.Add(ContractMgt.ResponseField('archived', 'integer', ArchivedCountLbl));
@@ -229,7 +216,7 @@ codeunit 70013556 "TS Contract Parts ori"
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         if IsBulkMessageType(MessageType) then
-            exit(GetBulkErrors(Errors));
+            exit(GetBulkErrors(MessageType, Errors));
 
         if MessageType = MessageType::"Projects.TimeSheet.Submit" then
             exit(SubmitGetErrors(Errors));
@@ -238,11 +225,10 @@ codeunit 70013556 "TS Contract Parts ori"
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownTxt, UnknownTxt, UnknownNextTxt));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundTxt, NotFoundTxt, NotFoundNextTxt));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, ConflictTxt, ConflictTxt, ConflictNextTxt));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionErrorTxt, PermissionErrorTxt, PermissionTxt));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, ApproverErrorTxt, ApproverErrorTxt, ApproverTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, DecisionPermissionWhenTxt, DecisionPermissionFixTxt));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidLine, InvalidLineTxt, InvalidLineTxt, SubmitTxt));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, RuntimeTxt, RuntimeTxt, RuntimeNextTxt));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, IsolatedTxt, IsolatedTxt, IsolatedNextTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, DecisionPreconditionWhenTxt, DecisionPreconditionFixTxt));
         exit(true);
     end;
 
@@ -311,13 +297,18 @@ codeunit 70013556 "TS Contract Parts ori"
     procedure GetExamples(MessageType: Enum "Message Type ori"; var Examples: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Title: Text;
         TypeName: Text;
         RequestText: Text;
         ResponseText: Text;
     begin
         if IsBulkMessageType(MessageType) then begin
             TypeName := MessageTypeName(MessageType);
-            Examples.Add(ContractMgt.Example(TypeName, '{"type":"' + TypeName + '","data":' + ExampleRequest(MessageType) + '}', ExampleResponse(MessageType)));
+            if MessageType = MessageType::"Projects.TimeSheet.Post" then
+                Title := PostExampleTxt
+            else
+                Title := TypeName;
+            Examples.Add(ContractMgt.Example(Title, '{"type":"' + TypeName + '","data":' + ExampleRequest(MessageType) + '}', ExampleResponse(MessageType)));
             exit(true);
         end;
 
@@ -409,17 +400,25 @@ codeunit 70013556 "TS Contract Parts ori"
         exit(false);
     end;
 
-    local procedure GetBulkErrors(var Errors: JsonArray): Boolean
+    local procedure GetBulkErrors(MessageType: Enum "Message Type ori"; var Errors: JsonArray): Boolean
     var
-        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Contract: Codeunit "Projects Contract ori";
+        JournalContract: Codeunit "TS Journal Contract ori";
+        FormatWhenTxt: Label 'endingDateTo is not a date string in the format YYYY-MM-DD.', Locked = true;
+        PermissionWhenTxt: Label 'The caller cannot write the time sheet records this type changes.', Locked = true;
+        PermissionFixTxt: Label 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', Locked = true;
+        NativeWhenTxt: Label 'Business Central refuses to change one of the time sheets. Nothing was changed.', Locked = true;
+        NativeFixTxt: Label 'Correct the time sheet or its setup in Business Central and retry.', Locked = true;
     begin
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingHelpLbl, MissingHelpLbl, MissingNextLbl));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, FormatHelpLbl, FormatHelpLbl, FormatNextLbl));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownHelpLbl, UnknownHelpLbl, UnknownNextLbl));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundHelpLbl, NotFoundHelpLbl, NotFoundNextLbl));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, ConflictHelpLbl, ConflictHelpLbl, ConflictNextLbl));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionHelpLbl, PermissionHelpLbl, PermissionNextLbl));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, RuntimeHelpLbl, RuntimeHelpLbl, RetryHelpLbl));
+        if MessageType = MessageType::"Projects.TimeSheet.Post" then
+            exit(JournalContract.GetErrors(MessageType, Errors));
+        // Archive has no parameters, so only Reopen can answer a wrong format.
+        if MessageType = MessageType::"Projects.TimeSheet.Reopen" then
+            Contract.DocumentError(Errors, "Bifrost Error Code ori"::InvalidParameterFormat, FormatWhenTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::PermissionDenied, PermissionWhenTxt, PermissionFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::BusinessCentralError, NativeWhenTxt, NativeFixTxt);
+        Contract.AddUnknownKey(Errors, false);
+        Contract.AddSwitchedOff(Errors, false);
         exit(true);
     end;
 
@@ -447,7 +446,7 @@ codeunit 70013556 "TS Contract Parts ori"
             MessageType::"Projects.TimeSheet.Reopen":
                 exit('{"endingDateTo":"2026-06-30"}');
             MessageType::"Projects.TimeSheet.Post":
-                exit('{"journalTemplate":"JOB","journalBatch":"DEFAULT"}');
+                exit('{"journalTemplate":"JOB","journalBatch":"DEFAULT","timeSheetNo":"TS0001","expectedCount":1}');
             MessageType::"Projects.TimeSheet.Archive":
                 exit('{}');
         end;
@@ -459,7 +458,8 @@ codeunit 70013556 "TS Contract Parts ori"
             MessageType::"Projects.TimeSheet.Reopen":
                 exit('{"status":"Success","reopenedLines":0}');
             MessageType::"Projects.TimeSheet.Post":
-                exit('{"status":"Success","postedLines":0,"lines":[],"skipped":[],"warnings":[]}');
+                exit('{"status":"Success","postedLines":1,"lines":[{"journalTemplate":"JOB","journalBatch":"DEFAULT","lineNo":10000,"timeSheetNo":"TS0001","timeSheetLineNo":10000,"date":"2026-06-01","resourceNo":"R0010","projectNo":"PR0001","taskNo":"1000","quantity":8,"documentNo":"PJ0001"}],"skipped":[],"warnings":[],' +
+                    '"existingLineCount":0,"postingIncludesExistingLines":false,"totals":{"currencyBasis":"LCY","currencyCode":"GBP","quantityByUnitOfMeasure":{"HOUR":8},"quantity":8,"cost":400,"price":800},"nextStep":"The selected lines are posted. Lines already in the journal batch were not posted by this call."}');
             MessageType::"Projects.TimeSheet.Archive":
                 exit('{"status":"Success","archived":0}');
         end;
@@ -526,9 +526,8 @@ codeunit 70013556 "TS Contract Parts ori"
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, SubmitUnknownTxt, SubmitUnknownTxt, SubmitUnknownNextTxt));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, SubmitNotFoundTxt, SubmitNotFoundTxt, SubmitNotFoundNextTxt));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, SubmitConflictTxt, SubmitConflictTxt, SubmitConflictNextTxt));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, SubmitPermissionTxt, SubmitPermissionTxt, SubmitPermissionNextTxt));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, SubmitOwnerTxt, SubmitOwnerTxt, SubmitOwnerNextTxt));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, SubmitEmptyTxt, SubmitEmptyTxt, SubmitEmptyNextTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, SubmitPermissionWhenTxt, SubmitPermissionFixTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, SubmitPreconditionWhenTxt, SubmitPreconditionFixTxt));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidLine, SubmitLineTxt, SubmitLineTxt, SubmitLineNextTxt));
         exit(true);
     end;

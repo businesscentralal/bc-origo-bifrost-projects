@@ -82,6 +82,9 @@ codeunit 70013524 "Proj. Statistics Impl ori" implements "Msg Interface ori", "M
     var
         Fields: JsonArray;
         Field: JsonObject;
+        ProjectNoTxt: Label 'Number of the project the amounts belong to.', Locked = true;
+        CurrencyTxt: Label 'Always LCY: every amount is in local currency.', Locked = true;
+        StatisticsTxt: Label 'Amounts by budget, actual, billable and invoiced. Each holds resource, item, glAccount and total, and each of those holds cost and price.', Locked = true;
     begin
         Field.Add('name', 'status');
         Field.Add('type', 'string');
@@ -90,10 +93,17 @@ codeunit 70013524 "Proj. Statistics Impl ori" implements "Msg Interface ori", "M
         Clear(Field);
         Field.Add('name', 'projectNo');
         Field.Add('type', 'string');
+        Field.Add('description', ProjectNoTxt);
+        Fields.Add(Field);
+        Clear(Field);
+        Field.Add('name', 'currency');
+        Field.Add('type', 'string');
+        Field.Add('description', CurrencyTxt);
         Fields.Add(Field);
         Clear(Field);
         Field.Add('name', 'statistics');
         Field.Add('type', 'object');
+        Field.Add('description', StatisticsTxt);
         Fields.Add(Field);
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
@@ -105,14 +115,18 @@ codeunit 70013524 "Proj. Statistics Impl ori" implements "Msg Interface ori", "M
         Contract: Codeunit "Projects Contract ori";
     begin
         Errors := Contract.Errors('the project in projectNo');
+        Contract.AddUnknownKey(Errors, true);
+        Contract.AddSwitchedOff(Errors, true);
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>
     procedure GetEffect(var Effect: JsonObject): Boolean
+    var
+        ReadOnlyTxt: Label 'Nothing is changed: the type reads the project, its planning lines and its ledger entries.', Locked = true;
     begin
         Effect.Add('effect', 'read');
-        Effect.Add('changes', 'Project records; native field and table triggers run.');
-        Effect.Add('idempotent', false);
+        Effect.Add('changes', ReadOnlyTxt);
+        Effect.Add('idempotent', true);
         exit(true);
     end;
     /// <summary>No additional app-specific meter is declared.</summary>

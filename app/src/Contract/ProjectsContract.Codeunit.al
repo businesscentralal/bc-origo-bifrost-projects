@@ -165,6 +165,53 @@ codeunit 70013504 "Projects Contract ori"
             ErrorList.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, AlwaysTxt, FixTxt));
     end;
 
+    /// <summary>Documents one refusal with the standard correction: the named key is sent, or sent with its documented type (#305).</summary>
+    /// <param name="ErrorList">The errors chapter to add to.</param>
+    /// <param name="ErrorCode">MissingParameter, InvalidParameterFormat or RecordNotFound.</param>
+    /// <param name="WhenText">Every cause of the code, with the key it concerns.</param>
+    procedure DocumentError(var ErrorList: JsonArray; ErrorCode: Enum "Bifrost Error Code ori"; WhenText: Text)
+    var
+        MissingFixTxt: Label 'Send the key named by parameter.', Locked = true;
+        FormatFixTxt: Label 'Send the key named by parameter with the documented type, length and value.', Locked = true;
+        NotFoundFixTxt: Label 'Send an existing value in the key named by parameter.', Locked = true;
+    begin
+        case ErrorCode of
+            ErrorCode::MissingParameter:
+                DocumentError(ErrorList, ErrorCode, WhenText, MissingFixTxt);
+            ErrorCode::InvalidParameterFormat:
+                DocumentError(ErrorList, ErrorCode, WhenText, FormatFixTxt);
+            ErrorCode::RecordNotFound:
+                DocumentError(ErrorList, ErrorCode, WhenText, NotFoundFixTxt);
+        end;
+    end;
+
+    /// <summary>Documents one refusal: a code is listed once per type and names each of its causes (#305).</summary>
+    /// <param name="ErrorList">The errors chapter to add to.</param>
+    /// <param name="ErrorCode">The returned code.</param>
+    /// <param name="WhenText">Every cause of the code, with the key it concerns.</param>
+    /// <param name="FixText">The correction for each cause.</param>
+    procedure DocumentError(var ErrorList: JsonArray; ErrorCode: Enum "Bifrost Error Code ori"; WhenText: Text; FixText: Text)
+    var
+        Contract: Codeunit "Msg Contract Mgt ori";
+    begin
+        ErrorList.Add(Contract.ErrorEntry(ErrorCode, WhenText, FixText));
+    end;
+
+    /// <summary>Documents the refusals of a type whose domain, or Projects itself, is turned off (#305).</summary>
+    /// <param name="ErrorList">The errors chapter to add to.</param>
+    /// <param name="ProjectsSwitch">True when the type answers InvalidParameter while Projects is turned off.</param>
+    procedure AddSwitchedOff(var ErrorList: JsonArray; ProjectsSwitch: Boolean)
+    var
+        DomainWhenTxt: Label 'The Projects domain of this type is turned off for this company. received names the domain.', Locked = true;
+        DomainFixTxt: Label 'Ask an administrator to turn on the domain in Projects Setup.', Locked = true;
+        ProjectsWhenTxt: Label 'Projects is turned off for this company.', Locked = true;
+        ProjectsFixTxt: Label 'Ask an administrator to turn on Enabled in Projects Setup.', Locked = true;
+    begin
+        DocumentError(ErrorList, "Bifrost Error Code ori"::PreconditionFailed, DomainWhenTxt, DomainFixTxt);
+        if ProjectsSwitch then
+            DocumentError(ErrorList, "Bifrost Error Code ori"::InvalidParameter, ProjectsWhenTxt, ProjectsFixTxt);
+    end;
+
     local procedure CommonErrors(NativeCondition: Text; NativeFix: Text) Result: JsonArray
     var
         Contract: Codeunit "Msg Contract Mgt ori";

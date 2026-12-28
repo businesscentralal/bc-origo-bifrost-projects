@@ -300,4 +300,31 @@ codeunit 97124 "Projects Purchase Tests ori"
         Request.Add('projectNo', Project."No.");
         Request.Add('taskNo', Task."Job Task No.");
     end;
+
+    /// <summary>#305 AC1/AC2/AC3: the PurchaseLine.Link help lists every field and code, each code once.</summary>
+    [Test]
+    procedure Issue305_AC3_PurchaseLink_AnswersAreInHelp()
+    var
+        PurchaseLine: Record "Purchase Line";
+        OtherLine: Record "Purchase Line";
+        Request: JsonObject;
+        ConflictRequest: JsonObject;
+    begin
+        Request := NewRequest(PurchaseLine);
+        Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.PurchaseLine.Link");
+        Library.AssertSharedRefusalsInHelp("Message Type ori"::"Projects.PurchaseLine.Link", Request, 'projectNo');
+        ConflictRequest := NewRequest(OtherLine);
+        ConflictRequest.Add('documentType', 'Order');
+        ConflictRequest.Add('documentNo', PurchaseLine."Document No.");
+        ConflictRequest.Add('lineNo', PurchaseLine."Line No.");
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PurchaseLine.Link", ConflictRequest, 'ConflictingIdentifiers');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PurchaseLine.Link", Request, '');
+        PurchaseLine.GetBySystemId(PurchaseLine.SystemId);
+        PurchaseLine."Quantity Received" := 1;
+        PurchaseLine.Modify(false);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PurchaseLine.Link", Request, 'PreconditionFailed');
+        Request.Replace('systemId', Format(CreateGuid(), 0, 4));
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PurchaseLine.Link", Request, 'RecordNotFound');
+        Assert.IsTrue(Library.HelpListsCode("Message Type ori"::"Projects.PurchaseLine.Link", 'BusinessCentralError'), 'A refusal by Business Central is documented');
+    end;
 }

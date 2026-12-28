@@ -222,4 +222,23 @@ codeunit 97108 "Projects Statistics Tests ori"
         // [THEN] The public answer names the correction and no business data changes.
         Library.AssertRequiredFieldGuidance("Message Type ori"::"Projects.BudgetVsActual.Get", Request, 'projectNo', 20);
     end;
+
+    /// <summary>#305 AC1/AC2/AC3: the Statistics help lists currency and every code, and says that the call changes nothing.</summary>
+    [Test]
+    procedure Issue305_AC3_Statistics_AnswersAreInHelp()
+    var
+        Contract: Interface "Msg Contract ori";
+        Request: JsonObject;
+        Effect: JsonObject;
+    begin
+        Request.Add('projectNo', NewStatisticsProject());
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Statistics.Get", Request, '');
+        Library.AssertSharedRefusalsInHelp("Message Type ori"::"Projects.Statistics.Get", Request, 'projectNo');
+        Request.Replace('projectNo', 'X-NO-SUCH-PROJECT');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Statistics.Get", Request, 'BusinessCentralError');
+        Contract := "Message Type ori"::"Projects.Statistics.Get";
+        Contract.GetEffect(Effect);
+        Assert.AreEqual('read', Effect.GetText('effect'), 'Statistics only reads');
+        Assert.IsTrue(Effect.GetText('changes').StartsWith('Nothing is changed'), 'The effect says that nothing changes: ' + Effect.GetText('changes'));
+    end;
 }

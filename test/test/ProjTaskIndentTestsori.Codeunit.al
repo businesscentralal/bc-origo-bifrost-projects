@@ -321,4 +321,24 @@ codeunit 97169 "Proj. Task Indent Tests ori"
         Project.Delete(false);
         Commit();
     end;
+
+    /// <summary>#305 AC2/AC3: the Task.Indent help lists every field and code, each code once.</summary>
+    [Test]
+    procedure Issue305_AC3_TaskIndent_AnswersAreInHelp()
+    var
+        Request: JsonObject;
+        ProjectNo: Code[20];
+    begin
+        ProjectNo := NewProject();
+        AddTask(ProjectNo, '100', "Job Task Type"::Posting);
+        Request.Add('projectNo', ProjectNo);
+        Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.Task.Indent");
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Task.Indent", Request, '');
+        Library.AssertSharedRefusalsInHelp("Message Type ori"::"Projects.Task.Indent", Request, 'projectNo');
+        AddTask(ProjectNo, '200', "Job Task Type"::"End-Total");
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Task.Indent", Request, 'PreconditionFailed');
+        Request.Replace('projectNo', 'X-NOT-FOUND');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Task.Indent", Request, 'RecordNotFound');
+        Cleanup(ProjectNo);
+    end;
 }

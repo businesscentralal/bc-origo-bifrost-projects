@@ -81,6 +81,8 @@ codeunit 70013508 "Proj. Task Update Impl ori" implements "Msg Interface ori", "
     var
         Fields: JsonArray;
         ResponseField: JsonObject;
+        ProjectNoTxt: Label 'Number of the project of the updated task.', Locked = true;
+        TaskNoTxt: Label 'Number of the updated task.', Locked = true;
     begin
         ResponseField.Add('name', 'status');
         ResponseField.Add('type', 'string');
@@ -89,10 +91,12 @@ codeunit 70013508 "Proj. Task Update Impl ori" implements "Msg Interface ori", "
         Clear(ResponseField);
         ResponseField.Add('name', 'projectNo');
         ResponseField.Add('type', 'string');
+        ResponseField.Add('description', ProjectNoTxt);
         Fields.Add(ResponseField);
         Clear(ResponseField);
         ResponseField.Add('name', 'taskNo');
         ResponseField.Add('type', 'string');
+        ResponseField.Add('description', TaskNoTxt);
         Fields.Add(ResponseField);
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
@@ -104,6 +108,8 @@ codeunit 70013508 "Proj. Task Update Impl ori" implements "Msg Interface ori", "
         Contract: Codeunit "Projects Contract ori";
     begin
         Errors := Contract.Errors('the project in projectNo or the task in taskNo, or a nested planning line sent with operation Update,');
+        Contract.AddUnknownKey(Errors, false);
+        Contract.AddSwitchedOff(Errors, true);
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>

@@ -93,14 +93,21 @@ codeunit 70013419 "Proj. Task Indent Impl ori" implements "Msg Interface ori", "
     /// <summary>Declares contract and native validation failures.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
-        Contract: Codeunit "Msg Contract Mgt ori";
+        Contract: Codeunit "Projects Contract ori";
+        MissingWhenTxt: Label 'projectNo is missing or empty.', Locked = true;
+        FormatWhenTxt: Label 'projectNo is not a string of at most 20 characters, or data is not a JSON object.', Locked = true;
+        NotFoundWhenTxt: Label 'The project in projectNo does not exist.', Locked = true;
+        PreconditionWhenTxt: Label 'An End-Total task has no Begin-Total task before it, a Begin-Total task has no End-Total task after it, or the tasks are nested more than ten levels deep; or the Projects domain of this type is turned off. No tasks were changed.', Locked = true;
+        PreconditionFixTxt: Label 'Correct the Begin-Total and End-Total structure on Project Task Lines, or ask an administrator to turn on the domain in Projects Setup.', Locked = true;
+        PermissionWhenTxt: Label 'The caller cannot modify project tasks, or Projects is turned off for this company.', Locked = true;
+        PermissionFixTxt: Label 'Ask an administrator for BIFROST Full ori and permission to modify project tasks, and to check that Projects is turned on.', Locked = true;
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'The project task request cannot be processed.', 'Send projectNo with the exact project number.'));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'The project task request cannot be processed.', 'Send projectNo as a nonempty string of at most 20 characters.'));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'The project task request cannot be processed.', 'Remove the unknown parameter.'));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The project task request cannot be processed.', 'Choose an existing project and retry.'));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The project task request cannot be processed.', 'Correct the Begin-Total and End-Total structure on Project Task Lines, then retry. No tasks were changed.'));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The project task request cannot be processed.', 'Ask an administrator for BIFROST Full ori and permission to modify project tasks.'));
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::MissingParameter, MissingWhenTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::InvalidParameterFormat, FormatWhenTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::RecordNotFound, NotFoundWhenTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::PreconditionFailed, PreconditionWhenTxt, PreconditionFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::PermissionDenied, PermissionWhenTxt, PermissionFixTxt);
+        Contract.AddUnknownKey(Errors, false);
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>

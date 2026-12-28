@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### #305
+
+- Help only, no change in behaviour. The help of `Projects.Project.Update`, `Projects.Task.Create/Update/CopyFrom/Indent`, `Projects.Quote.Send`, `Projects.PurchaseLine.Link`, `Projects.ProjectArchive.Get`, `Projects.Report.Get`, `Projects.Statistics.Get` and `Projects.TimeSheet.Get/Submit/Approve/Reject/Reopen/Archive/PreviewPost/TransferToJournal/Post` lists every code and top-level field these types return, each code once and with the condition that causes it. `Projects.Task.CopyFrom` no longer lists confirmation codes, and `Reopen` and `Archive` no longer list codes they cannot return. The `Projects.TimeSheet.Post` example sends `expectedCount` and says how to read the number first.
+- Tests compare real answers with the help in English and Icelandic, among them the Post example with confirmation turned on. New shared test helpers in 97102. No new object IDs.
+
 ### #312
 
 - A user without a permission set of this app can use the generic data types on unrelated tables again. The guards against generic reads and writes run in the caller's session, and a missing execute right stopped the whole call with "the current permissions prevented the action". Codeunits 70013405, 70013442, 70013455, 70013467, 70013545, 70013577 and 70013578 now have `InherentPermissions = X` and `InherentEntitlements = X`. The same tables and fields are refused as before, no data right is given, and no permission set changes. New test codeunit 97197 `Proj. Guard Rights Tests ori` and test-only permission set 97197 `ProjGuardReader ori`. No new app object IDs; no docs impact.

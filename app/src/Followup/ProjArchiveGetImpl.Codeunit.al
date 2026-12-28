@@ -90,9 +90,11 @@ codeunit 70013550 "Proj. Archive Get Impl ori" implements "Msg Interface ori", "
     var
         Contract: Codeunit "Msg Contract Mgt ori";
         Fields: JsonArray;
-        DescriptionLbl: Label 'The new archived version number, or archived versions including tasks and planning lines when versionNo selects one version.', Comment = 'is-IS=Númer nýrrar vistaðrar útgáfu eða vistaðar útgáfur með verkhlutum og áætlunarlínum þegar versionNo velur eina útgáfu.';
+        ProjectNoTxt: Label 'Project number from the request.', Locked = true;
+        VersionsTxt: Label 'Archived versions, each with projectNo, versionNo, description, dateArchived and timeArchived. When versionNo is sent: that version only, with its tasks and planningLines.', Locked = true;
     begin
-        Fields.Add(Contract.Parameter('versions', 'array', true, DescriptionLbl));
+        Fields.Add(Contract.Parameter('projectNo', 'string', true, ProjectNoTxt));
+        Fields.Add(Contract.Parameter('versions', 'array', true, VersionsTxt));
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
         exit(true);
@@ -101,24 +103,23 @@ codeunit 70013550 "Proj. Archive Get Impl ori" implements "Msg Interface ori", "
     /// <summary>Describes stable refusal codes and corrective next steps.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
-        Contract: Codeunit "Msg Contract Mgt ori";
-        InvalidLbl: Label 'The named parameter is invalid or missing.', Comment = 'is-IS=Tilgreint viðfang er ógilt eða vantar.';
-        MissingLbl: Label 'Send the parameter named in the refusal.', Comment = 'is-IS=Sendu viðfangið sem nefnt er í synjuninni.';
-        FormatLbl: Label 'Use the parameter type and length listed in the help.', Comment = 'is-IS=Notaðu gagnategund og lengd viðfangs sem tilgreind eru í hjálpinni.';
-        UnknownLbl: Label 'Remove the unknown parameter.', Comment = 'is-IS=Fjarlægðu óþekkta viðfangið.';
-        VersionLbl: Label 'List versions with Projects.ProjectArchive.Get.', Comment = 'is-IS=Sýndu útgáfur með Projects.ProjectArchive.Get.';
-        SetupLbl: Label 'Turn on Archive Projects in Jobs Setup.', Comment = 'is-IS=Kveiktu á vistun verkefnaútgáfa í uppsetningu verkefna.';
-        PermissionsLbl: Label 'Ask an administrator for BIFROST Full ori to archive, or BIFROST Read ori to read archives, and the native project permissions.', Comment = 'is-IS=Biddu kerfisstjóra um BIFROST Full ori til að vista útgáfu eða BIFROST Read ori til að lesa vistaðar útgáfur og innbyggðar verkefnaheimildir.';
-        NativeLbl: Label 'Correct the native validation error and retry; the failed archive is rolled back.', Comment = 'is-IS=Leiðréttu innbyggðu villuna og reyndu aftur; misheppnuð vistun er afturkölluð.';
+        Contract: Codeunit "Projects Contract ori";
+        MissingWhenTxt: Label 'projectNo is missing or empty.', Locked = true;
+        FormatWhenTxt: Label 'projectNo is not a string of at most 20 characters, or versionNo is not a whole number of 0 or more.', Locked = true;
+        VersionWhenTxt: Label 'versionNo is 0.', Locked = true;
+        VersionFixTxt: Label 'Send a positive versionNo, or leave it out to list all versions.', Locked = true;
+        NotFoundWhenTxt: Label 'The project in projectNo has no archived versions, or none with the number in versionNo.', Locked = true;
+        NotFoundFixTxt: Label 'Send projectNo without versionNo to list the versions. Projects.Project.Archive creates one.', Locked = true;
+        PermissionWhenTxt: Label 'The caller cannot read the project archive tables, or Projects is turned off for this company.', Locked = true;
+        PermissionFixTxt: Label 'Ask an administrator for BIFROST Read ori and read permission to the project archives, and to check that Projects is turned on.', Locked = true;
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, InvalidLbl, MissingLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, InvalidLbl, FormatLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, InvalidLbl, UnknownLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidLbl, VersionLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, InvalidLbl, VersionLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, InvalidLbl, SetupLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, InvalidLbl, PermissionsLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, InvalidLbl, NativeLbl));
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::MissingParameter, MissingWhenTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::InvalidParameterFormat, FormatWhenTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::InvalidParameter, VersionWhenTxt, VersionFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::RecordNotFound, NotFoundWhenTxt, NotFoundFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::PermissionDenied, PermissionWhenTxt, PermissionFixTxt);
+        Contract.AddUnknownKey(Errors, false);
+        Contract.AddSwitchedOff(Errors, false);
         exit(true);
     end;
 
@@ -170,9 +171,9 @@ codeunit 70013550 "Proj. Archive Get Impl ori" implements "Msg Interface ori", "
     /// <summary>Explains calendar boundaries, scope and allocation quantities.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Archiving requires Archive Projects to be enabled in Jobs Setup. Each successful archive call creates a new version through the native action and commits the isolated operation. Read requests never write; omit versionNo to list versions, or pass a positive versionNo to include its tasks and planning lines. Restoring and deleting archives are not supported.', Comment = 'is-IS=Vistun útgáfu krefst þess að kveikt sé á vistun verkefnaútgáfa í uppsetningu verkefna. Hvert heppnað vistunarkall býr til nýja útgáfu með innbyggðri aðgerð og staðfestir einangruðu aðgerðina. Lesbeiðnir skrifa aldrei; slepptu versionNo til að sýna útgáfur eða sendu jákvætt versionNo til að fá verkhluta og áætlunarlínur útgáfunnar. Endurheimt og eyðing vistaðra útgáfa eru ekki studdar.';
+        NotesTxt: Label 'Reads only; no version is created. Omit versionNo to list the versions of a project, or send a positive versionNo to read one version with its tasks and planning lines. Archived versions stay readable after the project is deleted. Use Projects.Project.Archive to archive a project.', Locked = true;
     begin
-        Notes := NotesLbl;
+        Notes := NotesTxt;
         exit(true);
     end;
 

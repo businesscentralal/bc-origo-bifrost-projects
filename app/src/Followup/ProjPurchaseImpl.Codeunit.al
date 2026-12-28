@@ -10,14 +10,6 @@ codeunit 70013531 "Proj. Purchase Impl ori" implements "Msg Interface ori", "Msg
 
     var
         PermissionLbl: Label 'Ask an administrator for BIFROST Full ori and native purchase/project or inventory posting permissions.', Comment = 'is-IS=Biddu kerfisstjóra um BIFROST Full ori og innbyggðar innkaupa-, verkefna- eða birgðabókunarheimildir.';
-        MissingLbl: Label 'Send the parameter named in the refusal.', Comment = 'is-IS=Sendu viðfangið sem nefnt er í synjuninni.';
-        FormatLbl: Label 'Use the parameter type and length listed in the help.', Comment = 'is-IS=Notaðu gagnategund og lengd viðfangs sem tilgreind eru í hjálpinni.';
-        UnknownLbl: Label 'Remove the unknown parameter.', Comment = 'is-IS=Fjarlægðu óþekkta viðfangið.';
-        IdentifierLbl: Label 'Check the project and task nos.', Comment = 'is-IS=Athugaðu verkefnis- og verkhlutanúmerin.';
-        RefusedLbl: Label 'The request cannot be executed with the supplied parameters or permissions.', Comment = 'is-IS=Ekki er hægt að framkvæma beiðnina með sendum viðföngum eða heimildum.';
-        ConflictLbl: Label 'Use identifiers belonging to the same purchase line, project/task, or item/location.', Comment = 'is-IS=Notaðu auðkenni sem tilheyra sömu innkaupalínu, verkefni og verkhluta eða vöru og birgðageymslu.';
-        StatusLbl: Label 'Change the status with Projects.Project.SetStatus.', Comment = 'is-IS=Breyttu stöðunni með Projects.Project.SetStatus.';
-        ReceivedLbl: Label 'Link before receiving; correct posted lines with a credit memo.', Comment = 'is-IS=Tengdu fyrir móttöku; leiðréttu bókaðar línur með kreditreikningi.';
 
     /// <summary>Checks native operation permissions before advertising availability.</summary>
     procedure IsEnabled(): Boolean
@@ -101,11 +93,17 @@ codeunit 70013531 "Proj. Purchase Impl ori" implements "Msg Interface ori", "Msg
         Field1Lbl: Label 'The exact updated purchase line identifier.', Comment = 'is-IS=Nákvæmt auðkenni uppfærðu innkaupalínunnar.';
         Field2Lbl: Label 'Linked project number.', Comment = 'is-IS=Tengt verkefnisnúmer.';
         Field3Lbl: Label 'Linked task number.', Comment = 'is-IS=Tengt verkhlutanúmer.';
+        DocumentNoTxt: Label 'Number of the purchase document.', Locked = true;
+        LineNoTxt: Label 'Line number of the purchase line.', Locked = true;
+        PlanningLineNoTxt: Label 'Line number of the linked project planning line; 0 when the purchase line is linked to the task only.', Locked = true;
     begin
         Fields.Add(Contract.Parameter('changed', 'boolean', true, Field0Lbl));
         Fields.Add(Contract.Parameter('systemId', 'guid', true, Field1Lbl));
+        Fields.Add(Contract.Parameter('documentNo', 'string', true, DocumentNoTxt));
+        Fields.Add(Contract.Parameter('lineNo', 'integer', true, LineNoTxt));
         Fields.Add(Contract.Parameter('projectNo', 'string', true, Field2Lbl));
         Fields.Add(Contract.Parameter('taskNo', 'string', true, Field3Lbl));
+        Fields.Add(Contract.Parameter('planningLineNo', 'integer', true, PlanningLineNoTxt));
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
         exit(true);
@@ -114,17 +112,31 @@ codeunit 70013531 "Proj. Purchase Impl ori" implements "Msg Interface ori", "Msg
     /// <summary>Lists common refusals and native operation remedies.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
-        Contract: Codeunit "Msg Contract Mgt ori";
+        Contract: Codeunit "Projects Contract ori";
+        MissingWhenTxt: Label 'projectNo or taskNo is missing or empty, or the purchase line is not named: neither systemId nor all of documentType, documentNo and lineNo are sent.', Locked = true;
+        FormatWhenTxt: Label 'A key has the wrong JSON type, is too long or is not a whole number of 0 or more, or systemId is not a GUID.', Locked = true;
+        ValueWhenTxt: Label 'lineNo is 0, or documentType or lineType has a value that is not listed for the key.', Locked = true;
+        ValueFixTxt: Label 'Send a listed value in the key named by parameter, and a positive lineNo.', Locked = true;
+        NotFoundWhenTxt: Label 'The project in projectNo, the task in taskNo, the purchase line, or the planning line in planningLineNo does not exist.', Locked = true;
+        NotFoundFixTxt: Label 'Send existing numbers. The task and the planning line must belong to the project.', Locked = true;
+        ConflictWhenTxt: Label 'systemId and the document key name different purchase lines, or lineType is not the line type of the planning line in planningLineNo.', Locked = true;
+        ConflictFixTxt: Label 'Send identifiers of the same purchase line, and the line type of the planning line.', Locked = true;
+        PreconditionWhenTxt: Label 'The project is not Open or is blocked; taskNo is not a posting task; the purchase line is received, invoiced or returned; lineType changes while the line is linked to a planning line and planningLineNo is not sent; or the Projects domain of this type is turned off.', Locked = true;
+        PreconditionFixTxt: Label 'Open the project with Projects.Project.SetStatus, use a posting task, link before receiving, send planningLineNo together with lineType, or ask an administrator to turn on the domain in Projects Setup.', Locked = true;
+        PermissionWhenTxt: Label 'The caller lacks purchase, project or posting permissions, or Projects is turned off for this company.', Locked = true;
+        PermissionFixTxt: Label 'Ask an administrator for BIFROST Full ori and native purchase and project permissions, and to check that Projects is turned on.', Locked = true;
+        NativeWhenTxt: Label 'Business Central refuses the link when it validates the purchase line. The change is rolled back.', Locked = true;
+        NativeFixTxt: Label 'Correct the reported Business Central error and retry.', Locked = true;
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, RefusedLbl, MissingLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, RefusedLbl, FormatLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, RefusedLbl, UnknownLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, RefusedLbl, FormatLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RefusedLbl, IdentifierLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, RefusedLbl, ConflictLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, RefusedLbl, StatusLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, RefusedLbl, PermissionLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, RefusedLbl, ReceivedLbl));
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::MissingParameter, MissingWhenTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::InvalidParameterFormat, FormatWhenTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::InvalidParameter, ValueWhenTxt, ValueFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::RecordNotFound, NotFoundWhenTxt, NotFoundFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::ConflictingIdentifiers, ConflictWhenTxt, ConflictFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::PreconditionFailed, PreconditionWhenTxt, PreconditionFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::PermissionDenied, PermissionWhenTxt, PermissionFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::BusinessCentralError, NativeWhenTxt, NativeFixTxt);
+        Contract.AddUnknownKey(Errors, false);
         exit(true);
     end;
 
