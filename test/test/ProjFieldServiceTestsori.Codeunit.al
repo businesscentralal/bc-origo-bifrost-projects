@@ -7,6 +7,7 @@ using Microsoft.Projects.Resources.Resource;
 using Microsoft.Projects.Resources.Setup;
 using Microsoft.Projects.TimeSheet;
 using Microsoft.Foundation.NoSeries;
+using Microsoft.Foundation.Period;
 using Origo.Bifrost;
 using Origo.Bifrost.Projects;
 using System.Utilities;
@@ -697,7 +698,8 @@ codeunit 97184 "Proj. Field Service Tests ori"
     procedure Scenario_294_AC2_OneCreateForDay()
     begin
         // Story #294, AC2 | Time: Today(), Monday-first period | Risk: None.
-        Missing294Sheet(false, 0);
+        Check294AccountingPeriod(false, 0, true);
+        Check294AccountingPeriod(false, 0, false);
     end;
 
     /// <summary>#294 AC2: the brief create step respects a non-Monday first weekday.</summary>
@@ -705,7 +707,8 @@ codeunit 97184 "Proj. Field Service Tests ori"
     procedure Scenario_294_AC2_BriefCreateWeekday()
     begin
         // Story #294, AC2 | Time: Today(), Sunday-first period | Risk: None.
-        Missing294Sheet(true, 6);
+        Check294AccountingPeriod(true, 6, true);
+        Check294AccountingPeriod(true, 6, false);
     end;
 
     /// <summary>#294 AC2: an empty day has no suggested writes.</summary>
@@ -868,8 +871,29 @@ codeunit 97184 "Proj. Field Service Tests ori"
         Assert.AreEqual(0, Response.GetArray('nextSteps').Count(), 'Brief has no missing task');
     end;
 
+    local procedure Check294AccountingPeriod(Brief: Boolean; FirstWeekday: Integer; InitiallyClosed: Boolean)
+    var
+        AccountingPeriod: Record "Accounting Period";
+        StartingDate: Date;
+        WasClosed: Boolean;
+    begin
+        StartingDate := Today() - ((Date2DWY(Today(), 1) - FirstWeekday - 1 + 7) mod 7);
+        AccountingPeriod.SetFilter("Starting Date", '..%1', StartingDate);
+        Assert.IsTrue(AccountingPeriod.FindLast(), 'Accounting period exists for the suggested week');
+        WasClosed := AccountingPeriod.Closed;
+        AccountingPeriod.Closed := InitiallyClosed;
+        AccountingPeriod.Modify(false);
+        Missing294Sheet(Brief, FirstWeekday);
+        AccountingPeriod.Get(AccountingPeriod."Starting Date");
+        Assert.AreEqual(InitiallyClosed, AccountingPeriod.Closed, 'Fixture restores the original period state');
+        AccountingPeriod.Closed := WasClosed;
+        AccountingPeriod.Modify(false);
+        Commit();
+    end;
+
     local procedure Missing294Sheet(Brief: Boolean; FirstWeekday: Integer)
     var
+        AccountingPeriod: Record "Accounting Period";
         Header: Record "Time Sheet Header";
         Line: Record "Time Sheet Line";
         Resource: Record Resource;
@@ -881,6 +905,7 @@ codeunit 97184 "Proj. Field Service Tests ori"
         Response: JsonObject;
         Params: JsonObject;
         SetupExisted: Boolean;
+        PeriodWasClosed: Boolean;
         StartingDate: Date;
     begin
         Manifest := Fixture.Seed(2);
@@ -921,6 +946,12 @@ codeunit 97184 "Proj. Field Service Tests ori"
         Assert.IsTrue((StartingDate <= Today()) and (StartingDate + 6 >= Today()), 'Current week');
         Header.SetRange("Resource No.", Resource."No.");
         Assert.AreEqual(0, Header.Count(), 'Read does not create a sheet');
+        // Native sheet creation validates its starting date against the accounting period.
+        AccountingPeriod.SetFilter("Starting Date", '..%1', StartingDate);
+        Assert.IsTrue(AccountingPeriod.FindLast(), 'Accounting period exists for the suggested week');
+        PeriodWasClosed := AccountingPeriod.Closed;
+        AccountingPeriod.Closed := false;
+        AccountingPeriod.Modify(false);
         Dispatch294Steps(Response);
         Assert.AreEqual(1, Header.Count(), 'Exactly one sheet created');
         Header.FindFirst();
@@ -938,6 +969,8 @@ codeunit 97184 "Proj. Field Service Tests ori"
         SeriesLine.Get(Series.Code, 10000);
         SeriesLine.Delete(false);
         Series.Delete(false);
+        AccountingPeriod.Closed := PeriodWasClosed;
+        AccountingPeriod.Modify(false);
         Commit();
     end;
 
