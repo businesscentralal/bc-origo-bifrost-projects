@@ -8,7 +8,7 @@
 - Outside setup mode, after the window and for a source that was not approved in it, the same calls are refused with the same code and hint as before. The hint is silent while the guard is lifted. Explicit Field Access rows, permissions and validation in Business Central still apply.
 - Field visits and signatures, usage lines, time sheets, their details, archives and posting entries stay closed.
 - The restriction events do not name the message type that asks. In setup mode the opened fields are therefore also open to the other Foundation types that read the same events, for example notes and change log restore, and `Help.Fields.Get` shows them as writable.
-- The Setup Mode wizard describes this scope in English and Icelandic. Changed codeunits 70013455, 70013503 and 70013545; new test codeunits 97133 `Proj. Setup Mode Tests ori` and 97135 `Proj. Setup Mode Fixture ori`. No new app objects.
+- The Setup Mode wizard describes this scope in English and Icelandic. Changed codeunits 70013455, 70013503 and 70013545; tests extend 97124. No new object IDs.
 
 ### #312
 

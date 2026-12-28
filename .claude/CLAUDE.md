@@ -122,4 +122,4 @@
 
 ## Issue #326 object ledger
 
-- No new app objects. Guards 70013455, 70013503 and 70013545 lift in Foundation setup mode (Gunnar 27.12.2026: everything a take-over needs opens). 70013405, 70013442, 70013577 and 70013578 stay closed. Test codeunits 97133 `Proj. Setup Mode Tests ori` and 97135 `Proj. Setup Mode Fixture ori`.
+- No new app objects. Guards 70013455, 70013503 and 70013545 lift in Foundation setup mode (Gunnar 27.12.2026: everything a take-over needs opens). 70013405, 70013442, 70013577 and 70013578 stay closed. Tests extend codeunit 97124 (the 97100–97199 range is full, open PRs included).
