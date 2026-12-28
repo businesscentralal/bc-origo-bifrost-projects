@@ -292,7 +292,7 @@ The operation is a plain write with no `expectedCount` (Architect ruling 20 Nove
 
 ### Purchase orders from project planning lines (#74)
 
-`Projects.PlanningLine.CreatePurchaseOrder` previews uncovered item demand on one open, unblocked project. Set `preview: true` to calculate without retaining changes. Then create with `expectedCount` equal to the number of proposals. Purchase orders are grouped by vendor and carry native project task and planning-line links; receiving and invoicing posts project usage.
+`Projects.PlanningLine.CreatePurchaseOrder` previews uncovered item demand on one open, unblocked project. Set `preview: true` to calculate without retaining changes. Then send the same request without `preview` to create the orders; no confirmation is asked, and `expectedCount` is accepted and ignored. Purchase orders are grouped by vendor and carry native project task and planning-line links; receiving and invoicing posts project usage.
 
 Select an optional exact `taskNo` or `planningLineNos` array, never both. Vendor overrides contain `planningLineNo` and `vendorNo`. Existing caller lines on Order Planning cause refusal before calculation. Only this call's own scratch lines are consumed. Non-item, billable-only and covered lines are returned in `skipped`. No posting or UI change. Company-wide planning belongs in the requisition or planning worksheet.
 

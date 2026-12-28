@@ -90,14 +90,17 @@ codeunit 70013510 "Proj. Plan Update Impl ori" implements "Msg Interface ori", "
         Clear(ResponseField);
         ResponseField.Add('name', 'projectNo');
         ResponseField.Add('type', 'string');
+        ResponseField.Add('description', 'The project of the changed planning line, from projectNo.');
         Fields.Add(ResponseField);
         Clear(ResponseField);
         ResponseField.Add('name', 'taskNo');
         ResponseField.Add('type', 'string');
+        ResponseField.Add('description', 'The task of the changed planning line, from taskNo.');
         Fields.Add(ResponseField);
         Clear(ResponseField);
         ResponseField.Add('name', 'lineNo');
         ResponseField.Add('type', 'integer');
+        ResponseField.Add('description', 'The number of the changed planning line, from lineNo.');
         Fields.Add(ResponseField);
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
@@ -109,6 +112,9 @@ codeunit 70013510 "Proj. Plan Update Impl ori" implements "Msg Interface ori", "
         Contract: Codeunit "Projects Contract ori";
     begin
         Errors := Contract.Errors('the project in projectNo, the task in taskNo or the planning line in lineNo');
+        Contract.AddUnknownKey(Errors, false);
+        Contract.AddProjectsOff(Errors);
+        Contract.AddDomainOff(Errors);
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>
@@ -148,9 +154,9 @@ codeunit 70013510 "Proj. Plan Update Impl ori" implements "Msg Interface ori", "
     /// <summary>Documents nested write behavior.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Only supplied fields change. Nested records default to Create; operation Update explicitly changes an existing task or planning line. All changes roll back on a native error. No time sheets are processed.', Comment = 'is-IS=Aðeins innsendar upplýsingar breytast. Innfelldar færslur eru sjálfgefið stofnaðar; aðgerðin Update breytir fyrirliggjandi verkhluta eða áætlunarlínu. Allar breytingar eru afturkallaðar við innbyggða villu. Tímaskýrslur eru ekki unnar.';
+        NotesTxt: Label 'Only the fields you send are written, but Business Central recalculates the amounts that depend on them. A new quantity also runs the standard price lookup, which can replace a unit cost and unit price that were set by hand. To set them, send unitCost and unitPrice in the same call. All changes roll back on a native error. No time sheets are processed.', Locked = true;
     begin
-        Notes := NotesLbl;
+        Notes := NotesTxt;
         exit(true);
     end;
     /// <summary>Guards licensing and permissions before transactional execution.</summary>

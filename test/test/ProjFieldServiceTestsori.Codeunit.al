@@ -1312,4 +1312,25 @@ codeunit 97184 "Proj. Field Service Tests ori"
         Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.VisitBrief.Get");
         Fixture.Cleanup(Manifest);
     end;
+
+    /// <summary>#296: every code and field that MyDay.Get returns is in its help, and MissingParameter stays out.</summary>
+    [Test]
+    procedure Scenario_296_AC2_MyDayHelp()
+    var
+        Library: Codeunit "Projects Test Library ori";
+        Manifest: JsonObject;
+        Data: JsonObject;
+    begin
+        Manifest := Fixture.Seed(2);
+        Library.EnableAllDomains();
+        Data := Request(Manifest, false);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.MyDay.Get", Data, '');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.MyDay.Get", Library.RequestWith(Data, 'detail', '"x"'), 'InvalidParameterFormat');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.MyDay.Get", Library.RequestWith(Data, 'unknownKey', '1'), 'UnknownParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.MyDay.Get", Library.RequestWith(Data, 'resourceNo', '"XDOESNOTEXIST"'), 'RecordNotFound');
+        Library.AssertGatesInHelp("Message Type ori"::"Projects.MyDay.Get", Data, '');
+        Library.AssertHelpComplete("Message Type ori"::"Projects.MyDay.Get", 'MissingParameter');
+        Assert.IsTrue(Library.HelpListsCode("Message Type ori"::"Projects.VisitBrief.Get", 'MissingParameter'), 'VisitBrief.Get keeps MissingParameter.');
+        Fixture.Cleanup(Manifest);
+    end;
 }

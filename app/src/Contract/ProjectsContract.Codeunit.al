@@ -111,12 +111,22 @@ codeunit 70013504 "Projects Contract ori"
                         Result.Add(DecorateParameter(ContractMgt.Parameter('description', 'string', false, 'Native description; omitted on update preserves the current value.'), 'string', 100, ''));
                         Result.Add(DecorateParameter(ContractMgt.Parameter('planningDate', 'date', false, 'Native planning date in ISO format YYYY-MM-DD.'), 'date', 0, ''));
                         Result.Add(DecorateParameter(ContractMgt.Parameter('unitOfMeasureCode', 'string', false, 'Native unit of measure code for the selected resource or item.'), 'string', 10, ''));
-                        Result.Add(DecorateParameter(ContractMgt.Parameter('quantity', 'number', false, 'Native planning quantity; field validation recalculates dependent amounts.'), 'number', 0, ''));
+                        Result.Add(DecorateParameter(ContractMgt.Parameter('quantity', 'number', false, QuantityText(Nested or (Operation = 'Update'))), 'number', 0, ''));
                         Result.Add(DecorateParameter(ContractMgt.Parameter('unitCost', 'number', false, 'Native unit cost; field validation recalculates dependent amounts.'), 'number', 0, ''));
                         Result.Add(DecorateParameter(ContractMgt.Parameter('unitPrice', 'number', false, 'Native unit price; field validation recalculates dependent amounts.'), 'number', 0, ''));
                     end;
                 end;
         end;
+    end;
+
+    local procedure QuantityText(CanUpdate: Boolean): Text
+    var
+        QuantityTxt: Label 'Native planning quantity; field validation recalculates dependent amounts.', Locked = true;
+        PriceLookupTxt: Label ' On an existing line a new quantity also runs the standard price lookup, which can replace a unit cost and unit price set by hand. Send unitCost and unitPrice in the same call to set them.', Locked = true;
+    begin
+        if CanUpdate then
+            exit(QuantityTxt + PriceLookupTxt);
+        exit(QuantityTxt);
     end;
 
     local procedure DecorateParameter(Entry: JsonObject; TypeName: Text; MaxLength: Integer; AllowedText: Text): JsonObject
@@ -163,6 +173,46 @@ codeunit 70013504 "Projects Contract ori"
             ErrorList.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, StrictTxt, FixTxt))
         else
             ErrorList.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, AlwaysTxt, FixTxt));
+    end;
+
+    /// <summary>Documents the refusal when Projects is turned off for the company (#296).</summary>
+    /// <param name="ErrorList">The errors chapter to add to.</param>
+    procedure AddProjectsOff(var ErrorList: JsonArray)
+    var
+        Contract: Codeunit "Msg Contract Mgt ori";
+        ProjectsOffTxt: Label 'Projects is turned off for this company.', Locked = true;
+        EnableTxt: Label 'Enable Projects in Projects Setup.', Locked = true;
+    begin
+        ErrorList.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, ProjectsOffTxt, EnableTxt));
+    end;
+
+    /// <summary>Documents the refusal when the domain of the type is off, for a type with no other PreconditionFailed cause (#296).</summary>
+    /// <param name="ErrorList">The errors chapter to add to.</param>
+    procedure AddDomainOff(var ErrorList: JsonArray)
+    var
+        Contract: Codeunit "Msg Contract Mgt ori";
+        DomainOffTxt: Label 'The Projects domain of this type is turned off for this company.', Locked = true;
+        TurnOnTxt: Label 'Ask an administrator to turn the domain on in Projects Setup.', Locked = true;
+    begin
+        ErrorList.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, DomainOffTxt, TurnOnTxt));
+    end;
+
+    /// <summary>Replaces the common entry of one code with the causes of one operation, so that the code stays listed once (#296).</summary>
+    /// <param name="ErrorList">The errors chapter that holds the entry.</param>
+    /// <param name="CodeName">The error code to replace.</param>
+    /// <param name="NewEntry">The entry that names every cause of the operation.</param>
+    procedure ReplaceEntry(var ErrorList: JsonArray; CodeName: Text; NewEntry: JsonObject)
+    var
+        Entry: JsonToken;
+        Index: Integer;
+    begin
+        for Index := 0 to ErrorList.Count() - 1 do begin
+            ErrorList.Get(Index, Entry);
+            if Entry.AsObject().GetText('code') = CodeName then begin
+                ErrorList.Set(Index, NewEntry);
+                exit;
+            end;
+        end;
     end;
 
     local procedure CommonErrors(NativeCondition: Text; NativeFix: Text) Result: JsonArray

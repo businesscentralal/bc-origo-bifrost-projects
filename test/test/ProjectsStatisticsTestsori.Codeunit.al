@@ -222,4 +222,23 @@ codeunit 97108 "Projects Statistics Tests ori"
         // [THEN] The public answer names the correction and no business data changes.
         Library.AssertRequiredFieldGuidance("Message Type ori"::"Projects.BudgetVsActual.Get", Request, 'projectNo', 20);
     end;
+
+    /// <summary>#296: every code and field that BudgetVsActual.Get returns, also currency, is in its help in 1033 and 1039.</summary>
+    [Test]
+    procedure Scenario_296_AC1_BudgetVsActualHelp()
+    var
+        Request: JsonObject;
+    begin
+        Request.Add('projectNo', NewStatisticsProject());
+        Library.AssertCallInHelp("Message Type ori"::"Projects.BudgetVsActual.Get", Request, '');
+        Assert.IsTrue(Library.HelpChapter("Message Type ori"::"Projects.BudgetVsActual.Get", 'response').Contains('"currency"'), 'The help lists currency.');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.BudgetVsActual.Get", Library.RequestWithout(Request, 'projectNo'), 'MissingParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.BudgetVsActual.Get", Library.RequestWith(Request, 'projectNo', '5'), 'InvalidParameterFormat');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.BudgetVsActual.Get", Library.RequestWith(Request, 'taskNo', '"XNOSUCHTASK"'), 'RecordNotFound');
+        // Only a strict call refuses an undeclared key.
+        Library.AssertCallInHelp("Message Type ori"::"Projects.BudgetVsActual.Get", Library.RequestWith(Request, 'unknownKey', '1'), '');
+        Library.AssertStrictCallInHelp("Message Type ori"::"Projects.BudgetVsActual.Get", Library.RequestWith(Request, 'unknownKey', '1'), 'UnknownParameter');
+        Library.AssertGatesInHelp("Message Type ori"::"Projects.BudgetVsActual.Get", Request, 'InvalidParameter');
+        Library.AssertHelpComplete("Message Type ori"::"Projects.BudgetVsActual.Get", '');
+    end;
 }

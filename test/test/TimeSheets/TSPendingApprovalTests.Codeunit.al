@@ -420,4 +420,24 @@ codeunit 97149 "TS Pending Approval Tests"
         Line.Get('TS62-A', 10000);
         Assert.AreEqual(Line.Status::Submitted, Line.Status, 'Pending status unchanged.');
     end;
+
+    /// <summary>#296: every code and field that PendingApproval.Get returns is in its help in 1033 and 1039.</summary>
+    [Test]
+    procedure Scenario_296_AC2_PendingApprovalHelp()
+    var
+        Request: JsonObject;
+    begin
+        Initialize();
+        Library.EnableAllDomains();
+        Request.Add('from', '2026-11-02');
+        Request.Add('to', '2026-11-08');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PendingApproval.Get", Request, '');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PendingApproval.Get", Library.RequestWithout(Request, 'to'), 'MissingParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PendingApproval.Get", Library.RequestWith(Request, 'to', '"2026-11-01"'), 'InvalidParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PendingApproval.Get", Library.RequestWith(Request, 'take', '"x"'), 'InvalidParameterFormat');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PendingApproval.Get", Library.RequestWith(Request, 'unknownKey', '1'), 'UnknownParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PendingApproval.Get", Library.RequestWith(Request, 'resourceNo', '"XDOESNOTEXIST"'), 'RecordNotFound');
+        Library.AssertGatesInHelp("Message Type ori"::"Projects.PendingApproval.Get", Request, '');
+        Library.AssertHelpComplete("Message Type ori"::"Projects.PendingApproval.Get", '');
+    end;
 }

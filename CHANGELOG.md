@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### #296
+
+- The help of the planning line, project, follow-up and day plan message types now matches what their calls return. It lists `UnknownParameter` (PlanningLine.Create and Update, Project.Create, Copy and SetStatus), `request` (FollowUp.Request, Convert and Reject), `currency` (BudgetVsActual.Get) and `projectNo` (PlanningLine.CreatePurchaseOrder, Project.Archive). Every response field has a description.
+- The errors chapters of the FollowUp types, PendingApproval.Get, MyDay.Get, ItemUsage.Post, PlanningLine.CreatePurchaseOrder, PlanningLine.TransferToJournal and Project.Archive say when each code occurs, once per code and in English. Codes that a type cannot return are gone: `ConfirmationRequired` and `ConfirmationMismatch` (CreatePurchaseOrder), `MissingParameter` (MyDay.Get, FollowUp.List), `InvalidParameter` (Project.Archive), `ConflictingIdentifiers` (FollowUp.Reject) and `BusinessCentralError` (FollowUp.List).
+- Each FollowUp type lists only its own fields and shows a full example answer. The help of `Projects.PlanningLine.Update` says that a new quantity runs the standard price lookup, and advises sending `unitCost` and `unitPrice` in the same call.
+- Tests compare the codes and top-level fields that real calls return with the help, in 1033 and 1039. No request, refusal or response behaviour changes.
+
 ### #312
 
 - A user without a permission set of this app can use the generic data types on unrelated tables again. The guards against generic reads and writes run in the caller's session, and a missing execute right stopped the whole call with "the current permissions prevented the action". Codeunits 70013405, 70013442, 70013455, 70013467, 70013545, 70013577 and 70013578 now have `InherentPermissions = X` and `InherentEntitlements = X`. The same tables and fields are refused as before, no data right is given, and no permission set changes. New test codeunit 97197 `Proj. Guard Rights Tests ori` and test-only permission set 97197 `ProjGuardReader ori`. No new app object IDs; no docs impact.

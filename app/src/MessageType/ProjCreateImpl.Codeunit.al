@@ -88,6 +88,7 @@ codeunit 70013505 "Proj. Create Impl ori" implements "Msg Interface ori", "Msg D
         Clear(ResponseField);
         ResponseField.Add('name', 'projectNo');
         ResponseField.Add('type', 'string');
+        ResponseField.Add('description', 'The number of the new project, from projectNo.');
         Fields.Add(ResponseField);
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
@@ -100,6 +101,10 @@ codeunit 70013505 "Proj. Create Impl ori" implements "Msg Interface ori", "Msg D
         Contract: Codeunit "Projects Contract ori";
     begin
         Errors := Contract.Errors();
+        Contract.ReplaceEntry(Errors, 'InvalidParameterFormat', CodeContract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'A key has the wrong JSON type, length, date or enum value; a copy option is sent without copyTasksFrom; or fromTaskNo is higher than toTaskNo.', 'Use the declared parameter schema; send the copy options only with copyTasksFrom, and a fromTaskNo that is not higher than toTaskNo.'));
+        Contract.AddUnknownKey(Errors, false);
+        Contract.AddProjectsOff(Errors);
+        Contract.AddDomainOff(Errors);
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The project in copyTasksFrom does not exist.', 'Send an existing project in copyTasksFrom.'));
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, 'copyTasksFrom was sent together with tasks.', 'Send either copyTasksFrom or tasks; copy first and then call Projects.Task.Create, or create with tasks and then call Projects.Task.CopyFrom.'));
         exit(true);

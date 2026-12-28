@@ -209,4 +209,20 @@ codeunit 97122 "Projects Archive Tests ori"
         Task.Modify(true);
         exit(Project."No.");
     end;
+
+    /// <summary>#296: every code and field that Project.Archive returns is in its help, and versionNo is not refused by its own code.</summary>
+    [Test]
+    procedure Scenario_296_AC2_ProjectArchiveHelp()
+    var
+        Request: JsonObject;
+    begin
+        Request.Add('projectNo', NewProject());
+        Library.AssertWritesInHelp("Message Type ori"::"Projects.Project.Archive", Request, Request);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.Archive", Library.RequestWithout(Request, 'projectNo'), 'MissingParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.Archive", Library.RequestWith(Request, 'projectNo', '5'), 'InvalidParameterFormat');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.Archive", Library.RequestWith(Request, 'versionNo', '1'), 'UnknownParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.Archive", Library.RequestWith(Request, 'projectNo', '"XDOESNOTEXIST"'), 'RecordNotFound');
+        Library.AssertGatesInHelp("Message Type ori"::"Projects.Project.Archive", Request, 'PermissionDenied');
+        Library.AssertHelpComplete("Message Type ori"::"Projects.Project.Archive", 'InvalidParameter');
+    end;
 }

@@ -807,4 +807,64 @@ codeunit 97101 "Projects Write Tests ori"
         end;
         GlobalLanguage(PreviousLanguage);
     end;
+
+    /// <summary>#296: every code and field that Project.Create returns is in its help in 1033 and 1039.</summary>
+    [Test]
+    procedure Scenario_296_AC1_ProjectCreateHelp()
+    var
+        Request: JsonObject;
+    begin
+        Request := Library.NewProjectRequest();
+        Library.AssertWritesInHelp("Message Type ori"::"Projects.Project.Create", Request, Library.NewProjectRequest());
+        Request := Library.NewProjectRequest();
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.Create", Library.RequestWithout(Request, 'projectNo'), 'MissingParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.Create", Library.RequestWith(Request, 'projectNo', '5'), 'InvalidParameterFormat');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.Create", Library.RequestWith(Request, 'copyDimensions', 'true'), 'InvalidParameterFormat');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.Create", Library.RequestWith(Request, 'unknownKey', '1'), 'UnknownParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.Create", Library.RequestWith(Request, 'billToCustomerNo', '"XNOSUCHCUSTOMER"'), 'BusinessCentralError');
+        Library.AssertGatesInHelp("Message Type ori"::"Projects.Project.Create", Request, 'InvalidParameter');
+        Library.AssertHelpComplete("Message Type ori"::"Projects.Project.Create", '');
+    end;
+
+    /// <summary>#296: every code and field that PlanningLine.Create returns is in its help in 1033 and 1039.</summary>
+    [Test]
+    procedure Scenario_296_AC1_PlanningLineCreateHelp()
+    var
+        Request: JsonObject;
+    begin
+        Request := Library.NewPlanningRequest('Resource');
+        Library.AssertWritesInHelp("Message Type ori"::"Projects.PlanningLine.Create", Request, Library.RequestWith(Request, 'lineNo', '20000'));
+        Request := Library.RequestWith(Request, 'lineNo', '30000');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PlanningLine.Create", Library.RequestWithout(Request, 'projectNo'), 'MissingParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PlanningLine.Create", Library.RequestWith(Request, 'quantity', '"x"'), 'InvalidParameterFormat');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PlanningLine.Create", Library.RequestWith(Request, 'unknownKey', '1'), 'UnknownParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PlanningLine.Create", Library.RequestWith(Request, 'no', '"XNOSUCHRESOURCE"'), 'BusinessCentralError');
+        Library.AssertGatesInHelp("Message Type ori"::"Projects.PlanningLine.Create", Request, 'InvalidParameter');
+        Library.AssertHelpComplete("Message Type ori"::"Projects.PlanningLine.Create", '');
+        Assert.IsFalse(Library.HelpChapter("Message Type ori"::"Projects.PlanningLine.Create", 'parameters').Contains('price lookup'), 'Only a changed quantity runs the price lookup on an existing line.');
+    end;
+
+    /// <summary>#296: every code and field that PlanningLine.Update returns is in its help, and the help tells about the price lookup.</summary>
+    [Test]
+    procedure Scenario_296_AC2_PlanningLineUpdateHelp()
+    var
+        Create: JsonObject;
+        Request: JsonObject;
+    begin
+        Create := Library.NewPlanningRequest('Resource');
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.PlanningLine.Create", Create), 'Success');
+        Request.Add('projectNo', Create.GetText('projectNo'));
+        Request.Add('taskNo', Create.GetText('taskNo'));
+        Request.Add('lineNo', Create.GetInteger('lineNo'));
+        Request.Add('quantity', 4);
+        Library.AssertWritesInHelp("Message Type ori"::"Projects.PlanningLine.Update", Request, Library.RequestWith(Request, 'quantity', '5'));
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PlanningLine.Update", Library.RequestWithout(Request, 'projectNo'), 'MissingParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PlanningLine.Update", Library.RequestWith(Request, 'quantity', '"x"'), 'InvalidParameterFormat');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PlanningLine.Update", Library.RequestWith(Request, 'unknownKey', '1'), 'UnknownParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PlanningLine.Update", Library.RequestWith(Request, 'lineNo', '99999'), 'BusinessCentralError');
+        Library.AssertGatesInHelp("Message Type ori"::"Projects.PlanningLine.Update", Request, 'InvalidParameter');
+        Library.AssertHelpComplete("Message Type ori"::"Projects.PlanningLine.Update", '');
+        Assert.IsTrue(Library.HelpChapter("Message Type ori"::"Projects.PlanningLine.Update", 'parameters').Contains('runs the standard price lookup'), 'The quantity field tells about the price lookup.');
+        Assert.IsTrue(Library.HelpChapter("Message Type ori"::"Projects.PlanningLine.Update", 'parameters').Contains('Send unitCost and unitPrice in the same call'), 'The quantity field tells how to set the prices.');
+    end;
 }

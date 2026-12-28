@@ -534,4 +534,21 @@ codeunit 97125 "Projects Item Usage Tests ori"
         Usage.Execute(TempArgument);
         exit(TempArgument.GetResponseJson());
     end;
+
+    /// <summary>#296: the codes that ItemUsage.Post returns have their own condition in the help in 1033 and 1039.</summary>
+    [Test]
+    procedure Scenario_296_AC2_ItemUsagePostHelp()
+    var
+        Request: JsonObject;
+    begin
+        Request := Library.RequestWith(NewRequest(), 'expectedCount', '1');
+        Library.EnableAllDomains();
+        Library.AssertCallInHelp("Message Type ori"::"Projects.ItemUsage.Post", Library.RequestWithout(Request, 'projectNo'), 'MissingParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.ItemUsage.Post", Library.RequestWith(Request, 'projectNo', '5'), 'InvalidParameterFormat');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.ItemUsage.Post", Library.RequestWith(Request, 'unknownKey', '1'), 'UnknownParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.ItemUsage.Post", Library.RequestWith(Request, 'projectNo', '"XDOESNOTEXIST"'), 'RecordNotFound');
+        Library.AssertGatesInHelp("Message Type ori"::"Projects.ItemUsage.Post", Request, 'PermissionDenied');
+        Library.AssertWritesInHelp("Message Type ori"::"Projects.ItemUsage.Post", Request, Library.RequestWith(NewRequest(), 'expectedCount', '1'));
+        Library.AssertHelpComplete("Message Type ori"::"Projects.ItemUsage.Post", '');
+    end;
 }

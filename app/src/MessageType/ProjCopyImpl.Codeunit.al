@@ -89,10 +89,12 @@ codeunit 70013515 "Proj. Copy Impl ori" implements "Msg Interface ori", "Msg Dis
         Clear(ResponseField);
         ResponseField.Add('name', 'projectNo');
         ResponseField.Add('type', 'string');
+        ResponseField.Add('description', 'The number of the new project, from targetProjectNo.');
         Fields.Add(ResponseField);
         Clear(ResponseField);
         ResponseField.Add('name', 'sourceProjectNo');
         ResponseField.Add('type', 'string');
+        ResponseField.Add('description', 'The project that was copied, from projectNo.');
         Fields.Add(ResponseField);
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
@@ -104,8 +106,11 @@ codeunit 70013515 "Proj. Copy Impl ori" implements "Msg Interface ori", "Msg Dis
         CodeContract: Codeunit "Msg Contract Mgt ori";
         Contract: Codeunit "Projects Contract ori";
     begin
-        Errors := Contract.Errors('the source project in projectNo');
-        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'targetProjectNo already exists. Nothing was copied.', 'Send a new targetProjectNo that does not exist.'));
+        Errors := Contract.Errors();
+        Contract.ReplaceEntry(Errors, 'BusinessCentralError', CodeContract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central refuses validation or the record operation, the source project in projectNo does not exist, or fromTaskNo is higher than toTaskNo.', 'Correct the reported native validation error, send an existing project in projectNo, or send a fromTaskNo that is not higher than toTaskNo; the operation is rolled back.'));
+        Contract.AddUnknownKey(Errors, false);
+        Contract.AddProjectsOff(Errors);
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'targetProjectNo already exists, or the Projects domain of this type is turned off for this company. Nothing was copied.', 'Send a new targetProjectNo that does not exist. Ask an administrator to turn the domain on in Projects Setup.'));
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>

@@ -486,4 +486,21 @@ codeunit 97171 "Proj. Plan Purchase Tests ori"
         Assert.IsTrue(Line.IsEmpty(), 'Refused request created no purchases');
     end;
 
+    /// <summary>#296: every code and field that CreatePurchaseOrder returns is in its help, and the confirmation codes stay out.</summary>
+    [Test]
+    procedure Scenario_296_AC2_CreatePurchaseOrderHelp()
+    var
+        Request: JsonObject;
+    begin
+        Request := Fixture.Seed(true);
+        Library.EnableAllDomains();
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PlanningLine.CreatePurchaseOrder", Library.RequestWithout(Request, 'projectNo'), 'MissingParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PlanningLine.CreatePurchaseOrder", Library.RequestWith(Request, 'projectNo', '5'), 'InvalidParameterFormat');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PlanningLine.CreatePurchaseOrder", Library.RequestWith(Request, 'unknownKey', '1'), 'UnknownParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PlanningLine.CreatePurchaseOrder", Library.RequestWith(Request, 'projectNo', '"XDOESNOTEXIST"'), 'RecordNotFound');
+        // expectedCount is accepted and ignored: a wrong count is not refused.
+        Library.AssertWritesInHelp("Message Type ori"::"Projects.PlanningLine.CreatePurchaseOrder", Library.RequestWith(Request, 'preview', 'true'), Library.RequestWith(Request, 'expectedCount', '99'));
+        Library.AssertGatesInHelp("Message Type ori"::"Projects.PlanningLine.CreatePurchaseOrder", Request, 'PermissionDenied');
+        Library.AssertHelpComplete("Message Type ori"::"Projects.PlanningLine.CreatePurchaseOrder", 'ConfirmationRequired,ConfirmationMismatch');
+    end;
 }

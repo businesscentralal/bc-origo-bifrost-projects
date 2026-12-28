@@ -67,10 +67,14 @@ codeunit 70013430 "Proj. Field Contract ori"
     end;
 
     /// <summary>Documents every typed refusal and its corrective action.</summary>
-    procedure GetErrors(var Errors: JsonArray): Boolean
+    procedure GetErrors(Brief: Boolean; var Errors: JsonArray): Boolean
     var
         Contract: Codeunit "Msg Contract Mgt ori";
     begin
+        if not Brief then begin
+            AddDayErrors(Errors);
+            exit(true);
+        end;
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'A required identifier is missing.', 'Send projectNo and taskNo.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'A value has the wrong type or format.', 'Use the documented types and ISO dates.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'An unknown key was supplied.', 'Remove the unknown parameter.'));
@@ -79,6 +83,18 @@ codeunit 70013430 "Proj. Field Contract ori"
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'Missing rights, another owner, or a Bifröst user setup resource you do not own.', 'Assign BIFROST Read ori and PROJ FIELD TECH ori; use an owned resource, or fix Resource No. in your Bifröst user setup.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'No resource is mapped to the caller.', 'Ask an administrator to set your user as Time Sheet Owner User ID on your resource.'));
         exit(true);
+    end;
+
+    local procedure AddDayErrors(var Errors: JsonArray)
+    var
+        Contract: Codeunit "Msg Contract Mgt ori";
+    begin
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'resourceNo, detail or date has the wrong type, length or format; detail is not full; or include is not an array of items and address.', 'Use the documented types and values, and ISO dates.'));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'data has a key this type does not declare. Always refused, with or without strict.', 'Remove the key named by parameter.'));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The resource in resourceNo does not exist.', 'Send an existing resource of your own in resourceNo, or omit it.'));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, 'resourceNo is omitted, you own more than one resource and your Bifröst user setup names none of them; expected lists them.', 'You own more than one resource. Send resourceNo with one of the listed resources.'));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'You lack the read permissions of the technician; resourceNo names a resource you do not own; or resourceNo is omitted and your Bifröst user setup names such a resource.', 'Assign BIFROST Read ori and PROJ FIELD TECH ori; use a resource of your own, or fix Resource No. in your Bifröst user setup.'));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'resourceNo is omitted and you own no resource, or the Projects domain of this type is turned off for this company.', 'Ask an administrator to set your user as Time Sheet Owner User ID on your resource. Ask an administrator to turn the domain on in Projects Setup.'));
     end;
 
     /// <summary>Lists the related self-service operations.</summary>

@@ -123,18 +123,35 @@ codeunit 70013568 "TS Pending Approval ori" implements "Msg Interface ori", "Msg
         exit(true);
     end;
 
-    /// <summary>Documents every refusal with a corrective next step.</summary>
+    /// <summary>Documents the refusals, one entry per code (#296).</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         Contract: Codeunit "Msg Contract Mgt ori";
+        PermissionDeniedWhenTxt: Label 'You lack read permission to time sheet headers, lines, details or resources.', Locked = true;
+        PermissionDeniedFixTxt: Label 'Assign the PROJ TS ADMIN ori permission set together with BIFROST Read ori or BIFROST Full ori.', Locked = true;
+        InvalidParameterWhenTxt: Label 'from is later than to.', Locked = true;
+        InvalidParameterFixTxt: Label 'Send a from that is not later than to.', Locked = true;
+        MissingParameterWhenTxt: Label 'Only one of from and to is sent.', Locked = true;
+        MissingParameterFixTxt: Label 'Send both from and to, or neither.', Locked = true;
+        InvalidParameterFormatWhenTxt: Label 'A key has the wrong type, length or format; resourceNo is empty; type is not one of the listed names; take is not a whole number from 1 to 1000; or skip is not a whole number of zero or more.', Locked = true;
+        InvalidParameterFormatFixTxt: Label 'Send the key named by parameter with the documented type, length and format.', Locked = true;
+        UnknownParameterWhenTxt: Label 'data has a key this type does not declare. Always refused, with or without strict.', Locked = true;
+        UnknownParameterFixTxt: Label 'Remove the key named by parameter.', Locked = true;
+        RecordNotFoundWhenTxt: Label 'The resource in resourceNo or in resourceId does not exist.', Locked = true;
+        RecordNotFoundFixTxt: Label 'Send an existing resourceNo or resourceId, or omit both.', Locked = true;
+        ConflictingIdentifiersWhenTxt: Label 'resourceNo and resourceId name different resources.', Locked = true;
+        ConflictingIdentifiersFixTxt: Label 'Send only one of resourceNo and resourceId, or both for the same resource.', Locked = true;
+        PreconditionFailedWhenTxt: Label 'The Projects domain of this type is turned off for this company.', Locked = true;
+        PreconditionFailedFixTxt: Label 'Ask an administrator to turn the domain on in Projects Setup.', Locked = true;
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, RefusedLbl, PermissionLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, RefusedLbl, DateLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, RefusedLbl, MissingLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, RefusedLbl, FormatLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, RefusedLbl, UnknownLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RefusedLbl, RecordLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, RefusedLbl, ConflictLbl));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionDeniedWhenTxt, PermissionDeniedFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidParameterWhenTxt, InvalidParameterFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingParameterWhenTxt, MissingParameterFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, InvalidParameterFormatWhenTxt, InvalidParameterFormatFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownParameterWhenTxt, UnknownParameterFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RecordNotFoundWhenTxt, RecordNotFoundFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, ConflictingIdentifiersWhenTxt, ConflictingIdentifiersFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, PreconditionFailedWhenTxt, PreconditionFailedFixTxt));
         exit(true);
     end;
 

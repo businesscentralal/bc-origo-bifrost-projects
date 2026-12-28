@@ -90,14 +90,22 @@ codeunit 70013525 "Proj. Budget Actual Impl ori" implements "Msg Interface ori",
         Clear(Field);
         Field.Add('name', 'projectNo');
         Field.Add('type', 'string');
+        Field.Add('description', 'The project of the amounts, from projectNo.');
+        Fields.Add(Field);
+        Clear(Field);
+        Field.Add('name', 'currency');
+        Field.Add('type', 'string');
+        Field.Add('description', 'Always LCY: every amount in the answer is in the local currency of the company.');
         Fields.Add(Field);
         Clear(Field);
         Field.Add('name', 'statistics');
         Field.Add('type', 'object');
+        Field.Add('description', 'Amounts of the whole project, also when taskNo is sent. Each of budget, actual, billable and invoiced has resource, item, glAccount and total, each with cost and price.');
         Fields.Add(Field);
         Clear(Field);
         Field.Add('name', 'tasks');
         Field.Add('type', 'array');
+        Field.Add('description', 'One entry per posting task, or only the task in taskNo: taskNo and statistics with the same amounts for that task.');
         Fields.Add(Field);
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
@@ -110,6 +118,9 @@ codeunit 70013525 "Proj. Budget Actual Impl ori" implements "Msg Interface ori",
         Contract: Codeunit "Projects Contract ori";
     begin
         Errors := Contract.Errors('the project in projectNo');
+        Contract.AddUnknownKey(Errors, true);
+        Contract.AddProjectsOff(Errors);
+        Contract.AddDomainOff(Errors);
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'taskNo is not a posting task of the project.', 'Send an existing posting task number in taskNo, or omit taskNo to read every posting task.'));
         exit(true);
     end;

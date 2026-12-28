@@ -1256,4 +1256,96 @@ codeunit 97198 "Proj. Follow-up Tests ori"
         Assert.AreEqual(SetupNo, Response.GetText('received'), 'AC3: received is the setup Resource No.');
         Assert.IsTrue(Response.GetText('nextStep') <> '', 'AC3: actionable next step');
     end;
+
+    /// <summary>#296: every code and field that the four FollowUp types return is in the help of that type in 1033 and 1039.</summary>
+    [Test]
+    procedure Scenario_296_AC1_FollowUpHelp()
+    var
+        Library: Codeunit "Projects Test Library ori";
+        Manifest: JsonObject;
+        Request: JsonObject;
+        List: JsonObject;
+        Convert: JsonObject;
+        Reject: JsonObject;
+    begin
+        Manifest := Fixture.Seed();
+        Library.EnableAllDomains();
+        Request := RequestJson(Manifest);
+        Library.AssertWritesInHelp("Message Type ori"::"Projects.FollowUp.Request", Request, Request);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.FollowUp.Request", Library.RequestWithout(Request, 'description'), 'MissingParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.FollowUp.Request", Library.RequestWith(Request, 'urgency', '"x"'), 'InvalidParameterFormat');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.FollowUp.Request", Library.RequestWith(Request, 'unknownKey', '1'), 'UnknownParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.FollowUp.Request", Library.RequestWith(Request, 'projectNo', '"XDOESNOTEXIST"'), 'RecordNotFound');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.FollowUp.Request", Library.RequestWith(Request, 'stagingIds', '["' + Manifest.GetText('stagingId') + '","' + Manifest.GetText('stagingId') + '"]'), 'ConflictingIdentifiers');
+        Library.AssertGatesInHelp("Message Type ori"::"Projects.FollowUp.Request", Request, 'PermissionDenied');
+
+        List.Add('status', 'Open');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.FollowUp.List", List, '');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.FollowUp.List", Library.RequestWith(List, 'status', '"x"'), 'InvalidParameterFormat');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.FollowUp.List", Library.RequestWith(List, 'unknownKey', '1'), 'UnknownParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.FollowUp.List", Library.RequestWith(List, 'projectNo', '"XDOESNOTEXIST"'), 'RecordNotFound');
+        Library.AssertGatesInHelp("Message Type ori"::"Projects.FollowUp.List", List, 'PermissionDenied');
+
+        Convert := ConvertJson(Run("Message Type ori"::"Projects.FollowUp.Request", Request).GetInteger('requestId'), true);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.FollowUp.Convert", Convert, '');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.FollowUp.Convert", Library.RequestWithout(Convert, 'target'), 'MissingParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.FollowUp.Convert", Library.RequestWith(Convert, 'target', '"x"'), 'InvalidParameterFormat');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.FollowUp.Convert", Library.RequestWith(Convert, 'unknownKey', '1'), 'UnknownParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.FollowUp.Convert", Library.RequestWith(Convert, 'requestId', '2147483000'), 'RecordNotFound');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.FollowUp.Convert", Library.RequestWith(Convert, 'taskNo', '"1000"'), 'ConflictingIdentifiers');
+        Library.AssertGatesInHelp("Message Type ori"::"Projects.FollowUp.Convert", Convert, 'PermissionDenied');
+        Library.AssertWritesInHelp("Message Type ori"::"Projects.FollowUp.Convert", Library.RequestWith(Convert, 'preview', 'false'), Library.RequestWith(ConvertJson(Run("Message Type ori"::"Projects.FollowUp.Request", Request).GetInteger('requestId'), false), 'taskNo', '"1101"'));
+
+        Reject.Add('requestId', Run("Message Type ori"::"Projects.FollowUp.Request", Request).GetInteger('requestId'));
+        Reject.Add('reason', 'Already covered');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.FollowUp.Reject", Library.RequestWithout(Reject, 'reason'), 'MissingParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.FollowUp.Reject", Library.RequestWith(Reject, 'reason', '5'), 'InvalidParameterFormat');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.FollowUp.Reject", Library.RequestWith(Reject, 'unknownKey', '1'), 'UnknownParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.FollowUp.Reject", Library.RequestWith(Reject, 'requestId', '2147483000'), 'RecordNotFound');
+        Library.AssertGatesInHelp("Message Type ori"::"Projects.FollowUp.Reject", Reject, 'PermissionDenied');
+        Library.AssertWritesInHelp("Message Type ori"::"Projects.FollowUp.Reject", Reject, Library.RequestWith(Reject, 'requestId', Format(Run("Message Type ori"::"Projects.FollowUp.Request", Request).GetInteger('requestId'), 0, 9)));
+        // A second rejection of the same request.
+        Library.AssertCallInHelp("Message Type ori"::"Projects.FollowUp.Reject", Reject, 'PreconditionFailed');
+        Fixture.Cleanup(Manifest);
+    end;
+
+    /// <summary>#296: each FollowUp type lists only its own fields, codes and texts, and its example answer has every declared field.</summary>
+    [Test]
+    procedure Scenario_296_AC2_FollowUpHelpOwnContent()
+    var
+        Library: Codeunit "Projects Test Library ori";
+    begin
+        Library.AssertHelpComplete("Message Type ori"::"Projects.FollowUp.Request", '');
+        Library.AssertHelpComplete("Message Type ori"::"Projects.FollowUp.List", 'MissingParameter,BusinessCentralError');
+        Library.AssertHelpComplete("Message Type ori"::"Projects.FollowUp.Convert", '');
+        Library.AssertHelpComplete("Message Type ori"::"Projects.FollowUp.Reject", 'ConflictingIdentifiers');
+        AssertOwnFields296("Message Type ori"::"Projects.FollowUp.Request", 'requestId,requestStatus,request,summary');
+        AssertOwnFields296("Message Type ori"::"Projects.FollowUp.List", 'requests,summary');
+        AssertOwnFields296("Message Type ori"::"Projects.FollowUp.Convert", 'requestId,requestStatus,request,created,preview,nextSteps,summary');
+        AssertOwnFields296("Message Type ori"::"Projects.FollowUp.Reject", 'requestId,requestStatus,request,summary');
+        Assert.IsFalse(Library.HelpChapter("Message Type ori"::"Projects.FollowUp.Request", 'parameters').Contains('newTask'), 'The taskNo text of Request does not describe Convert.');
+        Assert.IsTrue(Library.HelpChapter("Message Type ori"::"Projects.FollowUp.Convert", 'parameters').Contains('newTask'), 'The taskNo text of Convert names its targets.');
+    end;
+
+    local procedure AssertOwnFields296(MessageType: Enum "Message Type ori"; FieldNames: Text)
+    var
+        Contract: Interface "Msg Contract ori";
+        Response: JsonObject;
+        Examples: JsonArray;
+        ExamplesText: Text;
+        Declared: Text;
+        Field: JsonToken;
+        FieldName: Text;
+    begin
+        Contract := MessageType;
+        Contract.GetResponse(Response);
+        foreach Field in Response.GetArray('fields') do
+            if Field.AsObject().GetText('name') <> 'status' then
+                Declared += ',' + Field.AsObject().GetText('name');
+        Assert.AreEqual(FieldNames, Declared.TrimStart(','), 'Own fields: ' + Format(MessageType));
+        Contract.GetExamples(Examples);
+        Examples.WriteTo(ExamplesText);
+        foreach FieldName in FieldNames.Split(',') do
+            Assert.IsTrue(ExamplesText.Contains('"' + FieldName + '"') or ExamplesText.Contains('\"' + FieldName + '\"'), 'The example shows ' + FieldName + ': ' + Format(MessageType));
+    end;
 }

@@ -90,10 +90,12 @@ codeunit 70013509 "Proj. Plan Create Impl ori" implements "Msg Interface ori", "
         Clear(ResponseField);
         ResponseField.Add('name', 'projectNo');
         ResponseField.Add('type', 'string');
+        ResponseField.Add('description', 'The project of the new planning line, from projectNo.');
         Fields.Add(ResponseField);
         Clear(ResponseField);
         ResponseField.Add('name', 'taskNo');
         ResponseField.Add('type', 'string');
+        ResponseField.Add('description', 'The task of the new planning line, from taskNo.');
         Fields.Add(ResponseField);
         Clear(ResponseField);
         ResponseField.Add('name', 'lineNo');
@@ -110,6 +112,9 @@ codeunit 70013509 "Proj. Plan Create Impl ori" implements "Msg Interface ori", "
         Contract: Codeunit "Projects Contract ori";
     begin
         Errors := Contract.Errors('the project in projectNo or the task in taskNo');
+        Contract.AddUnknownKey(Errors, false);
+        Contract.AddProjectsOff(Errors);
+        Contract.AddDomainOff(Errors);
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>

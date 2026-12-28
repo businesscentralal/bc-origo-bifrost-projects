@@ -87,7 +87,7 @@ codeunit 70013450 "Proj. FU Conv Impl ori" implements "Msg Interface ori", "Msg 
     var
         VisitContract: Codeunit "Proj. Follow-up Contract ori";
     begin
-        VisitContract.AddResponse(Response);
+        VisitContract.AddResponse(Response, 3);
         exit(true);
     end;
 
@@ -96,7 +96,7 @@ codeunit 70013450 "Proj. FU Conv Impl ori" implements "Msg Interface ori", "Msg 
     var
         VisitContract: Codeunit "Proj. Follow-up Contract ori";
     begin
-        VisitContract.AddErrors(Errors);
+        VisitContract.AddErrors(Errors, 3);
         exit(true);
     end;
 
@@ -134,7 +134,7 @@ codeunit 70013450 "Proj. FU Conv Impl ori" implements "Msg Interface ori", "Msg 
     var
         Contract: Codeunit "Msg Contract Mgt ori";
     begin
-        Examples.Add(Contract.Example('Follow-up convert', '{"type":"Projects.FollowUp.Convert","data":{"requestId":1,"target":"newTask","taskNo":"1100","preview":true}}', '{"status":"Success","summary":"Follow-up request processed."}'));
+        Examples.Add(Contract.Example('Follow-up convert', '{"type":"Projects.FollowUp.Convert","data":{"requestId":1,"target":"newTask","taskNo":"1100","preview":true}}', '{"status":"Success","requestId":1,"requestStatus":"Open","request":{"requestId":1,"projectNo":"P00010","taskNo":"1000","resourceNo":"XTECH","description":"Replace valve","estimatedHours":3,"urgency":"normal","status":"Open","convertedTaskNo":"","resourcePlanningLineNo":0,"reason":"","items":[],"photos":[]},"summary":"Preview completed; no changes were saved.","created":{"task":{"projectNo":"P00010","taskNo":"1100","new":true},"planningLines":[{"projectNo":"P00010","taskNo":"1100","lineNo":10000,"type":"Resource","lineType":"Budget","no":"XTECH","description":"Replace valve","planningDate":"2026-11-20","quantity":3}]},"preview":true,"nextSteps":["Projects.Quote.Send"]}'));
         exit(true);
     end;
 
