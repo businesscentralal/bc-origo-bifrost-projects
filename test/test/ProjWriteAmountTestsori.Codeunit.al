@@ -183,17 +183,30 @@ codeunit 97133 "Proj. Write Amount Tests ori"
     [Test]
     procedure Scenario_297_RefusedValue_LeavesLineUnchanged()
     var
+        First: JsonObject;
+        Second: JsonObject;
         Request: JsonObject;
+        Lines: JsonArray;
         ProjectNo: Code[20];
         Before: Text;
     begin
         ProjectNo := NewProject('');
         Before := Snapshot(ProjectNo);
-        Request := LineRequest(ProjectNo, 10000);
-        Request.Add('quantity', 5);
-        Request.Add('unitOfMeasureCode', 'XNOUNIT');
+        // The first entry is saved before the second one is refused.
+        First.Add('lineNo', 10000);
+        First.Add('operation', 'Update');
+        First.Add('quantity', 5);
+        First.Add('unitPrice', 30);
+        Second.Add('lineNo', 10000);
+        Second.Add('operation', 'Update');
+        Second.Add('unitOfMeasureCode', 'XNOUNIT');
+        Lines.Add(First);
+        Lines.Add(Second);
+        Request.Add('projectNo', ProjectNo);
+        Request.Add('taskNo', 'X100');
+        Request.Add('planningLines', Lines);
 
-        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.PlanningLine.Update", Request), 'Error');
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Task.Update", Request), 'Error');
 
         Assert.AreEqual(Before, Snapshot(ProjectNo), 'A refused value must roll back every saved field');
     end;
