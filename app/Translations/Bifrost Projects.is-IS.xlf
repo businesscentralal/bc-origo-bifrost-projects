@@ -2685,12 +2685,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verkhluti, áætlunarlína, uppfæra, verkefnishaus</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Update Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 529400816 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Only supplied fields change. Nested records default to Create; operation Update explicitly changes an existing task or planning line. All changes roll back on a native error. No time sheets are processed.</source>
-          <target>Aðeins innsendar upplýsingar breytast. Innfelldar færslur eru sjálfgefið stofnaðar; aðgerðin Update breytir fyrirliggjandi verkhluta eða áætlunarlínu. Allar breytingar eru afturkallaðar við innbyggða villu. Tímaskýrslur eru ekki unnar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins innsendar upplýsingar breytast. Innfelldar færslur eru sjálfgefið stofnaðar; aðgerðin Update breytir fyrirliggjandi verkhluta eða áætlunarlínu. Allar breytingar eru afturkallaðar við innbyggða villu. Tímaskýrslur eru ekki unnar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Update Impl ori - Method GetNotes - NamedType NotesLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 280312290 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Reads project task usage links and remaining planning quantities.</source>
           <target>Les notkunartengingar verkhluta og eftirstandandi magn áætlunarlína.</target>
@@ -4275,6 +4269,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu síðan aðrar færslur í errors.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Input ori - Method RespondWithErrors - NamedType MoreNextLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 668574168 - Method 2557815522 - NamedType 4115570904" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The project does not exist.</source>
+          <target>Verkefnið er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Verkefnið er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Input ori - Method RespondWithUnknownProject - NamedType MissingProjectErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 668574168 - Method 2557815522 - NamedType 3683680000" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the number of an existing project in projectNo.</source>
+          <target>Sendu í projectNo númer verkefnis sem er til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu í projectNo númer verkefnis sem er til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Input ori - Method RespondWithUnknownProject - NamedType MissingProjectNextLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3563019872 - NamedType 241708881" size-unit="char" translate="yes" xml:space="preserve">
           <source>A completed project is not updated. Change its status with Projects.Project.SetStatus first, or leave it out.</source>
           <target>Lokið verkefni er ekki uppfært. Breyttu stöðu þess með Projects.Project.SetStatus fyrst, eða slepptu því.</target>
@@ -4647,11 +4653,53 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Þessi notkunarfærsla er þegar tengd. Lestu tengingarnar í stað þess að tengja hana aftur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Usage ori - Method Execute - NamedType AlreadyLinkedErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 22400809 - Method 1561766673 - NamedType 2969446904" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The task does not exist in the project.</source>
+          <target>Verkhlutinn er ekki til í verkefninu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Verkhlutinn er ekki til í verkefninu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Usage ori - Method Execute - NamedType MissingTaskErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 22400809 - Method 1561766673 - NamedType 3344741600" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the number of a task of that project in taskNo.</source>
+          <target>Sendu í taskNo númer verkhluta í verkefninu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu í taskNo númer verkhluta í verkefninu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Usage ori - Method Execute - NamedType MissingTaskNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 22400809 - Method 1561766673 - NamedType 2247369567" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The usage entry does not exist.</source>
+          <target>Notkunarfærslan er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notkunarfærslan er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Usage ori - Method Execute - NamedType MissingEntryErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 22400809 - Method 1561766673 - NamedType 1924452215" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the number of a usage entry of the project in entryNo.</source>
+          <target>Sendu í entryNo númer notkunarfærslu verkefnisins.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu í entryNo númer notkunarfærslu verkefnisins.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Usage ori - Method Execute - NamedType MissingEntryNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 22400809 - Method 1561766673 - NamedType 4158172712" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The planning line does not exist in the task.</source>
+          <target>Áætlunarlínan er ekki til í verkhlutanum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Áætlunarlínan er ekki til í verkhlutanum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Usage ori - Method Execute - NamedType MissingPlanningErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 22400809 - Method 1561766673 - NamedType 914687888" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the number of a planning line of that task in lineNo.</source>
+          <target>Sendu í lineNo númer áætlunarlínu í verkhlutanum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu í lineNo númer áætlunarlínu í verkhlutanum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Usage ori - Method Execute - NamedType MissingPlanningNextLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 22400809 - Method 1561766673 - NamedType 666514337" size-unit="char" translate="yes" xml:space="preserve">
+          <source>lineNo is required unless createPlanningLine is true.</source>
+          <target>lineNo er skylda nema createPlanningLine sé true.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=lineNo er skylda nema createPlanningLine sé true.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Usage ori - Method Execute - NamedType MissingLineErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 22400809 - Method 1561766673 - NamedType 1551753785" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send a positive lineNo or set createPlanningLine to true.</source>
           <target>Sendu jákvætt lineNo eða stilltu createPlanningLine á true.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu jákvætt lineNo eða stilltu createPlanningLine á true.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Usage ori - Method Execute - NamedType MissingLineErr</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Usage ori - Method Execute - NamedType MissingLineNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2118332420 - Method 1561766673 - NamedType 1691119105" size-unit="char" translate="yes" xml:space="preserve">
           <source>Native validation rejected the WIP method settings.</source>
