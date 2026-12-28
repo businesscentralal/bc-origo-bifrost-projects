@@ -7209,18 +7209,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn getur ekki skrifað tímaskýrslur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Line Set Contract ori - NamedType PermissionMessageLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 1609730855 - NamedType 3932376842" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Assign the BIFROST Full ori permission set.</source>
-          <target>Úthlutaðu heimildasamstæðunni BIFROST Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu heimildasamstæðunni BIFROST Full ori.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Line Set Contract ori - NamedType PermissionNextLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1609730855 - NamedType 2530995935" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller has the BIFROST Full ori permission set.</source>
-          <target>Kallandinn hefur heimildasamstæðuna BIFROST Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn hefur heimildasamstæðuna BIFROST Full ori.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Line Set Contract ori - NamedType PermissionPreconditionLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 1609730855 - NamedType 3035396780" size-unit="char" translate="yes" xml:space="preserve">
           <source>Register a single absence line by cause and days.</source>
           <target>Skráðu staka fjarvistarlínu eftir ástæðu og dögum.</target>
@@ -7372,9 +7360,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Line Set Mgt ori - NamedType AssignSetMsg</note>
         </trans-unit>
         <trans-unit id="Codeunit 253578427 - NamedType 3068500576" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Assign the BIFROST Full ori permission set.</source>
-          <target>Úthlutaðu heimildasamstæðunni BIFROST Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu heimildasamstæðunni BIFROST Full ori.</note>
+          <source>Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.</source>
+          <target>Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Line Set Mgt ori - NamedType AssignSetNextTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 253578427 - NamedType 280663545" size-unit="char" translate="yes" xml:space="preserve">
@@ -9598,15 +9586,15 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Usage List Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1715273284 - NamedType 2320491616" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller is not the approver named on the time sheet, or is its owner.</source>
-          <target>Kallandinn er ekki samþykktaraðilinn sem er nefndur á tímaskýrslunni, eða er eigandi hennar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn er ekki samþykktaraðilinn sem er nefndur á tímaskýrslunni, eða er eigandi hennar.</note>
+          <source>The caller is not the approver named on the time sheet.</source>
+          <target>Kallandinn er ekki samþykktaraðilinn sem er nefndur á tímaskýrslunni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn er ekki samþykktaraðilinn sem er nefndur á tímaskýrslunni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Usage Mgt ori - NamedType ApproverMsg</note>
         </trans-unit>
         <trans-unit id="Codeunit 1715273284 - NamedType 1437463222" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Only the approver named on the time sheet, never its owner, can do this.</source>
-          <target>Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni, aldrei eigandinn, getur gert þetta.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni, aldrei eigandinn, getur gert þetta.</note>
+          <source>Only the approver named on the time sheet can do this.</source>
+          <target>Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur gert þetta.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur gert þetta.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Usage Mgt ori - NamedType ApproverNextTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1715273284 - NamedType 2966915379" size-unit="char" translate="yes" xml:space="preserve">

@@ -34,7 +34,7 @@ codeunit 70013593 "TS Line Set Mgt ori"
         AssemblyNextTxt: Label 'Assembly lines come from assembly orders. Change their hours with lineNo.', Comment = 'is-IS=Samsetningarlínur koma úr samsetningarpöntunum. Breyttu klukkustundum þeirra með lineNo.';
         LinkEmployeeNextTxt: Label 'Link the resource to an employee in BC.', Comment = 'is-IS=Tengdu forðann við starfsmann í BC.';
         LimitNextTxt: Label 'Send at most 100 lines per call.', Comment = 'is-IS=Sendu að hámarki 100 línur í hverju kalli.';
-        AssignSetNextTxt: Label 'Assign the BIFROST Full ori permission set.', Comment = 'is-IS=Úthlutaðu heimildasamstæðunni BIFROST Full ori.';
+        AssignSetNextTxt: Label 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', Comment = 'is-IS=Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.';
         FixLineNextTxt: Label 'Fix the line and send the call again.', Comment = 'is-IS=Lagfærðu línuna og sendu kallið aftur.';
         MissingKeyMsg: Label 'A required key is missing.', Comment = 'is-IS=Nauðsynlegur lykill vantar.';
         TypeMsg: Label 'A key has the wrong JSON type.', Comment = 'is-IS=Lykill er af röngu JSON-tagi.';

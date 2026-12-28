@@ -1,3 +1,9 @@
+# Field-service next-step acceptance (issue 294)
+
+Run `MCP_CONNECTION=<own tenant> node test/mcp/field-service-next-steps.cjs <results.json>` with Foundation, Foundation Tests, Projects and Projects Tests installed on your own tenant. Codeunit 97184 seeds and removes synthetic fixtures using its `Mcp294SeedOwnedFixture` and `Mcp294CleanupOwnedFixture` test helpers.
+
+The harness calls MyDay and VisitBrief in 1033 and 1039, dispatches every suggested step unchanged, checks deduplication and zero hours, and reads back translated refusals, nextStep and catalogue text plus English help. Cleanup is checked after every case. The AL tests also cover one sheet-create step for two visits, a non-Monday first weekday, and an empty day. No provider call or new message type is involved.
+
 # Time sheet concurrency acceptance (issue 172, round 4 question 5)
 
 `time-sheet-concurrent.cjs` opens two independent MCP server processes (two Business Central sessions) and calls

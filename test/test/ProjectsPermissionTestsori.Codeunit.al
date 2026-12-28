@@ -6,6 +6,7 @@ using Microsoft.Foundation.Period;
 using Microsoft.Projects.Project.Job;
 using Microsoft.Projects.Project.Planning;
 using Microsoft.Projects.Project.Setup;
+using Microsoft.Projects.TimeSheet;
 using Microsoft.Sales.Customer;
 using System.TestLibraries.Utilities;
 
@@ -142,6 +143,8 @@ codeunit 97103 "Projects Permission Tests ori"
         Manifest: JsonObject;
         Request: JsonObject;
         Line: JsonObject;
+        Hour: JsonObject;
+        Hours: JsonArray;
         Lines: JsonArray;
         Texts: List of [Text];
         SeededNumbers: List of [Text];
@@ -154,14 +157,18 @@ codeunit 97103 "Projects Permission Tests ori"
         ClosedPeriods := OpenAccountingPeriods();
         Line.Add('lineNo', 10000);
         Line.Add('description', 'X279 rights check');
+        // The fixture has 1.5 hours today; another quantity makes the call write the detail too (#314).
+        Hour.Add('date', Format(Today(), 0, 9));
+        Hour.Add('quantity', 2);
+        Hours.Add(Hour);
+        Line.Add('hours', Hours);
         Lines.Add(Line);
         Request.Add('timeSheetNo', Manifest.GetText('timeSheetNo'));
         Request.Add('lines', Lines);
         Texts.Add('The caller cannot write time sheets.');
         Texts.Add('Kallandinn getur ekki skrifað tímaskýrslur.');
-        // The next step names BIFROST Full ori only, which the caller has (#314).
-        Texts.Add('');
-        Texts.Add('');
+        Texts.Add('Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.');
+        Texts.Add('Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.');
         SeededNumbers.Add(Manifest.GetText('timeSheetNo'));
         SeededNumbers.Add(Manifest.GetText('resourceNo'));
         SeededNumbers.Add(Manifest.GetText('projectNo'));
@@ -196,7 +203,8 @@ codeunit 97103 "Projects Permission Tests ori"
 
     /// <summary>
     /// Sends the request in 1033 and 1039 as a caller who holds BIFROST Full ori only, then once with full rights,
-    /// which must succeed, so that only the right was missing (#279).
+    /// which must succeed, so that only the right was missing (#279). In between, a caller with exactly the two
+    /// permission sets that the next step names must succeed (#314).
     /// </summary>
     local procedure CheckMissingRight(MessageType: Enum "Message Type ori"; Request: JsonObject; Texts: List of [Text]; SeededNumbers: List of [Text])
     var
@@ -213,6 +221,30 @@ codeunit 97103 "Projects Permission Tests ori"
             Lower.SetOutsideO365Scope();
             Library.AssertRightRefusal(Response, Index, Texts, SeededNumbers, Before);
         end;
+        // This call comes before the one with full rights, which would write the same values.
+        CheckNamedSetsAreEnough(MessageType, Request);
         Library.AssertStatus(Library.SendPublic(MessageType, Request), 'Success');
+    end;
+
+    /// <summary>Sends the time sheet line request with only the permission sets of the next step and reads the written line and hours (#314).</summary>
+    local procedure CheckNamedSetsAreEnough(MessageType: Enum "Message Type ori"; Request: JsonObject)
+    var
+        TimeSheetLine: Record "Time Sheet Line";
+        TimeSheetDetail: Record "Time Sheet Detail";
+        Lower: Codeunit "Library - Lower Permissions";
+        Response: JsonObject;
+    begin
+        TimeSheetDetail.Get(Request.GetText('timeSheetNo'), 10000, Today());
+        Assert.AreEqual(1.5, TimeSheetDetail.Quantity, 'The refused calls must leave the hours unchanged.');
+        Commit();
+        Lower.PushPermissionSetWithoutDefaults('BIFROST Full ori');
+        Lower.AddPermissionSet('PROJ TS ADMIN ori');
+        Response := Library.SendPublic(MessageType, Request);
+        Lower.SetOutsideO365Scope();
+        Library.AssertStatus(Response, 'Success');
+        TimeSheetLine.Get(Request.GetText('timeSheetNo'), 10000);
+        Assert.AreEqual('X279 rights check', TimeSheetLine.Description, 'The two named sets must be enough to change the line.');
+        TimeSheetDetail.Get(Request.GetText('timeSheetNo'), 10000, Today());
+        Assert.AreEqual(2, TimeSheetDetail.Quantity, 'The two named sets must be enough to change the hours.');
     end;
 }
