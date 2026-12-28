@@ -81,7 +81,7 @@ codeunit 70013413 "TS Usage Reject Impl ori" implements "Msg Interface ori", "Ms
     var
         Contract: Codeunit "TS Usage Contract ori";
     begin
-        exit(Contract.GetResponse(Response));
+        exit(Contract.GetResponse(Response, 4));
     end;
 
     /// <summary>Declares the Bifrost error codes.</summary>
@@ -92,6 +92,8 @@ codeunit 70013413 "TS Usage Reject Impl ori" implements "Msg Interface ori", "Ms
     begin
         Errors := Contract.Errors();
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The time sheet in timeSheetNo does not exist, or a number in entryNos is not a usage line of that time sheet.', 'Read the time sheet and entry numbers with Projects.Usage.List.'));
+        Contract.AddUnknownKey(Errors, false);
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'A usage line in entryNos is not Submitted, or the call runs inside another uncommitted transaction. Nothing is changed.', 'Check the state with Projects.Usage.List. Run the call outside an uncommitted batch.'));
         exit(true);
     end;
 

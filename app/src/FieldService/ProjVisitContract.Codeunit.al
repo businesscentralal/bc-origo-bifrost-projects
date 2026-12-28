@@ -18,8 +18,6 @@ codeunit 70013441 "Proj. Visit Contract ori"
         VisitIdCompleteLbl: Label 'Visit number. Omit it only when projectNo and taskNo name the visit.', Comment = 'is-IS=Númer heimsóknar. Slepptu því aðeins þegar projectNo og taskNo nefna heimsóknina.';
         DiscardLbl: Label 'When true, end the running visit without writing hours. Use it when the visit cannot be stopped, for example when the travel work type was removed from Projects Setup. Only true or false.', Comment = 'is-IS=Þegar satt, ljúka heimsókninni sem er í gangi án þess að skrá stundir. Notaðu það þegar ekki er hægt að stöðva heimsóknina, til dæmis þegar vinnutegund ferðar var fjarlægð úr uppsetningu verkefna. Aðeins true eða false.';
         DiscardNextLbl: Label 'Set the travel work type in Projects Setup, or end the visit without hours with Projects.Visit.Stop and discard true.', Comment = 'is-IS=Settu vinnutegund ferðar í uppsetningu verkefna, eða ljúktu heimsókninni án stunda með Projects.Visit.Stop og discard true.';
-        TravelRefusedLbl: Label 'A travel visit needs a travel work type that exists in Projects Setup. A refused start creates no visit.', Comment = 'is-IS=Ferð þarf vinnutegund ferðar sem er til í uppsetningu verkefna. Hafnað upphaf stofnar enga heimsókn.';
-        StuckLbl: Label 'A running visit cannot be stopped with hours.', Comment = 'is-IS=Ekki er hægt að stöðva heimsókn sem er í gangi með stundum.';
         DiscardSummaryLbl: Label 'The visit was ended on %1. No time was recorded.', Comment = '%1 = date; is-IS=Heimsókninni var lokið þann %1. Enginn tími var skráður.';
         DiscardedRespLbl: Label 'True when discard ended the visit and no time was recorded.', Comment = 'is-IS=Satt þegar discard lauk heimsókninni og enginn tími var skráður.';
         NoteLbl: Label 'Note stored on the visit, maximum 250 characters.', Comment = 'is-IS=Athugasemd sem vistuð er á heimsókninni, mest 250 stafir.';
@@ -67,6 +65,52 @@ codeunit 70013441 "Proj. Visit Contract ori"
         StopSummaryLbl: Label '%1 hours written on %2.', Comment = '%1 = hours; %2 = date; is-IS=%1 stundir skrifaðar þann %2.';
         CompleteSummaryLbl: Label 'Visit %1 completed.', Comment = '%1 = visit no.; is-IS=Heimsókn %1 lokið.';
         MileageSummaryLbl: Label ' Mileage %1.', Comment = '%1 = kilometres; is-IS= Akstur %1.';
+        StartPermissionDeniedWhenTxt: Label 'You lack the visit permissions; you own no resource that uses time sheets; resourceNo names a resource you do not own or that does not use time sheets; or resourceNo is omitted and your Bifröst user setup names such a resource.', Locked = true;
+        StartPermissionDeniedFixTxt: Label 'Assign BIFROST Read ori together with PROJ TS SELF ori and PROJ VISIT ori, or ask an administrator to set you as the owner of your resource. Fix Resource No. in your Bifröst user setup, or send resourceNo.', Locked = true;
+        StartMissingParameterWhenTxt: Label 'projectNo, taskNo or kind is missing or empty.', Locked = true;
+        StartMissingParameterFixTxt: Label 'Send the key named by parameter.', Locked = true;
+        StartInvalidParameterFormatWhenTxt: Label 'projectNo, taskNo, kind, at, autoStop, resourceNo or clientRequestId has the wrong type, length or format, kind is not travel or work, or autoStop is not true or false.', Locked = true;
+        StartInvalidParameterFormatFixTxt: Label 'Send the key named by parameter with the documented type, length and format.', Locked = true;
+        StartUnknownParameterWhenTxt: Label 'data has a key this type does not declare. Always refused; nothing is written.', Locked = true;
+        StartUnknownParameterFixTxt: Label 'Remove the key named by parameter.', Locked = true;
+        StartRecordNotFoundWhenTxt: Label 'The project in projectNo, the task in taskNo or the resource in resourceNo does not exist.', Locked = true;
+        StartRecordNotFoundFixTxt: Label 'Send an existing identifier in the key named by parameter.', Locked = true;
+        StartConflictingIdentifiersWhenTxt: Label 'resourceNo is omitted, you own more than one time sheet resource and your Bifröst user setup names none of them; expected lists them.', Locked = true;
+        StartConflictingIdentifiersFixTxt: Label 'You own more than one resource. Send resourceNo with one of the listed resources.', Locked = true;
+        StartPreconditionFailedWhenTxt: Label 'kind is travel, or autoStop stops a travel visit, and Projects Setup has no existing travel work type; at is older than the client time tolerance, or before the running visit started; a visit is running and autoStop is not true; you are not planned on the task while Allow Unplanned Tasks is off; the time sheet line of the task is submitted or approved; you have no time sheet for the day; autoStop would take the day above 24 hours; or the call runs inside another uncommitted transaction. A refused start creates no visit.', Locked = true;
+        StartPreconditionFailedFixTxt: Label 'Stop the running visit or send autoStop true; set the travel work type in Projects Setup, or end the travel visit with Projects.Visit.Stop and discard true; send an at within the tolerance; create the week with Projects.MyTimeSheet.Create; use a planned task with an open or rejected line; or run the call outside an uncommitted batch.', Locked = true;
+        StartBusinessCentralErrorWhenTxt: Label 'Business Central stops the write with its own error. Nothing was changed.', Locked = true;
+        StartBusinessCentralErrorFixTxt: Label 'Correct the reported Business Central error and retry.', Locked = true;
+        StopPermissionDeniedWhenTxt: Label 'You lack the visit permissions; you own no resource that uses time sheets; resourceNo names a resource you do not own or that does not use time sheets; or resourceNo is omitted and your Bifröst user setup names such a resource; or visitId is the visit of another technician.', Locked = true;
+        StopPermissionDeniedFixTxt: Label 'Assign BIFROST Read ori together with PROJ TS SELF ori and PROJ VISIT ori, or ask an administrator to set you as the owner of your resource. Fix Resource No. in your Bifröst user setup, or send resourceNo. Use a visit of your own resource.', Locked = true;
+        StopInvalidParameterFormatWhenTxt: Label 'visitId, at, note, discard, resourceNo or clientRequestId has the wrong type, length, range or format.', Locked = true;
+        StopInvalidParameterFormatFixTxt: Label 'Send the key named by parameter with the documented type, length and format.', Locked = true;
+        StopUnknownParameterWhenTxt: Label 'data has a key this type does not declare. Always refused; nothing is written.', Locked = true;
+        StopUnknownParameterFixTxt: Label 'Remove the key named by parameter.', Locked = true;
+        StopRecordNotFoundWhenTxt: Label 'visitId names no visit; visitId is omitted and you have no running visit; or the resource in resourceNo does not exist.', Locked = true;
+        StopRecordNotFoundFixTxt: Label 'Send the visitId of a running visit of your own, or an existing resourceNo.', Locked = true;
+        StopConflictingIdentifiersWhenTxt: Label 'resourceNo is omitted, you own more than one time sheet resource and your Bifröst user setup names none of them; expected lists them.', Locked = true;
+        StopConflictingIdentifiersFixTxt: Label 'You own more than one resource. Send resourceNo with one of the listed resources.', Locked = true;
+        StopPreconditionFailedWhenTxt: Label 'The visit in visitId is not running or is locked by a customer signature; at is older than the client time tolerance or before the visit started; Projects Setup has no existing travel work type for a travel visit; you have no time sheet for the visit day; the time sheet line of the task is submitted or approved; the day would exceed 24 hours; or the call runs inside another uncommitted transaction. With discard true the work type, time sheet, line and 24 hour checks are skipped.', Locked = true;
+        StopPreconditionFailedFixTxt: Label 'Start a new visit when this one is no longer running; send an at at or after the start and within the tolerance; set the travel work type in Projects Setup or send discard true; create the week with Projects.MyTimeSheet.Create; use an open or rejected line; split the visit; or run the call outside an uncommitted batch.', Locked = true;
+        StopBusinessCentralErrorWhenTxt: Label 'Business Central stops the write with its own error. Nothing was changed.', Locked = true;
+        StopBusinessCentralErrorFixTxt: Label 'Correct the reported Business Central error and retry.', Locked = true;
+        CompletePermissionDeniedWhenTxt: Label 'You lack the visit permissions; you own no resource that uses time sheets; resourceNo names a resource you do not own or that does not use time sheets; or resourceNo is omitted and your Bifröst user setup names such a resource; or visitId is the visit of another technician.', Locked = true;
+        CompletePermissionDeniedFixTxt: Label 'Assign BIFROST Read ori together with PROJ TS SELF ori and PROJ VISIT ori, or ask an administrator to set you as the owner of your resource. Fix Resource No. in your Bifröst user setup, or send resourceNo. Use a visit of your own resource.', Locked = true;
+        CompleteMissingParameterWhenTxt: Label 'visitId is omitted without both projectNo and taskNo, or only one of projectNo and taskNo is sent.', Locked = true;
+        CompleteMissingParameterFixTxt: Label 'Send visitId, or both projectNo and taskNo.', Locked = true;
+        CompleteInvalidParameterFormatWhenTxt: Label 'visitId, projectNo, taskNo, mileageKm, outcome, resourceNo or clientRequestId has the wrong type, length, range or format; mileageKm must be a positive number.', Locked = true;
+        CompleteInvalidParameterFormatFixTxt: Label 'Send the key named by parameter with the documented type, length and format.', Locked = true;
+        CompleteUnknownParameterWhenTxt: Label 'data has a key this type does not declare. Always refused; nothing is written.', Locked = true;
+        CompleteUnknownParameterFixTxt: Label 'Remove the key named by parameter.', Locked = true;
+        CompleteRecordNotFoundWhenTxt: Label 'visitId names no visit; the project in projectNo or the task in taskNo does not exist; visitId is omitted and you have no running or stopped visit on that task; or the resource in resourceNo does not exist.', Locked = true;
+        CompleteRecordNotFoundFixTxt: Label 'Send an existing identifier in the key named by parameter.', Locked = true;
+        CompleteConflictingIdentifiersWhenTxt: Label 'visitId belongs to another project or task than projectNo and taskNo; or resourceNo is omitted, you own more than one time sheet resource and your Bifröst user setup names none of them; expected lists them.', Locked = true;
+        CompleteConflictingIdentifiersFixTxt: Label 'Send the visitId of that project and task, or omit projectNo and taskNo. You own more than one resource. Send resourceNo with one of the listed resources.', Locked = true;
+        CompletePreconditionFailedWhenTxt: Label 'The visit in visitId is already completed or is locked by a customer signature; you have no time sheet for the visit day; the time sheet line of the task or of the mileage is submitted or approved; Projects Setup has no existing travel work type for a running travel visit; mileageKm is sent and Projects Setup has no usable mileage resource (missing, blocked or without a base unit); the day would exceed 24 hours; or the call runs inside another uncommitted transaction.', Locked = true;
+        CompletePreconditionFailedFixTxt: Label 'Start a new visit for more time; create the week with Projects.MyTimeSheet.Create; use an open or rejected line; set the travel work type or the mileage resource in Projects Setup; or run the call outside an uncommitted batch.', Locked = true;
+        CompleteBusinessCentralErrorWhenTxt: Label 'Business Central stops the write with its own error. Nothing was changed.', Locked = true;
+        CompleteBusinessCentralErrorFixTxt: Label 'Correct the reported Business Central error and retry.', Locked = true;
         StatusLbl: Label 'Success or Error.', Comment = 'is-IS=Success eða Error.';
         VisitIdRespLbl: Label 'The visit number.', Comment = 'is-IS=Númer heimsóknarinnar.';
         StartedRespLbl: Label 'When the visit started.', Comment = 'is-IS=Hvenær heimsóknin hófst.';
@@ -121,23 +165,45 @@ codeunit 70013441 "Proj. Visit Contract ori"
         Parameters.Add(Contract.Parameter('clientRequestId', 'string', false, ClientRequestLbl));
     end;
 
-    /// <summary>Documents the shared refusals.</summary>
-    procedure AddErrors(var Errors: JsonArray)
+    /// <summary>Documents the refusals of one operation (1 start, 2 stop, 3 complete), one entry per code (#283).</summary>
+    procedure AddErrors(var Errors: JsonArray; Operation: Integer)
     var
         Contract: Codeunit "Msg Contract Mgt ori";
-        CallerResource: Codeunit "Proj. Caller Resource ori";
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, RefusedLbl, PermissionNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, RefusedLbl, MissingNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, RefusedLbl, FormatNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, RefusedLbl, UnknownNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RefusedLbl, NotFoundNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, RefusedLbl, ConflictNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, RefusedLbl, RunningNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, TravelRefusedLbl, TravelSetupNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, StuckLbl, DiscardNextLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, RefusedLbl, RetryNextLbl));
-        CallerResource.AddErrors(Errors);
+        case Operation of
+            1:
+                begin
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, StartPermissionDeniedWhenTxt, StartPermissionDeniedFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, StartMissingParameterWhenTxt, StartMissingParameterFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, StartInvalidParameterFormatWhenTxt, StartInvalidParameterFormatFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, StartUnknownParameterWhenTxt, StartUnknownParameterFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, StartRecordNotFoundWhenTxt, StartRecordNotFoundFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, StartConflictingIdentifiersWhenTxt, StartConflictingIdentifiersFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, StartPreconditionFailedWhenTxt, StartPreconditionFailedFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, StartBusinessCentralErrorWhenTxt, StartBusinessCentralErrorFixTxt));
+                end;
+            2:
+                begin
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, StopPermissionDeniedWhenTxt, StopPermissionDeniedFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, StopInvalidParameterFormatWhenTxt, StopInvalidParameterFormatFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, StopUnknownParameterWhenTxt, StopUnknownParameterFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, StopRecordNotFoundWhenTxt, StopRecordNotFoundFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, StopConflictingIdentifiersWhenTxt, StopConflictingIdentifiersFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, StopPreconditionFailedWhenTxt, StopPreconditionFailedFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, StopBusinessCentralErrorWhenTxt, StopBusinessCentralErrorFixTxt));
+                end;
+            3:
+                begin
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, CompletePermissionDeniedWhenTxt, CompletePermissionDeniedFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, CompleteMissingParameterWhenTxt, CompleteMissingParameterFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, CompleteInvalidParameterFormatWhenTxt, CompleteInvalidParameterFormatFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, CompleteUnknownParameterWhenTxt, CompleteUnknownParameterFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, CompleteRecordNotFoundWhenTxt, CompleteRecordNotFoundFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, CompleteConflictingIdentifiersWhenTxt, CompleteConflictingIdentifiersFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, CompletePreconditionFailedWhenTxt, CompletePreconditionFailedFixTxt));
+                    Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, CompleteBusinessCentralErrorWhenTxt, CompleteBusinessCentralErrorFixTxt));
+                end;
+        end;
     end;
 
     /// <summary>Documents the Start response.</summary>

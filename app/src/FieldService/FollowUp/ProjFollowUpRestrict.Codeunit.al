@@ -6,6 +6,8 @@ using Origo.Bifrost;
 codeunit 70013455 "Proj. Follow-up Restrict ori"
 {
     Access = Internal;
+    InherentPermissions = X;
+    InherentEntitlements = X;
     var
         HintLbl: Label 'Use Projects.FollowUp.Request, Projects.FollowUp.Convert or Projects.FollowUp.Reject.', Comment = 'is-IS=Notaðu Projects.FollowUp.Request, Projects.FollowUp.Convert eða Projects.FollowUp.Reject.';
         OwnerLbl: Label 'Only the requesting technician or the responsible manager can edit this request.', Comment = 'is-IS=Aðeins tæknimaðurinn sem sendi beiðnina eða ábyrgur stjórnandi getur breytt henni.';
