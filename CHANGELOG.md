@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### #307, #297
+
+- `Projects.Project.Update` with a new `billToCustomerNo` gives the planning lines the same unit price, line discount and line amount as the change on the Project Card. Before, a line with a number got a 100% line discount and a line amount of 0. There is no repair: check the line amounts of projects whose Bill-to customer was changed with this type. The help of the type says that the planning lines are updated and that the Sell-to customer follows only when it is blank.
+- A planning line update that sends `no`, `unitOfMeasureCode`, `quantity`, `unitCost` or `unitPrice` in one call gives the same amounts as separate calls, also for lines nested in `Projects.Task.Update` and `Projects.Project.Update`. Before, the line amount could keep the old price and show a discount that nobody had entered.
+- New object: codeunit 70013433 "Proj. Bill-to Update ori"; test codeunits 97133 and 97135.
 ### #288
 
 - `Projects.ItemUsage.Post` posts usage without a matching planning line on a project with Apply Usage Link, instead of being refused with a question that an API call cannot answer. The usage is not linked and no planning line is created; a matching line is still linked, and only its remaining quantity. A Project Journal posting still asks. The help describes this, lists `ConfirmationRequired`, `ConfirmationMismatch` and `BusinessCentralError`, and its example now sends `expectedCount` 1. Tests extend 97109. No new object IDs.

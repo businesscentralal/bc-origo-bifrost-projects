@@ -88,6 +88,7 @@ permissionsetextension 70013501 "Projects Full ori" extends "BIFROST Full ori"
         codeunit "Projects Contract ori" = X,
         codeunit "Projects Input ori" = X,
         codeunit "Projects Write ori" = X,
+        codeunit "Proj. Bill-to Update ori" = X,
         codeunit "Projects Write Process ori" = X,
         codeunit "Proj. Create Impl ori" = X,
         codeunit "Proj. Item Cost Confirm ori" = X,
