@@ -11,6 +11,15 @@
 
 - `Projects.ResourceCapacity.Get` returned `timeSheetHours` 0 for time sheets made by standard code. The hours are now found through the resource on the open and archived time sheet header, and only the days inside each period count. Every status and line type counts, absence too.
 - The call now also needs read access to `Time Sheet Header` and `Time Sheet Header Archive`; a caller without it is refused. Test objects: test permission sets 97102 and 97103.
+### #298
+
+- `Projects.TimeSheet.Post` refuses a project journal batch that has a number series and already holds lines waiting to be posted: `PreconditionFailed`, parameter `journalBatch`. Nothing is posted and no number is used; post or delete the waiting lines, or send a `journalBatch` without waiting lines. Before, the call took numbers after the waiting lines, which then could not be posted. A batch without a number series works as before. `PreviewPost` and `TransferToJournal` are unchanged.
+- A batch that is already stuck is not repaired: correct the document numbers of the waiting lines once in the project journal.
+- The help of `Projects.TimeSheet.Post` says what happens with waiting lines. No new object IDs.
+
+### #302
+
+- `Projects.TimeSheet.Post` checks rights, parameters, journal, identifiers, dates, `documentNoMethod` and the batch before it counts for confirmation. A call that cannot run gets the same refusal with and without `expectedCount`, instead of `ConfirmationRequired` for 0 lines. Valid input that matches no hours is unchanged. No new object IDs.
 
 ### #326
 

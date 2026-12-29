@@ -73,7 +73,7 @@ codeunit 70013556 "TS Contract Parts ori"
         BulkSubjectLbl: Label 'The Business Central time sheet operation addressed by the request.', Comment = 'is-IS=Aðgerð tímaskýrslu í Business Central sem beiðnin á við.';
         ReopenedCountLbl: Label 'Lines reopened.', Comment = 'is-IS=Línur sem voru opnaðar aftur.';
         PostedCountLbl: Label 'Project journal lines posted.', Comment = 'is-IS=Línur verkbókar sem voru bókaðar.';
-        PostMethodLbl: Label 'Standard (default): one number per line. ByDate: one per date in date order. Single: one for all lines, taken for the earliest date. ByDate and Single require a batch number series. Numbers continue after the valid numbers waiting in the batch; existing document groups must match standard posting sequence. Post records every posted number in the batch number series.', Comment = 'is-IS=Standard (sjálfgefið): eitt númer á línu. ByDate: eitt á dagsetningu í dagsetningarröð. Single: eitt á allar línur, tekið fyrir fyrstu dagsetningu. ByDate og Single krefjast númeraraðar á bókinni. Númer halda áfram á eftir gildum númerum sem bíða í bókinni; fyrirliggjandi fylgiskjalahópar verða að fylgja staðlaðri bókunarröð. Post skráir hvert bókað númer í númeraröð bókarinnar.';
+        PostMethodLbl: Label 'Standard (default): one number per line. ByDate: one per date in date order. Single: one for all lines, taken for the earliest date. ByDate and Single require a batch number series. Post records every posted number in the batch number series. A batch with a number series must therefore hold no lines waiting to be posted.', Locked = true;
         PostLinesLbl: Label 'The posted project journal lines.', Comment = 'is-IS=Bókuðu verkbókarlínurnar.';
         PostSkippedLbl: Label 'Time sheet days skipped because they already wait in a project journal, with their batch.', Comment = 'is-IS=Tímaskýrsludagar sem var sleppt þar sem þeir bíða þegar í verkbók, ásamt bókinni.';
         PostWarningsLbl: Label 'Warnings about the posting.', Comment = 'is-IS=Viðvaranir um bókunina.';
@@ -92,6 +92,8 @@ codeunit 70013556 "TS Contract Parts ori"
         ConflictNextLbl: Label 'Send only one identifier.', Comment = 'is-IS=Sendu aðeins eitt auðkenni.';
         PermissionHelpLbl: Label 'The caller cannot write the required time sheet or journal records.', Comment = 'is-IS=Kallandinn getur ekki skrifað nauðsynlegar tímaskýrslu- eða verkbókarfærslur.';
         PermissionNextLbl: Label 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', Comment = 'is-IS=Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.';
+        PostPreconditionHelpLbl: Label 'The journal batch has a number series and lines waiting to be posted, or ByDate or Single is asked of a batch without a number series. Nothing is posted and no number is used.', Locked = true;
+        PostPreconditionNextLbl: Label 'Post or delete the waiting lines in that batch, or send a journalBatch without waiting lines. For ByDate and Single, use a batch with a number series.', Locked = true;
         RuntimeHelpLbl: Label 'Business Central rejected the operation.', Comment = 'is-IS=Business Central hafnaði aðgerðinni.';
         RetryHelpLbl: Label 'Review the time sheet and journal setup, then retry the call.', Comment = 'is-IS=Farðu yfir tímaskýrsluna og uppsetningu verkbókar og reyndu kallið aftur.';
         // LegacyHelpLbl and LegacyNextLbl described the retired Clockify.TimeSheet alias. 28.0.0.0 does not keep that alias.
@@ -105,7 +107,7 @@ codeunit 70013556 "TS Contract Parts ori"
         BulkStepLbl: Label 'Run the time sheet operation.', Comment = 'is-IS=Keyrðu tímaskýrsluaðgerðina.';
         BulkWorkflowLbl: Label 'Review the returned count before the next call. The operation applies to every eligible time sheet.', Comment = 'is-IS=Farðu yfir fjöldann í svarinu áður en næsta kall er sent. Aðgerðin nær til allra gjaldgengra tímaskýrslna.';
         ReopenOverviewLbl: Label 'Reopens submitted or approved time sheet lines up to a cutoff date. Unknown keys are refused.', Comment = 'is-IS=Opnar aftur innsendar eða samþykktar tímaskýrslulínur til lokadags. Óþekktum lyklum er hafnað.';
-        PostOverviewLbl: Label 'Posts the approved time sheet days that match the filters, through the same selection and standard journal suggestion as PreviewPost and TransferToJournal, and commits. Run Projects.TimeSheet.PreviewPost first with the same filters. PreviewPost shows the whole resulting batch, including lines already there; Post posts only the new selected lines and leaves lines already in the batch. Chargeable lines post as Billable, other lines with a blank line type, so posting adds no budget lines. All or nothing. This operation is irreversible. Unknown keys are refused.', Comment = 'is-IS=Bókar samþykkta tímaskýrsludaga sem passa við síurnar, með sama vali og stöðluðum tillögum í verkbók og PreviewPost og TransferToJournal, og staðfestir færslurnar. Keyrðu fyrst Projects.TimeSheet.PreviewPost með sömu síum. PreviewPost sýnir alla bókina eins og hún verður, einnig línur sem eru þar fyrir; Post bókar aðeins nýju völdu línurnar og skilur línur sem eru fyrir í bókinni eftir. Reikningshæfar línur bókast sem Reikningshæft, aðrar með auða línugerð, svo bókun bætir ekki við áætlunarlínum. Allt eða ekkert. Aðgerðin er óafturkræf. Óþekktum lyklum er hafnað.';
+        PostOverviewLbl: Label 'Posts the approved time sheet days that match the filters, through the same selection and standard journal suggestion as PreviewPost and TransferToJournal, and commits. Run Projects.TimeSheet.PreviewPost first with the same filters. PreviewPost shows the whole resulting batch, including lines already there; Post posts only the new selected lines. Lines that already wait in the batch: a batch with a number series must have none, else the call is refused with PreconditionFailed on journalBatch, nothing is posted and no number is used (post or delete them, or name another batch); a batch without a number series keeps them unposted. Chargeable lines post as Billable, other lines with a blank line type, so posting adds no budget lines. All or nothing. This operation is irreversible. Unknown keys are refused.', Locked = true;
         ArchiveOverviewLbl: Label 'Archives fully posted time sheets and removes empty eligible sheets. The request has no parameters.', Comment = 'is-IS=Setur fullbókaðar tímaskýrslur í geymslu og fjarlægir tómar gjaldgengar skýrslur. Beiðnin hefur engar færibreytur.';
         ReopenNotesLbl: Label 'Returns reopenedLines. Unknown keys are refused.', Comment = 'is-IS=Skilar reopenedLines. Óþekktum lyklum er hafnað.';
         PostNotesLbl: Label 'Returns postedLines, the posted lines, and the skipped time sheet days that already wait in a project journal, with their batch. With archive=true it also returns archivedTimeSheets and notArchivedTimeSheets with the reasons UnpostedLines, OpenLines and PeriodNotEnded. Posting commits. Posted entries cannot be undone.', Comment = 'is-IS=Skilar postedLines, bókuðu línunum og þeim tímaskýrsludögum sem var sleppt af því að þeir bíða þegar í verkbók, ásamt bókinni. Með archive=true skilar það einnig archivedTimeSheets og notArchivedTimeSheets með ástæðunum UnpostedLines, OpenLines og PeriodNotEnded. Bókun staðfestir færslurnar. Ekki er hægt að afturkalla bókaðar færslur.';
@@ -230,7 +232,7 @@ codeunit 70013556 "TS Contract Parts ori"
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         if IsBulkMessageType(MessageType) then
-            exit(GetBulkErrors(Errors));
+            exit(GetBulkErrors(MessageType, Errors));
 
         if MessageType = MessageType::"Projects.TimeSheet.Submit" then
             exit(SubmitGetErrors(Errors));
@@ -417,7 +419,7 @@ codeunit 70013556 "TS Contract Parts ori"
         exit(false);
     end;
 
-    local procedure GetBulkErrors(var Errors: JsonArray): Boolean
+    local procedure GetBulkErrors(MessageType: Enum "Message Type ori"; var Errors: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
@@ -428,6 +430,8 @@ codeunit 70013556 "TS Contract Parts ori"
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, ConflictHelpLbl, ConflictHelpLbl, ConflictNextLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionHelpLbl, PermissionHelpLbl, PermissionNextLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, RuntimeHelpLbl, RuntimeHelpLbl, RetryHelpLbl));
+        if MessageType = MessageType::"Projects.TimeSheet.Post" then
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, PostPreconditionHelpLbl, PostPreconditionHelpLbl, PostPreconditionNextLbl));
         exit(true);
     end;
 

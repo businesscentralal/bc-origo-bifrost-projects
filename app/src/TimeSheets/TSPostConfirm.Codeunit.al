@@ -11,15 +11,22 @@ codeunit 70013582 "TS Post Confirm ori" implements "Msg Confirm ori"
     /// <param name="Argument">The request.</param>
     /// <param name="Count">Receives the number of project journal lines a post would create.</param>
     /// <param name="Summary">Receives a localized description of the counted lines.</param>
-    /// <returns>True; the post validates the journal template and batch itself.</returns>
+    /// <returns>False after a refusal: the post's own checks run first, so a call that cannot run is never offered for confirmation (#302).</returns>
     procedure GetConfirmCount(var Argument: Record "Message Argument ori"; var Count: Integer; var Summary: Text): Boolean
     var
+        ProjectsDomainGate: Codeunit "Projects Domain Gate ori";
+        NativeMgt: Codeunit "TS Native Mgt ori";
         LinesTxt: Label 'project journal lines for approved time sheet entries', Comment = 'is-IS=verkbókarlínur fyrir samþykktar tímaskýrslufærslur';
     begin
+        Count := 0;
+        Summary := LinesTxt;
+        if not ProjectsDomainGate.AssertTypeEnabled(Argument, "Message Type ori"::"Projects.TimeSheet.Post") then
+            exit(false);
+        if not NativeMgt.ValidatePost(Argument) then
+            exit(false);
         // Same filters and selection as the post itself and PreviewPost (#173 AC6).
         if not TryCount(Argument.GetRequestJson(), Count) then
             Count := 0;
-        Summary := LinesTxt;
         exit(true);
     end;
 
@@ -28,7 +35,6 @@ codeunit 70013582 "TS Post Confirm ori" implements "Msg Confirm ori"
     var
         Suggest: Codeunit "TS Journal Suggest ori";
     begin
-        // A malformed filter is refused by the post's own validation; it counts nothing here.
         Count := Suggest.CountSelected(Request);
     end;
 }

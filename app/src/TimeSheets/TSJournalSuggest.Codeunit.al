@@ -37,6 +37,7 @@ codeunit 70013477 "TS Journal Suggest ori"
         JournalLine: Record "Job Journal Line";
         TempDetail: Record "Time Sheet Detail" temporary;
         Context: Codeunit "TS Journal Context ori";
+        JournalMgt: Codeunit "TS Journal Mgt ori";
         NoSeriesBatch: Codeunit "No. Series - Batch";
         Dates: List of [Date];
         Day: Date;
@@ -68,6 +69,8 @@ codeunit 70013477 "TS Journal Suggest ori"
         ExistingCount := JournalLine.Count();
         if JournalLine.FindLast() then
             Context.SetExistingLastLineNo(JournalLine."Line No.");
+        if Context.IsPostMode() then
+            JournalMgt.CheckNoWaitingLines(Batch);
         CheckExistingNumbers(Batch, JournalLine, NoSeriesBatch);
         Method := Request.GetText('documentNoMethod');
         // Standard report order is sheet, line, date; grouping methods use stable date order.
@@ -158,7 +161,7 @@ codeunit 70013477 "TS Journal Suggest ori"
 
     /// <summary>
     /// Posts only the lines this call created, one line at a time as before #173, and removes them from the batch.
-    /// Lines already in the batch stay unposted. The numbers come from the series, which records the last one used.
+    /// Lines already in a batch without a number series stay unposted. The numbers come from the series, which records the last one used.
     /// </summary>
     local procedure PostCreatedLines(Batch: Record "Job Journal Batch"; Created: List of [Integer]; var NoSeriesBatch: Codeunit "No. Series - Batch")
     var
