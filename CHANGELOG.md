@@ -25,6 +25,9 @@
 - `Projects.Project.Create` with `currencyCode` creates the project with that currency (#290).
 - `Projects.Project.Copy` refuses a `fromTaskNo` or `toTaskNo` that is not a task of the source project instead of creating an empty project (#292).
 - No new objects.
+### #303
+
+- `Projects.Report.Get` with report `analysis` and format `json` leaves out every task whose eight amounts are all zero, also heading and total tasks, as the help says. A project with no amounts gives an empty `rows` list. The PDF is unchanged.
 
 ### #307, #297
 
