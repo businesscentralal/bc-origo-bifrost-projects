@@ -238,12 +238,21 @@ codeunit 97101 "Projects Write Tests ori"
     var
         CreateImpl: Codeunit "Proj. Create Impl ori";
         Examples: JsonArray;
+        OriginalLanguage: Integer;
+        IcelandicNotes: Text;
         Notes: Text;
     begin
         // Story #119 | Time: no date dependency | Risk: None
         Assert.IsTrue(CreateImpl.GetDescription().Contains('billToCustomerNo'), 'Description must name billToCustomerNo');
+        // Help chapters are English in every language.
+        OriginalLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Assert.IsTrue(CreateImpl.GetNotes(Notes), 'Notes expected');
-        Assert.IsTrue(Notes.Contains(Library.LocalizedText('required', 'nauðsynlegt')) and Notes.Contains(Library.LocalizedText('invoiced', 'reikningsfæra')), 'Notes must say when it is required and that it is needed before invoicing');
+        GlobalLanguage(1039);
+        Assert.IsTrue(CreateImpl.GetNotes(IcelandicNotes), 'Notes expected in 1039');
+        GlobalLanguage(OriginalLanguage);
+        Assert.IsTrue(Notes.Contains('required') and Notes.Contains('invoiced'), 'Notes must say when it is required and that it is needed before invoicing');
+        Assert.AreEqual(Notes, IcelandicNotes, 'Notes must be English in 1039');
         Assert.IsTrue(CreateImpl.GetExamples(Examples), 'Example expected');
         Assert.IsTrue(Format(Examples).Contains('billToCustomerNo'), 'Example must include billToCustomerNo');
     end;
