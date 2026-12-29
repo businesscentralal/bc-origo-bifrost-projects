@@ -159,4 +159,42 @@ codeunit 97189 "Proj. Follow-up Perm Tests ori"
         Fixture.CleanupLast();
         Commit();
     end;
+
+    /// <summary>The same request is refused without the header reads and answered with them.</summary>
+    [Test]
+    procedure Scenario_306_CapacityWithoutHeaderRead_Refused()
+    var
+        Setup: Record "Projects Setup ori";
+        TempArgument: Record "Message Argument ori" temporary;
+        Capacity: Codeunit "Projects Capacity ori";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+                Request: JsonObject;
+        Response: JsonObject;
+    begin
+        // [GIVEN] Projects is enabled and the caller lacks only the time sheet header reads.
+        Setup.InsertIfNotExists();
+        Setup.Get();
+        Setup.Enabled := true;
+        Setup.Modify(false);
+        Request.Add('periodType', 'day');
+        Request.Add('fromDate', '2026-01-05');
+        Request.Add('toDate', '2026-01-05');
+        TempArgument.ID := CreateGuid();
+        TempArgument.Type := "Message Type ori"::"Projects.ResourceCapacity.Get";
+        TempArgument.Version := "Message Version ori"::"1.0";
+        TempArgument.Insert(true);
+        TempArgument.SetRequestJson(Request);
+        LowerPermissions.PushPermissionSetWithoutDefaults('ProjCapNoHeader ori');
+        // [WHEN] The capacity is read.
+        Capacity.Execute(TempArgument);
+        Response := TempArgument.GetResponseJson();
+        // [THEN] The call is refused and returns no rows.
+        Assert.IsFalse(Capacity.IsEnabled(), 'Header reads are required.');
+        Assert.AreEqual('PermissionDenied', Response.GetText('code'), 'Typed refusal.');
+        Assert.AreNotEqual('', Response.GetText('nextStep'), 'Actionable refusal.');
+        Assert.IsFalse(Response.Contains('rows'), 'No zero hours on refusal.');
+        // [THEN] Adding only the header reads makes the caller allowed.
+        LowerPermissions.AddPermissionSet('ProjCapHeader ori');
+        Assert.IsTrue(Capacity.IsEnabled(), 'Only the header reads were missing.');
+    end;
 }

@@ -7,6 +7,11 @@
 - Help only, no change in behaviour. The help of `Projects.Project.Update`, `Projects.Task.Create/Update/CopyFrom/Indent`, `Projects.Quote.Send`, `Projects.PurchaseLine.Link`, `Projects.ProjectArchive.Get`, `Projects.Report.Get`, `Projects.Statistics.Get` and `Projects.TimeSheet.Get/Submit/Approve/Reject/Reopen/Archive/PreviewPost/TransferToJournal/Post` lists every code and top-level field these types return, each code once and with the condition that causes it. `Projects.Task.CopyFrom` no longer lists confirmation codes, and `Reopen` and `Archive` no longer list codes they cannot return. The `Projects.TimeSheet.Post` example sends `expectedCount` and says how to read the number first.
 - Tests compare real answers with the help in English and Icelandic, among them the Post example with confirmation turned on. New shared test helpers in 97102. No new object IDs.
 
+### #306
+
+- `Projects.ResourceCapacity.Get` returned `timeSheetHours` 0 for time sheets made by standard code. The hours are now found through the resource on the open and archived time sheet header, and only the days inside each period count. Every status and line type counts, absence too.
+- The call now also needs read access to `Time Sheet Header` and `Time Sheet Header Archive`; a caller without it is refused. Test objects: test permission sets 97102 and 97103.
+
 ### #326
 
 - Foundation setup mode opens more tables for a take-over (Gunnar 27.12.2026). While setup mode is active for a source approved in the window, `Data.Records.Set` writes `Projects Setup ori`, the project link of purchase lines (Job No., Job Task No., Job Line Type and Job Planning Line No.) and every field of `Proj. Follow-up Request ori` and `Proj. Follow-up Req. Line ori`. Requests of other people and decided requests can be written too. A line still needs an existing request. A written Status creates no task or planning line.
