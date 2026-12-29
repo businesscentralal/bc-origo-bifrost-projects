@@ -10,14 +10,6 @@ codeunit 70013531 "Proj. Purchase Impl ori" implements "Msg Interface ori", "Msg
 
     var
         PermissionLbl: Label 'Ask an administrator for BIFROST Full ori and native purchase/project or inventory posting permissions.', Comment = 'is-IS=Biddu kerfisstjóra um BIFROST Full ori og innbyggðar innkaupa-, verkefna- eða birgðabókunarheimildir.';
-        MissingLbl: Label 'Send the parameter named in the refusal.', Comment = 'is-IS=Sendu viðfangið sem nefnt er í synjuninni.';
-        FormatLbl: Label 'Use the parameter type and length listed in the help.', Comment = 'is-IS=Notaðu gagnategund og lengd viðfangs sem tilgreind eru í hjálpinni.';
-        UnknownLbl: Label 'Remove the unknown parameter.', Comment = 'is-IS=Fjarlægðu óþekkta viðfangið.';
-        IdentifierLbl: Label 'Check the project and task nos.', Comment = 'is-IS=Athugaðu verkefnis- og verkhlutanúmerin.';
-        RefusedLbl: Label 'The request cannot be executed with the supplied parameters or permissions.', Comment = 'is-IS=Ekki er hægt að framkvæma beiðnina með sendum viðföngum eða heimildum.';
-        ConflictLbl: Label 'Use identifiers belonging to the same purchase line, project/task, or item/location.', Comment = 'is-IS=Notaðu auðkenni sem tilheyra sömu innkaupalínu, verkefni og verkhluta eða vöru og birgðageymslu.';
-        StatusLbl: Label 'Change the status with Projects.Project.SetStatus.', Comment = 'is-IS=Breyttu stöðunni með Projects.Project.SetStatus.';
-        ReceivedLbl: Label 'Link before receiving; correct posted lines with a credit memo.', Comment = 'is-IS=Tengdu fyrir móttöku; leiðréttu bókaðar línur með kreditreikningi.';
 
     /// <summary>Checks native operation permissions before advertising availability.</summary>
     procedure IsEnabled(): Boolean
@@ -111,20 +103,37 @@ codeunit 70013531 "Proj. Purchase Impl ori" implements "Msg Interface ori", "Msg
         exit(true);
     end;
 
-    /// <summary>Lists common refusals and native operation remedies.</summary>
+    /// <summary>Documents each error code once: when it occurs and how to correct it.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         Contract: Codeunit "Msg Contract Mgt ori";
+        ProjectsContract: Codeunit "Projects Contract ori";
+        PermissionWhenTxt: Label 'You lack BIFROST Full ori, write permission to purchase lines, or read permission to purchase documents, projects, tasks or planning lines.', Locked = true;
+        PermissionFixTxt: Label 'Ask an administrator for BIFROST Full ori and the native purchase and project permissions.', Locked = true;
+        MissingWhenTxt: Label 'projectNo or taskNo is missing or empty; or part of the document key is missing: documentType, documentNo and lineNo are all required when systemId is omitted or when any one of them is sent.', Locked = true;
+        MissingFixTxt: Label 'Send the key named by parameter.', Locked = true;
+        FormatWhenTxt: Label 'A key has the wrong type, length or format, or lineNo or planningLineNo is negative.', Locked = true;
+        FormatFixTxt: Label 'Send the key named by parameter with the documented type, length and format.', Locked = true;
+        InvalidWhenTxt: Label 'documentType or lineType is not a listed value; lineNo is 0; or the planning line in planningLineNo does not fit the purchase line: another type, another No., Usage Link turned off, or created by the system.', Locked = true;
+        InvalidFixTxt: Label 'Send a listed documentType or lineType, or a positive lineNo. For planningLineNo, use a planning line of the task with the same type and No. as the purchase line and Usage Link turned on, or 0 to clear the link. nextStep says what does not fit.', Locked = true;
+        NotFoundWhenTxt: Label 'parameter names the value that does not exist: systemId (no such purchase line), documentNo (no such document of that documentType), lineNo (the document exists, the line does not), projectNo (no such project), taskNo (the project exists, the task does not) or planningLineNo (the task has no such planning line).', Locked = true;
+        NotFoundFixTxt: Label 'Correct the value named by parameter.', Locked = true;
+        ConflictWhenTxt: Label 'systemId and the document key identify two different purchase lines (parameter systemId); or lineType differs from the line type of the planning line in planningLineNo (parameter lineType).', Locked = true;
+        ConflictFixTxt: Label 'Send identifiers of one purchase line. Send the lineType of the planning line, or omit lineType.', Locked = true;
+        PreconditionWhenTxt: Label 'The project is not Open or is blocked (parameter projectNo); the task is a heading or a total (taskNo); the line is already received, invoiced or returned (lineNo); lineType changes a line that is linked to a planning line and planningLineNo is omitted (planningLineNo); or the Projects domain of this type is turned off (domain).', Locked = true;
+        PreconditionFixTxt: Label 'Open or unblock the project with Projects.Project.SetStatus; use a posting task; link before receiving and correct posted lines with a credit memo; send planningLineNo together with lineType; or ask an administrator to turn on the domain in Projects Setup.', Locked = true;
+        NativeWhenTxt: Label 'Business Central refuses the link with its own error, for example because the purchase document is released. Nothing is changed.', Locked = true;
+        NativeFixTxt: Label 'Correct the reported Business Central error and retry.', Locked = true;
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, RefusedLbl, MissingLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, RefusedLbl, FormatLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, RefusedLbl, UnknownLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, RefusedLbl, FormatLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RefusedLbl, IdentifierLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, RefusedLbl, ConflictLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, RefusedLbl, StatusLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, RefusedLbl, PermissionLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, RefusedLbl, ReceivedLbl));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionWhenTxt, PermissionFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingWhenTxt, MissingFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, FormatWhenTxt, FormatFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidWhenTxt, InvalidFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundWhenTxt, NotFoundFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, ConflictWhenTxt, ConflictFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, PreconditionWhenTxt, PreconditionFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, NativeWhenTxt, NativeFixTxt));
+        ProjectsContract.AddUnknownKey(Errors, false);
         exit(true);
     end;
 
@@ -190,7 +199,7 @@ codeunit 70013531 "Proj. Purchase Impl ori" implements "Msg Interface ori", "Msg
     /// <summary>Explains native safety, transaction behavior and exact selectors.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Updates one unposted purchase line; nothing is received, invoiced or posted. Use systemId or the complete documentType/documentNo/lineNo key. If both are provided they must identify the same line. Repeating an unchanged link returns changed false. Received or invoiced lines are refused. Optional planningLineNo must belong to the selected project and task.', Comment = 'is-IS=Uppfærir eina óbókaða innkaupalínu; ekkert er móttekið, reikningsfært eða bókað. Notaðu systemId eða allan documentType/documentNo/lineNo lykilinn. Ef bæði eru send verða þau að auðkenna sömu línu. Endurtekin óbreytt tenging skilar changed false. Mótteknum eða reikningsfærðum línum er hafnað. Valfrjálst planningLineNo verður að tilheyra völdu verkefni og verkhluta.';
+        NotesLbl: Label 'Updates one unposted purchase line; nothing is received, invoiced or posted. Use systemId or the complete documentType/documentNo/lineNo key. If both are provided they must identify the same line. Repeating an unchanged link returns changed false. Received or invoiced lines are refused. Optional planningLineNo must belong to the selected project and task, have the same type and No. as the purchase line and have Usage Link turned on; a planning line that the system created is refused.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);
