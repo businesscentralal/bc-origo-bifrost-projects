@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### #301
+
+- `Projects.PurchaseLine.Link` names the value that is wrong and gives a next step that fits it. An unknown document is refused on `documentNo`, an unknown line on `lineNo`, an unknown project on `projectNo` and an unknown task on `taskNo` (`RecordNotFound`). A total or heading task asks for a posting task. A planning line that does not fit the purchase line (type, No., Usage Link off, or created by the system) is refused with `InvalidParameter` on `planningLineNo` before anything is written; before, the raw Business Central error came back. The refusals for a blocked project and for `lineType` against a planning line have their own texts; their codes and parameters are unchanged. Repeating an existing link still returns `changed: false`.
+- The errors help of the type lists each code once and says when it occurs. Tests extend 97124, in 1033 and 1039. No new object IDs; no docs impact.
+
 ### #306
 
 - `Projects.ResourceCapacity.Get` returned `timeSheetHours` 0 for time sheets made by standard code. The hours are now found through the resource on the open and archived time sheet header, and only the days inside each period count. Every status and line type counts, absence too.
@@ -20,6 +25,9 @@
 - `Projects.Project.Create` with `currencyCode` creates the project with that currency (#290).
 - `Projects.Project.Copy` refuses a `fromTaskNo` or `toTaskNo` that is not a task of the source project instead of creating an empty project (#292).
 - No new objects.
+### #303
+
+- `Projects.Report.Get` with report `analysis` and format `json` leaves out every task whose eight amounts are all zero, also heading and total tasks, as the help says. A project with no amounts gives an empty `rows` list. The PDF is unchanged.
 ### #289, #293
 
 - `Projects.Absence.Register` refuses hours below 0 or above 24 with `InvalidParameter`, on `quantity` for the short form and on `hours` for the list. The limit is for each entry; 0 and 24 are allowed. Before, such hours were written to the time sheet and could be submitted. The help states the range.
@@ -32,6 +40,11 @@
 - `Projects.Project.Update` with a new `billToCustomerNo` gives the planning lines the same unit price, line discount and line amount as the change on the Project Card. Before, a line with a number got a 100% line discount and a line amount of 0. There is no repair: check the line amounts of projects whose Bill-to customer was changed with this type. The help of the type says that the planning lines are updated and that the Sell-to customer follows only when it is blank.
 - A planning line update that sends `no`, `unitOfMeasureCode`, `quantity`, `unitCost` or `unitPrice` in one call gives the same amounts as separate calls, also for lines nested in `Projects.Task.Update` and `Projects.Project.Update`. Before, the line amount could keep the old price and show a discount that nobody had entered.
 - New object: codeunit 70013433 "Proj. Bill-to Update ori"; test codeunits 97133 and 97135.
+
+### #288
+
+- `Projects.ItemUsage.Post` posts usage without a matching planning line on a project with Apply Usage Link, instead of being refused with a question that an API call cannot answer. The usage is not linked and no planning line is created; a matching line is still linked, and only its remaining quantity. A Project Journal posting still asks. The help describes this, lists `ConfirmationRequired`, `ConfirmationMismatch` and `BusinessCentralError`, and its example now sends `expectedCount` 1. Tests extend 97109. No new object IDs.
+
 ### #299
 
 - `Projects.TimeSheet.TransferToJournal` with a wrong `expectedCount` answers `ConfirmationMismatch` on `expectedCount`, with the count sent and the count of lines, an empty `blockingErrors` and a next step to preview again. It no longer points at the journal batch. The type help lists the code.

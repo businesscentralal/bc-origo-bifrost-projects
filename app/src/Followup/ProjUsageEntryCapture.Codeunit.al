@@ -1,7 +1,9 @@
 namespace Origo.Bifrost.Projects;
 
+using Microsoft.Projects.Project.Job;
 using Microsoft.Projects.Project.Journal;
 using Microsoft.Projects.Project.Ledger;
+using Microsoft.Projects.Project.Planning;
 using Microsoft.Projects.Project.Posting;
 
 /// <summary>Captures only ledger entries created by the currently bound native journal source.</summary>
@@ -41,5 +43,13 @@ codeunit 70013547 "Proj. Usage Entry Capture ori"
             exit;
         if not Entries.Contains(JobLedgerEntry."Entry No.") then
             Entries.Add(JobLedgerEntry."Entry No.");
+    end;
+
+    // An API session cannot answer the native question, so unmatched usage is posted without a
+    // link, as when the user answers Yes in the Project Journal. No planning line is created (#288).
+    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Job Link Usage", OnMatchUsageUnspecifiedOnBeforeConfirm, '', false, false)]
+    local procedure PostUnmatchedUsage(JobPlanningLine: Record "Job Planning Line"; JobLedgerEntry: Record "Job Ledger Entry"; var Confirmed: Boolean)
+    begin
+        Confirmed := true;
     end;
 }
