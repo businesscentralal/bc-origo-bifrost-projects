@@ -1785,12 +1785,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=verkefni, vara, notkun, bókun, eyðsla</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Item Usage Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 1439554103 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Posting commits the entire successful task and is not idempotent: resending posts again. Every line is validated before native posting begins. A failure rolls back the whole task. Native item tracking, inventory, warehouse and posting-date rules apply. Quantity must be positive; one serial number requires exactly one base unit. postingDate defaults to the work date; documentNo defaults to a task-specific identifier. No pre-existing journal line is edited or deleted.</source>
-          <target>Bókun staðfestir allt verkið við árangur og endursending bókar aftur. Allar línur eru sannprófaðar áður en innbyggð bókun hefst. Bilun afturkallar allt verkið. Innbyggðar reglur um vörurakningu, birgðir, vöruhús og bókunardagsetningu gilda. Magn verður að vera jákvætt; eitt raðnúmer krefst nákvæmlega einnar grunneiningar. postingDate er sjálfgefið vinnudagsetning; documentNo er sjálfgefið verksértækt auðkenni. Engri fyrirliggjandi bókarlínu er breytt eða eytt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Bókun staðfestir allt verkið við árangur og endursending bókar aftur. Allar línur eru sannprófaðar áður en innbyggð bókun hefst. Bilun afturkallar allt verkið. Innbyggðar reglur um vörurakningu, birgðir, vöruhús og bókunardagsetningu gilda. Magn verður að vera jákvætt; eitt raðnúmer krefst nákvæmlega einnar grunneiningar. postingDate er sjálfgefið vinnudagsetning; documentNo er sjálfgefið verksértækt auðkenni. Engri fyrirliggjandi bókarlínu er breytt eða eytt.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Item Usage Impl ori - Method GetNotes - NamedType NotesLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 1439554103 - Method 4268477247 - NamedType 2023404820" size-unit="char" translate="yes" xml:space="preserve">
           <source>First native project ledger entry number.</source>
           <target>Fyrsta innbyggða verkefnisfærslunúmerið.</target>
@@ -2066,12 +2060,6 @@
           <target>verkefni, innkaup, lína, tenging, verkhluti</target>
           <note from="Developer" annotates="general" priority="2">is-IS=verkefni, innkaup, lína, tenging, verkhluti</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Purchase Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2423785546 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Updates one unposted purchase line; nothing is received, invoiced or posted. Use systemId or the complete documentType/documentNo/lineNo key. If both are provided they must identify the same line. Repeating an unchanged link returns changed false. Received or invoiced lines are refused. Optional planningLineNo must belong to the selected project and task.</source>
-          <target>Uppfærir eina óbókaða innkaupalínu; ekkert er móttekið, reikningsfært eða bókað. Notaðu systemId eða allan documentType/documentNo/lineNo lykilinn. Ef bæði eru send verða þau að auðkenna sömu línu. Endurtekin óbreytt tenging skilar changed false. Mótteknum eða reikningsfærðum línum er hafnað. Valfrjálst planningLineNo verður að tilheyra völdu verkefni og verkhluta.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Uppfærir eina óbókaða innkaupalínu; ekkert er móttekið, reikningsfært eða bókað. Notaðu systemId eða allan documentType/documentNo/lineNo lykilinn. Ef bæði eru send verða þau að auðkenna sömu línu. Endurtekin óbreytt tenging skilar changed false. Mótteknum eða reikningsfærðum línum er hafnað. Valfrjálst planningLineNo verður að tilheyra völdu verkefni og verkhluta.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Purchase Impl ori - Method GetNotes - NamedType NotesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2423785546 - Method 4268477247 - NamedType 2023404820" size-unit="char" translate="yes" xml:space="preserve">
           <source>Whether the native purchase link changed.</source>
@@ -4449,11 +4437,29 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Innbyggð bókun bjó ekki til verkefnisfærslur. Verkið var afturkallað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Item Usage ori - Method PostNative - NamedType NoEntriesLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3099530515 - NamedType 4221581950" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Unblock the project: call Projects.Project.SetStatus with blocked None.</source>
+          <target>Opnaðu verkefnið: kallaðu á Projects.Project.SetStatus með blocked None.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Opnaðu verkefnið: kallaðu á Projects.Project.SetStatus með blocked None.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Purchase ori - NamedType BlockedLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3099530515 - NamedType 650235816" size-unit="char" translate="yes" xml:space="preserve">
           <source>Use identifiers for the same purchase line.</source>
           <target>Notaðu auðkenni fyrir sömu innkaupalínu.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Notaðu auðkenni fyrir sömu innkaupalínu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Purchase ori - NamedType ConflictLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3099530515 - NamedType 3568385267" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send documentNo with the number of an existing unposted purchase document of the type in documentType.</source>
+          <target>Sendu documentNo með númeri óbókaðs innkaupaskjals sem er til og er af tegundinni í documentType.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu documentNo með númeri óbókaðs innkaupaskjals sem er til og er af tegundinni í documentType.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Purchase ori - NamedType DocumentMissingLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3099530515 - NamedType 2647022316" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send lineNo with the number of an existing line in this purchase document.</source>
+          <target>Sendu lineNo með númeri línu sem er til í þessu innkaupaskjali.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu lineNo með númeri línu sem er til í þessu innkaupaskjali.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Purchase ori - NamedType LineMissingLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3099530515 - NamedType 4275805096" size-unit="char" translate="yes" xml:space="preserve">
           <source>Use budget, billable or both, or the enum names Budget, Billable or Both Budget and Billable (case-insensitive).</source>
@@ -4461,17 +4467,59 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Notaðu budget, billable eða both, eða enum-heitin Budget, Billable eða Both Budget and Billable (há- og lágstafir skipta ekki máli).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Purchase ori - NamedType LineTypeLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3099530515 - NamedType 1128910002" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Check the project and task nos.</source>
-          <target>Athugaðu verkefnis- og verkhlutanúmerin.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu verkefnis- og verkhlutanúmerin.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Purchase ori - NamedType MissingLbl</note>
+        <trans-unit id="Codeunit 3099530515 - NamedType 4242424191" size-unit="char" translate="yes" xml:space="preserve">
+          <source>This purchase line is linked to a planning line of another line type. Send planningLineNo as well: a planning line of the type in lineType, or 0 to clear the link.</source>
+          <target>Þessi innkaupalína er tengd áætlunarlínu af annarri línutegund. Sendu líka planningLineNo: áætlunarlínu af tegundinni í lineType, eða 0 til að hreinsa tenginguna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þessi innkaupalína er tengd áætlunarlínu af annarri línutegund. Sendu líka planningLineNo: áætlunarlínu af tegundinni í lineType, eða 0 til að hreinsa tenginguna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Purchase ori - NamedType LinkedLineTypeLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3099530515 - NamedType 2229569886" size-unit="char" translate="yes" xml:space="preserve">
           <source>Ask an administrator for BIFROST Full ori and native purchase/project permissions.</source>
           <target>Biddu kerfisstjóra um BIFROST Full ori og innbyggðar innkaupa- og verkefnaheimildir.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Biddu kerfisstjóra um BIFROST Full ori og innbyggðar innkaupa- og verkefnaheimildir.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Purchase ori - NamedType PermissionsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3099530515 - NamedType 268673579" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send lineType with the line type of the planning line (%1), or omit lineType.</source>
+          <target>Sendu lineType með línutegund áætlunarlínunnar (%1) eða slepptu lineType.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = accepted lineType value, is-IS=Sendu lineType með línutegund áætlunarlínunnar (%1) eða slepptu lineType.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Purchase ori - NamedType PlanningLineTypeLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3099530515 - NamedType 349615357" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send planningLineNo with the number of an existing planning line of this task, or 0 to clear the link.</source>
+          <target>Sendu planningLineNo með númeri áætlunarlínu sem er til í þessum verkhluta, eða 0 til að hreinsa tenginguna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu planningLineNo með númeri áætlunarlínu sem er til í þessum verkhluta, eða 0 til að hreinsa tenginguna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Purchase ori - NamedType PlanningMissingLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3099530515 - NamedType 2064951370" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send planningLineNo with a planning line that has the same No. as the purchase line (%1).</source>
+          <target>Sendu planningLineNo með áætlunarlínu sem er með sama númer og innkaupalínan (%1).</target>
+          <note from="Developer" annotates="general" priority="2">%1 = No. of the purchase line, is-IS=Sendu planningLineNo með áætlunarlínu sem er með sama númer og innkaupalínan (%1).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Purchase ori - NamedType PlanningNoLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3099530515 - NamedType 2540165662" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send planningLineNo with a planning line that the system did not create.</source>
+          <target>Sendu planningLineNo með áætlunarlínu sem kerfið stofnaði ekki.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu planningLineNo með áætlunarlínu sem kerfið stofnaði ekki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Purchase ori - NamedType PlanningSystemCreatedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3099530515 - NamedType 1102570513" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send planningLineNo with a planning line of the same type as the purchase line (%1).</source>
+          <target>Sendu planningLineNo með áætlunarlínu af sömu tegund og innkaupalínan (%1).</target>
+          <note from="Developer" annotates="general" priority="2">%1 = type of the purchase line, is-IS=Sendu planningLineNo með áætlunarlínu af sömu tegund og innkaupalínan (%1).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Purchase ori - NamedType PlanningTypeLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3099530515 - NamedType 1563848574" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send planningLineNo with a planning line where Usage Link is turned on.</source>
+          <target>Sendu planningLineNo með áætlunarlínu þar sem kveikt er á reitnum Notkunartengill.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu planningLineNo með áætlunarlínu þar sem kveikt er á reitnum Notkunartengill.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Purchase ori - NamedType PlanningUsageLinkLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3099530515 - NamedType 3420059901" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send projectNo with the number of an existing project.</source>
+          <target>Sendu projectNo með númeri verkefnis sem er til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu projectNo með númeri verkefnis sem er til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Purchase ori - NamedType ProjectMissingLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3099530515 - NamedType 27710823" size-unit="char" translate="yes" xml:space="preserve">
           <source>Link before receiving; correct posted lines with a credit memo.</source>
@@ -4490,6 +4538,24 @@
           <target>Breyttu stöðunni með Projects.Project.SetStatus.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Breyttu stöðunni með Projects.Project.SetStatus.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Purchase ori - NamedType StatusLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3099530515 - NamedType 151188986" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send systemId with the ID of an existing purchase line, or send documentType, documentNo and lineNo instead.</source>
+          <target>Sendu systemId með auðkenni innkaupalínu sem er til, eða sendu documentType, documentNo og lineNo í staðinn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu systemId með auðkenni innkaupalínu sem er til, eða sendu documentType, documentNo og lineNo í staðinn.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Purchase ori - NamedType SystemIdMissingLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3099530515 - NamedType 883106317" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send taskNo with the number of an existing posting task in this project.</source>
+          <target>Sendu taskNo með númeri bókunarverkhluta sem er til í þessu verkefni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu taskNo með númeri bókunarverkhluta sem er til í þessu verkefni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Purchase ori - NamedType TaskMissingLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3099530515 - NamedType 2200816577" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send taskNo with the number of a posting task. This task is a heading or a total.</source>
+          <target>Sendu taskNo með númeri bókunarverkhluta. Þessi verkhluti er fyrirsögn eða samtala.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu taskNo með númeri bókunarverkhluta. Þessi verkhluti er fyrirsögn eða samtala.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Purchase ori - NamedType TaskTypeLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3099530515 - NamedType 961827798" size-unit="char" translate="yes" xml:space="preserve">
           <source>Use Quote, Order, Invoice, Credit Memo, Blanket Order or Return Order.</source>
