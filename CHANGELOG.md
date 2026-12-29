@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### #306
+
+- `Projects.ResourceCapacity.Get` returned `timeSheetHours` 0 for time sheets made by standard code. The hours are now found through the resource on the open and archived time sheet header, and only the days inside each period count. Every status and line type counts, absence too.
+- The call now also needs read access to `Time Sheet Header` and `Time Sheet Header Archive`; a caller without it is refused. Test objects: test permission sets 97102 and 97103.
+
 ### #326
 
 - Foundation setup mode opens more tables for a take-over (Gunnar 27.12.2026). While setup mode is active for a source approved in the window, `Data.Records.Set` writes `Projects Setup ori`, the project link of purchase lines (Job No., Job Task No., Job Line Type and Job Planning Line No.) and every field of `Proj. Follow-up Request ori` and `Proj. Follow-up Req. Line ori`. Requests of other people and decided requests can be written too. A line still needs an existing request. A written Status creates no task or planning line.
@@ -9,12 +14,19 @@
 - Field visits and signatures, usage lines, time sheets, their details, archives and posting entries stay closed.
 - The restriction events do not name the message type that asks. In setup mode the opened fields are therefore also open to the other Foundation types that read the same events, for example notes and change log restore, and `Help.Fields.Get` shows them as writable.
 - The Setup Mode wizard describes this scope in English and Icelandic. Changed codeunits 70013455, 70013503 and 70013545; tests extend 97124. No new object IDs.
+### #300, #290, #292
+
+- Unknown project, task, customer and currency numbers in project writes and in `Projects.Statistics.Get` / `Projects.BudgetVsActual.Get` answer `RecordNotFound` with `parameter`, `received` and `nextStep`. A task that exists answers `PreconditionFailed` on `taskNo` (`tasks.taskNo` when nested). A wrong date order answers `InvalidParameter` on the date, and both dates can move to a later period in one call.
+- `Projects.Project.Create` with `currencyCode` creates the project with that currency (#290).
+- `Projects.Project.Copy` refuses a `fromTaskNo` or `toTaskNo` that is not a task of the source project instead of creating an empty project (#292).
+- No new objects.
 ### #289, #293
 
 - `Projects.Absence.Register` refuses hours below 0 or above 24 with `InvalidParameter`, on `quantity` for the short form and on `hours` for the list. The limit is for each entry; 0 and 24 are allowed. Before, such hours were written to the time sheet and could be submitted. The help states the range.
 - An unknown key in an `hours` entry of `Projects.Absence.Register` is refused with `UnknownParameter`, for example on `hours.y`. Before, the key was ignored.
 - `Projects.MyTimeSheetLine.Set` refuses the same date twice on one line with `InvalidParameter` on `lines.days`, as its help already says, for both `hours` and `days`. Before, only the last value was kept. The same date on two different lines is still allowed.
 - A refused call writes nothing, and stored lines are not changed. Tests extend 97132 and 97142. No new object IDs.
+
 ### #307, #297
 
 - `Projects.Project.Update` with a new `billToCustomerNo` gives the planning lines the same unit price, line discount and line amount as the change on the Project Card. Before, a line with a number got a 100% line discount and a line amount of 0. There is no repair: check the line amounts of projects whose Bill-to customer was changed with this type. The help of the type says that the planning lines are updated and that the Sell-to customer follows only when it is blank.
@@ -31,6 +43,10 @@
 
 - The missing-sheet test fixture opens only the accounting period covering the suggested starting date and restores its original state. Both day and brief scenarios check initially closed and open periods. No new object IDs; no product or docs impact.
 - `Projects.MyDay.Get` and `Projects.VisitBrief.Get` return executable `Projects.MyTimeSheetLine.Set` suggestions with the line inside `parameters.lines`. Identical suggestions appear once, including one sheet creation for several visits in the same week. Suggestions create lines without hours. Dispatcher regression tests extend codeunit 97184; no new object IDs and no docs impact.
+### #304
+
+- Refusals name the real fault in English and Icelandic: Reject names the rejecting approver and derives comment-length guidance and expected from the native field; Create separates missing, blocked and disabled resources and returns the offending number. Archive reads distinguish missing versions, unknown projects and projects with no archives while preserving archives of deleted projects. Archiving an unknown project asks for an existing number. The touched errors help matches the refusals and stays English. Regression tests extend 97122, 97144 and 97145; no new object IDs, permissions or docs impact.
+- The `Projects.TimeSheet.Reject` help and the approver check under lock name rejecting, not approving.
 
 ### #310
 

@@ -109,8 +109,8 @@ codeunit 70013525 "Proj. Budget Actual Impl ori" implements "Msg Interface ori",
         CodeContract: Codeunit "Msg Contract Mgt ori";
         Contract: Codeunit "Projects Contract ori";
     begin
-        Errors := Contract.Errors('the project in projectNo');
-        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'taskNo is not a posting task of the project.', 'Send an existing posting task number in taskNo, or omit taskNo to read every posting task.'));
+        Errors := Contract.Errors();
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The project in projectNo does not exist, or taskNo is not a posting task of the project.', 'Send an existing project in projectNo, and an existing posting task number in taskNo or omit taskNo.'));
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>
