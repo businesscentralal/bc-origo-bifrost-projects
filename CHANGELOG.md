@@ -6,6 +6,9 @@
 
 - `Projects.PurchaseLine.Link` names the value that is wrong and gives a next step that fits it. An unknown document is refused on `documentNo`, an unknown line on `lineNo`, an unknown project on `projectNo` and an unknown task on `taskNo` (`RecordNotFound`). A total or heading task asks for a posting task. A planning line that does not fit the purchase line (type, No., Usage Link off, or created by the system) is refused with `InvalidParameter` on `planningLineNo` before anything is written; before, the raw Business Central error came back. The refusals for a blocked project and for `lineType` against a planning line have their own texts; their codes and parameters are unchanged. Repeating an existing link still returns `changed: false`.
 - The errors help of the type lists each code once and says when it occurs. Tests extend 97124, in 1033 and 1039. No new object IDs; no docs impact.
+### #291
+
+- `Projects.Project.Create` with `tasks` or `copyTasksFrom` without `billToCustomerNo` answers `MissingParameter`; the copy example in the help now sends it (#291).
 
 ### #306
 
