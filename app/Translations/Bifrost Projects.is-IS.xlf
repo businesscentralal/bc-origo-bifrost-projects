@@ -4905,6 +4905,66 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Farðu yfir útleið HTTP, aðgang notenda og verkefnasviðin sem þetta fyrirtæki notar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Wizard Mgt ori - Method Register - NamedType DescriptionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 4253862177 - Method 2447784240 - NamedType 1830439019" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The task in %1 does not exist in the source project, so nothing was copied.</source>
+          <target>Verkhlutinn í %1 er ekki til í upprunaverkefninu og því var ekkert afritað.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name. is-IS=Verkhlutinn í %1 er ekki til í upprunaverkefninu og því var ekkert afritað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method CheckCopyRange - NamedType MissingErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4253862177 - Method 2447784240 - NamedType 3129818787" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the number of an existing task of the source project in %1, or leave %1 out.</source>
+          <target>Sendu í %1 númer verkhluta sem er til í upprunaverkefninu eða slepptu %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name. is-IS=Sendu í %1 númer verkhluta sem er til í upprunaverkefninu eða slepptu %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method CheckCopyRange - NamedType MissingNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4253862177 - Method 2447784240 - NamedType 2239992694" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The first task number must not exceed the last task number.</source>
+          <target>Fyrsta verkhlutanúmerið má ekki vera hærra en það síðasta.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fyrsta verkhlutanúmerið má ekki vera hærra en það síðasta.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method CheckCopyRange - NamedType RangeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4253862177 - Method 2447784240 - NamedType 3059948670" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send a fromTaskNo that does not exceed toTaskNo.</source>
+          <target>Sendu fromTaskNo sem er ekki hærra en toTaskNo.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu fromTaskNo sem er ekki hærra en toTaskNo.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method CheckCopyRange - NamedType RangeNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4253862177 - Method 2636557779 - NamedType 1830439019" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The currency in currencyCode does not exist.</source>
+          <target>Gjaldmiðillinn í currencyCode er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gjaldmiðillinn í currencyCode er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method CheckCurrency - NamedType MissingErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4253862177 - Method 2636557779 - NamedType 3129818787" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send an existing currency code in currencyCode, or an empty value for local currency.</source>
+          <target>Sendu í currencyCode gjaldmiðilskóta sem er til eða tómt gildi fyrir heimamynt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu í currencyCode gjaldmiðilskóta sem er til eða tómt gildi fyrir heimamynt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method CheckCurrency - NamedType MissingNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4253862177 - Method 147873798 - NamedType 1830439019" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The customer in %1 does not exist.</source>
+          <target>Viðskiptamaðurinn í %1 er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name. is-IS=Viðskiptamaðurinn í %1 er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method CheckCustomer - NamedType MissingErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4253862177 - Method 147873798 - NamedType 3129818787" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the number of an existing customer in %1.</source>
+          <target>Sendu í %1 númer viðskiptamanns sem er til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name. is-IS=Sendu í %1 númer viðskiptamanns sem er til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method CheckCustomer - NamedType MissingNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4253862177 - Method 1752322067 - NamedType 2439123581" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The starting date of the project would be after its ending date.</source>
+          <target>Upphafsdagsetning verkefnisins yrði á eftir lokadagsetningu þess.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Upphafsdagsetning verkefnisins yrði á eftir lokadagsetningu þess.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method CheckDates - NamedType OrderErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4253862177 - Method 1752322067 - NamedType 3371615541" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send startingDate and endingDate so that startingDate is not after endingDate.</source>
+          <target>Sendu startingDate og endingDate þannig að startingDate sé ekki á eftir endingDate.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu startingDate og endingDate þannig að startingDate sé ekki á eftir endingDate.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method CheckDates - NamedType OrderNextLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 4253862177 - Method 856371883 - NamedType 2547689768" size-unit="char" translate="yes" xml:space="preserve">
           <source>Project %1 already exists, so the copy was not made.</source>
           <target>Verkefni %1 er þegar til og því var afritið ekki gert.</target>
@@ -4947,12 +5007,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Settu WIP-aðferð á verkefnið (Projects.WIPMethod.Get listar þær) og reyndu aftur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method CheckPreconditions - NamedType WIPMethodNextLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 4253862177 - Method 1797619284 - NamedType 2239992694" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The first task number must not exceed the last task number.</source>
-          <target>Fyrsta verkhlutanúmerið má ekki vera hærra en það síðasta.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fyrsta verkhlutanúmerið má ekki vera hærra en það síðasta.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method CopyProject - NamedType RangeErr</note>
-        </trans-unit>
         <trans-unit id="Codeunit 4253862177 - Method 1561766673 - NamedType 3177803720" size-unit="char" translate="yes" xml:space="preserve">
           <source>Projects data must be a JSON object.</source>
           <target>Verkefnisgögn verða að vera JSON-hlutur.</target>
@@ -4988,6 +5042,30 @@
           <target>Business Central gat ekki bakfært bókuð verk í vinnslu: %1</target>
           <note from="Developer" annotates="general" priority="2">%1 = native posting reason, is-IS=Business Central gat ekki bakfært bókuð verk í vinnslu: %1</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method ExecuteReverse - NamedType NativeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4253862177 - Method 3344234520 - NamedType 3529219039" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Task %1 already exists in the project.</source>
+          <target>Verkhluti %1 er þegar til í verkefninu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = task number. is-IS=Verkhluti %1 er þegar til í verkefninu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method RefuseExistingTask - NamedType ExistsErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4253862177 - Method 3344234520 - NamedType 3661813751" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Change the task with Projects.Task.Update, or send a taskNo that does not exist in the project.</source>
+          <target>Breyttu verkhlutanum með Projects.Task.Update eða sendu taskNo sem er ekki til í verkefninu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Breyttu verkhlutanum með Projects.Task.Update eða sendu taskNo sem er ekki til í verkefninu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method RefuseExistingTask - NamedType ExistsNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4253862177 - Method 2532391465 - NamedType 1830439019" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The task does not exist in the project.</source>
+          <target>Verkhlutinn er ekki til í verkefninu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Verkhlutinn er ekki til í verkefninu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method RefuseUnknownTask - NamedType MissingErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4253862177 - Method 2532391465 - NamedType 3129818787" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the number of an existing task in the project, or create it first with Projects.Task.Create.</source>
+          <target>Sendu númer verkhluta sem er til í verkefninu eða stofnaðu hann fyrst með Projects.Task.Create.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu númer verkhluta sem er til í verkefninu eða stofnaðu hann fyrst með Projects.Task.Create.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Projects Write ori - Method RefuseUnknownTask - NamedType MissingNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4253862177 - Method 1626278423 - NamedType 3154052242" size-unit="char" translate="yes" xml:space="preserve">
           <source>The native field does not support the enum value %1.</source>

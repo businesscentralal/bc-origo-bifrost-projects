@@ -105,11 +105,15 @@ codeunit 70013507 "Proj. Task Create Impl ori" implements "Msg Interface ori", "
     /// <summary>Declares contract and native validation failures.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        CodeContract: Codeunit "Msg Contract Mgt ori";
         Contract: Codeunit "Projects Contract ori";
     begin
-        Errors := Contract.Errors('the project in projectNo');
+        Errors := Contract.Errors();
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The project in projectNo does not exist.', 'Send an existing project in projectNo.'));
+        // Each code is listed once, so the entries below also name the switched-off causes of AddSwitchedOff (#305).
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'taskNo already exists in the project, or the Projects domain of this type is turned off for this company (received names the domain). Nothing was written.', 'Use Projects.Task.Update, or send a new taskNo; for a domain that is turned off, ask an administrator to turn on the domain in Projects Setup.'));
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'Projects is turned off for this company.', 'Ask an administrator to turn on Enabled in Projects Setup.'));
         Contract.AddUnknownKey(Errors, false);
-        Contract.AddSwitchedOff(Errors, true);
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>

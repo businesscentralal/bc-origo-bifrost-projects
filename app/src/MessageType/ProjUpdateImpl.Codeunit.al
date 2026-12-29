@@ -98,11 +98,15 @@ codeunit 70013506 "Proj. Update Impl ori" implements "Msg Interface ori", "Msg D
     /// <summary>Declares contract and native validation failures.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        CodeContract: Codeunit "Msg Contract Mgt ori";
         Contract: Codeunit "Projects Contract ori";
     begin
-        Errors := Contract.Errors('the project in projectNo, or a nested task or planning line sent with operation Update,');
+        Errors := Contract.Errors('a nested planning line sent with operation Update');
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'projectNo, billToCustomerNo, currencyCode or tasks.taskNo with operation Update names a record that does not exist.', 'Send an existing record in the key named by parameter.'));
+        // Each code is listed once, so the entries below also name the switched-off causes of AddSwitchedOff (#305).
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'tasks creates a task that already exists, or the Projects domain of this type is turned off for this company (received names the domain). Nothing was written.', 'Send operation Update for that task, or a new number in tasks.taskNo; for a domain that is turned off, ask an administrator to turn on the domain in Projects Setup.'));
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The project would start after it ends, or Projects is turned off for this company. Nothing was written.', 'Send startingDate and endingDate in the right order; a date that is not sent keeps its value. If Projects is turned off, ask an administrator to turn on Enabled in Projects Setup.'));
         Contract.AddUnknownKey(Errors, false);
-        Contract.AddSwitchedOff(Errors, true);
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>

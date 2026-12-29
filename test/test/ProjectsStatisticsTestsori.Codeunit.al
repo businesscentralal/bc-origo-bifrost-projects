@@ -97,7 +97,8 @@ codeunit 97108 "Projects Statistics Tests ori"
         Assert.AreEqual(0, Response.GetObject('statistics').GetObject('actual').GetObject('total').GetDecimal('cost'), 'Empty project returns zero');
         Request.Replace('projectNo', 'X-NO-SUCH-PROJECT');
         Response := Library.ExecuteNative("Message Type ori"::"Projects.Statistics.Get", Request);
-        Assert.AreEqual('BusinessCentralError', Response.GetText('code'), 'Missing native project error surfaced');
+        Assert.AreEqual('RecordNotFound', Response.GetText('code'), 'Unknown project refused');
+        Assert.AreEqual('projectNo', Response.GetText('parameter'), 'Project key named');
         Clear(Request);
         Response := Library.ExecuteNative("Message Type ori"::"Projects.Statistics.Get", Request);
         Assert.AreEqual('MissingParameter', Response.GetText('code'), 'Missing project key validated');
@@ -243,7 +244,7 @@ codeunit 97108 "Projects Statistics Tests ori"
         Request.Replace('projectNo', 1);
         Library.AssertCallInHelp("Message Type ori"::"Projects.Statistics.Get", Request, 'InvalidParameterFormat');
         Request.Replace('projectNo', 'X-NO-SUCH-PROJECT');
-        Library.AssertCallInHelp("Message Type ori"::"Projects.Statistics.Get", Request, 'BusinessCentralError');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Statistics.Get", Request, 'RecordNotFound');
         Contract := "Message Type ori"::"Projects.Statistics.Get";
         Contract.GetEffect(Effect);
         Assert.AreEqual('read', Effect.GetText('effect'), 'Statistics only reads');

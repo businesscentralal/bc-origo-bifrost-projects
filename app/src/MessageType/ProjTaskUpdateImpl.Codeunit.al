@@ -105,9 +105,11 @@ codeunit 70013508 "Proj. Task Update Impl ori" implements "Msg Interface ori", "
     /// <summary>Declares contract and native validation failures.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        CodeContract: Codeunit "Msg Contract Mgt ori";
         Contract: Codeunit "Projects Contract ori";
     begin
-        Errors := Contract.Errors('the project in projectNo or the task in taskNo, or a nested planning line sent with operation Update,');
+        Errors := Contract.Errors('a nested planning line sent with operation Update');
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'projectNo or taskNo names a record that does not exist.', 'Send an existing record in the key named by parameter.'));
         Contract.AddUnknownKey(Errors, false);
         Contract.AddSwitchedOff(Errors, true);
         exit(true);
