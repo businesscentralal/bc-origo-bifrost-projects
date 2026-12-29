@@ -134,7 +134,7 @@ codeunit 70013449 "Proj. FU List Impl ori" implements "Msg Interface ori", "Msg 
     var
         Contract: Codeunit "Msg Contract Mgt ori";
     begin
-        Examples.Add(Contract.Example('Follow-up list', '{"type":"Projects.FollowUp.List","data":{"status":"Open"}}', '{"status":"Success","requests":[{"requestId":1,"projectNo":"P00010","taskNo":"1000","resourceNo":"TECH01","description":"Replace valve","estimatedHours":3,"urgency":"normal","status":"Open","convertedTaskNo":"","resourcePlanningLineNo":0,"reason":"","items":[],"photos":[]}],"summary":"1 follow-up requests returned."}'));
+        Examples.Add(Contract.Example('Follow-up list', '{"type":"Projects.FollowUp.List","data":{"status":"Open"}}', '{"status":"Success","requests":[{"requestId":1,"projectNo":"P00010","taskNo":"1000","resourceNo":"TECH01","description":"Replace valve","estimatedHours":3,"urgency":"normal","status":"Open","convertedTaskNo":"","resourcePlanningLineNo":0,"reason":"","items":[],"photos":[]}],"summary":"1 follow-up request returned."}'));
         exit(true);
     end;
 

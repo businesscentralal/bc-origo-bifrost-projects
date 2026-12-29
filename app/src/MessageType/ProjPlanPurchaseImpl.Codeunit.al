@@ -185,7 +185,7 @@ codeunit 70013424 "Proj. Plan Purchase Impl ori" implements "Msg Interface ori",
     begin
         Examples.Add(Contract.Example('Preview project purchases',
             '{"type":"Projects.PlanningLine.CreatePurchaseOrder","data":{"projectNo":"PROJECT-001","preview":true}}',
-            '{"status":"Success","proposals":[],"purchaseOrders":[],"skipped":[],"summary":{"planningLineCount":0,"purchaseOrderCount":0,"skippedCount":0}}'));
+            '{"status":"Success","projectNo":"PROJECT-001","proposals":[],"purchaseOrders":[],"skipped":[],"summary":{"planningLineCount":0,"purchaseOrderCount":0,"skippedCount":0}}'));
         exit(true);
     end;
 

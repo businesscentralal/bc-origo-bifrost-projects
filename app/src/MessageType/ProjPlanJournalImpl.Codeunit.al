@@ -142,7 +142,7 @@ codeunit 70013427 "Proj. Plan Journal Impl ori" implements "Msg Interface ori", 
         UnknownParameterNextTxt: Label 'Remove the key named by parameter.', Locked = true;
         RecordNotFoundWhenTxt: Label 'The project, journal template, batch, task or planning line named by parameter does not exist.', Locked = true;
         RecordNotFoundNextTxt: Label 'Send existing values for the key named by parameter.', Locked = true;
-        PreconditionFailedWhenTxt: Label 'The project is not open or is blocked (projectNo), a line is Billable only, is a text line or its task is not a posting task (planningLines), quantity is zero or above the remaining quantity (quantity), or Business Central refuses a journal line.', Locked = true;
+        PreconditionFailedWhenTxt: Label 'The project is not open or is blocked (projectNo), a line is Billable only, is a text line or its task is not a posting task (planningLines), quantity is zero or less or above the remaining quantity (quantity), or Business Central refuses a journal line.', Locked = true;
         PreconditionFailedNextTxt: Label 'Open and unblock the project, choose a budget line with remaining quantity, and correct the reported error.', Locked = true;
         PermissionDeniedWhenTxt: Label 'The caller lacks the project journal permissions or the app setup is off.', Locked = true;
         PermissionDeniedNextTxt: Label 'Ask an administrator for BIFROST Full ori and native project journal permissions.', Locked = true;
