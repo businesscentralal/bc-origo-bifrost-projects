@@ -113,7 +113,7 @@ codeunit 70013531 "Proj. Purchase Impl ori" implements "Msg Interface ori", "Msg
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         Contract: Codeunit "Projects Contract ori";
-        MissingWhenTxt: Label 'projectNo or taskNo is missing or empty, or the purchase line is not named: neither systemId nor all of documentType, documentNo and lineNo are sent.', Locked = true;
+        MissingWhenTxt: Label 'projectNo or taskNo is missing or empty; or documentType, documentNo or lineNo is missing, or documentNo is empty, when systemId is not sent or when any of these three keys is sent. An incomplete document key is refused even when systemId is sent.', Locked = true;
         FormatWhenTxt: Label 'A key has the wrong JSON type, is too long or is not a whole number of 0 or more, or systemId is not a GUID.', Locked = true;
         ValueWhenTxt: Label 'lineNo is 0, or documentType or lineType has a value that is not listed for the key.', Locked = true;
         ValueFixTxt: Label 'Send a listed value in the key named by parameter, and a positive lineNo.', Locked = true;

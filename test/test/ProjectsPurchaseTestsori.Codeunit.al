@@ -859,6 +859,43 @@ codeunit 97124 "Projects Purchase Tests ori"
         Assert.IsTrue(Library.HelpListsCode("Message Type ori"::"Projects.PurchaseLine.Link", 'BusinessCentralError'), 'A refusal by Business Central is documented');
     end;
 
+    /// <summary>#305 AC2: an incomplete document key is refused even when systemId names the line, and the help says so.</summary>
+    [Test]
+    procedure Issue305_AC2_PurchaseLinkIncompleteKeyWithSystemId_IsInHelp()
+    var
+        PurchaseLine: Record "Purchase Line";
+        Request: JsonObject;
+        Words: List of [Text];
+    begin
+        Request := NewRequest(PurchaseLine);
+        AssertIncompleteKey(Request, '', '', PurchaseLine."Line No.", 'documentType');
+        AssertIncompleteKey(Request, '', PurchaseLine."Document No.", 0, 'documentType');
+        AssertIncompleteKey(Request, '', PurchaseLine."Document No.", PurchaseLine."Line No.", 'documentType');
+        AssertIncompleteKey(Request, 'Order', '', 0, 'documentNo');
+        AssertIncompleteKey(Request, 'Order', '', PurchaseLine."Line No.", 'documentNo');
+        AssertIncompleteKey(Request, 'Order', ' ', PurchaseLine."Line No.", 'documentNo');
+        AssertIncompleteKey(Request, 'Order', PurchaseLine."Document No.", 0, 'lineNo');
+        Library.ErrorHelpWords(Library.ErrorHelp(1033, "Message Type ori"::"Projects.PurchaseLine.Link"), "Bifrost Error Code ori"::MissingParameter, Words);
+        Assert.IsTrue(Words.Contains('incomplete') and Words.Contains('even') and Words.Contains('systemId'), 'The help says that an incomplete document key is refused also with systemId');
+        PurchaseLine.GetBySystemId(PurchaseLine.SystemId);
+        Assert.AreEqual('', PurchaseLine."Job No.", 'A refused call links nothing');
+    end;
+
+    /// <summary>Adds the given parts of the document key to a request with systemId; an empty text or 0 leaves the part out.</summary>
+    local procedure AssertIncompleteKey(ValidRequest: JsonObject; DocumentType: Text; DocumentNo: Text; LineNo: Integer; MissingKey: Text)
+    var
+        Request: JsonObject;
+    begin
+        Request := ValidRequest.Clone().AsObject();
+        if DocumentType <> '' then
+            Request.Add('documentType', DocumentType);
+        if DocumentNo <> '' then
+            Request.Add('documentNo', DocumentNo);
+        if LineNo <> 0 then
+            Request.Add('lineNo', LineNo);
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.PurchaseLine.Link", Request, "Bifrost Error Code ori"::MissingParameter, MissingKey);
+    end;
+
     local procedure ScopeText(LanguageId: Integer): Text
     var
         BifrostSetupMode: Codeunit "Bifrost Setup Mode ori";
