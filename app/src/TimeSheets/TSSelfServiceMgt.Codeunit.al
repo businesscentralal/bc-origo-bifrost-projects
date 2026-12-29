@@ -386,6 +386,7 @@ codeunit 70013583 "TS Self Service Mgt ori"
         ParameterName: Text;
         LineNo: Integer;
         DayDate: Date;
+        DayDates: List of [Date];
         Hours: Decimal;
         IsNew: Boolean;
     begin
@@ -470,10 +471,11 @@ codeunit 70013583 "TS Self Service Mgt ori"
                     exit(BadFormat(Argument, 'lines.days'));
                 if not ReadDecimal(Token, Hours) then
                     exit(BadFormat(Argument, 'lines.days'));
-                if (DayDate < Header."Starting Date") or (DayDate > Header."Ending Date") or (Hours < 0) or (Hours > 24) then begin
+                if (DayDate < Header."Starting Date") or (DayDate > Header."Ending Date") or (Hours < 0) or (Hours > 24) or DayDates.Contains(DayDate) then begin
                     Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, RefusedMsg, 'lines.days', DayRangeNextTxt);
                     exit(false);
                 end;
+                DayDates.Add(DayDate);
             end;
         end;
         exit(true);

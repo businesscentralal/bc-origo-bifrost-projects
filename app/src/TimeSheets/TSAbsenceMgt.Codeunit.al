@@ -24,6 +24,7 @@ codeunit 70013553 "TS Absence Mgt ori"
         OneIdentifierNextTxt: Label 'Send only one identifier for the time sheet.', Comment = 'is-IS=Sendu aðeins eitt auðkenni fyrir tímaskýrsluna.';
         FixLineNextTxt: Label 'Fix the line and submit again.', Comment = 'is-IS=Lagfærðu línuna og sendu aftur inn.';
         InvalidHoursNextTxt: Label 'Send each date once and keep every date inside the time sheet period.', Comment = 'is-IS=Sendu hverja dagsetningu einu sinni og haltu öllum dagsetningum innan tímabils tímaskýrslunnar.';
+        HoursRangeNextTxt: Label 'Send hours from 0 to 24 for each date.', Comment = 'is-IS=Sendu klukkustundir frá 0 til 24 fyrir hverja dagsetningu.';
         LinkEmployeeNextTxt: Label 'Link the resource to an employee in BC.', Comment = 'is-IS=Tengdu forðann við starfsmann í BC.';
         CauseNextTxt: Label 'Use a code from Causes of Absence.', Comment = 'is-IS=Notaðu kóða úr fjarvistarástæðum.';
         AssignSetNextTxt: Label 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', Comment = 'is-IS=Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.';
@@ -35,6 +36,7 @@ codeunit 70013553 "TS Absence Mgt ori"
         OneIdentifierMsg: Label 'The request names the time sheet in more than one way.', Comment = 'is-IS=Beiðnin nefnir tímaskýrsluna á fleiri en einn hátt.';
         FixLineMsg: Label 'Business Central rejected the line.', Comment = 'is-IS=Business Central hafnaði línunni.';
         InvalidHoursMsg: Label 'Hours dates must be unique and inside the time sheet period.', Comment = 'is-IS=Dagsetningar klukkustunda verða að vera einstakar og innan tímabils tímaskýrslunnar.';
+        HoursRangeMsg: Label 'Hours must be from 0 to 24 for each date.', Comment = 'is-IS=Klukkustundir verða að vera frá 0 til 24 fyrir hverja dagsetningu.';
         LinkEmployeeMsg: Label 'The resource is not linked to an employee.', Comment = 'is-IS=Forðinn er ekki tengdur við starfsmann.';
         CauseMsg: Label 'The cause of absence was not found.', Comment = 'is-IS=Fjarvistarástæðan fannst ekki.';
         AssignSetMsg: Label 'The caller cannot write time sheets.', Comment = 'is-IS=Kallandinn getur ekki skrifað tímaskýrslur.';
@@ -226,6 +228,8 @@ codeunit 70013553 "TS Absence Mgt ori"
             end;
             if not ValidateHourDate(Argument, Header, HourDate, HourDates) then
                 exit(false);
+            if not ValidateHourQuantity(Argument, Quantity, 'quantity') then
+                exit(false);
             DateText := Format(HourDate, 0, 9);
             HoursText := DateText + '|' + Format(Quantity, 0, 9);
             NonWorking := Date2DWY(HourDate, 1) >= 6;
@@ -245,6 +249,8 @@ codeunit 70013553 "TS Absence Mgt ori"
                 Fail(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, TypeMsg, 'hours', TypeNextTxt);
                 exit(false);
             end;
+            if not AllowOnlyEntryKeys(Argument, Entry.AsObject()) then
+                exit(false);
             if not Entry.AsObject().Get('date', DateValueToken) then begin
                 Fail(Argument, "Bifrost Error Code ori"::MissingParameter, MissingKeyMsg, 'hours', MissingKeyNextTxt);
                 exit(false);
@@ -263,6 +269,8 @@ codeunit 70013553 "TS Absence Mgt ori"
                 Fail(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, TypeMsg, 'hours', TypeNextTxt);
                 exit(false);
             end;
+            if not ValidateHourQuantity(Argument, Quantity, 'hours') then
+                exit(false);
             if HoursText <> '' then
                 HoursText += ';';
             HoursText += Format(HourDate, 0, 9) + '|' + Format(Quantity, 0, 9);
@@ -279,6 +287,27 @@ codeunit 70013553 "TS Absence Mgt ori"
             exit(false);
         end;
         HourDates.Add(HourDate);
+        exit(true);
+    end;
+
+    local procedure ValidateHourQuantity(var Argument: Record "Message Argument ori"; Quantity: Decimal; ParameterName: Text): Boolean
+    begin
+        if (Quantity < 0) or (Quantity > 24) then begin
+            Fail(Argument, "Bifrost Error Code ori"::InvalidParameter, HoursRangeMsg, ParameterName, HoursRangeNextTxt);
+            exit(false);
+        end;
+        exit(true);
+    end;
+
+    local procedure AllowOnlyEntryKeys(var Argument: Record "Message Argument ori"; Entry: JsonObject): Boolean
+    var
+        KeyName: Text;
+    begin
+        foreach KeyName in Entry.Keys() do
+            if not (KeyName in ['date', 'quantity']) then begin
+                Fail(Argument, "Bifrost Error Code ori"::UnknownParameter, UnknownKeyMsg, 'hours.' + KeyName, UnknownKeyNextTxt);
+                exit(false);
+            end;
         exit(true);
     end;
 

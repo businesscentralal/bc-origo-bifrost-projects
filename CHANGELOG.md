@@ -37,6 +37,12 @@
 ### #303
 
 - `Projects.Report.Get` with report `analysis` and format `json` leaves out every task whose eight amounts are all zero, also heading and total tasks, as the help says. A project with no amounts gives an empty `rows` list. The PDF is unchanged.
+### #289, #293
+
+- `Projects.Absence.Register` refuses hours below 0 or above 24 with `InvalidParameter`, on `quantity` for the short form and on `hours` for the list. The limit is for each entry; 0 and 24 are allowed. Before, such hours were written to the time sheet and could be submitted. The help states the range.
+- An unknown key in an `hours` entry of `Projects.Absence.Register` is refused with `UnknownParameter`, for example on `hours.y`. Before, the key was ignored.
+- `Projects.MyTimeSheetLine.Set` refuses the same date twice on one line with `InvalidParameter` on `lines.days`, as its help already says, for both `hours` and `days`. Before, only the last value was kept. The same date on two different lines is still allowed.
+- A refused call writes nothing, and stored lines are not changed. Tests extend 97132 and 97142. No new object IDs.
 
 ### #307, #297
 
