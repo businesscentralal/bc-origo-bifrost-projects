@@ -73,7 +73,7 @@ codeunit 70013454 "Proj. Follow-up Contract ori"
         ConvertRecordNotFoundFixTxt: Label 'Send an existing identifier in the key named by parameter.', Locked = true;
         ConvertConflictingIdentifiersWhenTxt: Label 'target is newTask and the task in taskNo already exists.', Locked = true;
         ConvertConflictingIdentifiersFixTxt: Label 'Send an unused taskNo, omit taskNo, or send target existingTask.', Locked = true;
-        ConvertPermissionDeniedWhenTxt: Label 'You lack the rights to change project tasks and planning lines, or the follow-up permissions; you are neither the project manager nor the person responsible of the project of the request; or Projects is turned off for this company.', Locked = true;
+        ConvertPermissionDeniedWhenTxt: Label 'You lack the rights to change project tasks and planning lines, or the follow-up permissions; you are neither the project manager nor the person responsible for the project of the request; or Projects is turned off for this company.', Locked = true;
         ConvertPermissionDeniedFixTxt: Label 'Managers need BIFROST Full ori, native project rights and responsibility for the project. Enable Projects in Projects Setup.', Locked = true;
         ConvertPreconditionFailedWhenTxt: Label 'The request is not Open; its project is blocked or completed; target is existingTask and the task is not a posting task; the call runs inside an uncommitted batch; or the Projects domain of this type is turned off for this company.', Locked = true;
         ConvertPreconditionFailedFixTxt: Label 'Use an open request on an unblocked, unfinished project and a posting task, or run the call outside an uncommitted batch. Ask an administrator to turn the domain on in Projects Setup.', Locked = true;
@@ -87,7 +87,7 @@ codeunit 70013454 "Proj. Follow-up Contract ori"
         RejectUnknownParameterFixTxt: Label 'Remove the key named by parameter.', Locked = true;
         RejectRecordNotFoundWhenTxt: Label 'The request in requestId or its project does not exist.', Locked = true;
         RejectRecordNotFoundFixTxt: Label 'Send the requestId of an existing request.', Locked = true;
-        RejectPermissionDeniedWhenTxt: Label 'You lack the rights to change project tasks and planning lines, or the follow-up permissions; you are neither the project manager nor the person responsible of the project of the request; or Projects is turned off for this company.', Locked = true;
+        RejectPermissionDeniedWhenTxt: Label 'You lack the rights to change project tasks and planning lines, or the follow-up permissions; you are neither the project manager nor the person responsible for the project of the request; or Projects is turned off for this company.', Locked = true;
         RejectPermissionDeniedFixTxt: Label 'Managers need BIFROST Full ori, native project rights and responsibility for the project. Enable Projects in Projects Setup.', Locked = true;
         RejectPreconditionFailedWhenTxt: Label 'The request is not Open; its project is blocked or completed; the call runs inside an uncommitted batch; or the Projects domain of this type is turned off for this company.', Locked = true;
         RejectPreconditionFailedFixTxt: Label 'Use an open request on an unblocked, unfinished project, or run the call outside an uncommitted batch. Ask an administrator to turn the domain on in Projects Setup.', Locked = true;
