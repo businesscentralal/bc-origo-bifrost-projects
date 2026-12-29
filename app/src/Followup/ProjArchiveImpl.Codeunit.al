@@ -110,8 +110,8 @@ codeunit 70013539 "Proj. Archive Impl ori" implements "Msg Interface ori", "Msg 
         InvalidParameterFormatNextTxt: Label 'Send projectNo as a string of at most 20 characters.', Locked = true;
         UnknownParameterWhenTxt: Label 'data has a key other than projectNo. Always refused; nothing is archived.', Locked = true;
         UnknownParameterNextTxt: Label 'Remove the key named by parameter.', Locked = true;
-        RecordNotFoundWhenTxt: Label 'The project in projectNo does not exist.', Locked = true;
-        RecordNotFoundNextTxt: Label 'Send an existing project in projectNo.', Locked = true;
+        RecordNotFoundWhenTxt: Label 'projectNo does not identify an existing project.', Locked = true;
+        RecordNotFoundNextTxt: Label 'Send the number of an existing project.', Locked = true;
         PreconditionFailedWhenTxt: Label 'Archive Projects is set to Never in Jobs Setup, or Jobs Setup does not exist (parameter projectNo).', Locked = true;
         PreconditionFailedNextTxt: Label 'Turn on Archive Projects in Jobs Setup.', Locked = true;
         PermissionDeniedWhenTxt: Label 'The caller lacks the archive permissions or the app setup is off.', Locked = true;

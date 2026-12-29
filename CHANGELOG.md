@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### #306
+
+- `Projects.ResourceCapacity.Get` returned `timeSheetHours` 0 for time sheets made by standard code. The hours are now found through the resource on the open and archived time sheet header, and only the days inside each period count. Every status and line type counts, absence too.
+- The call now also needs read access to `Time Sheet Header` and `Time Sheet Header Archive`; a caller without it is refused. Test objects: test permission sets 97102 and 97103.
+
 ### #326
 
 - Foundation setup mode opens more tables for a take-over (Gunnar 27.12.2026). While setup mode is active for a source approved in the window, `Data.Records.Set` writes `Projects Setup ori`, the project link of purchase lines (Job No., Job Task No., Job Line Type and Job Planning Line No.) and every field of `Proj. Follow-up Request ori` and `Proj. Follow-up Req. Line ori`. Requests of other people and decided requests can be written too. A line still needs an existing request. A written Status creates no task or planning line.
@@ -31,6 +36,10 @@
 
 - The missing-sheet test fixture opens only the accounting period covering the suggested starting date and restores its original state. Both day and brief scenarios check initially closed and open periods. No new object IDs; no product or docs impact.
 - `Projects.MyDay.Get` and `Projects.VisitBrief.Get` return executable `Projects.MyTimeSheetLine.Set` suggestions with the line inside `parameters.lines`. Identical suggestions appear once, including one sheet creation for several visits in the same week. Suggestions create lines without hours. Dispatcher regression tests extend codeunit 97184; no new object IDs and no docs impact.
+### #304
+
+- Refusals name the real fault in English and Icelandic: Reject names the rejecting approver and derives comment-length guidance and expected from the native field; Create separates missing, blocked and disabled resources and returns the offending number. Archive reads distinguish missing versions, unknown projects and projects with no archives while preserving archives of deleted projects. Archiving an unknown project asks for an existing number. The touched errors help matches the refusals and stays English. Regression tests extend 97122, 97144 and 97145; no new object IDs, permissions or docs impact.
+- The `Projects.TimeSheet.Reject` help and the approver check under lock name rejecting, not approving.
 
 ### #310
 

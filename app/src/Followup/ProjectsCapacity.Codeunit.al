@@ -43,6 +43,7 @@ codeunit 70013597 "Projects Capacity ori"
     begin
         exit(Gate.IsEnabled(Database::Resource, false) and Gate.IsEnabled(Database::"Resource Group", false) and
              Gate.IsEnabled(Database::"Res. Capacity Entry", false) and Gate.IsEnabled(Database::"Res. Ledger Entry", false) and
+             Gate.IsEnabled(Database::"Time Sheet Header", false) and Gate.IsEnabled(Database::"Time Sheet Header Archive", false) and
              Gate.IsEnabled(Database::"Time Sheet Detail", false) and Gate.IsEnabled(Database::"Time Sheet Detail Archive", false));
     end;
 
@@ -148,8 +149,6 @@ codeunit 70013597 "Projects Capacity ori"
     var
         Capacity: Record "Res. Capacity Entry";
         Usage: Record "Res. Ledger Entry";
-        Detail: Record "Time Sheet Detail";
-        ArchivedDetail: Record "Time Sheet Detail Archive";
     begin
         Capacity.ReadIsolation := IsolationLevel::ReadCommitted;
         Capacity.SetRange("Resource No.", ResourceNo);
@@ -160,19 +159,52 @@ codeunit 70013597 "Projects Capacity ori"
         Usage.SetRange("Posting Date", FirstDate, LastDate);
         Usage.SetRange("Entry Type", Usage."Entry Type"::Usage);
         Usage.CalcSums("Quantity (Base)");
-        Detail.ReadIsolation := IsolationLevel::ReadCommitted;
-        Detail.SetRange("Resource No.", ResourceNo);
-        Detail.SetRange(Date, FirstDate, LastDate);
-        Detail.CalcSums(Quantity);
-        ArchivedDetail.ReadIsolation := IsolationLevel::ReadCommitted;
-        ArchivedDetail.SetRange("Resource No.", ResourceNo);
-        ArchivedDetail.SetRange(Date, FirstDate, LastDate);
-        ArchivedDetail.CalcSums(Quantity);
         Result.Add('resourceNo', ResourceNo);
         Result.Add('fromDate', Format(FirstDate, 0, 9));
         Result.Add('toDate', Format(LastDate, 0, 9));
         Result.Add('capacity', Capacity.Capacity);
-        Result.Add('timeSheetHours', Detail.Quantity + ArchivedDetail.Quantity);
+        Result.Add('timeSheetHours', OpenSheetHours(ResourceNo, FirstDate, LastDate) + ArchivedSheetHours(ResourceNo, FirstDate, LastDate));
         Result.Add('usage', Usage."Quantity (Base)");
+    end;
+
+    // The resource is on the time sheet header: standard code leaves "Resource No." empty on the day entries.
+    local procedure OpenSheetHours(ResourceNo: Code[20]; FirstDate: Date; LastDate: Date) Hours: Decimal
+    var
+        Header: Record "Time Sheet Header";
+        Detail: Record "Time Sheet Detail";
+    begin
+        Header.ReadIsolation := IsolationLevel::ReadCommitted;
+        Detail.ReadIsolation := IsolationLevel::ReadCommitted;
+        Header.SetRange("Resource No.", ResourceNo);
+        Header.SetRange("Starting Date", 0D, LastDate);
+        Header.SetFilter("Ending Date", '>=%1', FirstDate);
+        Header.SetLoadFields("No.");
+        if Header.FindSet() then
+            repeat
+                Detail.SetRange("Time Sheet No.", Header."No.");
+                Detail.SetRange(Date, FirstDate, LastDate);
+                Detail.CalcSums(Quantity);
+                Hours += Detail.Quantity;
+            until Header.Next() = 0;
+    end;
+
+    local procedure ArchivedSheetHours(ResourceNo: Code[20]; FirstDate: Date; LastDate: Date) Hours: Decimal
+    var
+        Header: Record "Time Sheet Header Archive";
+        Detail: Record "Time Sheet Detail Archive";
+    begin
+        Header.ReadIsolation := IsolationLevel::ReadCommitted;
+        Detail.ReadIsolation := IsolationLevel::ReadCommitted;
+        Header.SetRange("Resource No.", ResourceNo);
+        Header.SetRange("Starting Date", 0D, LastDate);
+        Header.SetFilter("Ending Date", '>=%1', FirstDate);
+        Header.SetLoadFields("No.");
+        if Header.FindSet() then
+            repeat
+                Detail.SetRange("Time Sheet No.", Header."No.");
+                Detail.SetRange(Date, FirstDate, LastDate);
+                Detail.CalcSums(Quantity);
+                Hours += Detail.Quantity;
+            until Header.Next() = 0;
     end;
 }
