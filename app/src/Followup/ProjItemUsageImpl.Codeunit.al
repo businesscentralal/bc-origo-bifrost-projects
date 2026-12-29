@@ -124,6 +124,12 @@ codeunit 70013534 "Proj. Item Usage Impl ori" implements "Msg Interface ori", "M
         PreconditionFailedFixTxt: Label 'Change the status with Projects.Project.SetStatus, or send a posting task in taskNo. Ask an administrator to turn the domain on in Projects Setup.', Locked = true;
         PermissionDeniedWhenTxt: Label 'You lack the native project and inventory posting permissions, or Projects is turned off for this company.', Locked = true;
         PermissionDeniedFixTxt: Label 'Ask an administrator for BIFROST Full ori and the native project and inventory posting permissions. Enable Projects in Projects Setup.', Locked = true;
+        ConfirmationRequiredTxt: Label 'expectedCount is missing while Bifrost Setup requires confirmation for irreversible operations. Nothing is posted.', Locked = true;
+        ConfirmationRequiredFixTxt: Label 'Send expectedCount with the count in expected: 1 for the project in projectNo.', Locked = true;
+        ConfirmationMismatchTxt: Label 'expectedCount is not the number of projects the call would post, which is 1. Nothing is posted.', Locked = true;
+        ConfirmationMismatchFixTxt: Label 'Send expectedCount 1 for the project in projectNo.', Locked = true;
+        NativeTxt: Label 'Business Central stops the posting with its own error, for example a posting setup, inventory, warehouse or item tracking rule. Nothing is posted.', Locked = true;
+        NativeFixTxt: Label 'Correct the reported Business Central error and retry.', Locked = true;
     begin
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingParameterWhenTxt, MissingParameterFixTxt));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, InvalidParameterFormatWhenTxt, InvalidParameterFormatFixTxt));
@@ -133,6 +139,9 @@ codeunit 70013534 "Proj. Item Usage Impl ori" implements "Msg Interface ori", "M
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, ConflictingIdentifiersWhenTxt, ConflictingIdentifiersFixTxt));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, PreconditionFailedWhenTxt, PreconditionFailedFixTxt));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionDeniedWhenTxt, PermissionDeniedFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConfirmationRequired, ConfirmationRequiredTxt, ConfirmationRequiredFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConfirmationMismatch, ConfirmationMismatchTxt, ConfirmationMismatchFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, NativeTxt, NativeFixTxt));
         exit(true);
     end;
 
@@ -182,6 +191,7 @@ codeunit 70013534 "Proj. Item Usage Impl ori" implements "Msg Interface ori", "M
         Line.Add('quantity', 1);
         Values.Add(Line);
         Request.Add('lines', Values);
+        Request.Add('expectedCount', 1);
         Clear(Values);
         Values.Add(123);
         Response.Add('firstEntryNo', 123);
@@ -207,7 +217,7 @@ codeunit 70013534 "Proj. Item Usage Impl ori" implements "Msg Interface ori", "M
     /// <summary>Explains native safety, transaction behavior and exact selectors.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Posting commits the entire successful task and is not idempotent: resending posts again. Every line is validated before native posting begins. A failure rolls back the whole task. Native item tracking, inventory, warehouse and posting-date rules apply. Quantity must be positive; one serial number requires exactly one base unit. postingDate defaults to the work date; documentNo defaults to a task-specific identifier. No pre-existing journal line is edited or deleted.', Comment = 'is-IS=Bókun staðfestir allt verkið við árangur og endursending bókar aftur. Allar línur eru sannprófaðar áður en innbyggð bókun hefst. Bilun afturkallar allt verkið. Innbyggðar reglur um vörurakningu, birgðir, vöruhús og bókunardagsetningu gilda. Magn verður að vera jákvætt; eitt raðnúmer krefst nákvæmlega einnar grunneiningar. postingDate er sjálfgefið vinnudagsetning; documentNo er sjálfgefið verksértækt auðkenni. Engri fyrirliggjandi bókarlínu er breytt eða eytt.';
+        NotesLbl: Label 'Posting commits the entire successful task and is not idempotent: resending posts again. Every line is validated before native posting begins. A failure rolls back the whole task. Native item tracking, inventory, warehouse and posting-date rules apply. Quantity must be positive; one serial number requires exactly one base unit. postingDate defaults to the work date; documentNo defaults to a task-specific identifier. No pre-existing journal line is edited or deleted. On a project with Apply Usage Link, usage is linked to a matching planning line: the same item, with Usage Link on. A variant or location on the planning line must be the same as on the usage; a planning line without one also matches. The unit of measure may differ; quantities are then compared in the base unit. Usage without a matching planning line is posted and not linked, and no planning line is created, as when the user answers Yes in the Project Journal. If the quantity is larger than the remaining quantity of the matching line, that part is linked and the rest is posted without a link. The answer does not say which part was linked; use Projects.Usage.Get to read the links and Projects.Usage.Link to link an unlinked entry to a planning line.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);
