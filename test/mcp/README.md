@@ -24,6 +24,23 @@ Run on your own tenant only, with Foundation, Foundation Tests (`Test.Eula.Set {
 
 This is an own-tenant acceptance harness, not part of CI: the CI test runner isolates each codeunit and cannot start sessions.
 
+# Refusal guidance acceptance (issue 304)
+
+`refusal-guidance.cjs` checks the time-sheet Reject, Approve and Create refusals and
+project Archive/Get refusals through the public MCP dispatcher in 1033 and 1039.
+It covers missing, blocked and disabled resources, comment length, missing project
+and version, a project without archives, and archived versions of a deleted project.
+It also reads back localized catalogue text and checks that errors help stays English.
+
+Run only on your own tenant, with Foundation Tests, Projects and Projects Tests installed:
+
+    MCP_CONNECTION=<own tenant> node test/mcp/refusal-guidance.cjs <results.json>
+
+The harness uses the existing `Test.Records.Set/Delete` helpers to create synthetic
+`XW1304-*` fixtures. It refuses an occupied fixture namespace, restores the Projects
+setup switches, deletes its fixtures in `finally`, and verifies the cleanup. It changes
+neither the write guard nor session approval. No provider calls are made.
+
 # Descriptive follow-up parts (issue 295)
 
     MCP_CONNECTION=<own tenant> node test/mcp/follow-up-descriptive.cjs [results.json]

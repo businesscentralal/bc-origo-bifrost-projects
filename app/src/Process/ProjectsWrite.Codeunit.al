@@ -4,6 +4,8 @@ using Origo.Bifrost;
 using Microsoft.Projects.Project.Job;
 using Microsoft.Projects.Project.Planning;
 using Microsoft.Projects.TimeSheet;
+using Microsoft.Sales.Customer;
+using Microsoft.Finance.Currency;
 
 /// <summary>Validates complete write requests and dispatches isolated native transactions.</summary>
 codeunit 70013514 "Projects Write ori"
@@ -61,9 +63,11 @@ codeunit 70013514 "Projects Write ori"
         if (Kind = 'Project') and (Operation = 'Create') then
             if not CreateCopy.Validate(Argument, Request) then
                 exit;
-        if not CheckPreconditions(Argument, Request, Kind, Operation) then
-            exit;
         if not CheckNestedPermissions(Argument, Request) then
+            exit;
+        if not CheckKeys(Argument, Request, Kind, Operation) then
+            exit;
+        if not CheckPreconditions(Argument, Request, Kind, Operation) then
             exit;
         if (Kind = 'WIP') and (Operation in ['Post', 'PreviewPost']) then begin
             // #183: an empty eligible set is refused before any posting transaction starts.
@@ -80,6 +84,187 @@ codeunit 70013514 "Projects Write ori"
         end;
         if not Codeunit.Run(Codeunit::"Projects Write Process ori", Argument) then
             Argument.RespondWithLastError();
+    end;
+
+    /// <summary>Refuses unknown or already used keys, a wrong date order and a wrong copy range before anything is written (#300, #292).</summary>
+    local procedure CheckKeys(var Argument: Record "Message Argument ori"; Request: JsonObject; Kind: Text; Operation: Text): Boolean
+    var
+        Project: Record Job;
+        Input: Codeunit "Projects Input ori";
+        ProjectNo: Code[20];
+        TaskNo: Code[20];
+    begin
+        if not (Kind in ['Project', 'Task', 'PlanningLine']) then
+            exit(true);
+        ProjectNo := CopyStr(GetOptionalText(Request, 'projectNo'), 1, MaxStrLen(ProjectNo));
+        TaskNo := CopyStr(GetOptionalText(Request, 'taskNo'), 1, MaxStrLen(TaskNo));
+        if not ((Kind = 'Project') and (Operation = 'Create')) then
+            if not Project.Get(ProjectNo) then begin
+                Input.RespondWithUnknownProject(Argument, GetOptionalText(Request, 'projectNo'));
+                exit(false);
+            end;
+        if Kind = 'Task' then
+            exit(CheckTask(Argument, ProjectNo, TaskNo, Operation = 'Create', 'taskNo'));
+        if Kind = 'PlanningLine' then
+            exit(CheckTask(Argument, ProjectNo, TaskNo, false, 'taskNo'));
+        if Operation = 'Copy' then
+            if not CheckCopyRange(Argument, Request, ProjectNo) then
+                exit(false);
+        if not CheckCustomer(Argument, Request, 'billToCustomerNo') then
+            exit(false);
+        if not CheckCustomer(Argument, Request, 'sellToCustomerNo') then
+            exit(false);
+        if not (Operation in ['Create', 'Update']) then
+            exit(true);
+        if not CheckCurrency(Argument, Request) then
+            exit(false);
+        if not CheckDates(Argument, Request, Project) then
+            exit(false);
+        // A project number that is already used is refused by the insert; its tasks are not what is wrong.
+        if Operation = 'Create' then
+            if Project.Get(ProjectNo) then
+                exit(true);
+        exit(CheckNestedTasks(Argument, Request, ProjectNo));
+    end;
+
+    local procedure CheckTask(var Argument: Record "Message Argument ori"; ProjectNo: Code[20]; TaskNo: Code[20]; MustBeNew: Boolean; ParameterName: Text): Boolean
+    var
+        Task: Record "Job Task";
+        Exists: Boolean;
+    begin
+        Exists := Task.Get(ProjectNo, TaskNo);
+        if Exists and MustBeNew then
+            exit(RefuseExistingTask(Argument, TaskNo, ParameterName));
+        if not Exists and not MustBeNew then
+            exit(RefuseUnknownTask(Argument, TaskNo, ParameterName));
+        exit(true);
+    end;
+
+    local procedure RefuseExistingTask(var Argument: Record "Message Argument ori"; TaskNo: Code[20]; ParameterName: Text): Boolean
+    var
+        ExistsErr: Label 'Task %1 already exists in the project.', Comment = '%1 = task number. is-IS=Verkhluti %1 er þegar til í verkefninu.';
+        ExistsNextLbl: Label 'Change the task with Projects.Task.Update, or send a taskNo that does not exist in the project.', Comment = 'is-IS=Breyttu verkhlutanum með Projects.Task.Update eða sendu taskNo sem er ekki til í verkefninu.';
+    begin
+        Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(ExistsErr, TaskNo), ParameterName, TaskNo, '', ExistsNextLbl);
+        exit(false);
+    end;
+
+    local procedure RefuseUnknownTask(var Argument: Record "Message Argument ori"; TaskNo: Code[20]; ParameterName: Text): Boolean
+    var
+        MissingErr: Label 'The task does not exist in the project.', Comment = 'is-IS=Verkhlutinn er ekki til í verkefninu.';
+        MissingNextLbl: Label 'Send the number of an existing task in the project, or create it first with Projects.Task.Create.', Comment = 'is-IS=Sendu númer verkhluta sem er til í verkefninu eða stofnaðu hann fyrst með Projects.Task.Create.';
+    begin
+        Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, MissingErr, ParameterName, TaskNo, '', MissingNextLbl);
+        exit(false);
+    end;
+
+    local procedure CheckNestedTasks(var Argument: Record "Message Argument ori"; Request: JsonObject; ProjectNo: Code[20]): Boolean
+    var
+        Task: Record "Job Task";
+        Created: List of [Code[20]];
+        Tasks: JsonToken;
+        Child: JsonToken;
+        TaskNo: Code[20];
+        Exists: Boolean;
+    begin
+        if not Request.Get('tasks', Tasks) then
+            exit(true);
+        foreach Child in Tasks.AsArray() do begin
+            TaskNo := CopyStr(Child.AsObject().GetText('taskNo'), 1, MaxStrLen(TaskNo));
+            Exists := Created.Contains(TaskNo) or Task.Get(ProjectNo, TaskNo);
+            if IsNestedCreate(Child.AsObject()) then begin
+                if Exists then
+                    exit(RefuseExistingTask(Argument, TaskNo, 'tasks.taskNo'));
+                Created.Add(TaskNo);
+            end else
+                if not Exists then
+                    exit(RefuseUnknownTask(Argument, TaskNo, 'tasks.taskNo'));
+        end;
+        exit(true);
+    end;
+
+    local procedure CheckCopyRange(var Argument: Record "Message Argument ori"; Request: JsonObject; SourceProjectNo: Code[20]): Boolean
+    var
+        Task: Record "Job Task";
+        FromNo: Code[20];
+        ToNo: Code[20];
+        ParameterName: Text;
+        MissingErr: Label 'The task in %1 does not exist in the source project, so nothing was copied.', Comment = '%1 = parameter name. is-IS=Verkhlutinn í %1 er ekki til í upprunaverkefninu og því var ekkert afritað.';
+        MissingNextLbl: Label 'Send the number of an existing task of the source project in %1, or leave %1 out.', Comment = '%1 = parameter name. is-IS=Sendu í %1 númer verkhluta sem er til í upprunaverkefninu eða slepptu %1.';
+        RangeErr: Label 'The first task number must not exceed the last task number.', Comment = 'is-IS=Fyrsta verkhlutanúmerið má ekki vera hærra en það síðasta.';
+        RangeNextLbl: Label 'Send a fromTaskNo that does not exceed toTaskNo.', Comment = 'is-IS=Sendu fromTaskNo sem er ekki hærra en toTaskNo.';
+    begin
+        FromNo := CopyStr(GetOptionalText(Request, 'fromTaskNo'), 1, MaxStrLen(FromNo));
+        ToNo := CopyStr(GetOptionalText(Request, 'toTaskNo'), 1, MaxStrLen(ToNo));
+        foreach ParameterName in 'fromTaskNo,toTaskNo'.Split(',') do
+            if GetOptionalText(Request, ParameterName) <> '' then
+                if not Task.Get(SourceProjectNo, CopyStr(GetOptionalText(Request, ParameterName), 1, MaxStrLen(FromNo))) then begin
+                    Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(MissingErr, ParameterName), ParameterName, GetOptionalText(Request, ParameterName), '', StrSubstNo(MissingNextLbl, ParameterName));
+                    exit(false);
+                end;
+        if (FromNo <> '') and (ToNo <> '') and (FromNo > ToNo) then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, RangeErr, 'fromTaskNo', FromNo, '', RangeNextLbl);
+            exit(false);
+        end;
+        exit(true);
+    end;
+
+    local procedure CheckCustomer(var Argument: Record "Message Argument ori"; Request: JsonObject; ParameterName: Text): Boolean
+    var
+        Customer: Record Customer;
+        No: Text;
+        MissingErr: Label 'The customer in %1 does not exist.', Comment = '%1 = parameter name. is-IS=Viðskiptamaðurinn í %1 er ekki til.';
+        MissingNextLbl: Label 'Send the number of an existing customer in %1.', Comment = '%1 = parameter name. is-IS=Sendu í %1 númer viðskiptamanns sem er til.';
+    begin
+        No := GetOptionalText(Request, ParameterName);
+        if No = '' then
+            exit(true);
+        if Customer.Get(CopyStr(No, 1, MaxStrLen(Customer."No."))) then
+            exit(true);
+        Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(MissingErr, ParameterName), ParameterName, No, '', StrSubstNo(MissingNextLbl, ParameterName));
+        exit(false);
+    end;
+
+    local procedure CheckCurrency(var Argument: Record "Message Argument ori"; Request: JsonObject): Boolean
+    var
+        Currency: Record Currency;
+        CurrencyCode: Text;
+        MissingErr: Label 'The currency in currencyCode does not exist.', Comment = 'is-IS=Gjaldmiðillinn í currencyCode er ekki til.';
+        MissingNextLbl: Label 'Send an existing currency code in currencyCode, or an empty value for local currency.', Comment = 'is-IS=Sendu í currencyCode gjaldmiðilskóta sem er til eða tómt gildi fyrir heimamynt.';
+    begin
+        CurrencyCode := GetOptionalText(Request, 'currencyCode');
+        if CurrencyCode = '' then
+            exit(true);
+        if Currency.Get(CopyStr(CurrencyCode, 1, MaxStrLen(Currency.Code))) then
+            exit(true);
+        Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, MissingErr, 'currencyCode', CurrencyCode, '', MissingNextLbl);
+        exit(false);
+    end;
+
+    // The dates the project will have after the call: a date that is not sent keeps its value.
+    local procedure CheckDates(var Argument: Record "Message Argument ori"; Request: JsonObject; Project: Record Job): Boolean
+    var
+        StartingDate: Date;
+        EndingDate: Date;
+        ParameterName: Text;
+        OrderErr: Label 'The starting date of the project would be after its ending date.', Comment = 'is-IS=Upphafsdagsetning verkefnisins yrði á eftir lokadagsetningu þess.';
+        OrderNextLbl: Label 'Send startingDate and endingDate so that startingDate is not after endingDate.', Comment = 'is-IS=Sendu startingDate og endingDate þannig að startingDate sé ekki á eftir endingDate.';
+    begin
+        if not Request.Contains('startingDate') and not Request.Contains('endingDate') then
+            exit(true);
+        StartingDate := Project."Starting Date";
+        EndingDate := Project."Ending Date";
+        if Request.Contains('startingDate') then
+            Evaluate(StartingDate, Request.GetText('startingDate'), 9);
+        if Request.Contains('endingDate') then
+            Evaluate(EndingDate, Request.GetText('endingDate'), 9);
+        if (StartingDate = 0D) or (EndingDate = 0D) or (StartingDate <= EndingDate) then
+            exit(true);
+        ParameterName := 'startingDate';
+        if Request.Contains('endingDate') then
+            ParameterName := 'endingDate';
+        Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, OrderErr, ParameterName, Request.GetText(ParameterName), '', OrderNextLbl);
+        exit(false);
     end;
 
     /// <summary>Refuses known native failures before any data is written.</summary>
@@ -299,12 +484,8 @@ codeunit 70013514 "Projects Write ori"
         CopyJob: Codeunit "Copy Job";
         PlanType: Option " ",Budget,Billable;
         Token: JsonToken;
-        RangeErr: Label 'The first task number must not exceed the last task number.', Comment = 'is-IS=Fyrsta verkhlutanúmerið má ekki vera hærra en það síðasta.';
     begin
         SourceProject.Get(SourceProjectNo);
-        if (GetOptionalText(Request, 'fromTaskNo') <> '') and (GetOptionalText(Request, 'toTaskNo') <> '') then
-            if GetOptionalText(Request, 'fromTaskNo') > GetOptionalText(Request, 'toTaskNo') then
-                Error(ErrorInfo.Create(RangeErr));
         if Request.Get('planningLineType', Token) then
             case Token.AsValue().AsText() of
                 'Budget':
@@ -386,10 +567,17 @@ codeunit 70013514 "Projects Write ori"
         end else
             Project.Get(ProjectNo);
         ApplyProjectFields(Project, Request);
-        if CreateNew then
-            Project.Insert(true)
-        else
+        if CreateNew then begin
+            // The currency validation reads the saved project, so a new project is inserted first (#290).
+            Project.Insert(true);
+            if Request.Contains('currencyCode') then begin
+                ApplyCurrency(Project, Request);
+                Project.Modify(true);
+            end;
+        end else begin
+            ApplyCurrency(Project, Request);
             Project.Modify(true);
+        end;
         if CreateNew and Request.Contains('copyTasksFrom') then
             CreateCopy.CopyTasks(Request, Project);
         if Request.Get('tasks', Token) then
@@ -484,14 +672,31 @@ codeunit 70013514 "Projects Write ori"
         end;
         if Request.Get('personResponsible', Token) then
             Target.Validate("Person Responsible", CopyStr(Token.AsValue().AsText(), 1, MaxStrLen(Target."Person Responsible")));
+        // A new period after the old one needs the ending date first: each date is validated against the other.
         if Request.Get('startingDate', Token) then begin
             Evaluate(DateValue, Token.AsValue().AsText(), 9);
+            if (Target."Ending Date" <> 0D) and (DateValue > Target."Ending Date") and Request.Contains('endingDate') then
+                ApplyEndingDate(Target, Request);
             Target.Validate("Starting Date", DateValue);
         end;
+        ApplyEndingDate(Target, Request);
+    end;
+
+    local procedure ApplyEndingDate(var Target: Record Job; Request: JsonObject)
+    var
+        Token: JsonToken;
+        DateValue: Date;
+    begin
         if Request.Get('endingDate', Token) then begin
             Evaluate(DateValue, Token.AsValue().AsText(), 9);
             Target.Validate("Ending Date", DateValue);
         end;
+    end;
+
+    local procedure ApplyCurrency(var Target: Record Job; Request: JsonObject)
+    var
+        Token: JsonToken;
+    begin
         if Request.Get('currencyCode', Token) then
             Target.Validate("Currency Code", CopyStr(Token.AsValue().AsText(), 1, MaxStrLen(Target."Currency Code")));
     end;

@@ -96,9 +96,12 @@ or time sheet operations in these six types.
 Malformed or null values, overlong codes, invalid dates/enums and wrong-shaped
 nested arrays return `InvalidParameterFormat`; missing/empty identifiers return
 `MissingParameter`. Multiple problems return `MultipleErrors` with every parameter
-path. Native validation and duplicate/missing records return `BusinessCentralError`.
-`Projects.Usage.Get`, `Projects.Usage.Link`, `Projects.WIP.Get` and
-`Projects.WIP.Calculate` instead return `RecordNotFound` for an unknown record, with
+path. An unknown project, task, customer or currency returns `RecordNotFound` with
+`parameter` and `received`; a task that already exists returns `PreconditionFailed` on
+`taskNo` (`tasks.taskNo` for a nested task); a starting date after the ending date returns
+`InvalidParameter` on the date that was sent. Other native validation returns
+`BusinessCentralError`. `Projects.Statistics.Get`, `Projects.BudgetVsActual.Get`, `Projects.Usage.Get`, `Projects.Usage.Link`, `Projects.WIP.Get` and
+`Projects.WIP.Calculate` also return `RecordNotFound` for an unknown record, with
 `parameter`, `received` and a translated `error` and `nextStep`.
 Permission checks return `PermissionDenied` before licensing or writes. All native
 writes use validation and table triggers in one rollback boundary. Foundation's
@@ -153,7 +156,8 @@ give the same amounts as separate calls, and a line discount per cent is kept.
 `projectNo` identifies the source. `targetProjectNo` is a new project number (20
 characters maximum). Optional `description`, `sellToCustomerNo` and
 `billToCustomerNo` override copied header fields. Both task-range endpoints are
-inclusive and may be omitted. `planningLineType` is `Both` (default), `Budget` or
+inclusive and may be omitted; a number that is sent must be a task of the source project
+(`RecordNotFound`), and `fromTaskNo` must not exceed `toTaskNo` (`InvalidParameter`). `planningLineType` is `Both` (default), `Budget` or
 `Billable`. Quantity, price and dimension flags default to true and must be JSON
 Booleans. Native Copy Job creates the target in Planning status and applies the
 selected options. Success returns the new `projectNo` and `sourceProjectNo`.
@@ -399,9 +403,9 @@ Returns `status`, `periodType` and `rows`. Each row contains `resourceNo`, `from
 | `periodType` | Required: `day`, `week`, `month`, `quarter` or `year`. |
 | `fromDate`, `toDate` | Required inclusive ISO dates. Partial periods are clipped; weeks end Sunday. Maximum 53 periods. |
 
-`capacity` sums Res. Capacity Entry quantities. `timeSheetHours` sums active and archived Time Sheet Detail quantities for all statuses and types by work date. `usage` sums Res. Ledger Entry **Usage** quantities in the resource base unit by posting date, including negative corrections; Sale entries are excluded. Capacity and usage use the resource base unit. Time-sheet quantities are native hours. Time-sheet hours can overlap posted usage: do not add them together. Missing entries return zero.
+`capacity` sums Res. Capacity Entry quantities. `timeSheetHours` sums the day entries of the resource's open and archived time sheets (found through the time sheet header), on the days inside each period. Every status and line type counts, absence too. `usage` sums Res. Ledger Entry **Usage** quantities in the resource base unit by posting date, including negative corrections; Sale entries are excluded. Capacity and usage use the resource base unit. Time-sheet quantities are native hours. Time-sheet hours can overlap posted usage: do not add them together. Missing entries return zero.
 
-The call changes no business data. It requires Projects to be enabled and the caller to have read access to Resource, Resource Group, Res. Capacity Entry, Res. Ledger Entry, Time Sheet Detail and Time Sheet Detail Archive. Business Central security filters continue to apply.
+The call changes no business data. It requires Projects to be enabled and the caller to have read access to Resource, Resource Group, Res. Capacity Entry, Res. Ledger Entry, Time Sheet Header, Time Sheet Header Archive, Time Sheet Detail and Time Sheet Detail Archive. Business Central security filters continue to apply.
 
 Invalid period types return `InvalidParameter`; more than 53 periods returns `LimitExceeded`. Missing/invalid/unknown parameters, nonexistent selectors and conflicting resource/group selectors return a Bifröst error code with a localized `nextStep`. Help is available in en-US (1033) and is-IS (1039).
 

@@ -85,12 +85,17 @@ codeunit 70013567 "TS Native Runner ori"
     local procedure CheckApprover(SheetNo: Code[20])
     var
         Header: Record "Time Sheet Header";
+        Context: Codeunit "TS Native Context ori";
         ApproverErr: Label 'Only the approver named on the time sheet can approve.', Comment = 'is-IS=Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur samþykkt.';
+        RejectApproverErr: Label 'Only the approver named on the time sheet can reject.', Comment = 'is-IS=Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur hafnað.';
     begin
         Header.ReadIsolation := IsolationLevel::UpdLock;
         Header.Get(SheetNo);
         if (Header."Approver User ID" = '') or (Header."Approver User ID" <> UpperCase(UserId())) then
-            Error(ErrorInfo.Create(ApproverErr));
+            if Context.GetOperation() = 3 then
+                Error(ErrorInfo.Create(RejectApproverErr))
+            else
+                Error(ErrorInfo.Create(ApproverErr));
     end;
 
     local procedure CheckOwner(SheetNo: Code[20])
