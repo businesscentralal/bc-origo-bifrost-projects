@@ -96,9 +96,12 @@ or time sheet operations in these six types.
 Malformed or null values, overlong codes, invalid dates/enums and wrong-shaped
 nested arrays return `InvalidParameterFormat`; missing/empty identifiers return
 `MissingParameter`. Multiple problems return `MultipleErrors` with every parameter
-path. Native validation and duplicate/missing records return `BusinessCentralError`.
-`Projects.Usage.Get`, `Projects.Usage.Link`, `Projects.WIP.Get` and
-`Projects.WIP.Calculate` instead return `RecordNotFound` for an unknown record, with
+path. An unknown project, task, customer or currency returns `RecordNotFound` with
+`parameter` and `received`; a task that already exists returns `PreconditionFailed` on
+`taskNo` (`tasks.taskNo` for a nested task); a starting date after the ending date returns
+`InvalidParameter` on the date that was sent. Other native validation returns
+`BusinessCentralError`. `Projects.Statistics.Get`, `Projects.BudgetVsActual.Get`, `Projects.Usage.Get`, `Projects.Usage.Link`, `Projects.WIP.Get` and
+`Projects.WIP.Calculate` also return `RecordNotFound` for an unknown record, with
 `parameter`, `received` and a translated `error` and `nextStep`.
 Permission checks return `PermissionDenied` before licensing or writes. All native
 writes use validation and table triggers in one rollback boundary. Foundation's
@@ -153,7 +156,8 @@ give the same amounts as separate calls, and a line discount per cent is kept.
 `projectNo` identifies the source. `targetProjectNo` is a new project number (20
 characters maximum). Optional `description`, `sellToCustomerNo` and
 `billToCustomerNo` override copied header fields. Both task-range endpoints are
-inclusive and may be omitted. `planningLineType` is `Both` (default), `Budget` or
+inclusive and may be omitted; a number that is sent must be a task of the source project
+(`RecordNotFound`), and `fromTaskNo` must not exceed `toTaskNo` (`InvalidParameter`). `planningLineType` is `Both` (default), `Budget` or
 `Billable`. Quantity, price and dimension flags default to true and must be JSON
 Booleans. Native Copy Job creates the target in Planning status and applies the
 selected options. Success returns the new `projectNo` and `sourceProjectNo`.
