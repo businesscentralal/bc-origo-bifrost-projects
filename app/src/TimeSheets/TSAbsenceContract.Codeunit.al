@@ -15,8 +15,8 @@ codeunit 70013552 "TS Absence Contract ori"
         ResourceParameterLbl: Label 'Resource number, together with date, when timeSheetNo is omitted. Date also supplies the day for quantity.', Comment = 'is-IS=Númer forða ásamt date þegar timeSheetNo er sleppt. Date gefur einnig dag fyrir quantity.';
         DateParameterLbl: Label 'ISO date inside the time sheet. With resourceNo it selects the sheet; with timeSheetNo and quantity it is the quantity day.', Comment = 'is-IS=ISO-dagsetning innan tímaskýrslunnar. Með resourceNo velur hún tímaskýrslu; með timeSheetNo og quantity er hún dagur magnsins.';
         CauseParameterLbl: Label 'Cause of absence code.', Comment = 'is-IS=Kóði fjarvistarástæðu.';
-        HoursParameterLbl: Label 'Days as objects with date and quantity. Do not combine with quantity.', Comment = 'is-IS=Dagar sem hlutir með date og quantity. Ekki nota með quantity.';
-        QuantityParameterLbl: Label 'Hours on date. Send with timeSheetNo plus date, or with resourceNo and date. Do not combine with hours.', Comment = 'is-IS=Klukkustundir á date. Sendu með timeSheetNo ásamt date eða með resourceNo og date. Ekki nota með hours.';
+        HoursParameterLbl: Label 'Days as objects with only date and quantity. Send each date once, with quantity from 0 to 24 hours. Do not combine with quantity.', Locked = true;
+        QuantityParameterLbl: Label 'Hours on date, from 0 to 24. Send with timeSheetNo plus date, or with resourceNo and date. Do not combine with hours.', Locked = true;
         SubjectDescriptionLbl: Label 'The Business Central time sheet operation addressed by the request.', Comment = 'is-IS=Aðgerðin á tímaskýrslu í Business Central sem beiðnin á við.';
         TargetDescriptionLbl: Label 'Time sheet number, or omit it and send resourceNo plus date.', Comment = 'is-IS=Númer tímaskýrslu eða slepptu því og sendu resourceNo ásamt date.';
         SuccessDescriptionLbl: Label 'Success.', Comment = 'is-IS=Tókst.';
@@ -44,6 +44,9 @@ codeunit 70013552 "TS Absence Contract ori"
         InvalidHoursMessageLbl: Label 'Hours dates must be unique and inside the time sheet period.', Comment = 'is-IS=Dagsetningar klukkustunda verða að vera einstakar og innan tímabils tímaskýrslunnar.';
         InvalidHoursDescriptionLbl: Label 'A requested hour date is outside the selected time sheet or appears more than once.', Comment = 'is-IS=Dagsetning klukkustunda er utan valinnar tímaskýrslu eða birtist oftar en einu sinni.';
         InvalidHoursNextLbl: Label 'Send each date once and keep every date inside the time sheet period.', Comment = 'is-IS=Sendu hverja dagsetningu einu sinni og haltu öllum dagsetningum innan tímabils tímaskýrslunnar.';
+        HoursRangeMessageLbl: Label 'Hours must be from 0 to 24 for each date.', Locked = true;
+        HoursRangeDescriptionLbl: Label 'An entry has hours below 0 or above 24. The limit is for each entry; hours on other lines of the day are not added. Nothing is written.', Locked = true;
+        HoursRangeNextLbl: Label 'Send hours from 0 to 24 for each date.', Locked = true;
         PermissionMessageLbl: Label 'The caller cannot run this type.', Comment = 'is-IS=Kallandinn getur ekki keyrt þessa tegund.';
         PermissionDescriptionLbl: Label 'This type needs write access to time sheets.', Comment = 'is-IS=Þessi tegund þarf skrifheimild á tímaskýrslum.';
         PermissionNextLbl: Label 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', Comment = 'is-IS=Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.';
@@ -136,6 +139,7 @@ codeunit 70013552 "TS Absence Contract ori"
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, IdentifierMessageLbl, IdentifierDescriptionLbl, IdentifierNextLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, ConflictMessageLbl, ConflictDescriptionLbl, ConflictNextLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidLine, InvalidHoursMessageLbl, InvalidHoursDescriptionLbl, InvalidHoursNextLbl));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, HoursRangeMessageLbl, HoursRangeDescriptionLbl, HoursRangeNextLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionMessageLbl, PermissionDescriptionLbl, PermissionNextLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, EmployeeMessageLbl, EmployeeDescriptionLbl, EmployeeNextLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, CauseMessageLbl, CauseMissingDescriptionLbl, CauseNextLbl));

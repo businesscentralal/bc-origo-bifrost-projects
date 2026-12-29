@@ -1371,6 +1371,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verkhluti, áætlunarlína, afrita</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Copy Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 807724984 - Method 4226980331 - NamedType 187426885" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A project needs a bill-to customer before it can have tasks.</source>
+          <target>Verkefni þarf reikningsviðskiptamann áður en það getur fengið verkhluta.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Verkefni þarf reikningsviðskiptamann áður en það getur fengið verkhluta.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method RequireCustomer - NamedType NeedCustomerErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 807724984 - Method 4226980331 - NamedType 3663000541" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send billToCustomerNo, or create the project without copyTasksFrom and tasks and use Projects.Task.CopyFrom when the customer is set.</source>
+          <target>Sendu billToCustomerNo, eða stofnaðu verkefnið án copyTasksFrom og tasks og notaðu Projects.Task.CopyFrom þegar viðskiptamaðurinn hefur verið settur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu billToCustomerNo, eða stofnaðu verkefnið án copyTasksFrom og tasks og notaðu Projects.Task.CopyFrom þegar viðskiptamaðurinn hefur verið settur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method RequireCustomer - NamedType NeedCustomerNextLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 807724984 - Method 3657829122 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send copyTasksFrom with the documented copy options, types and values.</source>
           <target>Sendu copyTasksFrom með skjalfestum afritunarvalkostum, gagnategundum og gildum.</target>
@@ -1402,9 +1414,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Copy ori - Method Validate - NamedType FindLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 759381675 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Creates project headers with optional tasks and planning lines. billToCustomerNo is optional at creation, but the project needs a bill-to customer before it can be invoiced.</source>
-          <target>Stofnar nýtt verkefni með valfrjálsum verkhlutum og áætlunarlínum. billToCustomerNo er valfrjálst við stofnun, en verkefnið þarf reikningsviðskiptavin áður en hægt er að reikningsfæra það.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Stofnar nýtt verkefni með valfrjálsum verkhlutum og áætlunarlínum. billToCustomerNo er valfrjálst við stofnun, en verkefnið þarf reikningsviðskiptavin áður en hægt er að reikningsfæra það.</note>
+          <source>Creates project headers with optional tasks and planning lines. billToCustomerNo is required with tasks or copyTasksFrom; without them it is needed before invoicing.</source>
+          <target>Stofnar nýtt verkefni með valfrjálsum verkhlutum og áætlunarlínum. billToCustomerNo er nauðsynlegt með tasks eða copyTasksFrom; án þeirra þarf það áður en reikningsfært er.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stofnar nýtt verkefni með valfrjálsum verkhlutum og áætlunarlínum. billToCustomerNo er nauðsynlegt með tasks eða copyTasksFrom; án þeirra þarf það áður en reikningsfært er.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 759381675 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
@@ -1412,12 +1424,6 @@
           <target>verkefni, verkefnis, verkhluti, áætlunarlína, stofna, nýtt verkefni, stofna verkefni</target>
           <note from="Developer" annotates="general" priority="2">is-IS=verkefni, verkefnis, verkhluti, áætlunarlína, stofna, nýtt verkefni, stofna verkefni</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 759381675 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
-          <source>billToCustomerNo is optional on Create: a project is created without it, but it needs a bill-to customer before it can be invoiced (Business Central checks this when invoicing), so set it early; see the example. Only supplied fields change. Nested records default to Create; operation Update explicitly changes an existing task or planning line. All changes roll back on a native error. No time sheets are processed. Send copyTasksFrom with an existing project number to copy its tasks into the new project, as the Copy Project Tasks action does; fromTaskNo and toTaskNo limit the task range. Planning lines are copied only when copyPlanningLines is true; copyPrices, copyQuantity and planningLineType then apply, and copyDimensions applies to the tasks. copyTasksFrom cannot be combined with tasks, and the copy options need copyTasksFrom.</source>
-          <target>billToCustomerNo er valfrjálst við Create: verkefni er stofnað án þess, en það þarf reikningsviðskiptavin áður en hægt er að reikningsfæra það (Business Central athugar það við reikningsfærslu), svo stilltu hann snemma; sjá dæmið. Aðeins innsendar upplýsingar breytast. Innfelldar færslur eru sjálfgefið stofnaðar; aðgerðin Update breytir fyrirliggjandi verkhluta eða áætlunarlínu. Allar breytingar eru afturkallaðar við innbyggða villu. Tímaskýrslur eru ekki unnar. Sendu copyTasksFrom með númeri fyrirliggjandi verkefnis til að afrita verkhluta þess í nýja verkefnið, eins og aðgerðin Afrita verkhluta gerir; fromTaskNo og toTaskNo afmarka bil verkhluta. Áætlunarlínur eru aðeins afritaðar þegar copyPlanningLines er true; copyPrices, copyQuantity og planningLineType gilda þá og copyDimensions gildir um verkhluta. Ekki er hægt að nota copyTasksFrom með tasks og afritunarvalkostirnir krefjast copyTasksFrom.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=billToCustomerNo er valfrjálst við Create: verkefni er stofnað án þess, en það þarf reikningsviðskiptavin áður en hægt er að reikningsfæra það (Business Central athugar það við reikningsfærslu), svo stilltu hann snemma; sjá dæmið. Aðeins innsendar upplýsingar breytast. Innfelldar færslur eru sjálfgefið stofnaðar; aðgerðin Update breytir fyrirliggjandi verkhluta eða áætlunarlínu. Allar breytingar eru afturkallaðar við innbyggða villu. Tímaskýrslur eru ekki unnar. Sendu copyTasksFrom með númeri fyrirliggjandi verkefnis til að afrita verkhluta þess í nýja verkefnið, eins og aðgerðin Afrita verkhluta gerir; fromTaskNo og toTaskNo afmarka bil verkhluta. Áætlunarlínur eru aðeins afritaðar þegar copyPlanningLines er true; copyPrices, copyQuantity og planningLineType gilda þá og copyDimensions gildir um verkhluta. Ekki er hægt að nota copyTasksFrom með tasks og afritunarvalkostirnir krefjast copyTasksFrom.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Create Impl ori - Method GetNotes - NamedType NotesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2056570736 - NamedType 1603276784" size-unit="char" translate="yes" xml:space="preserve">
           <source>Visit brief for project %1, task %2.</source>
@@ -2476,9 +2482,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Report Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3987711189 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Read only: nothing is posted or changed. Monetary amounts use local currency. Date filters are inclusive and apply to posting dates and planning dates. Analysis uses fixed budget, actual, billable and invoiced price/cost columns and omits tasks whose selected amounts are all zero. wipToGL accepts project and dates; taskNo is refused. register requires registerNo and intersects optional project/task/date filters. Custom layouts and scheduling are not supported.</source>
-          <target>Aðeins til lestrar: ekkert er bókað eða breytt. Fjárhæðir eru í staðbundnum gjaldmiðli. Dagsetningasíur eru meðtaldar og gilda um bókunar- og áætlunardagsetningar. Greining notar fasta verð- og kostnaðardálka fyrir áætlun, rauntölur, reikningshæfar og reikningsfærðar fjárhæðir og sleppir verkhlutum þar sem allar valdar fjárhæðir eru núll. wipToGL tekur verkefni og dagsetningar; taskNo er hafnað. register krefst registerNo og sker saman valfrjálsar verkefnis-, verkhluta- og dagsetningasíur. Sérsniðin útlit og tímasetning eru ekki studd.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins til lestrar: ekkert er bókað eða breytt. Fjárhæðir eru í staðbundnum gjaldmiðli. Dagsetningasíur eru meðtaldar og gilda um bókunar- og áætlunardagsetningar. Greining notar fasta verð- og kostnaðardálka fyrir áætlun, rauntölur, reikningshæfar og reikningsfærðar fjárhæðir og sleppir verkhlutum þar sem allar valdar fjárhæðir eru núll. wipToGL tekur verkefni og dagsetningar; taskNo er hafnað. register krefst registerNo og sker saman valfrjálsar verkefnis-, verkhluta- og dagsetningasíur. Sérsniðin útlit og tímasetning eru ekki studd.</note>
+          <source>Read only: nothing is posted or changed. Monetary amounts use local currency. Date filters are inclusive and apply to posting dates and planning dates. Analysis uses fixed budget, actual, billable and invoiced price/cost columns. With format json it leaves out every task, of any type, whose selected amounts are all zero; the pdf is the standard report and shows headings and totals as that report does. wipToGL accepts project and dates; taskNo is refused. register requires registerNo and intersects optional project/task/date filters. Custom layouts and scheduling are not supported.</source>
+          <target>Aðeins til lestrar: ekkert er bókað eða breytt. Fjárhæðir eru í staðbundnum gjaldmiðli. Dagsetningasíur eru meðtaldar og gilda um bókunar- og áætlunardagsetningar. Greining notar fasta verð- og kostnaðardálka fyrir áætlun, rauntölur, reikningshæfar og reikningsfærðar fjárhæðir. Með format json sleppir hún öllum verkhlutum, af hvaða tegund sem er, þar sem allar valdar fjárhæðir eru núll; pdf er staðlaða skýrslan og sýnir yfirskriftir og samtölur eins og hún gerir. wipToGL tekur verkefni og dagsetningar; taskNo er hafnað. register krefst registerNo og sker saman valfrjálsar verkefnis-, verkhluta- og dagsetningasíur. Sérsniðin útlit og tímasetning eru ekki studd.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins til lestrar: ekkert er bókað eða breytt. Fjárhæðir eru í staðbundnum gjaldmiðli. Dagsetningasíur eru meðtaldar og gilda um bókunar- og áætlunardagsetningar. Greining notar fasta verð- og kostnaðardálka fyrir áætlun, rauntölur, reikningshæfar og reikningsfærðar fjárhæðir. Með format json sleppir hún öllum verkhlutum, af hvaða tegund sem er, þar sem allar valdar fjárhæðir eru núll; pdf er staðlaða skýrslan og sýnir yfirskriftir og samtölur eins og hún gerir. wipToGL tekur verkefni og dagsetningar; taskNo er hafnað. register krefst registerNo og sker saman valfrjálsar verkefnis-, verkhluta- og dagsetningasíur. Sérsniðin útlit og tímasetning eru ekki studd.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Report Impl ori - Method GetNotes - NamedType NotesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3987711189 - Method 3650283039 - NamedType 2623225019" size-unit="char" translate="yes" xml:space="preserve">
@@ -5331,12 +5337,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Skráðar klukkustundir eftir dögum.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Absence Contract ori - NamedType HoursDescriptionLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 2970237504 - NamedType 1166202756" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Days as objects with date and quantity. Do not combine with quantity.</source>
-          <target>Dagar sem hlutir með date og quantity. Ekki nota með quantity.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Dagar sem hlutir með date og quantity. Ekki nota með quantity.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Absence Contract ori - NamedType HoursParameterLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 2970237504 - NamedType 1969710609" size-unit="char" translate="yes" xml:space="preserve">
           <source>The time sheet, resource or cause was not found.</source>
           <target>Tímaskýrslan, forðinn eða fjarvistarástæðan fannst ekki.</target>
@@ -5432,12 +5432,6 @@
           <target>Kallandinn hefur heimildasamstæðurnar BIFROST Full ori og PROJ TS ADMIN ori.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn hefur heimildasamstæðurnar BIFROST Full ori og PROJ TS ADMIN ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Absence Contract ori - NamedType PermissionPreconditionLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2970237504 - NamedType 3258586172" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Hours on date. Send with timeSheetNo plus date, or with resourceNo and date. Do not combine with hours.</source>
-          <target>Klukkustundir á date. Sendu með timeSheetNo ásamt date eða með resourceNo og date. Ekki nota með hours.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Klukkustundir á date. Sendu með timeSheetNo ásamt date eða með resourceNo og date. Ekki nota með hours.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Absence Contract ori - NamedType QuantityParameterLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2970237504 - NamedType 2691920837" size-unit="char" translate="yes" xml:space="preserve">
           <source>The type is also listed with the other message types.</source>
@@ -5576,6 +5570,18 @@
           <target>Lagfærðu línuna og sendu aftur inn.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Lagfærðu línuna og sendu aftur inn.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Absence Mgt ori - NamedType FixLineNextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2461216604 - NamedType 3795031239" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Hours must be from 0 to 24 for each date.</source>
+          <target>Klukkustundir verða að vera frá 0 til 24 fyrir hverja dagsetningu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Klukkustundir verða að vera frá 0 til 24 fyrir hverja dagsetningu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Absence Mgt ori - NamedType HoursRangeMsg</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2461216604 - NamedType 2271257581" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send hours from 0 to 24 for each date.</source>
+          <target>Sendu klukkustundir frá 0 til 24 fyrir hverja dagsetningu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu klukkustundir frá 0 til 24 fyrir hverja dagsetningu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Absence Mgt ori - NamedType HoursRangeNextTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2461216604 - NamedType 2087608894" size-unit="char" translate="yes" xml:space="preserve">
           <source>The identifier does not match a record.</source>
@@ -6153,12 +6159,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Bókuðu verkbókarlínurnar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType PostLinesLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 1511314431" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Standard (default): one number per line. ByDate: one per date in date order. Single: one for all lines, taken for the earliest date. ByDate and Single require a batch number series. Numbers continue after the valid numbers waiting in the batch; existing document groups must match standard posting sequence. Post records every posted number in the batch number series.</source>
-          <target>Standard (sjálfgefið): eitt númer á línu. ByDate: eitt á dagsetningu í dagsetningarröð. Single: eitt á allar línur, tekið fyrir fyrstu dagsetningu. ByDate og Single krefjast númeraraðar á bókinni. Númer halda áfram á eftir gildum númerum sem bíða í bókinni; fyrirliggjandi fylgiskjalahópar verða að fylgja staðlaðri bókunarröð. Post skráir hvert bókað númer í númeraröð bókarinnar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Standard (sjálfgefið): eitt númer á línu. ByDate: eitt á dagsetningu í dagsetningarröð. Single: eitt á allar línur, tekið fyrir fyrstu dagsetningu. ByDate og Single krefjast númeraraðar á bókinni. Númer halda áfram á eftir gildum númerum sem bíða í bókinni; fyrirliggjandi fylgiskjalahópar verða að fylgja staðlaðri bókunarröð. Post skráir hvert bókað númer í númeraröð bókarinnar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType PostMethodLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 753778939" size-unit="char" translate="yes" xml:space="preserve">
           <source>Only when archive is true: the time sheets not archived, with the reason UnpostedLines, OpenLines or PeriodNotEnded.</source>
           <target>Aðeins þegar archive er true: tímaskýrslur sem voru ekki settar í geymslu, ásamt ástæðunni UnpostedLines, OpenLines eða PeriodNotEnded.</target>
@@ -6170,12 +6170,6 @@
           <target>Skilar postedLines, bókuðu línunum og þeim tímaskýrsludögum sem var sleppt af því að þeir bíða þegar í verkbók, ásamt bókinni. Með archive=true skilar það einnig archivedTimeSheets og notArchivedTimeSheets með ástæðunum UnpostedLines, OpenLines og PeriodNotEnded. Bókun staðfestir færslurnar. Ekki er hægt að afturkalla bókaðar færslur.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Skilar postedLines, bókuðu línunum og þeim tímaskýrsludögum sem var sleppt af því að þeir bíða þegar í verkbók, ásamt bókinni. Með archive=true skilar það einnig archivedTimeSheets og notArchivedTimeSheets með ástæðunum UnpostedLines, OpenLines og PeriodNotEnded. Bókun staðfestir færslurnar. Ekki er hægt að afturkalla bókaðar færslur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType PostNotesLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 3532086595" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Posts the approved time sheet days that match the filters, through the same selection and standard journal suggestion as PreviewPost and TransferToJournal, and commits. Run Projects.TimeSheet.PreviewPost first with the same filters. PreviewPost shows the whole resulting batch, including lines already there; Post posts only the new selected lines and leaves lines already in the batch. Chargeable lines post as Billable, other lines with a blank line type, so posting adds no budget lines. All or nothing. This operation is irreversible. Unknown keys are refused.</source>
-          <target>Bókar samþykkta tímaskýrsludaga sem passa við síurnar, með sama vali og stöðluðum tillögum í verkbók og PreviewPost og TransferToJournal, og staðfestir færslurnar. Keyrðu fyrst Projects.TimeSheet.PreviewPost með sömu síum. PreviewPost sýnir alla bókina eins og hún verður, einnig línur sem eru þar fyrir; Post bókar aðeins nýju völdu línurnar og skilur línur sem eru fyrir í bókinni eftir. Reikningshæfar línur bókast sem Reikningshæft, aðrar með auða línugerð, svo bókun bætir ekki við áætlunarlínum. Allt eða ekkert. Aðgerðin er óafturkræf. Óþekktum lyklum er hafnað.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Bókar samþykkta tímaskýrsludaga sem passa við síurnar, með sama vali og stöðluðum tillögum í verkbók og PreviewPost og TransferToJournal, og staðfestir færslurnar. Keyrðu fyrst Projects.TimeSheet.PreviewPost með sömu síum. PreviewPost sýnir alla bókina eins og hún verður, einnig línur sem eru þar fyrir; Post bókar aðeins nýju völdu línurnar og skilur línur sem eru fyrir í bókinni eftir. Reikningshæfar línur bókast sem Reikningshæft, aðrar með auða línugerð, svo bókun bætir ekki við áætlunarlínum. Allt eða ekkert. Aðgerðin er óafturkræf. Óþekktum lyklum er hafnað.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType PostOverviewLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 3304675574" size-unit="char" translate="yes" xml:space="preserve">
           <source>Time sheet days skipped because they already wait in a project journal, with their batch.</source>
@@ -7064,6 +7058,18 @@
           <target>Fjarlægðu óþekkta viðfangið.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu óþekkta viðfangið.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Mgt ori - NamedType UnknownTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 941417072 - NamedType 3781420339" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Post or delete the waiting lines in that batch, or send a journalBatch without waiting lines.</source>
+          <target>Bókaðu línurnar sem bíða í þeirri bók eða eyddu þeim, eða sendu journalBatch þar sem engar línur bíða.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bókaðu línurnar sem bíða í þeirri bók eða eyddu þeim, eða sendu journalBatch þar sem engar línur bíða.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Mgt ori - NamedType WaitingLinesNextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 941417072 - NamedType 2480524834" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The journal batch has lines waiting to be posted. Posting into it would block their document numbers, so nothing was posted and no number was used.</source>
+          <target>Verkbókin er með línur sem bíða bókunar. Bókun í hana myndi loka fyrir fylgiskjalsnúmer þeirra og því var ekkert bókað og ekkert númer notað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Verkbókin er með línur sem bíða bókunar. Bókun í hana myndi loka fyrir fylgiskjalsnúmer þeirra og því var ekkert bókað og ekkert númer notað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Journal Mgt ori - NamedType WaitingLinesTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1628562426 - NamedType 3922790315" size-unit="char" translate="yes" xml:space="preserve">
           <source>Posting creates another billable planning line for work that already has a billable planning line.</source>

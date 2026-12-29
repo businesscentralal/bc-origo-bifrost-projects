@@ -25,6 +25,10 @@ codeunit 97142 "TS Absence Reg Tests"
     var
         Library: Codeunit "Projects Test Library ori";
         Assert: Codeunit "Library Assert";
+        RangeNextEnTok: Label 'Send hours from 0 to 24 for each date.', Locked = true;
+        RangeNextIsTok: Label 'Sendu klukkustundir frá 0 til 24 fyrir hverja dagsetningu.', Locked = true;
+        RemoveKeyEnTok: Label 'Remove the unknown key.', Locked = true;
+        RemoveKeyIsTok: Label 'Fjarlægðu óþekkta lykilinn.', Locked = true;
 
     /// <summary>#214 AC2: an unlicensed direct call is refused with the licence error and writes nothing.</summary>
     [Test]
@@ -406,6 +410,110 @@ codeunit 97142 "TS Absence Reg Tests"
         Assert.IsTrue(Line.IsEmpty(), 'Duplicate hour dates must not leave a partial line.');
     end;
 
+    /// <summary>#289 AC1: hours below 0 or above 24 are refused in both forms and languages, and nothing is written.</summary>
+    [Test]
+    procedure Scenario_289_AC1_HoursOutsideRange_RefusedWritesNothing()
+    var
+        SheetNo: Code[20];
+        Quantity: Decimal;
+        LanguageId: Integer;
+    begin
+        SheetNo := CreateAbsenceSheet();
+        foreach LanguageId in LanguageIds() do
+            foreach Quantity in OutsideRange() do begin
+                AssertHoursRefused(ShortRequest(SheetNo, Quantity), SheetNo, LanguageId, 'InvalidParameter', 'quantity', RangeNextEnTok, RangeNextIsTok);
+                AssertHoursRefused(ListRequest(SheetNo, Quantity), SheetNo, LanguageId, 'InvalidParameter', 'hours', RangeNextEnTok, RangeNextIsTok);
+            end;
+    end;
+
+    /// <summary>#289 AC1: 0 and 24 are inside the range in both forms and are stored as sent.</summary>
+    [Test]
+    procedure Scenario_289_AC1_RangeLimits_AreAccepted()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Detail: Record "Time Sheet Detail";
+        SheetNo: Code[20];
+        Total: Decimal;
+    begin
+        SheetNo := CreateAbsenceSheet();
+        Execute(TempArgument, "Message Type ori"::"Projects.Absence.Register", ShortRequest(SheetNo, 0));
+        AssertSuccess(TempArgument);
+        Execute(TempArgument, "Message Type ori"::"Projects.Absence.Register", ShortRequest(SheetNo, 24));
+        AssertSuccess(TempArgument);
+        // The limit is for each entry: a second line with 24 hours on the same day is accepted.
+        Execute(TempArgument, "Message Type ori"::"Projects.Absence.Register", ListRequest(SheetNo, 24));
+        AssertSuccess(TempArgument);
+        Execute(TempArgument, "Message Type ori"::"Projects.Absence.Register", ListRequest(SheetNo, 0));
+        AssertSuccess(TempArgument);
+        Detail.SetRange("Time Sheet No.", SheetNo);
+        Detail.SetRange(Date, DateInSheet(WorkDate(), false));
+        if Detail.FindSet() then
+            repeat
+                Total += Detail.Quantity;
+            until Detail.Next() = 0;
+        Assert.AreEqual(4, Detail.Count(), 'Every accepted entry is stored.');
+        Assert.AreEqual(48, Total, 'The hours are stored as sent.');
+    end;
+
+    /// <summary>#289 AC2: an unknown key in an hours entry is refused by its path, also when another key is missing.</summary>
+    [Test]
+    procedure Scenario_289_AC2_UnknownEntryKey_RefusedWritesNothing()
+    var
+        Request: JsonObject;
+        SheetNo: Code[20];
+        LanguageId: Integer;
+    begin
+        SheetNo := CreateAbsenceSheet();
+        foreach LanguageId in LanguageIds() do begin
+            Request := ListRequest(SheetNo, 1);
+            AddEntryKey(Request, 0, 'y');
+            AssertHoursRefused(Request, SheetNo, LanguageId, 'UnknownParameter', 'hours.y', RemoveKeyEnTok, RemoveKeyIsTok);
+        end;
+    end;
+
+    /// <summary>#289: one wrong entry after a correct one refuses the whole call.</summary>
+    [Test]
+    procedure Scenario_289_OneWrongEntry_RefusesWholeCall()
+    var
+        Request: JsonObject;
+        SheetNo: Code[20];
+        SecondDate: Date;
+    begin
+        SheetNo := CreateAbsenceSheet();
+        SecondDate := DateInSheet(WorkDate(), true);
+        Request := ListRequest(SheetNo, 8);
+        AddHour(Request, SecondDate, 24.5);
+        AssertHoursRefused(Request, SheetNo, 1033, 'InvalidParameter', 'hours', RangeNextEnTok, RangeNextIsTok);
+        Request := ListRequest(SheetNo, 8);
+        AddHour(Request, SecondDate, 8);
+        AddEntryKey(Request, 1, 'note');
+        AssertHoursRefused(Request, SheetNo, 1033, 'UnknownParameter', 'hours.note', RemoveKeyEnTok, RemoveKeyIsTok);
+    end;
+
+    /// <summary>#289 AC3: the help states the range for both forms and lists the refusal; the text is English at both LCIDs.</summary>
+    [Test]
+    procedure Scenario_289_AC3_Help_StatesRange()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Request: JsonObject;
+        Row: JsonToken;
+        Types: JsonArray;
+        LanguageId: Integer;
+    begin
+        Types.Add('Projects.Absence.Register');
+        Request.Add('messageTypes', Types);
+        Request.Add('detail', 'full');
+        Request.Add('lcid', 0);
+        foreach LanguageId in LanguageIds() do begin
+            Request.Replace('lcid', LanguageId);
+            Execute(TempArgument, "Message Type ori"::"Help.Implementation.Get", Request);
+            TempArgument.GetResponseJson().SelectToken('result[0]', Row);
+            Assert.IsTrue(ReadText(Row.AsObject(), 'parameters').Contains('quantity from 0 to 24 hours'), 'The hours parameter states the range.');
+            Assert.IsTrue(ReadText(Row.AsObject(), 'parameters').Contains('Hours on date, from 0 to 24.'), 'The quantity parameter states the range.');
+            Assert.IsTrue(ReadText(Row.AsObject(), 'errors').Contains(RangeNextEnTok), 'The errors chapter lists the refusal.');
+        end;
+    end;
+
     /// <summary>The public help contract keeps chapters English and localizes its catalogue.</summary>
     [Test]
     procedure Scenario_AC08_IcelandicCatalogue_EnglishChapters()
@@ -445,6 +553,79 @@ codeunit 97142 "TS Absence Reg Tests"
         IcelandicParameters := ReadText(IcelandicRow, 'parameters');
         Assert.IsTrue(EnglishParameters.Contains('causeOfAbsenceCode'), 'Help must include absence parameters.');
         Assert.AreEqual(EnglishParameters, IcelandicParameters, 'Help chapters remain English at both LCIDs.');
+    end;
+
+    local procedure CreateAbsenceSheet(): Code[20]
+    var
+        ResourceNo: Code[20];
+    begin
+        EnsureHrSetup();
+        ResourceNo := CreateResource(true);
+        LinkEmployee(ResourceNo);
+        EnsureAccountingPeriod(WorkDate());
+        exit(CreateSheet(ResourceNo, WorkDate(), UserId()));
+    end;
+
+    local procedure ShortRequest(SheetNo: Code[20]; Quantity: Decimal) Request: JsonObject
+    begin
+        Request.Add('timeSheetNo', SheetNo);
+        Request.Add('causeOfAbsenceCode', CreateCause());
+        Request.Add('date', Format(DateInSheet(WorkDate(), false), 0, 9));
+        Request.Add('quantity', Quantity);
+    end;
+
+    local procedure ListRequest(SheetNo: Code[20]; Quantity: Decimal) Request: JsonObject
+    begin
+        Request.Add('timeSheetNo', SheetNo);
+        Request.Add('causeOfAbsenceCode', CreateCause());
+        AddHour(Request, DateInSheet(WorkDate(), false), Quantity);
+    end;
+
+    local procedure AddEntryKey(var Request: JsonObject; Index: Integer; KeyName: Text)
+    var
+        Entry: JsonToken;
+    begin
+        Request.GetArray('hours').Get(Index, Entry);
+        Entry.AsObject().Add(KeyName, 2);
+    end;
+
+    local procedure LanguageIds() Ids: List of [Integer]
+    begin
+        Ids.Add(1033);
+        Ids.Add(1039);
+    end;
+
+    local procedure OutsideRange() Values: List of [Decimal]
+    begin
+        Values.Add(-1);
+        Values.Add(-0.01);
+        Values.Add(24.01);
+        Values.Add(25);
+    end;
+
+    local procedure AssertHoursRefused(Request: JsonObject; SheetNo: Code[20]; LanguageId: Integer; ExpectedCode: Text; ExpectedParameter: Text; NextEnglish: Text; NextIcelandic: Text)
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Detail: Record "Time Sheet Detail";
+        Line: Record "Time Sheet Line";
+        ExpectedNext: Text;
+        PreviousLanguage: Integer;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        ExpectedNext := Library.LocalizedText(NextEnglish, NextIcelandic);
+        Execute(TempArgument, "Message Type ori"::"Projects.Absence.Register", Request);
+        GlobalLanguage(PreviousLanguage);
+        AssertRefusal(TempArgument, ExpectedCode, ExpectedParameter, ExpectedNext);
+        Line.SetRange("Time Sheet No.", SheetNo);
+        Assert.IsTrue(Line.IsEmpty(), 'A refused call must not write a line.');
+        Detail.SetRange("Time Sheet No.", SheetNo);
+        Assert.IsTrue(Detail.IsEmpty(), 'A refused call must not write hours.');
+    end;
+
+    local procedure AssertSuccess(var TempArgument: Record "Message Argument ori" temporary)
+    begin
+        Assert.AreEqual('Success', ReadText(TempArgument.GetResponseJson(), 'status'), 'Hours inside the range must be accepted.');
     end;
 
     local procedure Execute(var TempArgument: Record "Message Argument ori" temporary; MessageType: Enum "Message Type ori"; RequestJson: JsonObject)

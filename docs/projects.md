@@ -89,8 +89,9 @@ update key or duplicate create key produces a native error and rolls back the en
 BC validates task totaling/indentation and resource, item and G/L planning fields.
 Normal BC prerequisites still apply.
 
-`billToCustomerNo` is optional on `Projects.Project.Create`: the project is created without it (verified on BC 29 W1
-and IS). The project needs a bill-to customer before it can be invoiced; Business Central checks this when
+`billToCustomerNo` is required on `Projects.Project.Create` with a non-empty `tasks[]` or with `copyTasksFrom`
+(`MissingParameter` without it), because Business Central refuses a task on a project without a bill-to customer.
+Otherwise the project is created without it (verified on BC 29 W1 and IS). The project needs a bill-to customer before it can be invoiced; Business Central checks this when
 invoicing, so set it early (see the example). On `Projects.Project.Update` omitted preserves the current value.
 
 ## Responses and errors
@@ -362,7 +363,7 @@ Seven types let an employee work on their own time sheets and an approver work o
 |---|---|---|
 | `Projects.MyTimeSheet.Get` | Owner | Reads own sheets (Owner User ID = caller) with lines, daily hours (`days`), `totalHours` and `comments`. Optional `timeSheetNo`, `from` + `to`, `status` (Open, Submitted, Rejected, Approved), `take` (1..100), `skip`. |
 | `Projects.MyTimeSheet.Create` | Owner | Creates the own sheet for one period (`startingDate` on the Time Sheet First Weekday; optional own `resourceNo`; when omitted, the Resource No. of the caller's Bifröst user setup is used first, otherwise the only time sheet resource the caller owns, and it is required when the caller owns several and the setup names none), with the rules of the native Create Time Sheets report. The caller does not need Time Sheet Admin. An existing sheet returns `created` false. |
-| `Projects.MyTimeSheetLine.Set` | Owner | Adds or edits own lines (`timeSheetNo`, `lines` 1..100: optional `lineNo`, `type` Job or Resource, `projectNo`, `taskNo`, `workTypeCode`, `description`, `days` [{`date`, `hours`}]). Only Open or Rejected lines can change; an edited rejected line returns to Open. All entries are one transaction. Optional `chargeable` changes billing without changing omitted hours or description. Preferred keys: `type` project/resource, `projectTaskNo`, `hours` [{`date`, `quantity`}]; legacy keys remain accepted. An explicit hours edit leaving an unposted line at zero total deletes that line and its day details, returning `deleted: true`; a zero day stays if other days have hours. Submitted, Approved and posted lines return `PreconditionFailed`. |
+| `Projects.MyTimeSheetLine.Set` | Owner | Adds or edits own lines (`timeSheetNo`, `lines` 1..100: optional `lineNo`, `type` Job or Resource, `projectNo`, `taskNo`, `workTypeCode`, `description`, `days` [{`date`, `hours`}]). Only Open or Rejected lines can change; an edited rejected line returns to Open. All entries are one transaction. Optional `chargeable` changes billing without changing omitted hours or description. Preferred keys: `type` project/resource, `projectTaskNo`, `hours` [{`date`, `quantity`}]; legacy keys remain accepted. Send each date once on a line, with 0 to 24 hours. An explicit hours edit leaving an unposted line at zero total deletes that line and its day details, returning `deleted: true`; a zero day stays if other days have hours. Submitted, Approved and posted lines return `PreconditionFailed`. |
 | `Projects.MyTimeSheet.Submit` | Owner | Submits own open lines (`timeSheetNo`, or `resourceNo` + `date`; optional `lineNos`). |
 | `Projects.TimeSheetApproval.Get` | Approver | Reads sheets whose Approver User ID is the caller and that hold submitted lines. A sheet the caller both owns and approves is listed too. Optional `timeSheetNo`, `from` + `to`, `take`, `skip`. |
 | `Projects.TimeSheetApproval.Approve` | Approver | Approves submitted lines, per line (`lineNos`) or for the whole sheet. |
