@@ -7,6 +7,11 @@
 - `Projects.PurchaseLine.Link` names the value that is wrong and gives a next step that fits it. An unknown document is refused on `documentNo`, an unknown line on `lineNo`, an unknown project on `projectNo` and an unknown task on `taskNo` (`RecordNotFound`). A total or heading task asks for a posting task. A planning line that does not fit the purchase line (type, No., Usage Link off, or created by the system) is refused with `InvalidParameter` on `planningLineNo` before anything is written; before, the raw Business Central error came back. The refusals for a blocked project and for `lineType` against a planning line have their own texts; their codes and parameters are unchanged. Repeating an existing link still returns `changed: false`.
 - The errors help of the type lists each code once and says when it occurs. Tests extend 97124, in 1033 and 1039. No new object IDs; no docs impact.
 
+### #306
+
+- `Projects.ResourceCapacity.Get` returned `timeSheetHours` 0 for time sheets made by standard code. The hours are now found through the resource on the open and archived time sheet header, and only the days inside each period count. Every status and line type counts, absence too.
+- The call now also needs read access to `Time Sheet Header` and `Time Sheet Header Archive`; a caller without it is refused. Test objects: test permission sets 97102 and 97103.
+
 ### #326
 
 - Foundation setup mode opens more tables for a take-over (Gunnar 27.12.2026). While setup mode is active for a source approved in the window, `Data.Records.Set` writes `Projects Setup ori`, the project link of purchase lines (Job No., Job Task No., Job Line Type and Job Planning Line No.) and every field of `Proj. Follow-up Request ori` and `Proj. Follow-up Req. Line ori`. Requests of other people and decided requests can be written too. A line still needs an existing request. A written Status creates no task or planning line.
