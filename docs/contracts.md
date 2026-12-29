@@ -14,7 +14,17 @@ The test extension includes an explicit owned allocation fixture page (97128). I
 
 `Projects.ItemUsage.Post` posts a nonempty array of positive item quantities to an open, unblocked project task. Each line takes `itemNo`, `quantity` and optional `variantCode`, `locationCode`, `binCode`, `unitOfMeasureCode`, `lotNo` and `serialNo`. Optional `postingDate` defaults to the work date; `documentNo` defaults to a task-specific value. Success returns `firstEntryNo`, `lastEntryNo` and the exact `entryNos`. Posting commits the whole successful task; retries can post again. Native tracking, stock and warehouse rules still apply. Unplanned/overrun usage behavior remains subject to the recorded product decision.
 
-Both types require BIFROST Full and the corresponding native purchase/project/inventory permissions. Generic writes to the purchase line project-link fields are blocked and direct callers to these dedicated messages. Request types and keys are strict; refusals include an actionable `nextStep`.
+Both types require BIFROST Full and the corresponding native purchase/project/inventory permissions. Generic writes to the purchase line project-link fields are blocked and direct callers to these dedicated messages; they open only in Foundation setup mode (see [Setup mode](#setup-mode-326)). Request types and keys are strict; refusals include an actionable `nextStep`.
+
+## Setup mode (#326)
+
+While Foundation setup mode is active and the calling session source was approved in that window, `Data.Records.Set` can write:
+
+- Projects Setup
+- on purchase lines: Job No., Job Task No., Job Line Type and Job Planning Line No. Send them in this order.
+- all fields of project follow-up requests and their lines, also for requests of other people and decided requests. Send key values in `primaryKey`, and write the request before its lines. A written status creates no task or planning line.
+
+The restrictions on field visits and their signatures, usage lines, time sheets, their details, archives and posting entries stay in force. Explicit Field Access rows, permissions and validation in Business Central still apply. Outside setup mode nothing changes.
 
 ## Projects.WIPMethod.Get / Projects.WIPMethod.Set (#16)
 
@@ -50,7 +60,7 @@ MyDay returns technician{resourceNo,name}, visits[] with project/task/line/date,
 Refusals: MissingParameter, InvalidParameterFormat, UnknownParameter, RecordNotFound, ConflictingIdentifiers, PermissionDenied, PreconditionFailed; each has nextStep. Missing current-week sheets/task lines are Success and offer ready-made Projects.MyTimeSheet.Create / Projects.MyTimeSheetLine.Set parameters, without writing. Native resource units should be hours. Team Member SaaS receipt AC06 is NOT_RUN pending the dedicated user (23 November 2026).
 ## Approved time sheet preview and transfer (#172)
 
-`Projects.TimeSheet.PreviewPost` is outbound/read. `Projects.TimeSheet.TransferToJournal` is inbound/write. Both require `journalTemplate` and `journalBatch`; optional exact filters are `startingDate`, `endingDate`, `resourceNo`, `projectNo`, `taskNo` and `timeSheetNo`. Transfer also accepts `expectedCount`, the number of new journal lines after duplicates are skipped. Unknown identifiers are refused before selection. A known selection with no eligible hours succeeds with zero lines.
+`Projects.TimeSheet.PreviewPost` is outbound/read. `Projects.TimeSheet.TransferToJournal` is inbound/write. Both require `journalTemplate` and `journalBatch`; optional exact filters are `startingDate`, `endingDate`, `resourceNo`, `projectNo`, `taskNo` and `timeSheetNo`. Transfer also accepts `expectedCount`, the number of new journal lines after duplicates are skipped. A wrong `expectedCount` answers `ConfirmationMismatch` with `parameter` `expectedCount`, the count sent in `received`, the count of lines in `expected` and an empty `blockingErrors`; nothing is transferred. Preview again with `Projects.TimeSheet.PreviewPost` and send the count it returns. Unknown identifiers are refused before selection. A known selection with no eligible hours succeeds with zero lines.
 
 Both types call standard **Suggest Lines from Time Sheets**. A day already waiting in any project journal batch is skipped and identifies that batch. Partial days suggest only their remaining quantity. Unlinked chargeable lines validate Line Type as Billable. A retained planning link keeps its standard Line Type and returns an exception; an unlinked Billable line warns when billable planning already exists for that project, task and resource.
 
