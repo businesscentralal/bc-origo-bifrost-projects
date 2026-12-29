@@ -16,6 +16,7 @@ codeunit 97191 "Projects Domain Tests ori"
     var
         Assert: Codeunit "Library Assert";
         Library: Codeunit "Projects Test Library ori";
+        GuideOpened342: Boolean;
 
     /// <summary>Issue #138 AC01: SETUP next step through the real Dispatcher in 1033.</summary>
     [Test]
@@ -1539,21 +1540,26 @@ codeunit 97191 "Projects Domain Tests ori"
 
     /// <summary>#342 AC2: the guide still opens from Projects Setup.</summary>
     [Test]
+    [HandlerFunctions('GuideHandler342')]
     procedure Issue342_AC2_GuideOpensFromProjectsSetup()
     var
         SetupPage: TestPage "Projects Setup ori";
-        Wizard: TestPage "Projects Setup Wizard ori";
     begin
         // [GIVEN] The Projects Setup page is open.
         Library.Initialize();
+        GuideOpened342 := false;
         SetupPage.OpenEdit();
-        Wizard.Trap();
         // [WHEN] The guide action is chosen.
         SetupPage.SetupWizard.Invoke();
         // [THEN] The guide opens on its first step.
-        Assert.IsTrue(Wizard.NextStep.Visible(), 'The guide must open from Projects Setup');
-        Wizard.Close();
+        Assert.IsTrue(GuideOpened342, 'The guide must open from Projects Setup');
         SetupPage.Close();
+    end;
+
+    [ModalPageHandler]
+    procedure GuideHandler342(var Wizard: TestPage "Projects Setup Wizard ori")
+    begin
+        GuideOpened342 := Wizard.NextStep.Visible();
     end;
 
     /// <summary>#342 AC2: the guide is listed in Assisted Setup and finishing it completes the entry.</summary>
@@ -1617,17 +1623,20 @@ codeunit 97191 "Projects Domain Tests ori"
         // [GIVEN] A Bifröst reader has no right to Technician Setup.
         StartRole342('BIFROST Read ori', '');
         BifrostPage.OpenView();
-        // [THEN] Only Time Sheet Usage Lines is offered.
-        Assert.IsFalse(BifrostPage.ProjTechnicianSetup.Visible(), 'Technician Setup needs the page right');
+        // [THEN] Only Time Sheet Usage Lines is offered; Business Central leaves the other action out of the page.
         Assert.IsTrue(BifrostPage.TimeSheetUsageLines.Visible(), 'A reader has the right to Time Sheet Usage Lines');
+        asserterror BifrostPage.ProjTechnicianSetup.Invoke();
+        Assert.ExpectedErrorCode('TestActionNotFound');
         BifrostPage.Close();
         LowerPermissions.StopLoggingNAVPermissions();
         // [GIVEN] A caller without any Bifröst role has neither right.
         StartRole342('', '');
         BifrostPage.OpenView();
         // [THEN] Neither action is offered.
-        Assert.IsFalse(BifrostPage.ProjTechnicianSetup.Visible(), 'Technician Setup must be hidden without a role');
-        Assert.IsFalse(BifrostPage.TimeSheetUsageLines.Visible(), 'Time Sheet Usage Lines must be hidden without a role');
+        asserterror BifrostPage.ProjTechnicianSetup.Invoke();
+        Assert.ExpectedErrorCode('TestActionNotFound');
+        asserterror BifrostPage.TimeSheetUsageLines.Invoke();
+        Assert.ExpectedErrorCode('TestActionNotFound');
         BifrostPage.Close();
         LowerPermissions.StopLoggingNAVPermissions();
     end;
