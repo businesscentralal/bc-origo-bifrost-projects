@@ -12,8 +12,7 @@ codeunit 70013556 "TS Contract Parts ori"
         SubmitPermissionFixTxt: Label 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets, or ask the owner to submit.', Locked = true;
         SubmitPreconditionWhenTxt: Label 'The time sheet has neither open nor submitted lines, or lineNos is empty and there are no open lines; the call runs inside another uncommitted transaction; or the Projects domain of this type is turned off.', Locked = true;
         SubmitPreconditionFixTxt: Label 'Add lines first, run the call outside an uncommitted batch, or ask an administrator to turn on the domain in Projects Setup.', Locked = true;
-        DecisionPermissionWhenTxt: Label 'The caller lacks access to a table used by this action, or is not the approver named on the time sheet.', Locked = true;
-        DecisionPermissionFixTxt: Label 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets, or ask the approver named on the time sheet to decide.', Locked = true;
+        DecisionPermissionWhenTxt: Label 'The caller is not the approver named on the time sheet, or lacks access to a table used by this action, which the BIFROST Full ori and PROJ TS ADMIN ori permission sets give.', Locked = true;
         DecisionPreconditionWhenTxt: Label 'The call runs inside another uncommitted transaction, or the Projects domain of this type is turned off.', Locked = true;
         DecisionPreconditionFixTxt: Label 'Run the call outside an uncommitted batch, or ask an administrator to turn on the domain in Projects Setup.', Locked = true;
         PostExampleTxt: Label 'Post the approved hours of one time sheet. Read expectedCount first with Projects.TimeSheet.PreviewPost and the same filters; when confirmation is turned on in Bifrost Setup, a call without it is refused.', Locked = true;
@@ -48,6 +47,7 @@ codeunit 70013556 "TS Contract Parts ori"
         ResponseTxt: Label 'Selected lines: timeSheetNo, lineNo, status (Approved or Rejected) and changed. When every selected line was already approved, Projects.TimeSheet.Approve changes nothing and each line has changed false and decision true. Projects.TimeSheet.Reject never returns decision, because it refuses a line that is not Submitted.', Locked = true;
         PermissionTxt: Label 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.', Comment = 'is-IS=Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.';
         ApproverTxt: Label 'Only the approver named on the time sheet can approve.', Comment = 'is-IS=Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur samþykkt.';
+        RejectApproverTxt: Label 'Only the approver named on the time sheet can reject.', Locked = true;
         SubmitTxt: Label 'Submit it first with Projects.TimeSheet.Submit.', Comment = 'is-IS=Sendu hana fyrst inn með Projects.TimeSheet.Submit.';
         MissingTxt: Label 'A required identifier is missing.', Comment = 'is-IS=Nauðsynlegt auðkenni vantar.';
         MissingNextTxt: Label 'Send the missing key.', Comment = 'is-IS=Sendu lykilinn sem vantar.';
@@ -225,11 +225,18 @@ codeunit 70013556 "TS Contract Parts ori"
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownTxt, UnknownTxt, UnknownNextTxt));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundTxt, NotFoundTxt, NotFoundNextTxt));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, ConflictTxt, ConflictTxt, ConflictNextTxt));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, DecisionPermissionWhenTxt, DecisionPermissionFixTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, DecisionPermissionWhenTxt, ApproverFix(MessageType)));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidLine, InvalidLineTxt, InvalidLineTxt, SubmitTxt));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, RuntimeTxt, RuntimeTxt, RuntimeNextTxt));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, DecisionPreconditionWhenTxt, DecisionPreconditionFixTxt));
         exit(true);
+    end;
+
+    local procedure ApproverFix(MessageType: Enum "Message Type ori"): Text
+    begin
+        if MessageType = MessageType::"Projects.TimeSheet.Reject" then
+            exit(RejectApproverTxt);
+        exit(ApproverTxt);
     end;
 
     /// <summary>Documents commits and native absence posting side effects.</summary>
@@ -243,7 +250,7 @@ codeunit 70013556 "TS Contract Parts ori"
         if MessageType = MessageType::"Projects.TimeSheet.Submit" then
             exit(SubmitGetEffect(Effect));
         Preconditions.Add(PermissionTxt);
-        Preconditions.Add(ApproverTxt);
+        Preconditions.Add(ApproverFix(MessageType));
         Effect.Add('effect', 'write');
         Effect.Add('changes', EffectTxt);
         Effect.Add('idempotent', MessageType = MessageType::"Projects.TimeSheet.Approve");

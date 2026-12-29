@@ -108,8 +108,8 @@ codeunit 70013550 "Proj. Archive Get Impl ori" implements "Msg Interface ori", "
         FormatWhenTxt: Label 'projectNo is not a string of at most 20 characters, or versionNo is not a whole number of 0 or more.', Locked = true;
         VersionWhenTxt: Label 'versionNo is 0.', Locked = true;
         VersionFixTxt: Label 'Send a positive versionNo, or leave it out to list all versions.', Locked = true;
-        NotFoundWhenTxt: Label 'The project in projectNo has no archived versions, or none with the number in versionNo.', Locked = true;
-        NotFoundFixTxt: Label 'Send projectNo without versionNo to list the versions. Projects.Project.Archive creates one.', Locked = true;
+        NotFoundWhenTxt: Label 'No archived versions match: versionNo is missing from existing archives, or projectNo has no archives. Archives remain readable after the live project is deleted.', Locked = true;
+        NotFoundFixTxt: Label 'For a missing versionNo, list versions with Projects.ProjectArchive.Get. For an unknown projectNo, send an existing project number. For a project without archives, use Projects.Project.Archive first.', Locked = true;
         PermissionWhenTxt: Label 'The caller cannot read the project archive tables, or Projects is turned off for this company.', Locked = true;
         PermissionFixTxt: Label 'Ask an administrator for BIFROST Read ori and read permission to the project archives, and to check that Projects is turned on.', Locked = true;
     begin
