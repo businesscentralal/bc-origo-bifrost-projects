@@ -11,7 +11,20 @@ codeunit 70013532 "Projects Purchase ori"
     Access = Internal;
 
     var
-        MissingLbl: Label 'Check the project and task nos.', Comment = 'is-IS=Athugaðu verkefnis- og verkhlutanúmerin.';
+        SystemIdMissingLbl: Label 'Send systemId with the ID of an existing purchase line, or send documentType, documentNo and lineNo instead.', Comment = 'is-IS=Sendu systemId með auðkenni innkaupalínu sem er til, eða sendu documentType, documentNo og lineNo í staðinn.';
+        DocumentMissingLbl: Label 'Send documentNo with the number of an existing unposted purchase document of the type in documentType.', Comment = 'is-IS=Sendu documentNo með númeri óbókaðs innkaupaskjals sem er til og er af tegundinni í documentType.';
+        LineMissingLbl: Label 'Send lineNo with the number of an existing line in this purchase document.', Comment = 'is-IS=Sendu lineNo með númeri línu sem er til í þessu innkaupaskjali.';
+        ProjectMissingLbl: Label 'Send projectNo with the number of an existing project.', Comment = 'is-IS=Sendu projectNo með númeri verkefnis sem er til.';
+        TaskMissingLbl: Label 'Send taskNo with the number of an existing posting task in this project.', Comment = 'is-IS=Sendu taskNo með númeri bókunarverkhluta sem er til í þessu verkefni.';
+        TaskTypeLbl: Label 'Send taskNo with the number of a posting task. This task is a heading or a total.', Comment = 'is-IS=Sendu taskNo með númeri bókunarverkhluta. Þessi verkhluti er fyrirsögn eða samtala.';
+        PlanningMissingLbl: Label 'Send planningLineNo with the number of an existing planning line of this task, or 0 to clear the link.', Comment = 'is-IS=Sendu planningLineNo með númeri áætlunarlínu sem er til í þessum verkhluta, eða 0 til að hreinsa tenginguna.';
+        PlanningTypeLbl: Label 'Send planningLineNo with a planning line of the same type as the purchase line (%1).', Comment = '%1 = type of the purchase line, is-IS=Sendu planningLineNo með áætlunarlínu af sömu tegund og innkaupalínan (%1).';
+        PlanningNoLbl: Label 'Send planningLineNo with a planning line that has the same No. as the purchase line (%1).', Comment = '%1 = No. of the purchase line, is-IS=Sendu planningLineNo með áætlunarlínu sem er með sama númer og innkaupalínan (%1).';
+        PlanningUsageLinkLbl: Label 'Send planningLineNo with a planning line where Usage Link is turned on.', Comment = 'is-IS=Sendu planningLineNo með áætlunarlínu þar sem kveikt er á reitnum Notkunartengill.';
+        PlanningSystemCreatedLbl: Label 'Send planningLineNo with a planning line that the system did not create.', Comment = 'is-IS=Sendu planningLineNo með áætlunarlínu sem kerfið stofnaði ekki.';
+        LinkedLineTypeLbl: Label 'This purchase line is linked to a planning line of another line type. Send planningLineNo as well: a planning line of the type in lineType, or 0 to clear the link.', Comment = 'is-IS=Þessi innkaupalína er tengd áætlunarlínu af annarri línutegund. Sendu líka planningLineNo: áætlunarlínu af tegundinni í lineType, eða 0 til að hreinsa tenginguna.';
+        PlanningLineTypeLbl: Label 'Send lineType with the line type of the planning line (%1), or omit lineType.', Comment = '%1 = accepted lineType value, is-IS=Sendu lineType með línutegund áætlunarlínunnar (%1) eða slepptu lineType.';
+        BlockedLbl: Label 'Unblock the project: call Projects.Project.SetStatus with blocked None.', Comment = 'is-IS=Opnaðu verkefnið: kallaðu á Projects.Project.SetStatus með blocked None.';
         StatusLbl: Label 'Change the status with Projects.Project.SetStatus.', Comment = 'is-IS=Breyttu stöðunni með Projects.Project.SetStatus.';
         ReceivedLbl: Label 'Link before receiving; correct posted lines with a credit memo.', Comment = 'is-IS=Tengdu fyrir móttöku; leiðréttu bókaðar línur með kreditreikningi.';
         PermissionsLbl: Label 'Ask an administrator for BIFROST Full ori and native purchase/project permissions.', Comment = 'is-IS=Biddu kerfisstjóra um BIFROST Full ori og innbyggðar innkaupa- og verkefnaheimildir.';
@@ -117,18 +130,8 @@ codeunit 70013532 "Projects Purchase ori"
         Request := Argument.GetRequestJson();
         if not ResolveLine(Argument, Request, PurchaseLine) then
             exit;
-        if not Project.Get(Request.GetText('projectNo')) or not Task.Get(Request.GetText('projectNo'), Request.GetText('taskNo')) then begin
-            Input.Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, 'projectNo', MissingLbl);
+        if not ResolveTask(Argument, Request, Project, Task) then
             exit;
-        end;
-        if (Project.Status <> Project.Status::Open) or (Project.Blocked <> Project.Blocked::" ") then begin
-            Input.Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, 'projectNo', StatusLbl);
-            exit;
-        end;
-        if Task."Job Task Type" <> Task."Job Task Type"::Posting then begin
-            Input.Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, 'taskNo', MissingLbl);
-            exit;
-        end;
         if (PurchaseLine."Quantity Received" <> 0) or (PurchaseLine."Quantity Invoiced" <> 0) or (PurchaseLine."Receipt No." <> '') or (PurchaseLine."Return Qty. Shipped" <> 0) then begin
             Input.Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, 'lineNo', ReceivedLbl);
             exit;
@@ -136,7 +139,7 @@ codeunit 70013532 "Projects Purchase ori"
         if Request.Contains('planningLineNo') then
             if Request.GetInteger('planningLineNo') > 0 then
                 if not Planning.Get(Project."No.", Task."Job Task No.", Request.GetInteger('planningLineNo')) then begin
-                    Input.Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, 'planningLineNo', MissingLbl);
+                    Input.Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, 'planningLineNo', PlanningMissingLbl);
                     exit;
                 end;
         Changed := (PurchaseLine."Job No." <> Project."No.") or (PurchaseLine."Job Task No." <> Task."Job Task No.");
@@ -146,15 +149,18 @@ codeunit 70013532 "Projects Purchase ori"
             Changed := Changed or (PurchaseLine."Job Planning Line No." <> Request.GetInteger('planningLineNo'));
         if Request.Contains('lineType') and not Request.Contains('planningLineNo') and (PurchaseLine."Job Planning Line No." <> 0) then
             if PurchaseLine."Job Line Type" <> LineType(Request.GetText('lineType')) then begin
-                Input.Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, 'planningLineNo', LineTypeLbl);
+                Input.Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, 'planningLineNo', LinkedLineTypeLbl);
                 exit;
             end;
         if Request.Contains('lineType') and Request.Contains('planningLineNo') then
             if Request.GetInteger('planningLineNo') > 0 then
                 if Planning.ConvertToJobLineType() <> LineType(Request.GetText('lineType')) then begin
-                    Input.Refuse(Argument, "Bifrost Error Code ori"::ConflictingIdentifiers, 'lineType', LineTypeLbl);
+                    Input.Refuse(Argument, "Bifrost Error Code ori"::ConflictingIdentifiers, 'lineType', StrSubstNo(PlanningLineTypeLbl, LineTypeName(Planning.ConvertToJobLineType())));
                     exit;
                 end;
+        if Changed and (Planning."Line No." <> 0) then
+            if not PlanningLineFits(Argument, PurchaseLine, Planning) then
+                exit;
         if Changed then begin
             if (PurchaseLine."Job No." <> Project."No.") or (PurchaseLine."Job Task No." <> Task."Job Task No.") then begin
                 PurchaseLine.Validate("Job No.", Project."No.");
@@ -181,8 +187,50 @@ codeunit 70013532 "Projects Purchase ori"
         Argument.SetResponseJson(Response);
     end;
 
+    local procedure ResolveTask(var Argument: Record "Message Argument ori"; Request: JsonObject; var Project: Record Job; var Task: Record "Job Task"): Boolean
+    var
+        Input: Codeunit "Projects Followup Input ori";
+    begin
+        if not Project.Get(Request.GetText('projectNo')) then
+            exit(Input.Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, 'projectNo', ProjectMissingLbl));
+        if not Task.Get(Project."No.", Request.GetText('taskNo')) then
+            exit(Input.Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, 'taskNo', TaskMissingLbl));
+        if Project.Status <> Project.Status::Open then
+            exit(Input.Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, 'projectNo', StatusLbl));
+        if Project.Blocked <> Project.Blocked::" " then
+            exit(Input.Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, 'projectNo', BlockedLbl));
+        if Task."Job Task Type" <> Task."Job Task Type"::Posting then
+            exit(Input.Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, 'taskNo', TaskTypeLbl));
+        exit(true);
+    end;
+
+    /// <summary>Makes the checks of the native planning line field first, so that the refusal names planningLineNo and what does not fit.</summary>
+    local procedure PlanningLineFits(var Argument: Record "Message Argument ori"; PurchaseLine: Record "Purchase Line"; Planning: Record "Job Planning Line"): Boolean
+    var
+        Input: Codeunit "Projects Followup Input ori";
+        SameType: Boolean;
+    begin
+        SameType := true;
+        case PurchaseLine.Type of
+            PurchaseLine.Type::"G/L Account":
+                SameType := Planning.Type = Planning.Type::"G/L Account";
+            PurchaseLine.Type::Item:
+                SameType := Planning.Type = Planning.Type::Item;
+        end;
+        if not SameType then
+            exit(Input.Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, 'planningLineNo', StrSubstNo(PlanningTypeLbl, PurchaseLine.Type)));
+        if Planning."No." <> PurchaseLine."No." then
+            exit(Input.Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, 'planningLineNo', StrSubstNo(PlanningNoLbl, PurchaseLine."No.")));
+        if not Planning."Usage Link" then
+            exit(Input.Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, 'planningLineNo', PlanningUsageLinkLbl));
+        if Planning."System-Created Entry" then
+            exit(Input.Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, 'planningLineNo', PlanningSystemCreatedLbl));
+        exit(true);
+    end;
+
     local procedure ResolveLine(var Argument: Record "Message Argument ori"; Request: JsonObject; var PurchaseLine: Record "Purchase Line"): Boolean
     var
+        Header: Record "Purchase Header";
         KeyLine: Record "Purchase Line";
         Input: Codeunit "Projects Followup Input ori";
         DocumentType: Enum "Purchase Document Type";
@@ -192,12 +240,14 @@ codeunit 70013532 "Projects Purchase ori"
         if Request.Contains('systemId') then begin
             Evaluate(SystemId, Request.GetText('systemId'));
             if not PurchaseLine.GetBySystemId(SystemId) then
-                exit(Input.Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, 'systemId', MissingLbl));
+                exit(Input.Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, 'systemId', SystemIdMissingLbl));
         end;
         if Request.Contains('documentType') then begin
             TryDocumentType(Request.GetText('documentType'), DocumentType);
-            if not KeyLine.Get(DocumentType, Request.GetText('documentNo'), Request.GetInteger('lineNo')) then
-                exit(Input.Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, 'lineNo', MissingLbl));
+            if not Header.Get(DocumentType, Request.GetText('documentNo')) then
+                exit(Input.Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, 'documentNo', DocumentMissingLbl));
+            if not KeyLine.Get(DocumentType, Header."No.", Request.GetInteger('lineNo')) then
+                exit(Input.Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, 'lineNo', LineMissingLbl));
             if Request.Contains('systemId') and (KeyLine.SystemId <> PurchaseLine.SystemId) then
                 exit(Input.Refuse(Argument, "Bifrost Error Code ori"::ConflictingIdentifiers, 'systemId', ConflictLbl));
             PurchaseLine := KeyLine;
@@ -219,9 +269,9 @@ codeunit 70013532 "Projects Purchase ori"
         exit(true);
     end;
 
-    local procedure LineType(LineTypeName: Text): Enum "Job Line Type"
+    local procedure LineType(TypeName: Text): Enum "Job Line Type"
     begin
-        case LowerCase(LineTypeName) of
+        case LowerCase(TypeName) of
             'budget':
                 exit("Job Line Type"::Budget);
             'billable':
@@ -231,8 +281,21 @@ codeunit 70013532 "Projects Purchase ori"
         end;
     end;
 
-    local procedure IsLineType(LineTypeName: Text): Boolean
+    /// <summary>Returns the lineType value a caller sends for a native line type.</summary>
+    local procedure LineTypeName(JobLineType: Enum "Job Line Type"): Text
     begin
-        exit(LowerCase(LineTypeName) in ['budget', 'billable', 'both', 'both budget and billable']);
+        case JobLineType of
+            JobLineType::Budget:
+                exit('budget');
+            JobLineType::Billable:
+                exit('billable');
+            JobLineType::"Both Budget and Billable":
+                exit('both');
+        end;
+    end;
+
+    local procedure IsLineType(TypeName: Text): Boolean
+    begin
+        exit(LowerCase(TypeName) in ['budget', 'billable', 'both', 'both budget and billable']);
     end;
 }
