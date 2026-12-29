@@ -141,6 +141,10 @@ codeunit 70013468 "TS Journal Contract ori"
         PreconditionFixTxt: Label 'Send Standard or use a batch with a number series, or ask an administrator to turn on the domain in Projects Setup.', Locked = true;
         NativeWhenTxt: Label 'Business Central refuses a line, its setup or the posting; or a line waiting in the batch has a document number that does not follow the number series. Everything is rolled back and blockingErrors names the source.', Locked = true;
         NativeFixTxt: Label 'Correct the time sheet day, the setup or the waiting line named in blockingErrors, and retry.', Locked = true;
+        PostPreconditionWhenTxt: Label 'The journal batch has a number series and holds lines waiting to be posted; documentNoMethod is ByDate or Single and the batch has no number series; or the Projects domain of this type is turned off. Nothing is posted and no number is used.', Locked = true;
+        PostPreconditionFixTxt: Label 'Post or delete the waiting lines in that batch, or send a journalBatch without waiting lines. For ByDate and Single, use a batch with a number series. For a domain that is turned off, ask an administrator to turn it on in Projects Setup.', Locked = true;
+        PostNativeWhenTxt: Label 'Business Central refuses a line, its setup or the posting. Everything is rolled back and blockingErrors names the source.', Locked = true;
+        PostNativeFixTxt: Label 'Correct the time sheet day or the setup named in blockingErrors, and retry.', Locked = true;
         PostPermissionWhenTxt: Label 'The caller cannot write the time sheet, journal and posting records, or archive is true and the caller cannot archive time sheets. Nothing was posted.', Locked = true;
         PostPermissionFixTxt: Label 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets. For archive, assign PROJ TS POST ori or leave archive out.', Locked = true;
         PermissionWhenTxt: Label 'The caller cannot read time sheets or write project journal lines.', Locked = true;
@@ -153,15 +157,18 @@ codeunit 70013468 "TS Journal Contract ori"
         Contract.DocumentError(Errors, "Bifrost Error Code ori"::MissingParameter, MissingWhenTxt);
         Contract.DocumentError(Errors, "Bifrost Error Code ori"::InvalidParameterFormat, FormatWhenTxt, FormatFixTxt);
         Contract.DocumentError(Errors, "Bifrost Error Code ori"::RecordNotFound, NotFoundWhenTxt);
-        Contract.DocumentError(Errors, "Bifrost Error Code ori"::PreconditionFailed, PreconditionWhenTxt, PreconditionFixTxt);
-        Contract.DocumentError(Errors, "Bifrost Error Code ori"::BusinessCentralError, NativeWhenTxt, NativeFixTxt);
         Contract.AddUnknownKey(Errors, false);
         if MessageType <> MessageType::"Projects.TimeSheet.Post" then begin
+            Contract.DocumentError(Errors, "Bifrost Error Code ori"::PreconditionFailed, PreconditionWhenTxt, PreconditionFixTxt);
+            Contract.DocumentError(Errors, "Bifrost Error Code ori"::BusinessCentralError, NativeWhenTxt, NativeFixTxt);
             Contract.DocumentError(Errors, "Bifrost Error Code ori"::PermissionDenied, PermissionWhenTxt, PermissionTxt);
             if MessageType = MessageType::"Projects.TimeSheet.TransferToJournal" then
                 Contract.DocumentError(Errors, "Bifrost Error Code ori"::ConfirmationMismatch, TransferMismatchWhenTxt, MismatchFixTxt);
             exit(true);
         end;
+        // Post refuses a numbered batch with waiting lines before it takes a number (#298); preview and transfer accept it.
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::PreconditionFailed, PostPreconditionWhenTxt, PostPreconditionFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::BusinessCentralError, PostNativeWhenTxt, PostNativeFixTxt);
         Contract.DocumentError(Errors, "Bifrost Error Code ori"::PermissionDenied, PostPermissionWhenTxt, PostPermissionFixTxt);
         Contract.DocumentError(Errors, "Bifrost Error Code ori"::ConfirmationRequired, RequiredWhenTxt, RequiredFixTxt);
         Contract.DocumentError(Errors, "Bifrost Error Code ori"::ConfirmationMismatch, MismatchWhenTxt, MismatchFixTxt);
