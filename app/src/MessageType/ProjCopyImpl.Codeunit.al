@@ -104,7 +104,9 @@ codeunit 70013515 "Proj. Copy Impl ori" implements "Msg Interface ori", "Msg Dis
         CodeContract: Codeunit "Msg Contract Mgt ori";
         Contract: Codeunit "Projects Contract ori";
     begin
-        Errors := Contract.Errors('the source project in projectNo');
+        Errors := Contract.Errors();
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'projectNo, fromTaskNo, toTaskNo, billToCustomerNo or sellToCustomerNo names a record that does not exist. Nothing was copied.', 'Send an existing record in the key named by parameter.'));
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'fromTaskNo exceeds toTaskNo. Nothing was copied.', 'Send a fromTaskNo that does not exceed toTaskNo.'));
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'targetProjectNo already exists. Nothing was copied.', 'Send a new targetProjectNo that does not exist.'));
         exit(true);
     end;

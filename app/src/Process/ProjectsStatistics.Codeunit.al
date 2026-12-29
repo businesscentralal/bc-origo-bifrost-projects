@@ -11,6 +11,7 @@ codeunit 70013526 "Projects Statistics ori"
         Project: Record Job;
         Task: Record "Job Task";
         Calculate: Codeunit "Job Calculate Statistics";
+        Input: Codeunit "Projects Input ori";
         Request: JsonObject;
         Response: JsonObject;
         Tasks: JsonArray;
@@ -20,7 +21,10 @@ codeunit 70013526 "Projects Statistics ori"
         MissingTaskNextLbl: Label 'Send taskNo with the number of an existing posting task in this project, or omit taskNo to get every posting task.', Comment = 'is-IS=Sendu taskNo með númeri bókunarverkhluta sem er til í þessu verkefni eða slepptu taskNo til að fá alla bókunarverkhluta.';
     begin
         Request := Argument.GetRequestJson();
-        Project.Get(CopyStr(Request.GetText('projectNo'), 1, MaxStrLen(Project."No.")));
+        if not Project.Get(CopyStr(Request.GetText('projectNo'), 1, MaxStrLen(Project."No."))) then begin
+            Input.RespondWithUnknownProject(Argument, Request.GetText('projectNo'));
+            exit;
+        end;
         Calculate.JobCalculateCommonFilters(Project);
         Calculate.CalculateAmounts();
         Response.Add('status', 'Success');

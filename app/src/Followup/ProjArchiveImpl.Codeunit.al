@@ -102,6 +102,8 @@ codeunit 70013539 "Proj. Archive Impl ori" implements "Msg Interface ori", "Msg 
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         Contract: Codeunit "Msg Contract Mgt ori";
+        NotFoundHelpLbl: Label 'projectNo does not identify an existing project.', Locked = true;
+        NotFoundStepLbl: Label 'Send the number of an existing project.', Locked = true;
         InvalidLbl: Label 'The named parameter is invalid or missing.', Comment = 'is-IS=Tilgreint viðfang er ógilt eða vantar.';
         MissingLbl: Label 'Send the parameter named in the refusal.', Comment = 'is-IS=Sendu viðfangið sem nefnt er í synjuninni.';
         FormatLbl: Label 'Use the parameter type and length listed in the help.', Comment = 'is-IS=Notaðu gagnategund og lengd viðfangs sem tilgreind eru í hjálpinni.';
@@ -115,7 +117,7 @@ codeunit 70013539 "Proj. Archive Impl ori" implements "Msg Interface ori", "Msg 
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, InvalidLbl, FormatLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, InvalidLbl, UnknownLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidLbl, VersionLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, InvalidLbl, VersionLbl));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundHelpLbl, NotFoundStepLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, InvalidLbl, SetupLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, InvalidLbl, PermissionsLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, InvalidLbl, NativeLbl));

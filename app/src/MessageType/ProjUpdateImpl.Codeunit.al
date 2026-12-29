@@ -96,9 +96,13 @@ codeunit 70013506 "Proj. Update Impl ori" implements "Msg Interface ori", "Msg D
     /// <summary>Declares contract and native validation failures.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        CodeContract: Codeunit "Msg Contract Mgt ori";
         Contract: Codeunit "Projects Contract ori";
     begin
-        Errors := Contract.Errors('the project in projectNo, or a nested task or planning line sent with operation Update,');
+        Errors := Contract.Errors('a nested planning line sent with operation Update');
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'projectNo, billToCustomerNo, currencyCode or tasks.taskNo with operation Update names a record that does not exist.', 'Send an existing record in the key named by parameter.'));
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'tasks creates a task that already exists. Nothing was written.', 'Send operation Update for that task, or a new number in tasks.taskNo.'));
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The project would start after it ends. Nothing was written.', 'Send startingDate and endingDate in the right order; a date that is not sent keeps its value.'));
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>

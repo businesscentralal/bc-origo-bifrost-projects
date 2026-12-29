@@ -23,6 +23,12 @@
 - Field visits and signatures, usage lines, time sheets, their details, archives and posting entries stay closed.
 - The restriction events do not name the message type that asks. In setup mode the opened fields are therefore also open to the other Foundation types that read the same events, for example notes and change log restore, and `Help.Fields.Get` shows them as writable.
 - The Setup Mode wizard describes this scope in English and Icelandic. Changed codeunits 70013455, 70013503 and 70013545; tests extend 97124. No new object IDs.
+### #300, #290, #292
+
+- Unknown project, task, customer and currency numbers in project writes and in `Projects.Statistics.Get` / `Projects.BudgetVsActual.Get` answer `RecordNotFound` with `parameter`, `received` and `nextStep`. A task that exists answers `PreconditionFailed` on `taskNo` (`tasks.taskNo` when nested). A wrong date order answers `InvalidParameter` on the date, and both dates can move to a later period in one call.
+- `Projects.Project.Create` with `currencyCode` creates the project with that currency (#290).
+- `Projects.Project.Copy` refuses a `fromTaskNo` or `toTaskNo` that is not a task of the source project instead of creating an empty project (#292).
+- No new objects.
 
 ### #307, #297
 
@@ -40,6 +46,10 @@
 
 - The missing-sheet test fixture opens only the accounting period covering the suggested starting date and restores its original state. Both day and brief scenarios check initially closed and open periods. No new object IDs; no product or docs impact.
 - `Projects.MyDay.Get` and `Projects.VisitBrief.Get` return executable `Projects.MyTimeSheetLine.Set` suggestions with the line inside `parameters.lines`. Identical suggestions appear once, including one sheet creation for several visits in the same week. Suggestions create lines without hours. Dispatcher regression tests extend codeunit 97184; no new object IDs and no docs impact.
+### #304
+
+- Refusals name the real fault in English and Icelandic: Reject names the rejecting approver and derives comment-length guidance and expected from the native field; Create separates missing, blocked and disabled resources and returns the offending number. Archive reads distinguish missing versions, unknown projects and projects with no archives while preserving archives of deleted projects. Archiving an unknown project asks for an existing number. The touched errors help matches the refusals and stays English. Regression tests extend 97122, 97144 and 97145; no new object IDs, permissions or docs impact.
+- The `Projects.TimeSheet.Reject` help and the approver check under lock name rejecting, not approving.
 
 ### #310
 
