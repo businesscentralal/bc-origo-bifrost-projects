@@ -15,6 +15,7 @@ codeunit 97166 "Projects Capacity Tests ori"
 
     var
         Assert: Codeunit "Library Assert";
+        CaseTok: Label '%1, filter %2', Locked = true;
 
     /// <summary>All quantity sources are independently filtered and remain unchanged.</summary>
     [Test]
@@ -68,12 +69,8 @@ codeunit 97166 "Projects Capacity Tests ori"
         Capacity.SetRange("Resource No.", ResourceNo);
         Capacity.CalcSums(Capacity);
         Assert.AreEqual(108, Capacity.Capacity, 'Source capacity is unchanged');
-        Detail.SetRange("Resource No.", ResourceNo);
-        Detail.CalcSums(Quantity);
-        Assert.AreEqual(103, Detail.Quantity, 'Source time sheets are unchanged');
-        Archive.SetRange("Resource No.", ResourceNo);
-        Archive.CalcSums(Quantity);
-        Assert.AreEqual(2, Archive.Quantity, 'Source archive is unchanged');
+        Assert.AreEqual(103, OpenSheetQuantity(ResourceNo), 'Source time sheets are unchanged');
+        Assert.AreEqual(2, ArchivedSheetQuantity(ResourceNo), 'Source archive is unchanged');
         Usage.SetRange("Resource No.", ResourceNo);
         Usage.CalcSums("Quantity (Base)");
         Assert.AreEqual(205, Usage."Quantity (Base)", 'Source usage is unchanged');
@@ -298,6 +295,7 @@ codeunit 97166 "Projects Capacity Tests ori"
         EnglishDescription: Text;
         EnglishNextStep: Text;
         EnglishParameters: Text;
+        Notes: Text;
         OriginalLanguage: Integer;
     begin
         // Story #51, AC04/AC05 | Time: fixed dates in request/help example | Risk: XLF synchronization
@@ -314,6 +312,9 @@ codeunit 97166 "Projects Capacity Tests ori"
         EnglishParameters := Format(Parameters);
         Response := Execute(Request);
         EnglishNextStep := Response.GetText('nextStep');
+        // [THEN] The notes name the time sheet header as the source of the hours (#306).
+        Assert.IsTrue(Contract.GetNotes(Notes), 'Notes chapter exists');
+        Assert.IsTrue(Notes.Contains('found through the time sheet header'), 'Notes describe the header lookup');
         // [WHEN] Switching to Icelandic.
         GlobalLanguage(1039);
         Clear(Parameters);
@@ -331,6 +332,119 @@ codeunit 97166 "Projects Capacity Tests ori"
         Assert.AreEqual('Projects.ResourceCapacity.Get', Examples.GetObject(0).GetObject('request').GetText('type'), 'Runnable example type');
         Assert.IsTrue(Examples.GetObject(0).GetObject('response').GetArray('rows').GetObject(0).Contains('timeSheetHours'), 'Example documents quantities');
         GlobalLanguage(OriginalLanguage);
+    end;
+
+    /// <summary>Issue #306: hours come from the resource's sheets for every period type and resource, group and no filter.</summary>
+    [Test]
+    procedure AC01_AC02_HeaderHours_AllPeriodTypesAndFilters()
+    var
+        Group: Record "Resource Group";
+        Header: Record "Time Sheet Header";
+        Line: Record "Time Sheet Line";
+        Request: JsonObject;
+        ResourceNo: Code[20];
+        OtherNo: Code[20];
+        PeriodType: Text;
+        Filter: Integer;
+    begin
+        Initialize();
+        // [GIVEN] A grouped resource with 1+2+3+4+5 hours on one open sheet, 7.5 hours on an archived one and another resource's hours.
+        Group."No." := NewNumber();
+        Group.Insert(false);
+        ResourceNo := NewResource(Group."No.");
+        OtherNo := NewResource('');
+        NewSheet(Header, ResourceNo, 20270301D);
+        for Filter := 1 to 5 do begin
+            NewLine(Header, Line, "Time Sheet Status"::Approved, Line.Type::Resource);
+            NewDay(Line, 20270301D, Filter);
+        end;
+        SeedTime(ResourceNo, 20270302D, 7.5, true);
+        SeedTime(OtherNo, 20270301D, 200, false);
+        SeedTime(OtherNo, 20270301D, 100, true);
+        foreach PeriodType in 'day,week,month,quarter,year'.Split(',') do
+            for Filter := 1 to 3 do begin
+                // [WHEN] Reading by resource, by group and without a filter.
+                Request := NewRequest('', PeriodType, '2027-03-01', '2027-03-02');
+                if Filter = 1 then
+                    Request.Replace('resourceNo', ResourceNo);
+                if Filter = 2 then
+                    Request.Add('resourceGroupNo', Group."No.");
+                // [THEN] Only the resource's own sheets count.
+                Assert.AreEqual(22.5, TotalHours(Execute(Request), ResourceNo), StrSubstNo(CaseTok, PeriodType, Filter));
+            end;
+    end;
+
+    /// <summary>Issue #306: every status and line type counts, only days inside the period, and archiving changes nothing.</summary>
+    [Test]
+    procedure AC01_CrossMonthSheet_StatusesTypesAndArchive()
+    var
+        Header: Record "Time Sheet Header";
+        Line: Record "Time Sheet Line";
+        Request: JsonObject;
+        Response: JsonObject;
+        ResourceNo: Code[20];
+    begin
+        Initialize();
+        // [GIVEN] One sheet for 2027-03-29..04-04 with all four statuses, an absence line and a day outside the requested range.
+        ResourceNo := NewResource('');
+        NewSheet(Header, ResourceNo, 20270329D);
+        NewLine(Header, Line, "Time Sheet Status"::Open, Line.Type::Resource);
+        NewDay(Line, 20270329D, 100);
+        NewDay(Line, 20270330D, 1);
+        NewLine(Header, Line, "Time Sheet Status"::Submitted, Line.Type::Job);
+        NewDay(Line, 20270331D, 2);
+        NewLine(Header, Line, "Time Sheet Status"::Rejected, Line.Type::Resource);
+        NewDay(Line, 20270401D, 4);
+        NewLine(Header, Line, "Time Sheet Status"::Approved, Line.Type::Absence);
+        NewDay(Line, 20270402D, 8);
+        Request := NewRequest(ResourceNo, 'month', '2027-03-30', '2027-04-30');
+        // [WHEN] Reading by month across the sheet.
+        Response := Execute(Request);
+        // [THEN] Each day falls in its own month.
+        AssertRow(Response.GetArray('rows').GetObject(0), ResourceNo, '2027-03-30', '2027-03-31', 0, 3, 0);
+        AssertRow(Response.GetArray('rows').GetObject(1), ResourceNo, '2027-04-01', '2027-04-30', 0, 12, 0);
+        // [WHEN] The sheet is archived by standard code.
+        ArchiveSheet(Header);
+        Assert.IsFalse(Header.Get(Header."No."), 'The open sheet is gone.');
+        // [THEN] The answer is the same.
+        Assert.AreEqual(Format(Response), Format(Execute(Request)), 'Same hours after archiving');
+    end;
+
+    local procedure TotalHours(Response: JsonObject; ResourceNo: Code[20]) Hours: Decimal
+    var
+        Row: JsonToken;
+    begin
+        foreach Row in Response.GetArray('rows') do
+            if Row.AsObject().GetText('resourceNo') = ResourceNo then
+                Hours += Row.AsObject().GetDecimal('timeSheetHours');
+    end;
+
+    local procedure OpenSheetQuantity(ResourceNo: Code[20]) Total: Decimal
+    var
+        Header: Record "Time Sheet Header";
+        Detail: Record "Time Sheet Detail";
+    begin
+        Header.SetRange("Resource No.", ResourceNo);
+        if Header.FindSet() then
+            repeat
+                Detail.SetRange("Time Sheet No.", Header."No.");
+                Detail.CalcSums(Quantity);
+                Total += Detail.Quantity;
+            until Header.Next() = 0;
+    end;
+
+    local procedure ArchivedSheetQuantity(ResourceNo: Code[20]) Total: Decimal
+    var
+        Header: Record "Time Sheet Header Archive";
+        Detail: Record "Time Sheet Detail Archive";
+    begin
+        Header.SetRange("Resource No.", ResourceNo);
+        if Header.FindSet() then
+            repeat
+                Detail.SetRange("Time Sheet No.", Header."No.");
+                Detail.CalcSums(Quantity);
+                Total += Detail.Quantity;
+            until Header.Next() = 0;
     end;
 
     local procedure Initialize()
@@ -416,25 +530,64 @@ codeunit 97166 "Projects Capacity Tests ori"
         Capacity.Insert(false);
     end;
 
+    // Standard time sheet code: the resource is on the header, and CopyFromTimeSheetLine leaves it empty on the day.
     local procedure SeedTime(ResourceNo: Code[20]; EntryDate: Date; Quantity: Decimal; Archived: Boolean)
     var
-        Detail: Record "Time Sheet Detail";
-        Archive: Record "Time Sheet Detail Archive";
+        Header: Record "Time Sheet Header";
+        Line: Record "Time Sheet Line";
     begin
-        Detail."Time Sheet No." := NewNumber();
-        Detail."Time Sheet Line No." := 10000;
-        Detail."Resource No." := ResourceNo;
+        NewSheet(Header, ResourceNo, EntryDate);
+        NewLine(Header, Line, "Time Sheet Status"::Open, Line.Type::Resource);
+        NewDay(Line, EntryDate, Quantity);
+        if Archived then
+            ArchiveSheet(Header);
+    end;
+
+    local procedure NewSheet(var Header: Record "Time Sheet Header"; ResourceNo: Code[20]; EntryDate: Date)
+    begin
+        Clear(Header);
+        Header."No." := NewNumber();
+        Header."Resource No." := ResourceNo;
+        Header."Starting Date" := EntryDate - Date2DWY(EntryDate, 1) + 1;
+        Header."Ending Date" := Header."Starting Date" + 6;
+        Header.Insert(false);
+    end;
+
+    local procedure NewLine(Header: Record "Time Sheet Header"; var Line: Record "Time Sheet Line"; Status: Enum "Time Sheet Status"; LineType: Enum "Time Sheet Line Type")
+    var
+        LastLine: Record "Time Sheet Line";
+    begin
+        LastLine.SetRange("Time Sheet No.", Header."No.");
+        if LastLine.FindLast() then;
+        Line.Init();
+        Line."Time Sheet No." := Header."No.";
+        Line."Line No." := LastLine."Line No." + 10000;
+        Line."Time Sheet Starting Date" := Header."Starting Date";
+        Line.Type := LineType;
+        Line.Status := Status;
+        Line.Insert(false);
+    end;
+
+    local procedure NewDay(Line: Record "Time Sheet Line"; EntryDate: Date; Quantity: Decimal)
+    var
+        Detail: Record "Time Sheet Detail";
+    begin
+        Detail.CopyFromTimeSheetLine(Line);
         Detail.Date := EntryDate;
         Detail.Quantity := Quantity;
-        if Archived then
-            Detail.Status := Detail.Status::Approved
-        else
-            Detail.Status := Detail.Status::Open;
-        if Archived then begin
-            Archive.TransferFields(Detail);
-            Archive.Insert(false);
-        end else
-            Detail.Insert(false);
+        Detail.Insert(false);
+        Assert.AreEqual('', Detail."Resource No.", 'Standard code leaves the day without a resource.');
+    end;
+
+    local procedure ArchiveSheet(var Header: Record "Time Sheet Header")
+    var
+        Line: Record "Time Sheet Line";
+        TimeSheetMgt: Codeunit "Time Sheet Management";
+    begin
+        Line.SetRange("Time Sheet No.", Header."No.");
+        Line.ModifyAll(Status, Line.Status::Approved);
+        Line.ModifyAll(Posted, true);
+        TimeSheetMgt.MoveTimeSheetToArchive(Header);
     end;
 
     local procedure SeedUsage(ResourceNo: Code[20]; EntryDate: Date; Quantity: Decimal; Sale: Boolean)
