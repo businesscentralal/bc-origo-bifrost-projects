@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### #342
+
+- **Projects Setup**, **Set up Bifrost Projects**, **Technician Setup** and **Time Sheet Usage Lines** are no longer found in search (`UsageCategory = None`). **Project Follow-up Requests** stays searchable.
+- The **Bifröst** page has two new actions, in English and Icelandic: **Technician Setup** under **Setup** and **Time Sheet Usage Lines** under **Tools**, both also under **Related**. They are shown to users with the right to the page. Projects Setup opens from the Bifröst page as before, and the guide from Projects Setup and Assisted Setup.
+- Changed objects: pages 70013400, 70013471, 70013482 and 70013500, page extension 70013504; tests extend 97191. No new object IDs.
+
 ### #306
 
 - `Projects.ResourceCapacity.Get` returned `timeSheetHours` 0 for time sheets made by standard code. The hours are now found through the resource on the open and archived time sheet header, and only the days inside each period count. Every status and line type counts, absence too.

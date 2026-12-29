@@ -12,10 +12,16 @@ and Clockify stay in Timesheets. The app depends only on Bifrost Foundation.
 Open **Projects Setup** from **Bifröst → Setup** in the menu bar.
 The existing **Related → Setup** entry remains available after **Bifrost Setup**.
 In Icelandic, choose **Uppsetning → Uppsetning verkefna**.
-The action uses the same setup page and permissions as search.
+The page is not in search (#342).
+
+Open **Technician Setup** (**Uppsetning tæknimanna**) from **Bifröst → Setup**, and
+**Time Sheet Usage Lines** (**Notkunarlínur tímaskýrslna**) from **Bifröst → Tools**
+(**Verkfæri**). Both are also under **Related** and are shown to users with the right to
+the page: `PROJ TS ADMIN ori` for Technician Setup, `BIFROST Read ori` or
+`BIFROST Full ori` for Time Sheet Usage Lines. Neither is in search.
 
 Open **Set up Bifrost Projects** from Assisted Setup, from the action on **Projects Setup**
-or from Foundation's registered applications (#113). The guide has five steps: Welcome,
+or from Foundation's registered applications (#113). The guide is not in search. It has five steps: Welcome,
 HTTP (status only: Projects calls no external service and is registered with Foundation
 as not needing outbound HTTP, so the step shows Not needed, or Enabled if an administrator
 turned Allow HttpClient Requests on; it never prompts or changes the setting), Access (the Projects role sets), Domains, Field service (only when that domain

@@ -1536,4 +1536,164 @@ codeunit 97191 "Projects Domain Tests ori"
         Assert.IsFalse(Setup.Enabled, 'Opening setup must preserve existing settings');
         GlobalLanguage(SavedLanguage);
     end;
+
+    /// <summary>#342 AC2: the guide still opens from Projects Setup.</summary>
+    [Test]
+    procedure Issue342_AC2_GuideOpensFromProjectsSetup()
+    var
+        SetupPage: TestPage "Projects Setup ori";
+        Wizard: TestPage "Projects Setup Wizard ori";
+    begin
+        // [GIVEN] The Projects Setup page is open.
+        Library.Initialize();
+        SetupPage.OpenEdit();
+        Wizard.Trap();
+        // [WHEN] The guide action is chosen.
+        SetupPage.SetupWizard.Invoke();
+        // [THEN] The guide opens on its first step.
+        Assert.IsTrue(Wizard.NextStep.Visible(), 'The guide must open from Projects Setup');
+        Wizard.Close();
+        SetupPage.Close();
+    end;
+
+    /// <summary>#342 AC2: the guide is listed in Assisted Setup and finishing it completes the entry.</summary>
+    [Test]
+    procedure Issue342_AC2_GuideCompletesAssistedSetup()
+    var
+        GuidedExperience: Codeunit "Guided Experience";
+        Registration: Codeunit "Projects Wizard Mgt ori";
+        Wizard: TestPage "Projects Setup Wizard ori";
+    begin
+        // [GIVEN] The guide is listed in Assisted Setup and is not completed.
+        Library.Initialize();
+        Registration.Register();
+        GuidedExperience.ResetAssistedSetup(ObjectType::Page, Page::"Projects Setup Wizard ori");
+        Assert.IsFalse(GuidedExperience.IsAssistedSetupComplete(ObjectType::Page, Page::"Projects Setup Wizard ori"), 'The entry must start as not completed');
+        // [WHEN] The guide is finished.
+        Wizard.OpenEdit();
+        while not Wizard.Finish.Visible() do
+            Wizard.NextStep.Invoke();
+        Wizard.Finish.Invoke();
+        // [THEN] The entry is still listed and is completed.
+        Assert.IsTrue(GuidedExperience.Exists("Guided Experience Type"::"Assisted Setup", ObjectType::Page, Page::"Projects Setup Wizard ori"), 'The guide must stay listed in Assisted Setup');
+        Assert.IsTrue(GuidedExperience.IsAssistedSetupComplete(ObjectType::Page, Page::"Projects Setup Wizard ori"), 'Finish must complete the Assisted Setup entry');
+    end;
+
+    /// <summary>#342 AC4: a time sheet administrator opens Technician Setup from the Bifröst page in 1033.</summary>
+    [Test]
+    procedure Issue342_AC4_TechnicianSetup_Opens1033()
+    begin
+        VerifyTechnicianSetupAction(1033, 'Technician Setup');
+    end;
+
+    /// <summary>#342 AC4: a time sheet administrator opens Technician Setup from the Bifröst page in 1039.</summary>
+    [Test]
+    procedure Issue342_AC4_TechnicianSetup_Opens1039()
+    begin
+        VerifyTechnicianSetupAction(1039, 'Uppsetning tæknimanna');
+    end;
+
+    /// <summary>#342 AC4: a Bifröst reader opens Time Sheet Usage Lines from the Bifröst page in 1033.</summary>
+    [Test]
+    procedure Issue342_AC4_UsageLines_Opens1033()
+    begin
+        VerifyUsageLinesAction(1033, 'Time Sheet Usage Lines');
+    end;
+
+    /// <summary>#342 AC4: a Bifröst reader opens Time Sheet Usage Lines from the Bifröst page in 1039.</summary>
+    [Test]
+    procedure Issue342_AC4_UsageLines_Opens1039()
+    begin
+        VerifyUsageLinesAction(1039, 'Notkunarlínur tímaskýrslna');
+    end;
+
+    /// <summary>#342 AC4: callers without the page right are not offered the actions.</summary>
+    [Test]
+    procedure Issue342_AC4_ActionsNeedPageRight()
+    var
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        BifrostPage: TestPage "Bifrost ori";
+    begin
+        // [GIVEN] A Bifröst reader has no right to Technician Setup.
+        StartRole342('BIFROST Read ori', '');
+        BifrostPage.OpenView();
+        // [THEN] Only Time Sheet Usage Lines is offered.
+        Assert.IsFalse(BifrostPage.ProjTechnicianSetup.Visible(), 'Technician Setup needs the page right');
+        Assert.IsTrue(BifrostPage.TimeSheetUsageLines.Visible(), 'A reader has the right to Time Sheet Usage Lines');
+        BifrostPage.Close();
+        LowerPermissions.StopLoggingNAVPermissions();
+        // [GIVEN] A caller without any Bifröst role has neither right.
+        StartRole342('', '');
+        BifrostPage.OpenView();
+        // [THEN] Neither action is offered.
+        Assert.IsFalse(BifrostPage.ProjTechnicianSetup.Visible(), 'Technician Setup must be hidden without a role');
+        Assert.IsFalse(BifrostPage.TimeSheetUsageLines.Visible(), 'Time Sheet Usage Lines must be hidden without a role');
+        BifrostPage.Close();
+        LowerPermissions.StopLoggingNAVPermissions();
+    end;
+
+    local procedure VerifyTechnicianSetupAction(LanguageId: Integer; ExpectedCaption: Text)
+    var
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        BifrostPage: TestPage "Bifrost ori";
+        TechnicianSetup: TestPage "Proj. Technician Setup ori";
+        SavedLanguage: Integer;
+    begin
+        // [GIVEN] The caller holds the time sheet administrator role.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        StartRole342('BIFROST Read ori', 'PROJ TS ADMIN ori');
+        BifrostPage.OpenView();
+        Assert.IsTrue(BifrostPage.ProjTechnicianSetup.Visible(), 'The administrator is offered Technician Setup');
+        // [WHEN] The action is chosen.
+        TechnicianSetup.Trap();
+        BifrostPage.ProjTechnicianSetup.Invoke();
+        // [THEN] Technician Setup opens.
+        Assert.IsTrue(TechnicianSetup."Van Location Code".Visible(), 'Technician Setup must open');
+        Assert.IsTrue(TechnicianSetup.Caption().Contains(ExpectedCaption), 'Page caption: ' + TechnicianSetup.Caption());
+        TechnicianSetup.Close();
+        BifrostPage.Close();
+        LowerPermissions.StopLoggingNAVPermissions();
+        GlobalLanguage(SavedLanguage);
+    end;
+
+    local procedure VerifyUsageLinesAction(LanguageId: Integer; ExpectedCaption: Text)
+    var
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        BifrostPage: TestPage "Bifrost ori";
+        UsageLines: TestPage "TS Usage Lines ori";
+        SavedLanguage: Integer;
+    begin
+        // [GIVEN] The caller holds the Bifröst read role.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        StartRole342('BIFROST Read ori', '');
+        BifrostPage.OpenView();
+        Assert.IsTrue(BifrostPage.TimeSheetUsageLines.Visible(), 'The reader is offered Time Sheet Usage Lines');
+        // [WHEN] The action is chosen.
+        UsageLines.Trap();
+        BifrostPage.TimeSheetUsageLines.Invoke();
+        // [THEN] Time Sheet Usage Lines opens.
+        Assert.IsTrue(UsageLines."Time Sheet No.".Visible(), 'Time Sheet Usage Lines must open');
+        Assert.IsTrue(UsageLines.Caption().Contains(ExpectedCaption), 'Page caption: ' + UsageLines.Caption());
+        UsageLines.Close();
+        BifrostPage.Close();
+        LowerPermissions.StopLoggingNAVPermissions();
+        GlobalLanguage(SavedLanguage);
+    end;
+
+    local procedure StartRole342(FoundationRole: Code[20]; ProjectsRole: Code[20])
+    var
+        FoundationSetup: Record "Setup ori";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+    begin
+        FoundationSetup.InsertIfNotExists();
+        Commit();
+        LowerPermissions.StartLoggingNAVPermissions();
+        LowerPermissions.SetExactPermissionSet('D365 BASIC');
+        if FoundationRole <> '' then
+            LowerPermissions.AddPermissionSet(FoundationRole);
+        if ProjectsRole <> '' then
+            LowerPermissions.AddPermissionSet(ProjectsRole);
+    end;
 }
