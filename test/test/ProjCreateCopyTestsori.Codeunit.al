@@ -4,6 +4,8 @@ using Origo.Bifrost;
 using Origo.Bifrost.Projects;
 using Microsoft.Projects.Project.Job;
 using Microsoft.Projects.Project.Planning;
+using Microsoft.Sales.Customer;
+using Microsoft.Finance.Currency;
 using System.TestLibraries.Utilities;
 
 /// <summary>Issue #121: Projects.Project.Create with copyTasksFrom, on self-created source data.</summary>
@@ -379,6 +381,99 @@ codeunit 97158 "Proj. Create Copy Tests ori"
         Lines.Add(Line);
         Task.Replace('planningLines', Lines);
         Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Task.Create", Task), 'Error');
+    end;
+
+    [Test]
+    procedure Issue290_CurrencyCode_IsSetOnTheNewProject()
+    var
+        Currency: Record Currency;
+        CustomerCurrency: Record Currency;
+        Customer: Record Customer;
+        Project: Record Job;
+        PlanningLine: Record "Job Planning Line";
+        Source: JsonObject;
+        Request: JsonObject;
+        TargetNo: Code[20];
+    begin
+        Source := NewSource();
+        NewCurrency(Currency);
+        NewCurrency(CustomerCurrency);
+        Customer.Get(Source.GetText('projectNo'));
+        Customer."Currency Code" := CustomerCurrency.Code;
+        Customer.Modify(false);
+        TargetNo := NewTargetNo();
+        Request := TargetRequest(TargetNo, Source.GetText('projectNo'));
+        Request.Add('currencyCode', Currency.Code);
+        Request.Add('copyPlanningLines', true);
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.Create", Request), 'Success');
+        Project.Get(TargetNo);
+        Assert.AreEqual(Currency.Code, Project."Currency Code", 'The currency in the request wins');
+        PlanningLine.SetRange("Job No.", TargetNo);
+        PlanningLine.FindFirst();
+        Assert.AreEqual(Currency.Code, PlanningLine."Currency Code", 'Copied planning lines get the currency');
+    end;
+
+    [Test]
+    procedure Issue290_CurrencyCode_WithNestedTasksAndLines()
+    var
+        Currency: Record Currency;
+        Project: Record Job;
+        PlanningLine: Record "Job Planning Line";
+        Request: JsonObject;
+        TaskRequest: JsonObject;
+        LineRequest: JsonObject;
+        Tasks: JsonArray;
+        Lines: JsonArray;
+        ProjectNo: Code[20];
+    begin
+        NewCurrency(Currency);
+        Request := Library.NewProjectRequest();
+        ProjectNo := CopyStr(Request.GetText('projectNo'), 1, MaxStrLen(ProjectNo));
+        LineRequest.Add('lineNo', 10000);
+        LineRequest.Add('type', 'Resource');
+        LineRequest.Add('no', 'X290NORESOURCE');
+        Lines.Add(LineRequest);
+        TaskRequest.Add('taskNo', 'X100');
+        TaskRequest.Add('planningLines', Lines);
+        Tasks.Add(TaskRequest);
+        Request.Add('currencyCode', Currency.Code);
+        Request.Add('tasks', Tasks);
+        // A refused planning line leaves no project, although the project is inserted before the currency.
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.Create", Request), 'Error');
+        Assert.IsFalse(Project.Get(ProjectNo), 'The refused planning line rolls back the project');
+        LineRequest.Replace('type', 'Text');
+        LineRequest.Remove('no');
+        LineRequest.Add('description', 'X text line');
+        Clear(Lines);
+        Lines.Add(LineRequest);
+        TaskRequest.Replace('planningLines', Lines);
+        Clear(Tasks);
+        Tasks.Add(TaskRequest);
+        Request.Replace('tasks', Tasks);
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.Create", Request), 'Success');
+        Project.Get(ProjectNo);
+        Assert.AreEqual(Currency.Code, Project."Currency Code", 'The new project has the currency');
+        PlanningLine.Get(ProjectNo, 'X100', 10000);
+        Assert.AreEqual(Currency.Code, PlanningLine."Currency Code", 'The nested planning line has the currency');
+        // The used project number is what is wrong, not the task in it.
+        Assert.AreNotEqual('PreconditionFailed', Library.ExecuteNative("Message Type ori"::"Projects.Project.Create", Request).GetText('code'), 'A used project number is not reported as a used task');
+    end;
+
+    local procedure NewCurrency(var Currency: Record Currency)
+    var
+        ExchangeRate: Record "Currency Exchange Rate";
+    begin
+        Currency.Init();
+        Currency.Code := CopyStr(DelChr(Format(CreateGuid(), 0, 4), '=', '{}-'), 1, MaxStrLen(Currency.Code));
+        Currency.Insert(true);
+        ExchangeRate.Init();
+        ExchangeRate."Currency Code" := Currency.Code;
+        ExchangeRate."Starting Date" := DMY2Date(1, 1, 2000);
+        ExchangeRate."Exchange Rate Amount" := 1;
+        ExchangeRate."Relational Exch. Rate Amount" := 2;
+        ExchangeRate."Adjustment Exch. Rate Amount" := 1;
+        ExchangeRate."Relational Adjmt Exch Rate Amt" := 2;
+        ExchangeRate.Insert(true);
     end;
 
     local procedure IsLineNoRequired(Parameters: JsonArray): Boolean

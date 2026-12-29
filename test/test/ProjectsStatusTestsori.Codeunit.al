@@ -222,7 +222,7 @@ codeunit 97105 "Projects Status Tests ori"
         Assert.AreEqual(0, StrPos(ErrorsText, 'copyTasksFrom'), 'Errors must not name copyTasksFrom');
         Assert.AreEqual(0, StrPos(ErrorsText, 'tasks'), 'Errors must not name tasks');
         Assert.AreEqual(0, StrPos(ErrorsText, 'taskNo'), 'Errors must not name taskNo');
-        Assert.AreEqual(0, StrPos(ErrorsText, 'RecordNotFound'), 'Missing projects use the native BusinessCentralError, not RecordNotFound');
+        Assert.IsTrue(StrPos(ErrorsText, 'RecordNotFound') > 0, 'Missing projects answer RecordNotFound');
         Assert.IsTrue(StrPos(ErrorsText, 'BusinessCentralError') > 0, 'Errors must cover native status and blocked validation failures');
     end;
 
@@ -290,7 +290,7 @@ codeunit 97105 "Projects Status Tests ori"
         Library.AssertCallInHelp("Message Type ori"::"Projects.Project.SetStatus", Library.RequestWithout(Request, 'status'), 'MissingParameter');
         Library.AssertCallInHelp("Message Type ori"::"Projects.Project.SetStatus", Library.RequestWith(Request, 'status', '"Released"'), 'InvalidParameterFormat');
         Library.AssertCallInHelp("Message Type ori"::"Projects.Project.SetStatus", Library.RequestWith(Request, 'unknownKey', '1'), 'UnknownParameter');
-        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.SetStatus", Library.RequestWith(Request, 'projectNo', '"XDOESNOTEXIST"'), 'BusinessCentralError');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.SetStatus", Library.RequestWith(Request, 'projectNo', '"XDOESNOTEXIST"'), 'RecordNotFound');
         Library.AssertGatesInHelp("Message Type ori"::"Projects.Project.SetStatus", Request, 'InvalidParameter');
         Library.AssertHelpComplete("Message Type ori"::"Projects.Project.SetStatus", '');
     end;

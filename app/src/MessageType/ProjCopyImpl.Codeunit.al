@@ -107,9 +107,9 @@ codeunit 70013515 "Proj. Copy Impl ori" implements "Msg Interface ori", "Msg Dis
         Contract: Codeunit "Projects Contract ori";
     begin
         Errors := Contract.Errors();
-        Contract.ReplaceEntry(Errors, 'BusinessCentralError', CodeContract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central refuses validation or the record operation, the source project in projectNo does not exist, or fromTaskNo is higher than toTaskNo.', 'Correct the reported native validation error, send an existing project in projectNo, or send a fromTaskNo that is not higher than toTaskNo; the operation is rolled back.'));
         Contract.AddUnknownKey(Errors, false);
-        Contract.AddProjectsOff(Errors);
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'projectNo, fromTaskNo, toTaskNo, billToCustomerNo or sellToCustomerNo names a record that does not exist. Nothing was copied.', 'Send an existing record in the key named by parameter.'));
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'fromTaskNo exceeds toTaskNo, or Projects is turned off for this company. Nothing was copied.', 'Send a fromTaskNo that does not exceed toTaskNo. Enable Projects in Projects Setup.'));
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'targetProjectNo already exists, or the Projects domain of this type is turned off for this company. Nothing was copied.', 'Send a new targetProjectNo that does not exist. Ask an administrator to turn the domain on in Projects Setup.'));
         exit(true);
     end;

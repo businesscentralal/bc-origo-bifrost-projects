@@ -47,8 +47,8 @@ codeunit 70013504 "Projects Contract ori"
             Result.Add(DecorateParameter(ContractMgt.Parameter('description', 'string', false, 'New description; omitted keeps the source description.'), 'string', 100, ''));
             Result.Add(DecorateParameter(ContractMgt.Parameter('billToCustomerNo', 'string', false, 'Optional replacement bill-to customer.'), 'string', 20, ''));
             Result.Add(DecorateParameter(ContractMgt.Parameter('sellToCustomerNo', 'string', false, 'Optional replacement sell-to customer.'), 'string', 20, ''));
-            Result.Add(DecorateParameter(ContractMgt.Parameter('fromTaskNo', 'string', false, 'First included task number.'), 'string', 20, ''));
-            Result.Add(DecorateParameter(ContractMgt.Parameter('toTaskNo', 'string', false, 'Last included task number.'), 'string', 20, ''));
+            Result.Add(DecorateParameter(ContractMgt.Parameter('fromTaskNo', 'string', false, 'First included task number; must exist in the source project.'), 'string', 20, ''));
+            Result.Add(DecorateParameter(ContractMgt.Parameter('toTaskNo', 'string', false, 'Last included task number; must exist in the source project.'), 'string', 20, ''));
             Result.Add(ContractMgt.Parameter('copyQuantity', 'boolean', false, 'Copy quantities; default true.'));
             Result.Add(ContractMgt.Parameter('copyPrices', 'boolean', false, 'Copy prices; default true.'));
             Result.Add(ContractMgt.Parameter('copyDimensions', 'boolean', false, 'Copy dimensions; default true.'));

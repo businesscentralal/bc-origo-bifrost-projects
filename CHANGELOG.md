@@ -20,6 +20,13 @@
 - The errors chapters of the FollowUp types, PendingApproval.Get, MyDay.Get, ItemUsage.Post, PlanningLine.CreatePurchaseOrder, PlanningLine.TransferToJournal and Project.Archive say when each code occurs, once per code and in English. Codes that a type cannot return are gone: `ConfirmationRequired` and `ConfirmationMismatch` (CreatePurchaseOrder), `MissingParameter` (MyDay.Get, FollowUp.List), `InvalidParameter` (Project.Archive), `ConflictingIdentifiers` (FollowUp.Reject) and `BusinessCentralError` (FollowUp.List).
 - Each FollowUp type lists only its own fields and shows a full example answer. The help of `Projects.PlanningLine.Update` says that a new quantity runs the standard price lookup, and advises sending `unitCost` and `unitPrice` in the same call.
 - Tests compare the codes and top-level fields that real calls return with the help, in 1033 and 1039. No request, refusal or response behaviour changes.
+### #300, #290, #292
+
+- Unknown project, task, customer and currency numbers in project writes and in `Projects.Statistics.Get` / `Projects.BudgetVsActual.Get` answer `RecordNotFound` with `parameter`, `received` and `nextStep`. A task that exists answers `PreconditionFailed` on `taskNo` (`tasks.taskNo` when nested). A wrong date order answers `InvalidParameter` on the date, and both dates can move to a later period in one call.
+- `Projects.Project.Create` with `currencyCode` creates the project with that currency (#290).
+- `Projects.Project.Copy` refuses a `fromTaskNo` or `toTaskNo` that is not a task of the source project instead of creating an empty project (#292).
+- No new objects.
+
 ### #307, #297
 
 - `Projects.Project.Update` with a new `billToCustomerNo` gives the planning lines the same unit price, line discount and line amount as the change on the Project Card. Before, a line with a number got a 100% line discount and a line amount of 0. There is no repair: check the line amounts of projects whose Bill-to customer was changed with this type. The help of the type says that the planning lines are updated and that the Sell-to customer follows only when it is blank.
