@@ -58,6 +58,9 @@ codeunit 70013557 "TS Create Contract ori"
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, Text13Lbl, Text13Lbl, Text14Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, Text15Lbl, Text15Lbl, Text16Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, Text17Lbl, Text17Lbl, Text18Lbl));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, BlockedHelpLbl, BlockedHelpLbl, BlockedStepLbl));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, DisabledHelpLbl, DisabledHelpLbl, DisabledStepLbl));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, GroupHelpLbl, GroupHelpLbl, GroupStepLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, Text19Lbl, Text19Lbl, Text20Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, Text21Lbl, Text21Lbl, Text22Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, Text23Lbl, Text23Lbl, Text24Lbl));
@@ -141,8 +144,14 @@ codeunit 70013557 "TS Create Contract ori"
         Text14Lbl: Label 'Send the key with the documented type.', Comment = 'is-IS=Sendu lykilinn með skráðu tagi.';
         Text15Lbl: Label 'The request contains an unknown key.', Comment = 'is-IS=Beiðnin inniheldur óþekktan lykil.';
         Text16Lbl: Label 'Remove the unknown key.', Comment = 'is-IS=Fjarlægðu óþekkta lykilinn.';
-        Text17Lbl: Label 'A resource is missing, blocked or does not use time sheets, or the selected group is empty.', Comment = 'is-IS=Forða vantar, hann er læstur eða notar ekki tímaskýrslur, eða valinn flokkur er tómur.';
-        Text18Lbl: Label 'Turn on Use Time Sheet on the resource.', Comment = 'is-IS=Kveiktu á Notaðu tímaskýrslu á forðanum.';
+        Text17Lbl: Label 'A resource number in resourceNo or resourceNos does not exist. received holds that number.', Locked = true;
+        Text18Lbl: Label 'Send the number of an existing resource.', Locked = true;
+        BlockedHelpLbl: Label 'A selected resource is blocked. parameter names the selector; received holds the resource number.', Locked = true;
+        BlockedStepLbl: Label 'Unblock the resource or choose another resource.', Locked = true;
+        DisabledHelpLbl: Label 'A selected resource does not use time sheets. parameter names the selector; received holds the resource number.', Locked = true;
+        DisabledStepLbl: Label 'Turn on Use Time Sheet on the resource.', Locked = true;
+        GroupHelpLbl: Label 'The selected resourceGroup does not exist or has no resources.', Locked = true;
+        GroupStepLbl: Label 'Send an existing resource group that contains resources.', Locked = true;
         Text19Lbl: Label 'More than one resource selector was supplied.', Comment = 'is-IS=Fleiri en ein leið var notuð til að velja forða.';
         Text20Lbl: Label 'Send only one of resourceNo, resourceNos or resourceGroup.', Comment = 'is-IS=Sendu aðeins eitt af resourceNo, resourceNos eða resourceGroup.';
         Text21Lbl: Label 'The caller lacks permission to create time sheets.', Comment = 'is-IS=Kallandinn hefur ekki heimild til að búa til tímaskýrslur.';

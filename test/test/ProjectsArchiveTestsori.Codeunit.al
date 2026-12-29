@@ -171,6 +171,99 @@ codeunit 97122 "Projects Archive Tests ori"
         Assert.AreEqual(Request.GetText('projectNo'), Response.GetArray('versions').GetObject(0).GetText('projectNo'), 'Exact project archive');
     end;
 
+    /// <summary>AC1, issue 304: unknown projects, absent versions and unarchived projects have distinct guidance.</summary>
+    [Test]
+    procedure Scenario_304_AC1_ArchiveFaults()
+    var
+        Archive: Record "Job Archive";
+        Project: Record Job;
+        Request: JsonObject;
+        Response: JsonObject;
+        MissingNo: Code[20];
+        ArchiveCount: Integer;
+        ProjectCount: Integer;
+    begin
+        // Public dispatch, current session language. Codeunit isolation removes all committed fixtures.
+        Library.Initialize();
+        MissingNo := NewNumber();
+        Request.Add('projectNo', MissingNo);
+        ArchiveCount := Archive.Count();
+        ProjectCount := Project.Count();
+        AssertArchiveFault304(Dispatch304(Request, false), 'projectNo', MissingNo,
+            Library.LocalizedText('The project does not exist.', 'Verkefnið er ekki til.'),
+            Library.LocalizedText('Send the number of an existing project.', 'Sendu númer verkefnis sem er til.'));
+        Request.Add('versionNo', 1);
+        AssertArchiveFault304(Dispatch304(Request, false), 'projectNo', MissingNo,
+            Library.LocalizedText('The project does not exist.', 'Verkefnið er ekki til.'),
+            Library.LocalizedText('Send the number of an existing project.', 'Sendu númer verkefnis sem er til.'));
+        Request.Remove('versionNo');
+        AssertArchiveFault304(Dispatch304(Request, true), 'projectNo', MissingNo,
+            Library.LocalizedText('The project does not exist.', 'Verkefnið er ekki til.'),
+            Library.LocalizedText('Send the number of an existing project.', 'Sendu númer verkefnis sem er til.'));
+        Assert.AreEqual(ArchiveCount, Archive.Count(), 'Unknown project refusals create no archives');
+        Assert.AreEqual(ProjectCount, Project.Count(), 'Unknown project refusals create no projects');
+        Request.Replace('projectNo', NewProject());
+        ArchiveCount := Archive.Count();
+        AssertArchiveFault304(Dispatch304(Request, false), 'projectNo', Request.GetText('projectNo'),
+            Library.LocalizedText('The project has no archived versions.', 'Verkefnið hefur engar vistaðar útgáfur.'),
+            Library.LocalizedText('Archive the project with Projects.Project.Archive, then read its versions.', 'Vistaðu útgáfu af verkefninu með Projects.Project.Archive og lestu síðan útgáfur þess.'));
+        Request.Add('versionNo', 1);
+        AssertArchiveFault304(Dispatch304(Request, false), 'projectNo', Request.GetText('projectNo'),
+            Library.LocalizedText('The project has no archived versions.', 'Verkefnið hefur engar vistaðar útgáfur.'),
+            Library.LocalizedText('Archive the project with Projects.Project.Archive, then read its versions.', 'Vistaðu útgáfu af verkefninu með Projects.Project.Archive og lestu síðan útgáfur þess.'));
+        Assert.AreEqual(ArchiveCount, Archive.Count(), 'Reads do not create an archive');
+        Request.Remove('versionNo');
+        Response := Dispatch304(Request, true);
+        Library.AssertStatus(Response, 'Success');
+        Request.Add('versionNo', 99);
+        ArchiveCount := Archive.Count();
+        AssertArchiveFault304(Dispatch304(Request, false), 'versionNo', '99',
+            Library.LocalizedText('The archived version does not exist.', 'Vistaða útgáfan er ekki til.'),
+            Library.LocalizedText('List versions with Projects.ProjectArchive.Get.', 'Sýndu útgáfur með Projects.ProjectArchive.Get.'));
+        Assert.AreEqual(ArchiveCount, Archive.Count(), 'Missing version does not change archives');
+        Project.Get(Request.GetText('projectNo'));
+        Project.Delete(false);
+        Request.Replace('versionNo', 1);
+        Response := Dispatch304(Request, false);
+        Library.AssertStatus(Response, 'Success');
+        Assert.AreEqual(1, Response.GetArray('versions').Count(), 'Deleted project archive remains readable by version');
+        Request.Remove('versionNo');
+        Response := Dispatch304(Request, false);
+        Library.AssertStatus(Response, 'Success');
+        Assert.AreEqual(1, Response.GetArray('versions').Count(), 'Deleted project archive remains listable');
+        Request.Add('versionNo', 99);
+        AssertArchiveFault304(Dispatch304(Request, false), 'versionNo', '99',
+            Library.LocalizedText('The archived version does not exist.', 'Vistaða útgáfan er ekki til.'),
+            Library.LocalizedText('List versions with Projects.ProjectArchive.Get.', 'Sýndu útgáfur með Projects.ProjectArchive.Get.'));
+    end;
+
+    local procedure AssertArchiveFault304(Response: JsonObject; ParameterName: Text; Received: Text; ErrorText: Text; NextStep: Text)
+    begin
+        Library.AssertStatus(Response, 'Error');
+        Assert.AreEqual('RecordNotFound', Response.GetText('code'), 'Stable refusal code');
+        Assert.AreEqual(ParameterName, Response.GetText('parameter'), 'Actual faulty parameter');
+        Assert.AreEqual(Received, Response.GetText('received'), 'Original identifier');
+        Assert.AreEqual(ErrorText, Response.GetText('error'), 'Actual fault in session language');
+        Assert.AreEqual(NextStep, Response.GetText('nextStep'), 'Actionable localized next step');
+    end;
+
+    local procedure Dispatch304(Request: JsonObject; CreateVersion: Boolean): JsonObject
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+    begin
+        TempArgument.ID := CreateGuid();
+        if CreateVersion then
+            TempArgument.Type := "Message Type ori"::"Projects.Project.Archive"
+        else
+            TempArgument.Type := "Message Type ori"::"Projects.ProjectArchive.Get";
+        TempArgument.Version := TempArgument.Version::"1.0";
+        TempArgument.Insert();
+        TempArgument.SetRequestJson(Request);
+        Commit();
+        Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+        exit(TempArgument.GetResponseJson());
+    end;
+
     local procedure Execute(Request: JsonObject; CreateVersion: Boolean): JsonObject
     var
         TempArgument: Record "Message Argument ori" temporary;
