@@ -1744,19 +1744,24 @@ codeunit 97191 "Projects Domain Tests ori"
     procedure Issue347_AC3_UsageLines_EmptySheet()
     var
         Header: Record "Time Sheet Header";
+        OtherUsage: Record "TS Usage Line ori";
         Card: TestPage "Time Sheet Card";
         ManagerList: TestPage "Manager Time Sheet List";
         ArchiveCard: TestPage "Time Sheet Archive Card";
         UsageLines: TestPage "TS Usage Lines ori";
+        OtherNo: Code[20];
         EmptyNo: Code[20];
         ArchivedNo: Code[20];
     begin
         // [GIVEN] Another time sheet has usage lines; this one and an archived one have none.
         Library.Initialize();
-        NewSheet347(true);
+        OtherNo := NewSheet347(true);
+        NewUsage347(OtherNo);
         EmptyNo := NewSheet347(false);
         ArchivedNo := NewSheet347(true);
         ArchiveSheet347(ArchivedNo);
+        OtherUsage.SetRange("Time Sheet No.", OtherNo);
+        Assert.RecordIsNotEmpty(OtherUsage);
         Header.Get(EmptyNo);
         // [WHEN/THEN] The card opens an empty list.
         Card.OpenView();
@@ -1857,8 +1862,8 @@ codeunit 97191 "Projects Domain Tests ori"
         SavedLanguage := GlobalLanguage();
         Library.Initialize();
         SheetNo := NewSheet347(true);
-        NewSheet347(true);
         ArchivedNo := NewSheet347(true);
+        NewUsage347(NewSheet347(true));
         NewUsage347(SheetNo);
         NewUsage347(SheetNo);
         NewUsage347(ArchivedNo);
