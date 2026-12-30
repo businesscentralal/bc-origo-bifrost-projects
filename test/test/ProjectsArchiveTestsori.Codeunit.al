@@ -303,6 +303,35 @@ codeunit 97122 "Projects Archive Tests ori"
         exit(Project."No.");
     end;
 
+    /// <summary>#305 AC1/AC2/AC3: the ProjectArchive.Get help lists every field and code, and describes reading, not archiving.</summary>
+    [Test]
+    procedure Issue305_AC3_ArchiveGet_AnswersAreInHelp()
+    var
+        Contract: Interface "Msg Contract ori";
+        Request: JsonObject;
+        Effect: JsonObject;
+        Parameters: JsonArray;
+        ParametersText: Text;
+    begin
+        Request.Add('projectNo', NewProject());
+        Library.AssertStatus(Execute(Request, true), 'Success');
+        Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.ProjectArchive.Get");
+        Library.AssertCallInHelp("Message Type ori"::"Projects.ProjectArchive.Get", Request, '');
+        Library.AssertSharedRefusalsInHelp("Message Type ori"::"Projects.ProjectArchive.Get", Request, 'projectNo');
+        Request.Add('versionNo', 99);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.ProjectArchive.Get", Request, 'RecordNotFound');
+        Request.Replace('versionNo', 0);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.ProjectArchive.Get", Request, 'InvalidParameter');
+        // [THEN] No text says that this read type archives.
+        Assert.IsFalse(Library.HelpListsCode("Message Type ori"::"Projects.ProjectArchive.Get", 'BusinessCentralError'), 'Reading runs no Business Central archiving');
+        Contract := "Message Type ori"::"Projects.ProjectArchive.Get";
+        Contract.GetEffect(Effect);
+        Assert.AreEqual('read', Effect.GetText('effect'), 'ProjectArchive.Get only reads');
+        Contract.GetParameters(Parameters);
+        Parameters.WriteTo(ParametersText);
+        Assert.IsFalse(ParametersText.Contains('to archive'), 'The parameters describe reading: ' + ParametersText);
+    end;
+
     /// <summary>#296: every code and field that Project.Archive returns is in its help, and versionNo is not refused by its own code.</summary>
     [Test]
     procedure Scenario_296_AC2_ProjectArchiveHelp()
@@ -318,4 +347,5 @@ codeunit 97122 "Projects Archive Tests ori"
         Library.AssertGatesInHelp("Message Type ori"::"Projects.Project.Archive", Request, 'PermissionDenied');
         Library.AssertHelpComplete("Message Type ori"::"Projects.Project.Archive", 'InvalidParameter');
     end;
+
 }

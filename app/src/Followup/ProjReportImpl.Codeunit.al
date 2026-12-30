@@ -10,14 +10,6 @@ codeunit 70013546 "Proj. Report Impl ori" implements "Msg Interface ori", "Msg D
 
     var
         PermissionLbl: Label 'Ask an administrator for BIFROST Read ori and native project report read permissions.', Comment = 'is-IS=Biddu kerfisstjóra um BIFROST Read ori og innbyggðar lesheimildir fyrir verkefnaskýrslur.';
-        MissingLbl: Label 'Pass the filter named in the refusal.', Comment = 'is-IS=Sendu síuna sem nefnd er í synjuninni.';
-        ReportLbl: Label 'Use one of the values listed in the help.', Comment = 'is-IS=Notaðu eitt gildanna sem talin eru upp í hjálpinni.';
-        FormatLbl: Label 'Use the parameter type and length listed in the help.', Comment = 'is-IS=Notaðu gagnategund og lengd viðfangs sem tilgreind eru í hjálpinni.';
-        UnknownLbl: Label 'Remove the unknown parameter.', Comment = 'is-IS=Fjarlægðu óþekkta viðfangið.';
-        IdentifierLbl: Label 'Pass an existing project, task or register number.', Comment = 'is-IS=Sendu verkefnis-, verkhluta- eða færsluskrárnúmer sem er til.';
-        ConflictLbl: Label 'Use a task belonging to the selected project.', Comment = 'is-IS=Notaðu verkhluta sem tilheyrir völdu verkefni.';
-        OutputLbl: Label 'Use output inline or staged; staged only with format pdf.', Comment = 'is-IS=Notaðu output inline eða staged; staged aðeins með format pdf.';
-        RefusedLbl: Label 'The request cannot be executed with the supplied parameters or permissions.', Comment = 'is-IS=Ekki er hægt að framkvæma beiðnina með sendum viðföngum eða heimildum.';
 
     /// <summary>Checks every native data read before advertising availability.</summary>
     procedure IsEnabled(): Boolean
@@ -97,6 +89,9 @@ codeunit 70013546 "Proj. Report Impl ori" implements "Msg Interface ori", "Msg D
     var
         Contract: Codeunit "Msg Contract Mgt ori";
         Fields: JsonArray;
+        ReportTxt: Label 'The report from the request.', Locked = true;
+        FormatTxt: Label 'The format from the request: json or pdf.', Locked = true;
+        ContentTypeTxt: Label 'For pdf: application/pdf.', Locked = true;
         RowsLbl: Label 'For json: typed native report detail rows; no data is an empty list. Actual-to-budget rows contain quantities, costs and prices for budget, actual and difference. Analysis rows contain budget, actual, billable and invoiced costs and prices. WIP rows contain account, posting group, WIP amounts, G/L balance and difference. Register rows contain native ledger identifiers and amounts. All monetary amounts are LCY.', Comment = 'is-IS=Fyrir json: gagnaðar ítarlínur innbyggðu skýrslunnar; engin gögn eru tómur listi. Rauntölur og áætlun innihalda magn, kostnað og verð fyrir áætlun, rauntölur og mismun. Greining inniheldur áætlaðan, raunverulegan, reikningshæfan og reikningsfærðan kostnað og verð. Verk í vinnslu innihalda reikning, bókunarflokk, fjárhæðir, fjárhagsstöðu og mismun. Færsluskrá inniheldur innbyggð færsluauðkenni og fjárhæðir. Allar fjárhæðir eru í SGM.';
         PdfLbl: Label 'For pdf: the native standard-layout PDF encoded as base64, with contentType application/pdf. Captions follow the message language; dates and numbers follow the user''s Format Region, else the culture of that language. JSON rows are not affected by the report language or Format Region.', Comment = 'is-IS=Fyrir pdf: PDF með innbyggðu staðlaðri útliti, kóðað sem base64, með contentType application/pdf. Yfirskriftir fylgja tungumáli skeytisins; dagsetningar og tölur fylgja sniðsvæði notandans, annars menningu þess tungumáls. JSON-raðir verða ekki fyrir áhrifum af tungumáli skýrslu eða sniðsvæði.';
         StagedFlagLbl: Label 'For pdf with output staged: true. The response then has no pdfBase64.', Comment = 'is-IS=Fyrir pdf með output staged: true. Svarið inniheldur þá ekki pdfBase64.';
@@ -104,6 +99,9 @@ codeunit 70013546 "Proj. Report Impl ori" implements "Msg Interface ori", "Msg D
         FileNameLbl: Label 'For output staged: file name Entity-No.pdf, for example ProjectAnalysis-PROJECT-001.pdf.', Comment = 'is-IS=Fyrir output staged: skráarheiti Entity-No.pdf, til dæmis ProjectAnalysis-PROJECT-001.pdf.';
         ByteSizeLbl: Label 'For output staged: size of the raw PDF in bytes.', Comment = 'is-IS=Fyrir output staged: stærð hrárrar PDF-skrár í bætum.';
     begin
+        Fields.Add(Contract.Parameter('report', 'string', true, ReportTxt));
+        Fields.Add(Contract.Parameter('format', 'string', true, FormatTxt));
+        Fields.Add(Contract.Parameter('contentType', 'string', false, ContentTypeTxt));
         Fields.Add(Contract.Parameter('rows', 'array', false, RowsLbl));
         Fields.Add(Contract.Parameter('pdfBase64', 'string', false, PdfLbl));
         Fields.Add(Contract.Parameter('staged', 'boolean', false, StagedFlagLbl));
@@ -118,16 +116,28 @@ codeunit 70013546 "Proj. Report Impl ori" implements "Msg Interface ori", "Msg D
     /// <summary>Describes declared input and permission refusals with corrective next steps.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
-        Contract: Codeunit "Msg Contract Mgt ori";
+        Contract: Codeunit "Projects Contract ori";
+        MissingWhenTxt: Label 'report or format is missing; projectNo is missing for actualToBudget, analysis or wipToGL, or when taskNo is sent; registerNo is missing for register; or only one of fromDate and toDate is sent.', Locked = true;
+        FormatWhenTxt: Label 'A key has the wrong JSON type, is too long, or is not a valid date or whole number.', Locked = true;
+        ValueWhenTxt: Label 'report, format or output has a value that is not listed for the key; output is staged with format json; registerNo is 0 or is sent with another report than register; taskNo is sent with wipToGL; or toDate is before fromDate.', Locked = true;
+        ValueFixTxt: Label 'Send a listed value in the key named by parameter, or leave out a key that does not apply to the report.', Locked = true;
+        NotFoundWhenTxt: Label 'projectNo, taskNo or registerNo names no existing record.', Locked = true;
+        ConflictWhenTxt: Label 'taskNo exists, but not in the project in projectNo.', Locked = true;
+        ConflictFixTxt: Label 'Send a task that belongs to the project.', Locked = true;
+        PermissionWhenTxt: Label 'The caller cannot read a table the reports use, or Projects is turned off for this company.', Locked = true;
+        PermissionFixTxt: Label 'Ask an administrator for BIFROST Read ori and native project report read permissions, and to check that Projects is turned on.', Locked = true;
+        NativeWhenTxt: Label 'Business Central could not run the report.', Locked = true;
+        NativeFixTxt: Label 'Correct the reported Business Central error and retry.', Locked = true;
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, RefusedLbl, MissingLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, RefusedLbl, FormatLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, RefusedLbl, UnknownLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, RefusedLbl, ReportLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, RefusedLbl, OutputLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RefusedLbl, IdentifierLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, RefusedLbl, ConflictLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, RefusedLbl, PermissionLbl));
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::MissingParameter, MissingWhenTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::InvalidParameterFormat, FormatWhenTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::InvalidParameter, ValueWhenTxt, ValueFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::RecordNotFound, NotFoundWhenTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::ConflictingIdentifiers, ConflictWhenTxt, ConflictFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::PermissionDenied, PermissionWhenTxt, PermissionFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::BusinessCentralError, NativeWhenTxt, NativeFixTxt);
+        Contract.AddUnknownKey(Errors, false);
+        Contract.AddSwitchedOff(Errors, false);
         exit(true);
     end;
 

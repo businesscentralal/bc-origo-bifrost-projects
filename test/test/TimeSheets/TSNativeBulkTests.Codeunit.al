@@ -4270,4 +4270,232 @@ codeunit 97147 "TS Native Bulk Tests"
         end;
         GlobalLanguage(PreviousLanguage);
     end;
+
+    /// <summary>#305 AC1/AC3: PreviewPost, TransferToJournal and Post return only fields and codes their help lists, each code once.</summary>
+    [Test]
+    procedure Issue305_AC3_JournalTypes_AnswersAreInHelp()
+    begin
+        AssertJournalTypeInHelp305("Message Type ori"::"Projects.TimeSheet.PreviewPost");
+        AssertJournalTypeInHelp305("Message Type ori"::"Projects.TimeSheet.TransferToJournal");
+        AssertJournalTypeInHelp305("Message Type ori"::"Projects.TimeSheet.Post");
+    end;
+
+    local procedure AssertJournalTypeInHelp305(MessageType: Enum "Message Type ori")
+    var
+        Batch: Record "Job Journal Batch";
+        Library: Codeunit "Projects Test Library ori";
+        Request: JsonObject;
+        BadRequest: JsonObject;
+        LanguageId: Integer;
+    begin
+        Library.AssertErrorHelpOncePerCode(MessageType);
+        foreach LanguageId in Library.SupportedLanguages() do begin
+            // [WHEN] The first call has one new line, the second selects no days and answers with message.
+            // The shared dispatch helper adds the count that Post needs.
+            Fixture172(Request, true, 1);
+            Library.AssertAnswerInHelp(MessageType, Library.DispatchInLanguage(LanguageId, MessageType, Request.Clone().AsObject()), '');
+            Request.Add('startingDate', '2099-01-01');
+            Library.AssertAnswerInHelp(MessageType, Library.DispatchInLanguage(LanguageId, MessageType, Request.Clone().AsObject()), '');
+        end;
+        Fixture172(Request, true, 1);
+        // Preview takes no count; Transfer and Post refuse a wrong one with its own code (#299).
+        Assert.AreEqual(MessageType <> MessageType::"Projects.TimeSheet.PreviewPost", Library.HelpListsCode(MessageType, 'ConfirmationMismatch'), Format(MessageType) + ' ConfirmationMismatch');
+        if MessageType <> MessageType::"Projects.TimeSheet.PreviewPost" then begin
+            BadRequest := Request.Clone().AsObject();
+            BadRequest.Add('expectedCount', 7);
+            Library.AssertCallInHelp(MessageType, BadRequest, 'ConfirmationMismatch');
+        end;
+        BadRequest := Request.Clone().AsObject();
+        BadRequest.Add('unexpectedKey', 1);
+        Library.AssertCallInHelp(MessageType, BadRequest, 'UnknownParameter');
+        BadRequest := Request.Clone().AsObject();
+        BadRequest.Remove('journalBatch');
+        Library.AssertCallInHelp(MessageType, BadRequest, 'MissingParameter');
+        BadRequest := Request.Clone().AsObject();
+        BadRequest.Add('startingDate', 'not a date');
+        Library.AssertCallInHelp(MessageType, BadRequest, 'InvalidParameterFormat');
+        BadRequest := Request.Clone().AsObject();
+        BadRequest.Replace('timeSheetNo', 'X-NOT-FOUND');
+        Library.AssertCallInHelp(MessageType, BadRequest, 'RecordNotFound');
+        BadRequest := Request.Clone().AsObject();
+        BadRequest.Add('documentNoMethod', 'ByDate');
+        Batch.Get(Request.GetText('journalTemplate'), Request.GetText('journalBatch'));
+        Batch."No. Series" := '';
+        Batch.Modify(false);
+        Library.AssertCallInHelp(MessageType, BadRequest, 'PreconditionFailed');
+    end;
+
+    /// <summary>#305 AC2: only the Post help says that lines waiting in a numbered batch refuse the call (#298), with its other causes.</summary>
+    [Test]
+    procedure Issue305_AC2_PostWaitingLines_IsInHelp()
+    var
+        Library: Codeunit "Projects Test Library ori";
+        Request: JsonObject;
+        Waiting: JsonObject;
+        PostHelp: Text;
+        TransferHelp: Text;
+        OriginalDate: Date;
+    begin
+        // [GIVEN] A numbered batch where day 1 waits and day 2 is approved.
+        OriginalDate := WorkDate();
+        WorkDate(CalcDate('<-CW>', OriginalDate));
+        Fixture172(Request, true, 2);
+        Waiting := Request.Clone().AsObject();
+        Waiting.Add('endingDate', Format(WorkDate(), 0, 9));
+        Assert.AreEqual('Success', Call172(Waiting, false).GetText('status'), 'Day 1 waits in the batch.');
+        // [WHEN] Preview and Post are sent for the same batch. [THEN] Preview answers and Post is refused with a listed code.
+        Library.AssertCallInHelp("Message Type ori"::"Projects.TimeSheet.PreviewPost", Request, '');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.TimeSheet.Post", Request, 'PreconditionFailed');
+        // [THEN] The Post entry names every cause; the transfer entry does not name the waiting lines.
+        PostHelp := ErrorEntryText305("Message Type ori"::"Projects.TimeSheet.Post", 'PreconditionFailed');
+        TransferHelp := ErrorEntryText305("Message Type ori"::"Projects.TimeSheet.TransferToJournal", 'PreconditionFailed');
+        Assert.IsTrue(PostHelp.Contains('lines waiting to be posted'), 'Waiting lines: ' + PostHelp);
+        Assert.IsTrue(PostHelp.Contains('ByDate or Single'), 'Number series: ' + PostHelp);
+        Assert.IsTrue(PostHelp.Contains('turned off'), 'Domain: ' + PostHelp);
+        Assert.IsFalse(TransferHelp.Contains('waiting'), 'Transfer accepts waiting lines: ' + TransferHelp);
+        Assert.IsFalse(ErrorEntryText305("Message Type ori"::"Projects.TimeSheet.Post", 'BusinessCentralError').Contains('waiting'), 'Post never reaches a waiting line with a wrong number.');
+        WorkDate(OriginalDate);
+    end;
+
+    local procedure ErrorEntryText305(MessageType: Enum "Message Type ori"; ErrorCode: Text): Text
+    var
+        Library: Codeunit "Projects Test Library ori";
+        Entry: JsonToken;
+    begin
+        foreach Entry in Library.ErrorHelp(1033, MessageType) do
+            if Entry.AsObject().GetText('code') = ErrorCode then
+                exit(Format(Entry));
+    end;
+
+    /// <summary>#305 AC2/AC3: the Post help example works with confirmation turned on when only the identifiers and the count are replaced.</summary>
+    [Test]
+    procedure Issue305_AC2_PostHelpExample_WorksWithConfirmationOn()
+    var
+        Library: Codeunit "Projects Test Library ori";
+        Contract: Interface "Msg Contract ori";
+        Fixture: JsonObject;
+        ExampleRequest: JsonObject;
+        WithoutCount: JsonObject;
+        Response: JsonObject;
+        Examples: JsonArray;
+        LanguageId: Integer;
+        SavedConfirmation: Boolean;
+        KeyName: Text;
+    begin
+        // [GIVEN] Confirmation for irreversible messages is turned on.
+        SavedConfirmation := SetConfirmation305(true);
+        Contract := "Message Type ori"::"Projects.TimeSheet.Post";
+        foreach LanguageId in Library.SupportedLanguages() do begin
+            Fixture172(Fixture, true, 1);
+            Clear(Examples);
+            Contract.GetExamples(Examples);
+            Assert.IsTrue(Examples.GetObject(0).GetText('title').Contains('Projects.TimeSheet.PreviewPost'), 'The example says how to read the count first.');
+            ExampleRequest := ExampleData305(Examples.GetObject(0));
+            // [GIVEN] The example with only its identifiers replaced, and the count read with PreviewPost.
+            foreach KeyName in Fixture.Keys() do
+                Assert.IsTrue(ExampleRequest.Replace(KeyName, Fixture.GetText(KeyName)), 'The example sends ' + KeyName);
+            Response := Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.TimeSheet.PreviewPost", Fixture);
+            Assert.IsTrue(ExampleRequest.Replace('expectedCount', Response.GetInteger('expectedCount')), 'The example sends expectedCount');
+            // [WHEN] The count is left out or wrong. [THEN] The call is refused with a listed code.
+            WithoutCount := ExampleRequest.Clone().AsObject();
+            WithoutCount.Remove('expectedCount');
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.TimeSheet.Post", DispatchRaw305(LanguageId, WithoutCount), 'ConfirmationRequired');
+            WithoutCount.Add('expectedCount', 7);
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.TimeSheet.Post", DispatchRaw305(LanguageId, WithoutCount), 'ConfirmationMismatch');
+            // [WHEN] The example runs. [THEN] It posts the counted line.
+            Response := DispatchRaw305(LanguageId, ExampleRequest);
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.TimeSheet.Post", Response, '');
+            Assert.AreEqual(1, Response.GetInteger('postedLines'), 'The example posts the counted line.');
+        end;
+        SetConfirmation305(SavedConfirmation);
+    end;
+
+    /// <summary>Sets Require Confirmation for Irreversible Messages and returns the previous value. The field is internal to Foundation, so it is set by number.</summary>
+    local procedure SetConfirmation305(Value: Boolean) Previous: Boolean
+    var
+        SetupRef: RecordRef;
+        ConfirmationField: FieldRef;
+    begin
+        SetupRef.Open(Database::"Setup ori");
+        SetupRef.FindFirst();
+        ConfirmationField := SetupRef.Field(36);
+        Previous := ConfirmationField.Value();
+        ConfirmationField.Value(Value);
+        SetupRef.Modify(false);
+    end;
+
+    local procedure ExampleData305(Example: JsonObject): JsonObject
+    var
+        Request: JsonObject;
+        RequestToken: JsonToken;
+    begin
+        Example.Get('request', RequestToken);
+        if RequestToken.IsObject() then
+            Request := RequestToken.AsObject()
+        else
+            Request.ReadFrom(RequestToken.AsValue().AsText());
+        exit(Request.GetObject('data'));
+    end;
+
+    /// <summary>Sends Post as written; the shared dispatch helper adds the count when it is missing.</summary>
+    local procedure DispatchRaw305(LanguageId: Integer; Request: JsonObject) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        PreviousLanguage: Integer;
+        RequestText: Text;
+        ResponseText: Text;
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Commit();
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Projects.TimeSheet.Post", "Message Version ori"::"1.0", '', 'XPROJECTS305', 'application/json', RequestContent, EmptyTaskId, LanguageId, MessageId, ResponseContent, ContentType, ResponseTime);
+        GlobalLanguage(PreviousLanguage);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+    end;
+
+    /// <summary>#305 AC2/AC3: Reopen and Archive list only codes they can answer, each once, and every returned field.</summary>
+    [Test]
+    procedure Issue305_AC3_ReopenAndArchive_AnswersAreInHelp()
+    var
+        Library: Codeunit "Projects Test Library ori";
+        MessageTypes: List of [Enum "Message Type ori"];
+        MessageType: Enum "Message Type ori";
+        Request: JsonObject;
+        RemovedCodes: List of [Text];
+        RemovedCode: Text;
+    begin
+        RemovePendingFixtureLeftovers();
+        MessageTypes.Add("Message Type ori"::"Projects.TimeSheet.Reopen");
+        MessageTypes.Add("Message Type ori"::"Projects.TimeSheet.Archive");
+        RemovedCodes.Add('MissingParameter');
+        RemovedCodes.Add('RecordNotFound');
+        RemovedCodes.Add('ConflictingIdentifiers');
+        foreach MessageType in MessageTypes do begin
+            Library.AssertErrorHelpOncePerCode(MessageType);
+            foreach RemovedCode in RemovedCodes do
+                Assert.IsFalse(Library.HelpListsCode(MessageType, RemovedCode), Format(MessageType) + ' cannot answer ' + RemovedCode);
+        end;
+        Assert.IsFalse(Library.HelpListsCode("Message Type ori"::"Projects.TimeSheet.Archive", 'InvalidParameterFormat'), 'Archive has no parameters');
+        // [WHEN] Each type refuses an unknown key and Reopen a wrong date. [THEN] The help lists the codes.
+        Request.Add('unexpectedKey', 1);
+        foreach MessageType in MessageTypes do
+            Library.AssertCallInHelp(MessageType, Request, 'UnknownParameter');
+        Clear(Request);
+        Request.Add('endingDateTo', 'not a date');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.TimeSheet.Reopen", Request, 'InvalidParameterFormat');
+        // [WHEN] The cutoff precedes every sheet. [THEN] The success fields are listed.
+        Request.Replace('endingDateTo', '1900-01-07');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.TimeSheet.Reopen", Request, '');
+        Clear(Request);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.TimeSheet.Archive", Request, '');
+    end;
 }

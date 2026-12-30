@@ -1538,6 +1538,45 @@ codeunit 97191 "Projects Domain Tests ori"
         GlobalLanguage(SavedLanguage);
     end;
 
+    /// <summary>#305 AC3: a type whose domain is turned off answers PreconditionFailed, and the help of the type lists it once.</summary>
+    [Test]
+    procedure Issue305_AC3_DomainTurnedOff_RefusalIsInHelp()
+    var
+        Setup: Record "Projects Setup ori";
+        EmptyRequest: JsonObject;
+        MessageTypes: List of [Enum "Message Type ori"];
+        MessageType: Enum "Message Type ori";
+    begin
+        Library.Initialize();
+        Setup.Get();
+        Setup."Project Operations" := false;
+        Setup."Time Sheets" := false;
+        Setup."Time Sheet Usage" := false;
+        Setup."Reports and Statistics" := false;
+        Setup.Modify();
+        MessageTypes.Add("Message Type ori"::"Projects.Project.Update");
+        MessageTypes.Add("Message Type ori"::"Projects.Task.Create");
+        MessageTypes.Add("Message Type ori"::"Projects.Task.Update");
+        MessageTypes.Add("Message Type ori"::"Projects.Task.CopyFrom");
+        MessageTypes.Add("Message Type ori"::"Projects.Task.Indent");
+        MessageTypes.Add("Message Type ori"::"Projects.Quote.Send");
+        MessageTypes.Add("Message Type ori"::"Projects.PurchaseLine.Link");
+        MessageTypes.Add("Message Type ori"::"Projects.ProjectArchive.Get");
+        MessageTypes.Add("Message Type ori"::"Projects.Report.Get");
+        MessageTypes.Add("Message Type ori"::"Projects.Statistics.Get");
+        MessageTypes.Add("Message Type ori"::"Projects.TimeSheet.Get");
+        MessageTypes.Add("Message Type ori"::"Projects.TimeSheet.Submit");
+        MessageTypes.Add("Message Type ori"::"Projects.TimeSheet.Approve");
+        MessageTypes.Add("Message Type ori"::"Projects.TimeSheet.Reject");
+        MessageTypes.Add("Message Type ori"::"Projects.TimeSheet.Reopen");
+        MessageTypes.Add("Message Type ori"::"Projects.TimeSheet.Archive");
+        MessageTypes.Add("Message Type ori"::"Projects.TimeSheet.PreviewPost");
+        MessageTypes.Add("Message Type ori"::"Projects.TimeSheet.TransferToJournal");
+        foreach MessageType in MessageTypes do
+            Library.AssertCallInHelp(MessageType, EmptyRequest, 'PreconditionFailed');
+        Library.EnableAllDomains();
+    end;
+
     /// <summary>#342 AC2: the guide still opens from Projects Setup.</summary>
     [Test]
     [HandlerFunctions('GuideHandler342')]

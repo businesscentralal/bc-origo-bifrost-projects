@@ -126,15 +126,25 @@ codeunit 70013596 "TS Sheet Get Impl ori" implements "Msg Interface ori", "Msg C
     /// <summary>Documents every refusal with a corrective next step.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
-        Contract: Codeunit "Msg Contract Mgt ori";
+        Contract: Codeunit "Projects Contract ori";
+        PermissionWhenTxt: Label 'The caller is neither the owner nor the approver of the time sheet, or of any time sheet or resource in the selection; or lacks read permission to time sheets.', Locked = true;
+        PermissionFixTxt: Label 'Read only time sheets you own or approve, or ask an administrator for native time sheet read permissions.', Locked = true;
+        RangeWhenTxt: Label 'from is after to.', Locked = true;
+        RangeFixTxt: Label 'Send a from date that is on or before to.', Locked = true;
+        MissingWhenTxt: Label 'date is sent without resourceNo, or only one of from and to is sent.', Locked = true;
+        FormatWhenTxt: Label 'A key is empty, too long, of the wrong JSON type or not a valid date; take is not from 1 to 100; or skip is negative.', Locked = true;
+        NotFoundWhenTxt: Label 'timeSheetNo or resourceNo names no existing record, or the resource has no time sheet that covers date.', Locked = true;
+        ConflictWhenTxt: Label 'timeSheetNo is sent with another key, or date is sent with from, to, take or skip.', Locked = true;
+        ConflictFixTxt: Label 'Send timeSheetNo alone, resourceNo with date, or the list filters from, to, resourceNo, take and skip.', Locked = true;
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, RefusedLbl, PermissionLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, RefusedLbl, DateLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, RefusedLbl, MissingLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, RefusedLbl, FormatLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, RefusedLbl, UnknownLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RefusedLbl, RecordLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, RefusedLbl, ConflictLbl));
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::PermissionDenied, PermissionWhenTxt, PermissionFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::InvalidParameter, RangeWhenTxt, RangeFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::MissingParameter, MissingWhenTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::InvalidParameterFormat, FormatWhenTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::RecordNotFound, NotFoundWhenTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::ConflictingIdentifiers, ConflictWhenTxt, ConflictFixTxt);
+        Contract.AddUnknownKey(Errors, false);
+        Contract.AddSwitchedOff(Errors, false);
         exit(true);
     end;
 

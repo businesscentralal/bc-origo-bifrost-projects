@@ -662,4 +662,31 @@ codeunit 97148 "TS Native Sheet Tests"
         end;
     end;
 
+    /// <summary>#305 AC1/AC3: the TimeSheet.Submit help lists every field and code, and describes lineType.</summary>
+    [Test]
+    procedure Issue305_AC3_Submit_AnswersAreInHelp()
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        LanguageId: Integer;
+        SheetNo: Code[20];
+    begin
+        foreach LanguageId in Library.SupportedLanguages() do begin
+            SheetNo := CreateSheet(CreateResource(true), WorkDate(), UserId());
+            CreateLine(SheetNo, 10000, 'Open');
+            Clear(Request);
+            Request.Add('timeSheetNo', SheetNo);
+            Response := Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.TimeSheet.Submit", Request);
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.TimeSheet.Submit", Response, '');
+            Library.AssertKeysInFieldText("Message Type ori"::"Projects.TimeSheet.Submit", 'lines', Response.GetArray('lines').GetObject(0));
+        end;
+        Library.AssertSharedRefusalsInHelp("Message Type ori"::"Projects.TimeSheet.Submit", Request, 'timeSheetNo');
+        Clear(Request);
+        Request.Add('timeSheetNo', CreateSheet(CreateResource(true), WorkDate(), UserId()));
+        Library.AssertCallInHelp("Message Type ori"::"Projects.TimeSheet.Submit", Request, 'PreconditionFailed');
+        Request.Replace('timeSheetNo', CreateSheet(CreateResource(true), WorkDate(), 'XOTHER'));
+        Library.AssertCallInHelp("Message Type ori"::"Projects.TimeSheet.Submit", Request, 'PermissionDenied');
+        Request.Replace('timeSheetNo', 'X-NOT-FOUND');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.TimeSheet.Submit", Request, 'RecordNotFound');
+    end;
 }

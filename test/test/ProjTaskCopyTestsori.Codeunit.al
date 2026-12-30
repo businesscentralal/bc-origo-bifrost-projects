@@ -426,4 +426,41 @@ codeunit 97175 "Proj. Task Copy Tests ori"
         Assert.AreEqual(1, Task.Count(), 'Only pre-existing target task');
         AssertNoLines(Manifest);
     end;
+
+    /// <summary>#305 AC2/AC3: the Task.CopyFrom help lists every field and code once, without confirmation codes, and says when planningLineType counts.</summary>
+    [Test]
+    procedure Issue305_AC3_TaskCopy_AnswersAreInHelp()
+    var
+        Contract: Interface "Msg Contract ori";
+        Manifest: JsonObject;
+        Request: JsonObject;
+        Parameters: JsonArray;
+        Parameter: JsonToken;
+        LanguageId: Integer;
+        Found: Boolean;
+    begin
+        Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.Task.CopyFrom");
+        Assert.IsFalse(Library.HelpListsCode("Message Type ori"::"Projects.Task.CopyFrom", 'ConfirmationRequired'), 'CopyFrom never asks for confirmation');
+        Assert.IsFalse(Library.HelpListsCode("Message Type ori"::"Projects.Task.CopyFrom", 'ConfirmationMismatch'), 'CopyFrom never compares a count');
+        foreach LanguageId in Library.SupportedLanguages() do begin
+            Manifest := Fixture.Seed();
+            Request := Fixture.Request(Manifest);
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.Task.CopyFrom", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.Task.CopyFrom", Request), '');
+            Fixture.Cleanup(Manifest);
+        end;
+        Manifest := Fixture.Seed();
+        Request := Fixture.Request(Manifest);
+        Library.AssertSharedRefusalsInHelp("Message Type ori"::"Projects.Task.CopyFrom", Request, 'sourceProjectNo');
+        Request.Replace('sourceProjectNo', 'XUNKNOWN79');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Task.CopyFrom", Request, 'RecordNotFound');
+        Request.Replace('sourceProjectNo', Manifest.GetText('targetProjectNo'));
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Task.CopyFrom", Request, 'ConflictingIdentifiers');
+        Fixture.Cleanup(Manifest);
+        Contract := "Message Type ori"::"Projects.Task.CopyFrom";
+        Contract.GetParameters(Parameters);
+        foreach Parameter in Parameters do
+            if Parameter.AsObject().GetText('name') = 'planningLineType' then
+                Found := Parameter.AsObject().GetText('description').Contains('no effect when source is ledgerEntries');
+        Assert.IsTrue(Found, 'planningLineType says that it has no effect for ledger entries');
+    end;
 }

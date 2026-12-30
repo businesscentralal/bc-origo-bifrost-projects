@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### #309
+
+- Help only, no change in behaviour. The help of `Projects.TimeSheet.Create` says that `startingDate` must be the first day of a time sheet week in an open accounting period, and the example tells the caller to replace the date and the resource number.
+- Tests extend 97144. No new object IDs; no docs impact.
+
+### #305
+
+- Help only, no change in behaviour. The help of `Projects.Project.Update`, `Projects.Task.Create/Update/CopyFrom/Indent`, `Projects.Quote.Send`, `Projects.PurchaseLine.Link`, `Projects.ProjectArchive.Get`, `Projects.Report.Get`, `Projects.Statistics.Get` and `Projects.TimeSheet.Get/Submit/Approve/Reject/Reopen/Archive/PreviewPost/TransferToJournal/Post` lists every code and top-level field these types return, each code once and with the condition that causes it. `Projects.Task.CopyFrom` no longer lists confirmation codes, and `Reopen` and `Archive` no longer list codes they cannot return. The `Projects.TimeSheet.Post` example sends `expectedCount` and says how to read the number first.
+- Tests compare real answers with the help in English and Icelandic, among them the Post example with confirmation turned on. New shared test helpers in 97102. No new object IDs.
+
 ### #301
 
 - `Projects.PurchaseLine.Link` names the value that is wrong and gives a next step that fits it. An unknown document is refused on `documentNo`, an unknown line on `lineNo`, an unknown project on `projectNo` and an unknown task on `taskNo` (`RecordNotFound`). A total or heading task asks for a posting task. A planning line that does not fit the purchase line (type, No., Usage Link off, or created by the system) is refused with `InvalidParameter` on `planningLineNo` before anything is written; before, the raw Business Central error came back. The refusals for a blocked project and for `lineType` against a planning line have their own texts; their codes and parameters are unchanged. Repeating an existing link still returns `changed: false`.
@@ -44,6 +54,7 @@
 - The errors chapters of the FollowUp types, PendingApproval.Get, MyDay.Get, ItemUsage.Post, PlanningLine.CreatePurchaseOrder, PlanningLine.TransferToJournal and Project.Archive say when each code occurs, once per code and in English. Codes that a type cannot return are gone: `ConfirmationRequired` and `ConfirmationMismatch` (CreatePurchaseOrder), `MissingParameter` (MyDay.Get, FollowUp.List), `InvalidParameter` (Project.Archive), `ConflictingIdentifiers` (FollowUp.Reject) and `BusinessCentralError` (FollowUp.List).
 - Each FollowUp type lists only its own fields and shows a full example answer. The help of `Projects.PlanningLine.Update`, and of the nested planning lines in `Projects.Project.Update` and `Projects.Task.Update`, says that a new quantity on an existing line runs the standard price lookup, and advises sending `unitCost` and `unitPrice` in the same call.
 - Tests compare the codes and top-level fields that real calls return with the help, in 1033 and 1039. No request, refusal or response behaviour changes.
+
 ### #300, #290, #292
 
 - Unknown project, task, customer and currency numbers in project writes and in `Projects.Statistics.Get` / `Projects.BudgetVsActual.Get` answer `RecordNotFound` with `parameter`, `received` and `nextStep`. A task that exists answers `PreconditionFailed` on `taskNo` (`tasks.taskNo` when nested). A wrong date order answers `InvalidParameter` on the date, and both dates can move to a later period in one call.

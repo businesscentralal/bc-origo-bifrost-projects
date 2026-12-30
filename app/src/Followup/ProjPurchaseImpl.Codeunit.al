@@ -93,11 +93,17 @@ codeunit 70013531 "Proj. Purchase Impl ori" implements "Msg Interface ori", "Msg
         Field1Lbl: Label 'The exact updated purchase line identifier.', Comment = 'is-IS=Nákvæmt auðkenni uppfærðu innkaupalínunnar.';
         Field2Lbl: Label 'Linked project number.', Comment = 'is-IS=Tengt verkefnisnúmer.';
         Field3Lbl: Label 'Linked task number.', Comment = 'is-IS=Tengt verkhlutanúmer.';
+        DocumentNoTxt: Label 'Number of the purchase document.', Locked = true;
+        LineNoTxt: Label 'Line number of the purchase line.', Locked = true;
+        PlanningLineNoTxt: Label 'Line number of the linked project planning line; 0 when the purchase line is linked to the task only.', Locked = true;
     begin
         Fields.Add(Contract.Parameter('changed', 'boolean', true, Field0Lbl));
         Fields.Add(Contract.Parameter('systemId', 'guid', true, Field1Lbl));
+        Fields.Add(Contract.Parameter('documentNo', 'string', true, DocumentNoTxt));
+        Fields.Add(Contract.Parameter('lineNo', 'integer', true, LineNoTxt));
         Fields.Add(Contract.Parameter('projectNo', 'string', true, Field2Lbl));
         Fields.Add(Contract.Parameter('taskNo', 'string', true, Field3Lbl));
+        Fields.Add(Contract.Parameter('planningLineNo', 'integer', true, PlanningLineNoTxt));
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
         exit(true);
@@ -106,14 +112,11 @@ codeunit 70013531 "Proj. Purchase Impl ori" implements "Msg Interface ori", "Msg
     /// <summary>Documents each error code once: when it occurs and how to correct it.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
-        Contract: Codeunit "Msg Contract Mgt ori";
-        ProjectsContract: Codeunit "Projects Contract ori";
-        PermissionWhenTxt: Label 'You lack BIFROST Full ori, write permission to purchase lines, or read permission to purchase documents, projects, tasks or planning lines.', Locked = true;
-        PermissionFixTxt: Label 'Ask an administrator for BIFROST Full ori and the native purchase and project permissions.', Locked = true;
-        MissingWhenTxt: Label 'projectNo or taskNo is missing or empty; or part of the document key is missing: documentType, documentNo and lineNo are all required when systemId is omitted or when any one of them is sent.', Locked = true;
-        MissingFixTxt: Label 'Send the key named by parameter.', Locked = true;
+        Contract: Codeunit "Projects Contract ori";
+        PermissionWhenTxt: Label 'You lack BIFROST Full ori, write permission to purchase lines, or read permission to purchase documents, projects, tasks or planning lines; or Projects is turned off for this company.', Locked = true;
+        PermissionFixTxt: Label 'Ask an administrator for BIFROST Full ori and the native purchase and project permissions, and to check that Projects is turned on.', Locked = true;
+        MissingWhenTxt: Label 'projectNo or taskNo is missing or empty; or part of the document key is missing: documentType, documentNo and lineNo are all required when systemId is omitted or when any one of them is sent. An incomplete document key is refused even when systemId is sent.', Locked = true;
         FormatWhenTxt: Label 'A key has the wrong type, length or format, or lineNo or planningLineNo is negative.', Locked = true;
-        FormatFixTxt: Label 'Send the key named by parameter with the documented type, length and format.', Locked = true;
         InvalidWhenTxt: Label 'documentType or lineType is not a listed value; lineNo is 0; or the planning line in planningLineNo does not fit the purchase line: another type, another No., Usage Link turned off, or created by the system.', Locked = true;
         InvalidFixTxt: Label 'Send a listed documentType or lineType, or a positive lineNo. For planningLineNo, use a planning line of the task with the same type and No. as the purchase line and Usage Link turned on, or 0 to clear the link. nextStep says what does not fit.', Locked = true;
         NotFoundWhenTxt: Label 'parameter names the value that does not exist: systemId (no such purchase line), documentNo (no such document of that documentType), lineNo (the document exists, the line does not), projectNo (no such project), taskNo (the project exists, the task does not) or planningLineNo (the task has no such planning line).', Locked = true;
@@ -125,15 +128,15 @@ codeunit 70013531 "Proj. Purchase Impl ori" implements "Msg Interface ori", "Msg
         NativeWhenTxt: Label 'Business Central refuses the link with its own error, for example because the purchase document is released. Nothing is changed.', Locked = true;
         NativeFixTxt: Label 'Correct the reported Business Central error and retry.', Locked = true;
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionWhenTxt, PermissionFixTxt));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingWhenTxt, MissingFixTxt));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, FormatWhenTxt, FormatFixTxt));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidWhenTxt, InvalidFixTxt));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundWhenTxt, NotFoundFixTxt));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, ConflictWhenTxt, ConflictFixTxt));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, PreconditionWhenTxt, PreconditionFixTxt));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, NativeWhenTxt, NativeFixTxt));
-        ProjectsContract.AddUnknownKey(Errors, false);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::PermissionDenied, PermissionWhenTxt, PermissionFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::MissingParameter, MissingWhenTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::InvalidParameterFormat, FormatWhenTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::InvalidParameter, InvalidWhenTxt, InvalidFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::RecordNotFound, NotFoundWhenTxt, NotFoundFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::ConflictingIdentifiers, ConflictWhenTxt, ConflictFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::PreconditionFailed, PreconditionWhenTxt, PreconditionFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::BusinessCentralError, NativeWhenTxt, NativeFixTxt);
+        Contract.AddUnknownKey(Errors, false);
         exit(true);
     end;
 

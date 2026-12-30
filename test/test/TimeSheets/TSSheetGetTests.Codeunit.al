@@ -508,4 +508,31 @@ codeunit 97164 "TS Sheet Get Tests"
         Detail.Status := Status;
         Detail.Insert(false);
     end;
+
+    /// <summary>#305 AC2/AC3: the TimeSheet.Get help lists every field and code, each code once.</summary>
+    [Test]
+    procedure Issue305_AC3_SheetGet_AnswersAreInHelp()
+    var
+        Header: Record "Time Sheet Header";
+        Library: Codeunit "Projects Test Library ori";
+        Request: JsonObject;
+        SelectorRequest: JsonObject;
+    begin
+        CreateSheet(Header, NewResource(), UserId(), 'XOTHER', 20990105D);
+        CreateLine(Header, "Time Sheet Status"::Open, 0);
+        Request.Add('timeSheetNo', Header."No.");
+        Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.TimeSheet.Get");
+        Library.AssertCallInHelp("Message Type ori"::"Projects.TimeSheet.Get", Request, '');
+        // Without a selector the type returns every sheet of the caller; date needs resourceNo.
+        SelectorRequest.Add('date', '2099-01-05');
+        SelectorRequest.Add('resourceNo', Header."Resource No.");
+        Library.AssertSharedRefusalsInHelp("Message Type ori"::"Projects.TimeSheet.Get", SelectorRequest, 'resourceNo');
+        SelectorRequest.Add('take', 1);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.TimeSheet.Get", SelectorRequest, 'ConflictingIdentifiers');
+        Header."Owner User ID" := 'XOTHER';
+        Header.Modify(false);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.TimeSheet.Get", Request, 'PermissionDenied');
+        Request.Replace('timeSheetNo', 'X-NOT-FOUND');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.TimeSheet.Get", Request, 'RecordNotFound');
+    end;
 }
