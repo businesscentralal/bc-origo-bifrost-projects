@@ -135,13 +135,16 @@ codeunit 70013440 "Proj. Visit Runner ori"
     local procedure CompleteVisit()
     var
         Visit: Record "Proj. Field Visit ori";
+        ProjectsEvents: Codeunit "Projects Events ori";
         Response: JsonObject;
         VisitNode: JsonObject;
+        OldStatus: Enum "Proj. Visit Status ori";
         UsageEntryNo: Integer;
         Mileage: Decimal;
     begin
         Visit.ReadIsolation := IsolationLevel::UpdLock;
         Visit.Get(ReadInteger('visitId'));
+        OldStatus := Visit.Status;
         if ReadBoolean('running') then begin
             FinishRunning(Visit."Entry No.", ReadDateTime('at'), ReadDecimal('hours'), ReadCode('sheetNo', 20), '', false);
             Visit.Get(Visit."Entry No.");
@@ -169,6 +172,7 @@ codeunit 70013440 "Proj. Visit Runner ori"
         Response.Add('nextSteps', CompleteSteps());
         Visit.StoreRequest(ReadText('clientRequestId'), JsonText(Response));
         Visit.Modify(true);
+        ProjectsEvents.ReportVisitCompleted(Visit, OldStatus);
         ResultText := JsonText(Response);
     end;
 
@@ -250,6 +254,7 @@ codeunit 70013440 "Proj. Visit Runner ori"
         Header: Record "Time Sheet Header";
         Line: Record "Time Sheet Line";
         Usage: Record "TS Usage Line ori";
+        ProjectsEvents: Codeunit "Projects Events ori";
         Description: Text;
     begin
         Header.Get(Visit."Time Sheet No.");
@@ -275,6 +280,7 @@ codeunit 70013440 "Proj. Visit Runner ori"
         Usage.Description := CopyStr(Description, 1, MaxStrLen(Usage.Description));
         Usage.Status := Usage.Status::Open;
         Usage.Insert(true);
+        ProjectsEvents.ReportNewUsage(Usage);
         exit(Usage."Entry No.");
     end;
 

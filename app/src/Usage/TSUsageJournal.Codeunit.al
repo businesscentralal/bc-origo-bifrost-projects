@@ -182,6 +182,9 @@ codeunit 70013402 "TS Usage Journal ori"
     [EventSubscriber(ObjectType::Table, Database::"Item Ledger Entry", OnAfterInsertEvent, '', false, false)]
     local procedure OnItemLedgerEntryInserted(var Rec: Record "Item Ledger Entry"; RunTrigger: Boolean)
     begin
+        // A temporary entry is not a posting (#270).
+        if Rec.IsTemporary() then
+            exit;
         if CopyStr(Rec."Document No.", 1, 3) = 'TSU' then
             MarkPosted(Rec."Document No.", Rec."Entry No.");
     end;
@@ -189,6 +192,9 @@ codeunit 70013402 "TS Usage Journal ori"
     [EventSubscriber(ObjectType::Table, Database::"Res. Ledger Entry", OnAfterInsertEvent, '', false, false)]
     local procedure OnResLedgerEntryInserted(var Rec: Record "Res. Ledger Entry"; RunTrigger: Boolean)
     begin
+        // A temporary entry is not a posting (#270).
+        if Rec.IsTemporary() then
+            exit;
         if CopyStr(Rec."Document No.", 1, 3) = 'TSU' then
             MarkPosted(Rec."Document No.", Rec."Entry No.");
     end;
@@ -196,6 +202,9 @@ codeunit 70013402 "TS Usage Journal ori"
     [EventSubscriber(ObjectType::Table, Database::"Job Ledger Entry", OnAfterInsertEvent, '', false, false)]
     local procedure OnJobLedgerEntryInserted(var Rec: Record "Job Ledger Entry"; RunTrigger: Boolean)
     begin
+        // A temporary entry is not a posting (#270).
+        if Rec.IsTemporary() then
+            exit;
         if CopyStr(Rec."Document No.", 1, 3) = 'TSU' then
             MarkPosted(Rec."Document No.", Rec."Entry No.");
     end;
@@ -224,20 +233,26 @@ codeunit 70013402 "TS Usage Journal ori"
     local procedure MarkPosted(DocumentNo: Code[20]; LedgerEntryNo: Integer)
     var
         Usage: Record "TS Usage Line ori";
+        ProjectsEvents: Codeunit "Projects Events ori";
+        OldStatus: Enum "TS Usage Status ori";
     begin
         Usage.SetCurrentKey("Document No.");
         Usage.SetRange("Document No.", DocumentNo);
         Usage.SetRange(Status, Usage.Status::Transferred);
         if Usage.FindFirst() then begin
+            OldStatus := Usage.Status;
             Usage.Status := Usage.Status::Posted;
             Usage."Ledger Entry No." := LedgerEntryNo;
             Usage.Modify();
+            ProjectsEvents.ReportUsageChange(Usage, OldStatus);
         end;
     end;
 
     local procedure ReturnToApproved(Template: Code[10]; Batch: Code[10]; LineNo: Integer; DocumentNo: Code[20])
     var
         Usage: Record "TS Usage Line ori";
+        ProjectsEvents: Codeunit "Projects Events ori";
+        OldStatus: Enum "TS Usage Status ori";
     begin
         if CopyStr(DocumentNo, 1, 3) <> 'TSU' then
             exit;
@@ -247,11 +262,13 @@ codeunit 70013402 "TS Usage Journal ori"
         Usage.SetRange("Journal Batch Name", Batch);
         Usage.SetRange("Journal Line No.", LineNo);
         if Usage.FindFirst() then begin
+            OldStatus := Usage.Status;
             Usage.Status := Usage.Status::Approved;
             Clear(Usage."Journal Template Name");
             Clear(Usage."Journal Batch Name");
             Clear(Usage."Journal Line No.");
             Usage.Modify();
+            ProjectsEvents.ReportUsageChange(Usage, OldStatus);
         end;
     end;
 }

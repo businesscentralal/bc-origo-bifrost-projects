@@ -1569,6 +1569,36 @@
           <note from="Developer" annotates="general" priority="2">%1 = request number; %2 = status; is-IS=Eftirfylgnibeiðni %1 er %2.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Follow-up Runner ori - NamedType SavedLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 922712329 - NamedType 3918020388" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Project task that holds the work after the request is converted. Empty until then.</source>
+          <target>Verkhlutinn sem geymir vinnuna eftir að beiðninni er umbreytt. Autt þangað til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Verkhlutinn sem geymir vinnuna eftir að beiðninni er umbreytt. Autt þangað til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Follow-up Status Evt ori - NamedType ConvertedTaskNoLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 922712329 - NamedType 3534933758" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Status after the change: Open, Converted or Rejected.</source>
+          <target>Staða eftir breytinguna: Open, Converted eða Rejected.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Staða eftir breytinguna: Open, Converted eða Rejected.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Follow-up Status Evt ori - NamedType NewStatusLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 922712329 - NamedType 2506307323" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Status before the change: Open. Empty for a new request.</source>
+          <target>Staða fyrir breytinguna: Open. Autt fyrir nýja beiðni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Staða fyrir breytinguna: Open. Autt fyrir nýja beiðni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Follow-up Status Evt ori - NamedType OldStatusLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 922712329 - NamedType 1267518538" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Project number of the request.</source>
+          <target>Verkefnisnúmer beiðninnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Verkefnisnúmer beiðninnar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Follow-up Status Evt ori - NamedType ProjectNoLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 922712329 - NamedType 3014261722" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Project task number of the request.</source>
+          <target>Verkhlutanúmer beiðninnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Verkhlutanúmer beiðninnar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Follow-up Status Evt ori - NamedType TaskNoLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2513863662 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Converts a request to project work, with a preview.</source>
           <target>Breytir beiðni í verkefnavinnu með forskoðun.</target>
@@ -2858,6 +2888,18 @@
           <target>Stöðvar fyrst heimsókn sem er í gangi og merkir hana síðan lokið. Akstur er skráður sem opin aðfanganotkunarlína á verkþáttarlínuna með akstursaðfangi og einingu þess úr uppsetningu verkefna. Engu er skilað inn.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Stöðvar fyrst heimsókn sem er í gangi og merkir hana síðan lokið. Akstur er skráður sem opin aðfanganotkunarlína á verkþáttarlínuna með akstursaðfangi og einingu þess úr uppsetningu verkefna. Engu er skilað inn.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Complete Impl ori - NamedType OverviewLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4171479970 - NamedType 1267518538" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Project number of the visit.</source>
+          <target>Verkefnisnúmer heimsóknarinnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Verkefnisnúmer heimsóknarinnar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Completed Evt ori - NamedType ProjectNoLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4171479970 - NamedType 3014261722" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Project task number of the visit.</source>
+          <target>Verkhlutanúmer heimsóknarinnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Verkhlutanúmer heimsóknarinnar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Visit Completed Evt ori - NamedType TaskNoLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4129493450 - NamedType 2305217816" size-unit="char" translate="yes" xml:space="preserve">
           <source>The visit is already completed.</source>
@@ -9603,6 +9645,30 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Projects.Usage.Reverse: Merkir bókaða notkunarlínu sem bakfærða og býr valfrjálst til bakfærslulínu í færslubók.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Usage Reverse Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2984200695 - NamedType 3534933758" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Status after the change: Open, Submitted, Approved, Rejected, Transferred or Posted.</source>
+          <target>Staða eftir breytinguna: Open, Submitted, Approved, Rejected, Transferred eða Posted.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Staða eftir breytinguna: Open, Submitted, Approved, Rejected, Transferred eða Posted.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Usage Status Evt ori - NamedType NewStatusLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2984200695 - NamedType 2506307323" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Status before the change: Open, Submitted, Approved, Rejected or Transferred. Empty for a new line.</source>
+          <target>Staða fyrir breytinguna: Open, Submitted, Approved, Rejected eða Transferred. Autt fyrir nýja línu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Staða fyrir breytinguna: Open, Submitted, Approved, Rejected eða Transferred. Autt fyrir nýja línu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Usage Status Evt ori - NamedType OldStatusLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2984200695 - NamedType 1267518538" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Project number on the time sheet line. Empty when the line is not for a project. The event cannot be filtered by project.</source>
+          <target>Verkefnisnúmer á tímaskýrslulínunni. Autt ef línan er ekki á verkefni. Ekki er hægt að sía atburðinn eftir verkefni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Verkefnisnúmer á tímaskýrslulínunni. Autt ef línan er ekki á verkefni. Ekki er hægt að sía atburðinn eftir verkefni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Usage Status Evt ori - NamedType ProjectNoLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2984200695 - NamedType 3014261722" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Project task number on the time sheet line. Empty when the line is not for a project.</source>
+          <target>Verkhlutanúmer á tímaskýrslulínunni. Autt ef línan er ekki á verkefni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Verkhlutanúmer á tímaskýrslulínunni. Autt ef línan er ekki á verkefni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Usage Status Evt ori - NamedType TaskNoLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 821042070 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Submits open or rejected usage lines of a time sheet for approval.</source>
           <target>Sendir opnar eða hafnaðar notkunarlínur tímaskýrslu til samþykktar.</target>
@@ -10442,6 +10508,24 @@
           <target>Aðfang</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Aðfang</note>
           <note from="Xliff Generator" annotates="general" priority="3">Enum TS Usage Type ori - EnumValue Resource - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="EnumExtension 4091314967 - EnumValue 908154550 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Enum 1777426337">
+          <source>Field Visit Completed</source>
+          <target>Vettvangsheimsókn lokið</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Vettvangsheimsókn lokið</note>
+          <note from="Xliff Generator" annotates="general" priority="3">EnumExtension Projects Event Types ori - EnumValue Field Visit Completed ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="EnumExtension 4091314967 - EnumValue 2781051493 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Enum 1777426337">
+          <source>Follow-up Request Status Changed</source>
+          <target>Stöðu eftirfylgnibeiðni breytt</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stöðu eftirfylgnibeiðni breytt</note>
+          <note from="Xliff Generator" annotates="general" priority="3">EnumExtension Projects Event Types ori - EnumValue Follow-up Status Changed ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="EnumExtension 4091314967 - EnumValue 61302732 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Enum 1777426337">
+          <source>Time Sheet Usage Status Changed</source>
+          <target>Stöðu notkunarlínu tímaskýrslu breytt</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stöðu notkunarlínu tímaskýrslu breytt</note>
+          <note from="Xliff Generator" annotates="general" priority="3">EnumExtension Projects Event Types ori - EnumValue TS Usage Status Changed ori - Property Caption</note>
         </trans-unit>
         <trans-unit id="PermissionSet 2249927725 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Projects Field Technician</source>

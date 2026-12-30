@@ -2,7 +2,7 @@
 
 - Namespace: `Origo.Bifrost.Projects`
 - Test namespace: `Origo.Bifrost.Projects.Test`
-- Object range: 70013400–70013599 (app; whole Public 4 block, Gunnar 12.11.2026 #34, widened for #52 after Shopify left; usage objects take 70013400–70013499). Tests stay 97100–97199. The previous Public 3 range was 70009200–70009249.
+- Object range: 70013400–70013599 (app; whole Public 4 block, Gunnar 12.11.2026 #34, widened for #52 after Shopify left; usage objects take 70013400–70013499). Tests use 97100–97199 (full) and 95000–95099 (#270, Architect 30.12.2026). The previous Public 3 range was 70009200–70009249.
 - Foundation dependency: Bifrost Foundation 28.0.15.0 (#106)
 - Permissions: PermissionSetExtension only onto `BIFROST Read ori` / `BIFROST Full ori`
 - No own assignable permission set; no `Setup ori` tabledata grants (exception below)
@@ -123,3 +123,10 @@
 ## Issue #326 object ledger
 
 - No new app objects. Guards 70013455, 70013503 and 70013545 lift in Foundation setup mode (Gunnar 27.12.2026: everything a take-over needs opens). 70013405, 70013442, 70013577 and 70013578 stay closed. Tests extend codeunit 97124 (the 97100–97199 range is full, open PRs included).
+
+## Issue #270 object ledger
+
+- Enum extension 70013492 `Projects Event Types ori` on Foundation's `Bifrost Event Type ori`: values 70013492, 70013493, 70013495.
+- Codeunits 70013492 `Projects Events ori` (the only place that reports; every write of a usage, visit or follow-up status must call it after the write), 70013493 `Proj. Visit Completed Evt ori`, 70013495 `Proj. Follow-up Status Evt ori`, 70013496 `TS Usage Status Evt ori`.
+- No catch around the listener, no extra Commit, `IsSyncAllowed` false (ruling 8226167292). Never add names, resources, quantities, notes, comments or approvers to the values.
+- Tests: 95000 `Proj. Event Listener ori` (manual listener), 95001 `Proj. Event Fixture ori`, 95002 to 95005 (usage, visit and follow-up, contract, rights).
