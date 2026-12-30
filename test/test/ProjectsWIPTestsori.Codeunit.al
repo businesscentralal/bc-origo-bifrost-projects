@@ -534,6 +534,8 @@ codeunit 97106 "Projects WIP Tests ori"
         LanguageId: Integer;
     begin
         foreach LanguageId in Library.SupportedLanguages() do begin
+            // [GIVEN] Other records hold the numbers in the examples.
+            Library.OccupyExampleNumbers();
             // [GIVEN] A project with posted usage and a WIP method.
             if DefaultDimension.Get(Database::Job, '', 'P29MAND') then
                 DefaultDimension.Delete(false);

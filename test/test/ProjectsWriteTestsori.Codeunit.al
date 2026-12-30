@@ -1027,6 +1027,8 @@ codeunit 97101 "Projects Write Tests ori"
         LanguageId: Integer;
     begin
         foreach LanguageId in Library.SupportedLanguages() do begin
+            // [GIVEN] Other records hold the numbers in the examples.
+            Library.OccupyExampleNumbers();
             // [GIVEN] A project with a task, and a resource with prices.
             PlanningRequest := Library.NewPlanningRequest('Resource');
             ProjectNo := PlanningRequest.GetText('projectNo');

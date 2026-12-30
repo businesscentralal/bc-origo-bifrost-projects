@@ -1400,6 +1400,8 @@ codeunit 97153 "TS Usage Tests"
         LanguageId: Integer;
     begin
         foreach LanguageId in Library.SupportedLanguages() do begin
+            // [GIVEN] Other records hold the numbers in the examples.
+            Library.OccupyExampleNumbers();
             // [GIVEN] The caller owns a sheet of the week in the example, with one item line.
             Data := Library.ExampleData("Message Type ori"::"Projects.Usage.Register");
             SheetNo := NewSheet(true);

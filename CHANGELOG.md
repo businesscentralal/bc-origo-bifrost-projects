@@ -5,7 +5,7 @@
 ### #344
 
 - Help only, no change in behaviour. The 22 message types that had no `examples` chapter now show a request and its answer, in English in both languages: `Projects.Project.Update/Copy/SetStatus`, `Projects.Task.Create/Update`, `Projects.PlanningLine.Create/Update`, `Projects.Statistics.Get`, `Projects.BudgetVsActual.Get`, `Projects.Usage.Get/Link/Register/Submit/Approve/Reject/Transfer/Reverse/List` and `Projects.WIP.Calculate/Get/PreviewPost/Post`. The `Projects.WIP.Post` example sends `expectedCount` 1 and tells the caller to run `Projects.WIP.PreviewPost` first.
-- Tests send every new example in English and Icelandic and compare the answer with the help; a test in 97191 fails when a Projects type has no examples. Tests extend 97101, 97106, 97109, 97153 and 97191, with shared helpers in 97102. No new object IDs; no docs impact.
+- Tests send every new example in English and Icelandic and compare the answer with the help; a test in 97191 fails when a Projects type has no examples. The tests free the numbers in the examples first, so they also pass where a project, time sheet or usage entry has such a number. Tests extend 97101, 97106, 97109, 97153 and 97191, with shared helpers in 97102. No new object IDs; no docs impact.
 
 ### #309
 

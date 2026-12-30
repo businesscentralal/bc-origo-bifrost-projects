@@ -644,6 +644,8 @@ codeunit 97109 "Projects Usage Tests ori"
         EntryNo: Integer;
     begin
         foreach LanguageId in Library.SupportedLanguages() do begin
+            // [GIVEN] Other records hold the numbers in the examples.
+            Library.OccupyExampleNumbers();
             // [GIVEN] A planning line and a posted usage entry that is not linked to it.
             Request := NewUsageRequest(EntryNo);
             // [WHEN] The examples are sent with these numbers. [THEN] They succeed with the answers the help shows.
