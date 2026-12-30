@@ -1385,4 +1385,108 @@ codeunit 97102 "Projects Test Library ori"
         GlobalLanguage(PreviousLanguage);
     end;
 
+    /// <summary>Returns the request data of the first served example, so that a test can put its own record numbers in it (#344).</summary>
+    procedure ExampleData(MessageType: Enum "Message Type ori"): JsonObject
+    begin
+        exit(ServedExample(1033, MessageType).GetObject('request').GetObject('data').Clone().AsObject());
+    end;
+
+    /// <summary>
+    /// Sends the served example twice in one language (#344): as written, where only a missing record may be refused, and with the
+    /// record numbers of the test, which must succeed. The answer must have the fields and value types of the example answer.
+    /// </summary>
+    /// <param name="LanguageId">The language of the help and of both calls.</param>
+    /// <param name="MessageType">The message type of the example.</param>
+    /// <param name="SeededData">ExampleData with the record numbers replaced.</param>
+    procedure AssertExampleRuns(LanguageId: Integer; MessageType: Enum "Message Type ori"; SeededData: JsonObject)
+    var
+        Assert: Codeunit "Library Assert";
+        Example: JsonObject;
+        Data: JsonObject;
+        Response: JsonObject;
+        KeyName: Text;
+        Context: Text;
+    begin
+        Example := ServedExample(LanguageId, MessageType);
+        Context := StrSubstNo(RefusalContextTok, MessageType, LanguageId, Example);
+        Assert.AreNotEqual('', Example.GetText('title'), 'Title: ' + Context);
+        Assert.AreEqual(MessageType.Names().Get(MessageType.Ordinals().IndexOf(MessageType.AsInteger())), Example.GetObject('request').GetText('type'), 'Type of the request: ' + Context);
+        Data := Example.GetObject('request').GetObject('data');
+        Assert.AreEqual(Data.Keys().Count(), SeededData.Keys().Count(), 'The test sends the keys of the example: ' + Context);
+        foreach KeyName in Data.Keys() do
+            Assert.IsTrue(SeededData.Contains(KeyName), 'The test sends ' + KeyName + ': ' + Context);
+        AssertAnswerInHelp(MessageType, Example.GetObject('response'), '');
+
+        Response := DispatchInLanguage(LanguageId, MessageType, Data.Clone().AsObject());
+        // Projects.Usage.List answers an unknown time sheet with an empty list; the other types refuse the invented number.
+        if Response.GetText('status') = 'Error' then
+            Assert.AreEqual('RecordNotFound', Response.GetText('code'), 'Only the invented number is refused: ' + Format(Response) + Context);
+
+        Response := DispatchInLanguage(LanguageId, MessageType, SeededData.Clone().AsObject());
+        AssertStatus(Response, 'Success');
+        AssertSameShape(Example.GetObject('response').AsToken(), Response.AsToken(), '$', StrSubstNo(RefusalContextTok, MessageType, LanguageId, Response));
+    end;
+
+    local procedure ServedExample(LanguageId: Integer; MessageType: Enum "Message Type ori"): JsonObject
+    var
+        Assert: Codeunit "Library Assert";
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Served: JsonObject;
+        PreviousLanguage: Integer;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Assert.IsTrue(ContractMgt.GetContract(MessageType, Served), 'Help contract: ' + Format(MessageType));
+        GlobalLanguage(PreviousLanguage);
+        Assert.IsTrue(Served.Contains('examples'), 'Examples chapter: ' + Format(MessageType));
+        exit(Served.GetArray('examples').GetObject(0));
+    end;
+
+    // Foundation can add warnings to an answer, so that field is not compared.
+    local procedure AssertSameShape(Expected: JsonToken; Actual: JsonToken; Path: Text; Context: Text)
+    var
+        Assert: Codeunit "Library Assert";
+        ExpectedChild: JsonToken;
+        ActualChild: JsonToken;
+        KeyName: Text;
+    begin
+        Assert.AreEqual(JsonKind(Expected), JsonKind(Actual), 'Value type of ' + Path + ': ' + Context);
+        if Expected.IsObject() then begin
+            foreach KeyName in Actual.AsObject().Keys() do
+                if KeyName <> 'warnings' then
+                    Assert.IsTrue(Expected.AsObject().Contains(KeyName), 'The example shows ' + Path + '.' + KeyName + ': ' + Context);
+            foreach KeyName in Expected.AsObject().Keys() do begin
+                Assert.IsTrue(Actual.AsObject().Get(KeyName, ActualChild), 'The call returns ' + Path + '.' + KeyName + ': ' + Context);
+                Expected.AsObject().Get(KeyName, ExpectedChild);
+                AssertSameShape(ExpectedChild, ActualChild, Path + '.' + KeyName, Context);
+            end;
+        end;
+        if Expected.IsArray() then begin
+            Assert.AreEqual(Expected.AsArray().Count() = 0, Actual.AsArray().Count() = 0, 'Example and answer both have rows, or neither has, in ' + Path + ': ' + Context);
+            if Expected.AsArray().Get(0, ExpectedChild) then begin
+                Actual.AsArray().Get(0, ActualChild);
+                AssertSameShape(ExpectedChild, ActualChild, Path + '[0]', Context);
+            end;
+        end;
+    end;
+
+    local procedure JsonKind(Token: JsonToken): Text
+    var
+        ValueText: Text;
+    begin
+        Token.WriteTo(ValueText);
+        case ValueText[1] of
+            '{':
+                exit('object');
+            '[':
+                exit('array');
+            '"':
+                exit('string');
+            't', 'f':
+                exit('boolean');
+            'n':
+                exit('null');
+        end;
+        exit('number');
+    end;
 }

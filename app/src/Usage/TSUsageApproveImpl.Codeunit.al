@@ -122,10 +122,15 @@ codeunit 70013412 "TS Usage Approve Impl ori" implements "Msg Interface ori", "M
         exit(false);
     end;
 
-    /// <summary>No example is declared.</summary>
+    /// <summary>Provides a request example with its answer.</summary>
     procedure GetExamples(var Examples: JsonArray): Boolean
+    var
+        Contract: Codeunit "Projects Contract ori";
+        TitleTxt: Label 'Approve one submitted usage line', Locked = true;
+        RequestTxt: Label '{"timeSheetNo":"SHEET-001","entryNos":[101]}', Locked = true;
+        ResponseTxt: Label '{"status":"Success","lines":[{"entryNo":101,"timeSheetNo":"SHEET-001","lineNo":10000,"type":"Item","no":"ITEM-001","date":"2026-10-14","quantity":2,"unitOfMeasure":"PCS","status":"Approved","reversed":false,"journalTemplate":"","journalBatch":"","journalLineNo":0,"ledgerEntryNo":0,"changed":true}]}', Locked = true;
     begin
-        exit(false);
+        exit(Contract.AddExample(Examples, 'Projects.Usage.Approve', TitleTxt, RequestTxt, ResponseTxt));
     end;
 
     /// <summary>Provides localized operation help.</summary>

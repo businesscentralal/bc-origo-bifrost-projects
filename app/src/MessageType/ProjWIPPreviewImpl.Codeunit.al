@@ -141,10 +141,15 @@ codeunit 70013490 "Proj. WIP Preview Impl ori" implements "Msg Interface ori", "
     begin
         exit(false);
     end;
-    /// <summary>No request example is declared.</summary>
+    /// <summary>Provides a request example with its answer.</summary>
     procedure GetExamples(var Examples: JsonArray): Boolean
+    var
+        Contract: Codeunit "Projects Contract ori";
+        TitleTxt: Label 'Preview the WIP posting before Projects.WIP.Post; nothing is saved', Locked = true;
+        RequestTxt: Label '{"projectNo":"PROJECT-001","postingDate":"2026-10-31","documentNo":"WIP-2026-10"}', Locked = true;
+        ResponseTxt: Label '{"status":"Success","preview":true,"projectNo":"PROJECT-001","reverseOnly":false,"eligibleCount":2,"glEntryCount":4,"accounts":[{"accountNo":"ACCOUNT-01","name":"Applied project costs","amount":-3400},{"accountNo":"ACCOUNT-02","name":"WIP project costs","amount":1000},{"accountNo":"ACCOUNT-03","name":"Recognized project costs","amount":2400}],"simulatedGLEntries":[{"accountNo":"ACCOUNT-01","postingDate":"2026-10-31","documentNo":"WIP-2026-10","description":"WIP PROJECT-001","amount":-3400},{"accountNo":"ACCOUNT-02","postingDate":"2026-10-31","documentNo":"WIP-2026-10","description":"WIP PROJECT-001","amount":3400},{"accountNo":"ACCOUNT-03","postingDate":"2026-10-31","documentNo":"WIP-2026-10","description":"Recognition PROJECT-001","amount":2400},{"accountNo":"ACCOUNT-02","postingDate":"2026-10-31","documentNo":"WIP-2026-10","description":"Recognition PROJECT-001","amount":-2400}]}', Locked = true;
     begin
-        exit(false);
+        exit(Contract.AddExample(Examples, 'Projects.WIP.PreviewPost', TitleTxt, RequestTxt, ResponseTxt));
     end;
     /// <summary>Provides localized operation help.</summary>
     procedure GetOverview(var Overview: Text): Boolean

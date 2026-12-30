@@ -142,10 +142,15 @@ codeunit 70013510 "Proj. Plan Update Impl ori" implements "Msg Interface ori", "
     begin
         exit(false);
     end;
-    /// <summary>Provides a minimal request example.</summary>
+    /// <summary>Provides a request example with its answer.</summary>
     procedure GetExamples(var Examples: JsonArray): Boolean
+    var
+        Contract: Codeunit "Projects Contract ori";
+        TitleTxt: Label 'Change the quantity and date of a planning line', Locked = true;
+        RequestTxt: Label '{"projectNo":"PROJECT-001","taskNo":"100","lineNo":10000,"planningDate":"2026-10-19","quantity":10}', Locked = true;
+        ResponseTxt: Label '{"status":"Success","projectNo":"PROJECT-001","taskNo":"100","lineNo":10000}', Locked = true;
     begin
-        exit(false);
+        exit(Contract.AddExample(Examples, 'Projects.PlanningLine.Update', TitleTxt, RequestTxt, ResponseTxt));
     end;
     /// <summary>Provides localized operation help.</summary>
     procedure GetOverview(var Overview: Text): Boolean

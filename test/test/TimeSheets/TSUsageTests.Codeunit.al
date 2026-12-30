@@ -1387,4 +1387,71 @@ codeunit 97153 "TS Usage Tests"
     begin
         Entries.Add(EntryNo);
     end;
+
+    /// <summary>Issue #344 AC1, AC2 and AC4: the time sheet usage examples run and match the answers.</summary>
+    [Test]
+    procedure Issue344_AC2_UsageExamplesRun()
+    var
+        Usage: Record "TS Usage Line ori";
+        Library: Codeunit "Projects Test Library ori";
+        Data: JsonObject;
+        Journal: JsonObject;
+        SheetNo: Code[20];
+        LanguageId: Integer;
+    begin
+        foreach LanguageId in Library.SupportedLanguages() do begin
+            // [GIVEN] The caller owns a sheet of the week in the example, with one item line.
+            Data := Library.ExampleData("Message Type ori"::"Projects.Usage.Register");
+            SheetNo := NewSheet(true);
+            MoveSheetTo(SheetNo, Data.GetDate('date'));
+            // [WHEN] The examples are sent with its numbers. [THEN] They succeed with the answers the help shows.
+            Data.Replace('timeSheetNo', SheetNo);
+            Data.Replace('no', NewItem());
+            Library.AssertExampleRuns(LanguageId, "Message Type ori"::"Projects.Usage.Register", Data);
+            Usage.SetRange("Time Sheet No.", SheetNo);
+            Usage.FindLast();
+            RunDecisionExample(LanguageId, "Message Type ori"::"Projects.Usage.Submit", SheetNo, Usage."Entry No.");
+            Data := Library.ExampleData("Message Type ori"::"Projects.Usage.List");
+            Data.Replace('timeSheetNo', SheetNo);
+            Library.AssertExampleRuns(LanguageId, "Message Type ori"::"Projects.Usage.List", Data);
+
+            // [GIVEN] The caller approves another sheet.
+            SheetNo := NewSheet(false);
+            RunDecisionExample(LanguageId, "Message Type ori"::"Projects.Usage.Approve", SheetNo, NewUsage(SheetNo, 'Item', NewItem(), Usage.Status::Submitted));
+            RunDecisionExample(LanguageId, "Message Type ori"::"Projects.Usage.Reject", SheetNo, NewUsage(SheetNo, 'Item', NewItem(), Usage.Status::Submitted));
+            Journal := TransferRequest(SheetNo);
+            Data := Library.ExampleData("Message Type ori"::"Projects.Usage.Transfer");
+            Data.Replace('timeSheetNo', SheetNo);
+            Data.Replace('entryNos', EntryArray(NewUsage(SheetNo, 'Item', NewItem(), Usage.Status::Approved)));
+            Data.Replace('itemTemplate', Journal.GetText('itemTemplate'));
+            Data.Replace('itemBatch', Journal.GetText('itemBatch'));
+            Library.AssertExampleRuns(LanguageId, "Message Type ori"::"Projects.Usage.Transfer", Data);
+            Data := Library.ExampleData("Message Type ori"::"Projects.Usage.Reverse");
+            Data.Replace('entryNo', NewUsage(SheetNo, 'Item', NewItem(), Usage.Status::Posted));
+            Data.Replace('itemTemplate', Journal.GetText('itemTemplate'));
+            Data.Replace('itemBatch', Journal.GetText('itemBatch'));
+            Library.AssertExampleRuns(LanguageId, "Message Type ori"::"Projects.Usage.Reverse", Data);
+        end;
+    end;
+
+    local procedure RunDecisionExample(LanguageId: Integer; MessageType: Enum "Message Type ori"; SheetNo: Code[20]; EntryNo: Integer)
+    var
+        Library: Codeunit "Projects Test Library ori";
+        Data: JsonObject;
+    begin
+        Data := Library.ExampleData(MessageType);
+        Data.Replace('timeSheetNo', SheetNo);
+        Data.Replace('entryNos', EntryArray(EntryNo));
+        Library.AssertExampleRuns(LanguageId, MessageType, Data);
+    end;
+
+    local procedure MoveSheetTo(SheetNo: Code[20]; Day: Date)
+    var
+        Header: Record "Time Sheet Header";
+    begin
+        Header.Get(SheetNo);
+        Header."Starting Date" := CalcDate('<-CW>', Day);
+        Header."Ending Date" := Header."Starting Date" + 6;
+        Header.Modify(false);
+    end;
 }

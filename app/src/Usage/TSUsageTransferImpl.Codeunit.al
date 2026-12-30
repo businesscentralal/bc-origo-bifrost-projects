@@ -122,10 +122,15 @@ codeunit 70013414 "TS Usage Transfer Impl ori" implements "Msg Interface ori", "
         exit(false);
     end;
 
-    /// <summary>No example is declared.</summary>
+    /// <summary>Provides a request example with its answer.</summary>
     procedure GetExamples(var Examples: JsonArray): Boolean
+    var
+        Contract: Codeunit "Projects Contract ori";
+        TitleTxt: Label 'Transfer an approved item line to an item journal; nothing is posted', Locked = true;
+        RequestTxt: Label '{"timeSheetNo":"SHEET-001","entryNos":[101],"itemTemplate":"ITEM","itemBatch":"DEFAULT"}', Locked = true;
+        ResponseTxt: Label '{"status":"Success","lines":[{"entryNo":101,"timeSheetNo":"SHEET-001","lineNo":10000,"type":"Item","no":"ITEM-001","date":"2026-10-14","quantity":2,"unitOfMeasure":"PCS","status":"Transferred","reversed":false,"journalTemplate":"ITEM","journalBatch":"DEFAULT","journalLineNo":10000,"ledgerEntryNo":0,"changed":true}]}', Locked = true;
     begin
-        exit(false);
+        exit(Contract.AddExample(Examples, 'Projects.Usage.Transfer', TitleTxt, RequestTxt, ResponseTxt));
     end;
 
     /// <summary>Provides localized operation help.</summary>

@@ -633,4 +633,29 @@ codeunit 97109 "Projects Usage Tests ori"
         Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.Usage.Link");
         Assert.IsTrue(Library.HelpListsCode("Message Type ori"::"Projects.Usage.Get", 'UnknownParameter'), 'Usage.Get lists the strict refusal.');
     end;
+
+    /// <summary>Issue #344 AC1, AC2 and AC4: the usage link examples run and match the answers.</summary>
+    [Test]
+    procedure Issue344_AC2_UsageLinkExamplesRun()
+    var
+        Request: JsonObject;
+        Data: JsonObject;
+        LanguageId: Integer;
+        EntryNo: Integer;
+    begin
+        foreach LanguageId in Library.SupportedLanguages() do begin
+            // [GIVEN] A planning line and a posted usage entry that is not linked to it.
+            Request := NewUsageRequest(EntryNo);
+            // [WHEN] The examples are sent with these numbers. [THEN] They succeed with the answers the help shows.
+            Data := Library.ExampleData("Message Type ori"::"Projects.Usage.Link");
+            Data.Replace('projectNo', Request.GetText('projectNo'));
+            Data.Replace('taskNo', Request.GetText('taskNo'));
+            Data.Replace('entryNo', EntryNo);
+            Library.AssertExampleRuns(LanguageId, "Message Type ori"::"Projects.Usage.Link", Data);
+            Data := Library.ExampleData("Message Type ori"::"Projects.Usage.Get");
+            Data.Replace('projectNo', Request.GetText('projectNo'));
+            Data.Replace('taskNo', Request.GetText('taskNo'));
+            Library.AssertExampleRuns(LanguageId, "Message Type ori"::"Projects.Usage.Get", Data);
+        end;
+    end;
 }
