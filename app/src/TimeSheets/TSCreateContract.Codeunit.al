@@ -129,7 +129,7 @@ codeunit 70013557 "TS Create Contract ori"
 
     var
         Text1Lbl: Label 'Resource selection is supplied in data.', Comment = 'is-IS=Val forða er sent í data.';
-        Text2Lbl: Label 'First day of the first week, as an ISO date. Must match Time Sheet First Weekday in Resources Setup.', Comment = 'is-IS=Fyrsti dagur fyrstu viku á ISO-sniði. Verður að samsvara fyrsta vikudegi tímaskýrslna í forðauppsetningu.';
+        Text2Lbl: Label 'First day of the first week, as an ISO date. It must be the first day of a time sheet week, as set in Time Sheet First Weekday in Resources Setup, in an open accounting period.', Locked = true;
         Text3Lbl: Label 'Number of weekly periods, from 1 to 52. Default: 1.', Comment = 'is-IS=Fjöldi vikna, frá 1 til 52. Sjálfgefið: 1.';
         Text4Lbl: Label 'One literal resource number. Send exactly one of resourceNo, resourceNos or resourceGroup.', Comment = 'is-IS=Eitt bókstaflegt forðanúmer. Sendu nákvæmlega eitt af resourceNo, resourceNos eða resourceGroup.';
         Text5Lbl: Label 'Nonempty list of literal resource numbers. Duplicates are processed once; every resource must exist and use time sheets.', Comment = 'is-IS=Listi forðanúmera sem má ekki vera tómur. Tvítekningar eru unnar einu sinni; allir forðar verða að vera til og nota tímaskýrslur.';
@@ -170,7 +170,7 @@ codeunit 70013557 "TS Create Contract ori"
         Text34Lbl: Label 'Time Sheet Admin., time sheet numbering, resource owners and approvers, and open accounting periods must be configured.', Comment = 'is-IS=Stilla þarf stjórnanda tímaskýrslna, númeraröð, eigendur og samþykktaraðila forða og opin reikningstímabil.';
         Text35Lbl: Label 'Discover available message types.', Comment = 'is-IS=Finna tiltækar skilaboðategundir.';
         Text36Lbl: Label 'Create sheets for selected resources and weeks.', Comment = 'is-IS=Búa til skýrslur fyrir valda forða og vikur.';
-        Text37Lbl: Label 'Create one weekly time sheet.', Comment = 'is-IS=Búa til eina vikulega tímaskýrslu.';
+        Text37Lbl: Label 'Create one weekly time sheet. Replace startingDate and resourceNo with your own values. startingDate must be the first day of a time sheet week in an open accounting period.', Locked = true;
         Text38Lbl: Label 'Create weekly time sheets for a resource, a list of resources or a resource group. Existing sheets are returned under skipped; other sheets are returned under created.', Comment = 'is-IS=Búðu til vikulegar tímaskýrslur fyrir forða, lista forða eða forðaflokk. Fyrirliggjandi skýrslur birtast í skipped; nýjar skýrslur birtast í created.';
         Text39Lbl: Label 'All selected resources are checked before any write. Resource numbers are literal identifiers, not filters. The standard action requires a time sheet administrator and validates accounting periods and resource setup.', Comment = 'is-IS=Allir valdir forðar eru athugaðir áður en skrifað er. Forðanúmer eru bókstafleg auðkenni, ekki síur. Hefðbundna aðgerðin krefst stjórnanda tímaskýrslna og staðfestir reikningstímabil og forðauppsetningu.';
         RequestTok: Label '{"type":"Projects.TimeSheet.Create","data":{"startingDate":"2026-06-01","resourceNo":"XRESOURCE"}}', Locked = true;

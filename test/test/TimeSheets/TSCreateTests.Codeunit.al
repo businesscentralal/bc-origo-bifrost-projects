@@ -758,6 +758,81 @@ codeunit 97144 "TS Create Tests"
         Assert.IsTrue(Icelandic.Contains('tímaskýrslur'), 'Icelandic purpose.');
     end;
 
+    /// <summary>Issue 309 AC1 and AC2: the help asks for a week in an open accounting period, in the parameter and in the example, in both languages.</summary>
+    [Test]
+    procedure Issue309_AC1_AC2_Help_NamesOpenPeriod()
+    begin
+        AssertOpenPeriodHelp309(1033);
+        AssertOpenPeriodHelp309(1039);
+    end;
+
+    local procedure AssertOpenPeriodHelp309(LanguageId: Integer)
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Request: JsonObject;
+        Types: JsonArray;
+        Parameter: JsonToken;
+        Token: JsonToken;
+        Found: Boolean;
+    begin
+        // [WHEN] A caller reads the public help of the type
+        Types.Add('Projects.TimeSheet.Create');
+        Request.Add('messageTypes', Types);
+        Request.Add('detail', 'full');
+        Request.Add('lcid', LanguageId);
+        PrepareArgument(TempArgument, Request);
+        TempArgument.Type := "Message Type ori"::"Help.Implementation.Get";
+        TempArgument.Modify();
+        Codeunit.Run(Codeunit::"Projects Test Library ori", TempArgument);
+
+        // [THEN] startingDate names the first weekday setup and the open accounting period
+        Assert.IsTrue(TempArgument.GetResponseJson().SelectToken('result[0].parameters', Token), 'The help lists the parameters.');
+        foreach Parameter in Token.AsArray() do
+            if Parameter.AsObject().GetText('name') = 'startingDate' then begin
+                Found := true;
+                Assert.AreEqual(
+                    'First day of the first week, as an ISO date. It must be the first day of a time sheet week, as set in Time Sheet First Weekday in Resources Setup, in an open accounting period.',
+                    Parameter.AsObject().GetText('description'), 'startingDate names the open accounting period.');
+            end;
+        Assert.IsTrue(Found, 'The help describes startingDate.');
+
+        // [THEN] The example tells the caller to replace its values
+        Assert.IsTrue(TempArgument.GetResponseJson().SelectToken('result[0].examples[0].title', Token), 'The example has a title.');
+        Assert.AreEqual(
+            'Create one weekly time sheet. Replace startingDate and resourceNo with your own values. startingDate must be the first day of a time sheet week in an open accounting period.',
+            Token.AsValue().AsText(), 'The example has the note.');
+    end;
+
+    /// <summary>Issue 309: a week in a closed accounting period is refused as the help says, and nothing is written.</summary>
+    [Test]
+    procedure Issue309_ClosedPeriod_IsRefused()
+    var
+        AccountingPeriod: Record "Accounting Period";
+        Response: JsonObject;
+        ResourceNo: Code[20];
+    begin
+        // [GIVEN] The accounting period of the requested week is closed
+        Initialize();
+        ResourceNo := CreateResource(true);
+        AccountingPeriod.SetRange("Starting Date", 0D, 20300107D);
+        AccountingPeriod.FindLast();
+        AccountingPeriod.Closed := true;
+        AccountingPeriod.Modify();
+
+        // [WHEN] The caller creates the sheet
+        Response := Execute(RequestFor(ResourceNo));
+
+        // [THEN] Business Central refuses it
+        Assert.AreEqual('Error', Response.GetText('status'), 'A closed period is refused.');
+        Assert.AreEqual('BusinessCentralError', Response.GetText('code'), 'The refusal has the documented code.');
+        AssertNoSheet(ResourceNo);
+
+        // [THEN] The same call succeeds when the period is open
+        AccountingPeriod.Closed := false;
+        AccountingPeriod.Modify();
+        AssertSuccess(Execute(RequestFor(ResourceNo)), 1, 0);
+    end;
+
     /// <summary>The create response describes success in the selected language (#106).</summary>
     [Test]
     procedure Scenario_106_ResponseStatus_IsTranslated()

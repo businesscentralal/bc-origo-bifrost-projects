@@ -6303,12 +6303,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=numberOfPeriods er minna en 1.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Create Contract ori - NamedType Text29Lbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 2509343623 - NamedType 2317934527" size-unit="char" translate="yes" xml:space="preserve">
-          <source>First day of the first week, as an ISO date. Must match Time Sheet First Weekday in Resources Setup.</source>
-          <target>Fyrsti dagur fyrstu viku á ISO-sniði. Verður að samsvara fyrsta vikudegi tímaskýrslna í forðauppsetningu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fyrsti dagur fyrstu viku á ISO-sniði. Verður að samsvara fyrsta vikudegi tímaskýrslna í forðauppsetningu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Create Contract ori - NamedType Text2Lbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 1439423976" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send a number from 1 to 52.</source>
           <target>Sendu tölu frá 1 til 52.</target>
@@ -6350,12 +6344,6 @@
           <target>Búa til skýrslur fyrir valda forða og vikur.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Búa til skýrslur fyrir valda forða og vikur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Create Contract ori - NamedType Text36Lbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2509343623 - NamedType 3320507213" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Create one weekly time sheet.</source>
-          <target>Búa til eina vikulega tímaskýrslu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Búa til eina vikulega tímaskýrslu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Create Contract ori - NamedType Text37Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2509343623 - NamedType 972840160" size-unit="char" translate="yes" xml:space="preserve">
           <source>Create weekly time sheets for a resource, a list of resources or a resource group. Existing sheets are returned under skipped; other sheets are returned under created.</source>

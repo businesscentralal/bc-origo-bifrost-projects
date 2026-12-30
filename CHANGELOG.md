@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### #309
+
+- Help only, no change in behaviour. The help of `Projects.TimeSheet.Create` says that `startingDate` must be the first day of a time sheet week in an open accounting period, and the example tells the caller to replace the date and the resource number.
+- Tests extend 97144. No new object IDs; no docs impact.
+
 ### #305
 
 - Help only, no change in behaviour. The help of `Projects.Project.Update`, `Projects.Task.Create/Update/CopyFrom/Indent`, `Projects.Quote.Send`, `Projects.PurchaseLine.Link`, `Projects.ProjectArchive.Get`, `Projects.Report.Get`, `Projects.Statistics.Get` and `Projects.TimeSheet.Get/Submit/Approve/Reject/Reopen/Archive/PreviewPost/TransferToJournal/Post` lists every code and top-level field these types return, each code once and with the condition that causes it. `Projects.Task.CopyFrom` no longer lists confirmation codes, and `Reopen` and `Archive` no longer list codes they cannot return. The `Projects.TimeSheet.Post` example sends `expectedCount` and says how to read the number first.
