@@ -134,10 +134,15 @@ codeunit 70013516 "Proj. Status Impl ori" implements "Msg Interface ori", "Msg D
     begin
         exit(false);
     end;
-    /// <summary>Provides a minimal request example.</summary>
+    /// <summary>Provides a request example with its answer.</summary>
     procedure GetExamples(var Examples: JsonArray): Boolean
+    var
+        Contract: Codeunit "Projects Contract ori";
+        TitleTxt: Label 'Complete a project', Locked = true;
+        RequestTxt: Label '{"projectNo":"PROJECT-001","status":"Completed"}', Locked = true;
+        ResponseTxt: Label '{"status":"Success","projectNo":"PROJECT-001"}', Locked = true;
     begin
-        exit(false);
+        exit(Contract.AddExample(Examples, 'Projects.Project.SetStatus', TitleTxt, RequestTxt, ResponseTxt));
     end;
     /// <summary>Provides localized operation help.</summary>
     procedure GetOverview(var Overview: Text): Boolean

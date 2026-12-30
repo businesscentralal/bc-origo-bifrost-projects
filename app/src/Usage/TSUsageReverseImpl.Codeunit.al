@@ -123,10 +123,15 @@ codeunit 70013415 "TS Usage Reverse Impl ori" implements "Msg Interface ori", "M
         exit(false);
     end;
 
-    /// <summary>No example is declared.</summary>
+    /// <summary>Provides a request example with its answer.</summary>
     procedure GetExamples(var Examples: JsonArray): Boolean
+    var
+        Contract: Codeunit "Projects Contract ori";
+        TitleTxt: Label 'Reverse a posted item line and create the reversing journal line', Locked = true;
+        RequestTxt: Label '{"entryNo":101,"createJournalLine":true,"itemTemplate":"ITEM","itemBatch":"DEFAULT"}', Locked = true;
+        ResponseTxt: Label '{"status":"Success","lines":[{"entryNo":101,"timeSheetNo":"SHEET-001","lineNo":10000,"type":"Item","no":"ITEM-001","date":"2026-10-14","quantity":2,"unitOfMeasure":"PCS","status":"Posted","reversed":true,"journalTemplate":"ITEM","journalBatch":"DEFAULT","journalLineNo":10000,"ledgerEntryNo":3001,"changed":true}],"reversingJournalLineNo":10000}', Locked = true;
     begin
-        exit(false);
+        exit(Contract.AddExample(Examples, 'Projects.Usage.Reverse', TitleTxt, RequestTxt, ResponseTxt));
     end;
 
     /// <summary>Provides localized operation help.</summary>

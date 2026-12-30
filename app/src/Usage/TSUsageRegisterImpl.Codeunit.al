@@ -122,10 +122,15 @@ codeunit 70013410 "TS Usage Register Impl ori" implements "Msg Interface ori", "
         exit(false);
     end;
 
-    /// <summary>No example is declared.</summary>
+    /// <summary>Provides a request example with its answer.</summary>
     procedure GetExamples(var Examples: JsonArray): Boolean
+    var
+        Contract: Codeunit "Projects Contract ori";
+        TitleTxt: Label 'Register two pieces of an item on a time sheet line', Locked = true;
+        RequestTxt: Label '{"timeSheetNo":"SHEET-001","lineNo":10000,"type":"Item","no":"ITEM-001","date":"2026-10-14","quantity":2,"description":"Cable, 10 m"}', Locked = true;
+        ResponseTxt: Label '{"status":"Success","lines":[{"entryNo":101,"timeSheetNo":"SHEET-001","lineNo":10000,"type":"Item","no":"ITEM-001","date":"2026-10-14","quantity":2,"unitOfMeasure":"PCS","status":"Open","reversed":false,"journalTemplate":"","journalBatch":"","journalLineNo":0,"ledgerEntryNo":0,"changed":true}]}', Locked = true;
     begin
-        exit(false);
+        exit(Contract.AddExample(Examples, 'Projects.Usage.Register', TitleTxt, RequestTxt, ResponseTxt));
     end;
 
     /// <summary>Provides localized operation help.</summary>

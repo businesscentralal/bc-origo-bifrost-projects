@@ -274,6 +274,31 @@ codeunit 70013504 "Projects Contract ori"
             DocumentError(ErrorList, "Bifrost Error Code ori"::InvalidParameter, ProjectsWhenTxt, ProjectsFixTxt);
     end;
 
+    /// <summary>Adds one help example: a title, the request envelope and the answer (#344).</summary>
+    /// <param name="Examples">The examples chapter the example is added to.</param>
+    /// <param name="TypeName">The message type name of the request.</param>
+    /// <param name="Title">The English title of the example.</param>
+    /// <param name="RequestText">The request data as JSON.</param>
+    /// <param name="ResponseText">The answer as JSON.</param>
+    /// <returns>Always true: the chapter has an example.</returns>
+    procedure AddExample(var Examples: JsonArray; TypeName: Text; Title: Text; RequestText: Text; ResponseText: Text): Boolean
+    var
+        Example: JsonObject;
+        Envelope: JsonObject;
+        Data: JsonObject;
+        Response: JsonObject;
+    begin
+        Data.ReadFrom(RequestText);
+        Response.ReadFrom(ResponseText);
+        Envelope.Add('type', TypeName);
+        Envelope.Add('data', Data);
+        Example.Add('title', Title);
+        Example.Add('request', Envelope);
+        Example.Add('response', Response);
+        Examples.Add(Example);
+        exit(true);
+    end;
+
     local procedure CommonErrors(NativeCondition: Text; NativeFix: Text) Result: JsonArray
     var
         Contract: Codeunit "Msg Contract Mgt ori";

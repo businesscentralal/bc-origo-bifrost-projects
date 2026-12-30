@@ -142,10 +142,15 @@ codeunit 70013527 "Proj. Usage Get Impl ori" implements "Msg Interface ori", "Ms
     begin
         exit(false);
     end;
-    /// <summary>Provides a minimal request example.</summary>
+    /// <summary>Provides a request example with its answer.</summary>
     procedure GetExamples(var Examples: JsonArray): Boolean
+    var
+        Contract: Codeunit "Projects Contract ori";
+        TitleTxt: Label 'Read the usage links and planning lines of a task', Locked = true;
+        RequestTxt: Label '{"projectNo":"PROJECT-001","taskNo":"100"}', Locked = true;
+        ResponseTxt: Label '{"status":"Success","projectNo":"PROJECT-001","taskNo":"100","links":[{"entryNo":2001,"lineNo":10000}],"planningLines":[{"lineNo":10000,"quantity":8,"remainingQuantity":5,"usageLink":true}]}', Locked = true;
     begin
-        exit(false);
+        exit(Contract.AddExample(Examples, 'Projects.Usage.Get', TitleTxt, RequestTxt, ResponseTxt));
     end;
     /// <summary>Provides localized operation help.</summary>
     procedure GetOverview(var Overview: Text): Boolean

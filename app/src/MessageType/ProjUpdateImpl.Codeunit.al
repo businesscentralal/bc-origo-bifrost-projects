@@ -132,10 +132,15 @@ codeunit 70013506 "Proj. Update Impl ori" implements "Msg Interface ori", "Msg D
     begin
         exit(false);
     end;
-    /// <summary>Provides a minimal request example.</summary>
+    /// <summary>Provides a request example with its answer.</summary>
     procedure GetExamples(var Examples: JsonArray): Boolean
+    var
+        Contract: Codeunit "Projects Contract ori";
+        TitleTxt: Label 'Change the description and dates of a project', Locked = true;
+        RequestTxt: Label '{"projectNo":"PROJECT-001","description":"Office renovation","startingDate":"2026-10-01","endingDate":"2026-12-31"}', Locked = true;
+        ResponseTxt: Label '{"status":"Success","projectNo":"PROJECT-001"}', Locked = true;
     begin
-        exit(false);
+        exit(Contract.AddExample(Examples, 'Projects.Project.Update', TitleTxt, RequestTxt, ResponseTxt));
     end;
     /// <summary>Provides localized operation help.</summary>
     procedure GetOverview(var Overview: Text): Boolean

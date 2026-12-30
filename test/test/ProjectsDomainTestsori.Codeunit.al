@@ -1958,4 +1958,46 @@ codeunit 97191 "Projects Domain Tests ori"
         Header.Get(SheetNo);
         TimeSheetMgt.MoveTimeSheetToArchive(Header);
     end;
+
+    /// <summary>Issue #344 AC1, AC3 and AC4: every registered Projects type serves an examples chapter in 1033 and 1039.</summary>
+    [Test]
+    procedure Issue344_AC3_EveryTypeHasExamples()
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        MessageType: Enum "Message Type ori";
+        Served: JsonObject;
+        Names: List of [Text];
+        Ordinals: List of [Integer];
+        Missing: TextBuilder;
+        ExamplesText: Text;
+        LanguageId: Integer;
+        SavedLanguage: Integer;
+        Index: Integer;
+        TypeCount: Integer;
+    begin
+        SavedLanguage := GlobalLanguage();
+        Names := Enum::"Message Type ori".Names();
+        Ordinals := Enum::"Message Type ori".Ordinals();
+        // [WHEN] The served help of every Projects type of this app is read (test fixtures excluded).
+        for Index := 1 to Names.Count() do
+            if Names.Get(Index).StartsWith('Projects.') and (Ordinals.Get(Index) in [70013400 .. 70013599]) then begin
+                TypeCount += 1;
+                MessageType := Enum::"Message Type ori".FromInteger(Ordinals.Get(Index));
+                foreach LanguageId in Library.SupportedLanguages() do begin
+                    GlobalLanguage(LanguageId);
+                    Clear(Served);
+                    ExamplesText := '';
+                    if ContractMgt.GetContract(MessageType, Served) then
+                        if Served.Contains('examples') then
+                            if Served.GetArray('examples').Count() > 0 then
+                                Served.GetArray('examples').WriteTo(ExamplesText);
+                    if ExamplesText = '' then
+                        Missing.Append(StrSubstNo('%1 (%2) ', Names.Get(Index), LanguageId));
+                end;
+            end;
+        GlobalLanguage(SavedLanguage);
+        // [THEN] No type is without an example; the message names the type and the language.
+        Assert.IsTrue(TypeCount > 0, 'The loop found the Projects types');
+        Assert.AreEqual('', Missing.ToText(), 'Types without an examples chapter');
+    end;
 }
