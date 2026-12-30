@@ -1210,4 +1210,46 @@ codeunit 97102 "Projects Test Library ori"
         Result.AppendLine(StrSubstNo(TableVersionTok, TableNo, SourceRef.Count(), Highest));
         SourceRef.Close();
     end;
+
+    /// <summary>#305: a missing key, an unknown key and a wrong JSON type are refused with codes the help lists, in both languages.</summary>
+    /// <param name="MessageType">The message type under test; it checks its own keys or writes.</param>
+    /// <param name="ValidRequest">A request the type accepts.</param>
+    /// <param name="RequiredKey">A required text key of the request; it is sent as an array.</param>
+    procedure AssertSharedRefusalsInHelp(MessageType: Enum "Message Type ori"; ValidRequest: JsonObject; RequiredKey: Text)
+    var
+        Request: JsonObject;
+        WrongType: JsonArray;
+    begin
+        Request := ValidRequest.Clone().AsObject();
+        Request.Remove(RequiredKey);
+        AssertCallInHelp(MessageType, Request, 'MissingParameter');
+        Request := ValidRequest.Clone().AsObject();
+        Request.Add('unexpectedKey', 1);
+        AssertCallInHelp(MessageType, Request, 'UnknownParameter');
+        Request := ValidRequest.Clone().AsObject();
+        Request.Replace(RequiredKey, WrongType);
+        AssertCallInHelp(MessageType, Request, 'InvalidParameterFormat');
+    end;
+
+    /// <summary>#305: the help text of a response field names every key of an entry the call returned.</summary>
+    /// <param name="MessageType">The message type under test.</param>
+    /// <param name="FieldName">The top-level response field that holds the entry.</param>
+    /// <param name="ReturnedEntry">One returned entry.</param>
+    procedure AssertKeysInFieldText(MessageType: Enum "Message Type ori"; FieldName: Text; ReturnedEntry: JsonObject)
+    var
+        Assert: Codeunit "Library Assert";
+        Contract: Interface "Msg Contract ori";
+        Response: JsonObject;
+        Field: JsonToken;
+        Description: Text;
+        KeyName: Text;
+    begin
+        Contract := MessageType;
+        Contract.GetResponse(Response);
+        foreach Field in Response.GetArray('fields') do
+            if Field.AsObject().GetText('name') = FieldName then
+                Description := Field.AsObject().GetText('description');
+        foreach KeyName in ReturnedEntry.Keys() do
+            Assert.IsTrue(Description.Contains(KeyName), Format(MessageType) + ' describes ' + KeyName + ' in ' + FieldName + ': ' + Description);
+    end;
 }

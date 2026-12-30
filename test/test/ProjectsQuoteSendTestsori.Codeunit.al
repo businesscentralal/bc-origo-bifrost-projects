@@ -335,4 +335,32 @@ codeunit 97140 "Projects Quote Send Tests ori"
         Assert.IsTrue(Response.GetText('nextStep') <> '', 'Every refusal has a nextStep: ' + Format(Response));
         Assert.IsTrue(Format(Response).Contains(NextStepOrErrorPart), 'Expected text missing: ' + Format(Response));
     end;
+
+    /// <summary>#305 AC1/AC3: every field and refusal code of Projects.Quote.Send is in the help, each code once.</summary>
+    [Test]
+    procedure Issue305_AC3_QuoteSend_AnswersAreInHelp()
+    var
+        Project: Record Job;
+        Profile: Record "Document Sending Profile";
+        Request: JsonObject;
+        Previous: Text;
+    begin
+        // [GIVEN] A quote and a sending profile without channels, so nothing leaves the tenant.
+        Previous := SetArchiveRule('Never');
+        CreateQuoteProject(Project);
+        CreateProfile(Profile);
+        Request.Add('projectNo', Project."No.");
+        Request.Add('documentSendingProfile', Profile.Code);
+        // [THEN] Success and refusals match the help in both languages.
+        Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.Quote.Send");
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Quote.Send", Request, '');
+        Library.AssertSharedRefusalsInHelp("Message Type ori"::"Projects.Quote.Send", Request, 'projectNo');
+        Request.Replace('documentSendingProfile', 'X-NOT-FOUND');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Quote.Send", Request, 'RecordNotFound');
+        Request.Replace('documentSendingProfile', Profile.Code);
+        Project.Status := Project.Status::Open;
+        Project.Modify(false);
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Quote.Send", Request, 'PreconditionFailed');
+        SetArchiveRule(Previous);
+    end;
 }

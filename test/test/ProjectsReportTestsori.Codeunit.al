@@ -1177,4 +1177,27 @@ codeunit 97126 "Projects Report Tests ori"
             Response := TempArgument.GetResponseJson();
         exit(Response);
     end;
+
+    /// <summary>#305 AC1/AC2/AC3: the Report.Get help lists report, format and every code, each code once.</summary>
+    [Test]
+    procedure Issue305_AC3_ReportGet_AnswersAreInHelp()
+    var
+        Planning: JsonObject;
+        Request: JsonObject;
+    begin
+        Planning := Library.NewPlanningRequest('Item');
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.PlanningLine.Create", Planning), 'Success');
+        Request.Add('report', 'actualToBudget');
+        Request.Add('format', 'json');
+        Request.Add('projectNo', Planning.GetText('projectNo'));
+        Library.AssertErrorHelpOncePerCode("Message Type ori"::"Projects.Report.Get");
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Report.Get", Request, '');
+        Library.AssertSharedRefusalsInHelp("Message Type ori"::"Projects.Report.Get", Request, 'report');
+        Request.Replace('format', 'pdf');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Report.Get", Request, '');
+        Request.Add('output', 'staged');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Report.Get", Request, '');
+        Request.Replace('projectNo', 'X-NOT-FOUND');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Report.Get", Request, 'RecordNotFound');
+    end;
 }

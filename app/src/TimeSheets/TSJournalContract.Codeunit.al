@@ -17,13 +17,9 @@ codeunit 70013468 "TS Journal Contract ori"
         CountTxt: Label 'Optional expected number of new journal lines, after duplicate days are skipped; checked whenever supplied.', Locked = true, Comment = 'is-IS=Valfrjáls væntur fjöldi nýrra verkbókarlína eftir að tvíteknum dögum er sleppt; alltaf athugað þegar sent.';
         LinesTxt: Label 'New journal lines with source day, resource, project, task, quantity, chargeable, line type, document number, prices and dimensions. Linked planning lines retain their standard line type.', Locked = true, Comment = 'is-IS=Nýjar verkbókarlínur með upprunadegi, forða, verkefni, verkhluta, magni, reikningshæfni, línugerð, fylgiskjalsnúmeri, verðum og víddum. Tengdar áætlunarlínur halda staðlaðri línugerð.';
         EntriesTxt: Label 'Actual project, resource, planning and G/L inserts observed during rolled-back standard whole-batch posting, including existing lines counted by existingLineCount.', Locked = true, Comment = 'is-IS=Raunverulegar innsetningar verkefnis-, forða-, áætlunar- og fjárhagsfærslna úr afturkallaðri staðlaðri bókun allrar bókarinnar, þar á meðal fyrirliggjandi línur taldar í existingLineCount.';
-        ErrorsTxt: Label 'Blocking errors name the batch and journal line where known, and the time sheet, line and date only when attributable to a source day.', Locked = true, Comment = 'is-IS=Villur sem stöðva aðgerð nefna bók og verkbókarlínu þegar þekkt og tímaskýrslu, línu og dagsetningu aðeins þegar rekja má villuna til upprunadags.';
         PermissionTxt: Label 'Assign PROJ TS POST ori together with BIFROST Read ori.', Locked = true, Comment = 'is-IS=Úthlutaðu PROJ TS POST ori ásamt BIFROST Read ori.';
         ReadTxt: Label 'Simulates suggestion and standard whole-batch posting, then rolls back every write, including number series. Returns no predicted entries.', Locked = true, Comment = 'is-IS=Hermir tillögur og staðlaða bókun allrar bókarinnar og afturkallar síðan öll skrif, þar á meðal númeraraðir. Skilar engum áætluðum færslum.';
         WriteTxt: Label 'Appends journal lines only. Posts nothing, changes no existing line and never advances the number series. A failed call rolls back all its journal writes.', Locked = true, Comment = 'is-IS=Bætir aðeins við verkbókarlínum. Bókar ekkert, breytir engri fyrirliggjandi línu og færir númeraröð aldrei áfram. Misheppnað kall afturkallar öll eigin skrif í verkbók.';
-        CountMismatchTxt: Label 'expectedCount is not the number of journal lines this call creates. Nothing is transferred, and blockingErrors is empty.', Locked = true, Comment = 'is-IS=expectedCount er ekki fjöldi verkbókarlína sem kallið stofnar. Ekkert er flutt og blockingErrors er tómur.';
-        CountNextTxt: Label 'Run Projects.TimeSheet.PreviewPost with the same filters and send the count it returns as expectedCount.', Locked = true, Comment = 'is-IS=Keyrðu Projects.TimeSheet.PreviewPost með sömu síum og sendu fjöldann sem það skilar sem expectedCount.';
-        RetryTxt: Label 'Correct the named parameter, time sheet day or batch setup and retry. Allowed documentNoMethod values: Standard, ByDate, Single.', Locked = true, Comment = 'is-IS=Leiðréttu tilgreint viðfang, tímaskýrsludag eða bókaruppsetningu og reyndu aftur. Leyfileg gildi documentNoMethod: Standard, ByDate, Single.';
 
     /// <summary>Declares the shared selection and transfer-only count check.</summary>
     procedure AddParameters(Preview: Boolean; var Parameters: JsonArray): Boolean
@@ -80,33 +76,102 @@ codeunit 70013468 "TS Journal Contract ori"
     var
         Mgt: Codeunit "Msg Contract Mgt ori";
         Fields: JsonArray;
+        IsPreview: Boolean;
+        CreatedTxt: Label 'Number of new project journal lines. PreviewPost counts them and rolls them back.', Locked = true;
+        CountToSendTxt: Label 'The number to send as expectedCount to Projects.TimeSheet.Post with the same filters. Equals created.', Locked = true;
+        SkippedTxt: Label 'Time sheet days left out because they already wait in a project journal: the waiting line with its batch, and reason.', Locked = true;
+        WarningsTxt: Label 'What to review before posting, each with message: a line linked to a planning line, a chargeable line for work that already has a billable planning line, a line without a document number, or a time sheet that also has approved usage lines.', Locked = true;
+        JournalUrlTxt: Label 'Link to the project journal batch in the Business Central web client.', Locked = true;
     begin
+        IsPreview := MessageType = MessageType::"Projects.TimeSheet.PreviewPost";
+        Fields.Add(Mgt.ResponseField('created', 'integer', CreatedTxt));
+        if IsPreview then
+            Fields.Add(Mgt.ResponseField('expectedCount', 'integer', CountToSendTxt));
         Fields.Add(Mgt.ResponseField('lines', 'array', LinesTxt));
-        Fields.Add(Mgt.ResponseField('totals', 'object', LinesTxt));
-        Fields.Add(Mgt.ResponseField('skipped', 'array', FilterTxt));
-        Fields.Add(Mgt.ResponseField('warnings', 'array', LinesTxt));
-        Fields.Add(Mgt.ResponseField('blockingErrors', 'array', ErrorsTxt));
-        if MessageType = MessageType::"Projects.TimeSheet.PreviewPost" then
-            Fields.Add(Mgt.ResponseField('entries', 'array', EntriesTxt));
+        Fields.Add(Mgt.ResponseField('skipped', 'array', SkippedTxt));
+        Fields.Add(Mgt.ResponseField('warnings', 'array', WarningsTxt));
+        AddSummaryFields(Fields, IsPreview);
+        if IsPreview then
+            Fields.Add(Mgt.ResponseField('entries', 'array', EntriesTxt))
+        else
+            Fields.Add(Mgt.ResponseField('journalUrl', 'string', JournalUrlTxt));
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
         exit(true);
     end;
 
-    /// <summary>Publishes refusal codes and localized corrective guidance.</summary>
-    procedure GetErrors(MessageType: Enum "Message Type ori"; var Errors: JsonArray): Boolean
+    /// <summary>Declares the fields that preview, transfer and Projects.TimeSheet.Post all return (#305).</summary>
+    /// <param name="Fields">The response fields to add to.</param>
+    /// <param name="IsPreview">True for PreviewPost, which posts the whole batch and rolls it back.</param>
+    procedure AddSummaryFields(var Fields: JsonArray; IsPreview: Boolean)
     var
         Mgt: Codeunit "Msg Contract Mgt ori";
+        ExistingTxt: Label 'Number of lines that already waited in the journal batch before the call.', Locked = true;
+        IncludedTxt: Label 'Always true: the preview posts the whole batch, with the lines that already waited there, and rolls it back.', Locked = true;
+        NotIncludedTxt: Label 'Always false: lines that already waited in the batch are not changed or posted by this call.', Locked = true;
+        TotalsTxt: Label 'Totals of the new lines in local currency: currencyBasis, currencyCode, quantityByUnitOfMeasure, cost and price, and quantity when all lines use one unit of measure or there are no lines.', Locked = true;
+        MessageTxt: Label 'Only when there are no new lines: says that no approved, unposted project hours match the selection.', Locked = true;
+        BlockingErrorsTxt: Label 'Only when the call is refused with BusinessCentralError: the batch and journal line where known, the time sheet, line and date when a source day caused it, and message.', Locked = true;
+        RefusedLinesTxt: Label 'Only when the call is refused while it creates or posts the lines. With BusinessCentralError: the batch and journal line where known, the time sheet, line and date when a source day caused it, and message. With ConfirmationMismatch: an empty list.', Locked = true;
+        AfterCallTxt: Label 'What to do after this call.', Locked = true;
     begin
-        Errors.Add(Mgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, RetryTxt, RetryTxt, RetryTxt));
-        Errors.Add(Mgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, RetryTxt, RetryTxt, RetryTxt));
-        Errors.Add(Mgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, RetryTxt, RetryTxt, RetryTxt));
-        Errors.Add(Mgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, FilterTxt, FilterTxt, RetryTxt));
-        Errors.Add(Mgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, MethodTxt, MethodTxt, RetryTxt));
-        Errors.Add(Mgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionTxt, PermissionTxt, PermissionTxt));
-        if MessageType = MessageType::"Projects.TimeSheet.TransferToJournal" then
-            Errors.Add(Mgt.ErrorEntry("Bifrost Error Code ori"::ConfirmationMismatch, CountMismatchTxt, CountMismatchTxt, CountNextTxt));
-        Errors.Add(Mgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, ErrorsTxt, ErrorsTxt, RetryTxt));
+        Fields.Add(Mgt.ResponseField('existingLineCount', 'integer', ExistingTxt));
+        if IsPreview then
+            Fields.Add(Mgt.ResponseField('postingIncludesExistingLines', 'boolean', IncludedTxt))
+        else
+            Fields.Add(Mgt.ResponseField('postingIncludesExistingLines', 'boolean', NotIncludedTxt));
+        Fields.Add(Mgt.ResponseField('totals', 'object', TotalsTxt));
+        Fields.Add(Mgt.ResponseField('message', 'string', MessageTxt));
+        Fields.Add(Mgt.ResponseField('nextStep', 'string', AfterCallTxt));
+        if IsPreview then
+            Fields.Add(Mgt.ResponseField('blockingErrors', 'array', BlockingErrorsTxt))
+        else
+            Fields.Add(Mgt.ResponseField('blockingErrors', 'array', RefusedLinesTxt));
+    end;
+
+    /// <summary>Documents each refusal code of preview, transfer and Projects.TimeSheet.Post once, with all its causes (#305).</summary>
+    procedure GetErrors(MessageType: Enum "Message Type ori"; var Errors: JsonArray): Boolean
+    var
+        Contract: Codeunit "Projects Contract ori";
+        MissingWhenTxt: Label 'journalTemplate or journalBatch is missing or empty.', Locked = true;
+        FormatWhenTxt: Label 'A key has the wrong JSON type, is too long, or is not a valid date or whole number; documentNoMethod is not Standard, ByDate or Single; startingDate is after endingDate; or several keys are missing or wrong, listed in errors.', Locked = true;
+        FormatFixTxt: Label 'Correct the key named by parameter, or every entry in errors.', Locked = true;
+        NotFoundWhenTxt: Label 'journalTemplate, journalBatch, resourceNo, projectNo, taskNo or timeSheetNo names no existing record. When projectNo is sent, taskNo must exist in that project.', Locked = true;
+        PreconditionWhenTxt: Label 'documentNoMethod is ByDate or Single and the journal batch has no number series, or the Projects domain of this type is turned off.', Locked = true;
+        PreconditionFixTxt: Label 'Send Standard or use a batch with a number series, or ask an administrator to turn on the domain in Projects Setup.', Locked = true;
+        NativeWhenTxt: Label 'Business Central refuses a line, its setup or the posting; or a line waiting in the batch has a document number that does not follow the number series. Everything is rolled back and blockingErrors names the source.', Locked = true;
+        NativeFixTxt: Label 'Correct the time sheet day, the setup or the waiting line named in blockingErrors, and retry.', Locked = true;
+        PostPreconditionWhenTxt: Label 'The journal batch has a number series and holds lines waiting to be posted; documentNoMethod is ByDate or Single and the batch has no number series; or the Projects domain of this type is turned off. Nothing is posted and no number is used.', Locked = true;
+        PostPreconditionFixTxt: Label 'Post or delete the waiting lines in that batch, or send a journalBatch without waiting lines. For ByDate and Single, use a batch with a number series. For a domain that is turned off, ask an administrator to turn it on in Projects Setup.', Locked = true;
+        PostNativeWhenTxt: Label 'Business Central refuses a line, its setup or the posting. Everything is rolled back and blockingErrors names the source.', Locked = true;
+        PostNativeFixTxt: Label 'Correct the time sheet day or the setup named in blockingErrors, and retry.', Locked = true;
+        PostPermissionWhenTxt: Label 'The caller cannot write the time sheet, journal and posting records, or archive is true and the caller cannot archive time sheets. Nothing was posted.', Locked = true;
+        PostPermissionFixTxt: Label 'Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets. For archive, assign PROJ TS POST ori or leave archive out.', Locked = true;
+        PermissionWhenTxt: Label 'The caller cannot read time sheets or write project journal lines.', Locked = true;
+        RequiredWhenTxt: Label 'Require Confirmation for Irreversible Messages is turned on in Bifrost Setup and expectedCount is missing. Nothing was posted; expected holds the number of journal lines.', Locked = true;
+        RequiredFixTxt: Label 'Check the number and send the same request with expectedCount set to expected.', Locked = true;
+        TransferMismatchWhenTxt: Label 'expectedCount is not the number of journal lines this call creates. Nothing is transferred, blockingErrors is empty and expected holds the current number.', Locked = true;
+        MismatchWhenTxt: Label 'expectedCount is not the number of journal lines the call would post now. Nothing was posted; expected holds the current number.', Locked = true;
+        MismatchFixTxt: Label 'Review the selection with Projects.TimeSheet.PreviewPost and the same filters, then send the current number.', Locked = true;
+    begin
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::MissingParameter, MissingWhenTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::InvalidParameterFormat, FormatWhenTxt, FormatFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::RecordNotFound, NotFoundWhenTxt);
+        Contract.AddUnknownKey(Errors, false);
+        if MessageType <> MessageType::"Projects.TimeSheet.Post" then begin
+            Contract.DocumentError(Errors, "Bifrost Error Code ori"::PreconditionFailed, PreconditionWhenTxt, PreconditionFixTxt);
+            Contract.DocumentError(Errors, "Bifrost Error Code ori"::BusinessCentralError, NativeWhenTxt, NativeFixTxt);
+            Contract.DocumentError(Errors, "Bifrost Error Code ori"::PermissionDenied, PermissionWhenTxt, PermissionTxt);
+            if MessageType = MessageType::"Projects.TimeSheet.TransferToJournal" then
+                Contract.DocumentError(Errors, "Bifrost Error Code ori"::ConfirmationMismatch, TransferMismatchWhenTxt, MismatchFixTxt);
+            exit(true);
+        end;
+        // Post refuses a numbered batch with waiting lines before it takes a number (#298); preview and transfer accept it.
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::PreconditionFailed, PostPreconditionWhenTxt, PostPreconditionFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::BusinessCentralError, PostNativeWhenTxt, PostNativeFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::PermissionDenied, PostPermissionWhenTxt, PostPermissionFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::ConfirmationRequired, RequiredWhenTxt, RequiredFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::ConfirmationMismatch, MismatchWhenTxt, MismatchFixTxt);
         exit(true);
     end;
 
@@ -129,11 +194,12 @@ codeunit 70013468 "TS Journal Contract ori"
     procedure GetRelated(MessageType: Enum "Message Type ori"; var Related: JsonArray): Boolean
     var
         Mgt: Codeunit "Msg Contract Mgt ori";
+        UsageTxt: Label 'Transfers approved usage lines, which this type leaves out.', Locked = true;
     begin
         Related.Add(Mgt.RelatedEntry('Projects.TimeSheet.PreviewPost', WorkflowTxt));
         Related.Add(Mgt.RelatedEntry('Projects.TimeSheet.TransferToJournal', WorkflowTxt));
         Related.Add(Mgt.RelatedEntry('Projects.TimeSheet.Post', WorkflowTxt));
-        Related.Add(Mgt.RelatedEntry('Projects.Usage.Transfer', FilterTxt));
+        Related.Add(Mgt.RelatedEntry('Projects.Usage.Transfer', UsageTxt));
         exit(true);
     end;
 

@@ -1035,71 +1035,11 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sýnir vistaðar útgáfur verkefnis eða les eina útgáfu með verkhlutum og áætlunarlínum.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Archive Get Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 2787212803 - Method 1158096087 - NamedType 1066607173" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The named parameter is invalid or missing.</source>
-          <target>Tilgreint viðfang er ógilt eða vantar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreint viðfang er ógilt eða vantar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Archive Get Impl ori - Method GetErrors - NamedType InvalidLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2787212803 - Method 1158096087 - NamedType 1128910002" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send the parameter named in the refusal.</source>
-          <target>Sendu viðfangið sem nefnt er í synjuninni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu viðfangið sem nefnt er í synjuninni.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Archive Get Impl ori - Method GetErrors - NamedType MissingLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2787212803 - Method 1158096087 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Use the parameter type and length listed in the help.</source>
-          <target>Notaðu gagnategund og lengd viðfangs sem tilgreind eru í hjálpinni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu gagnategund og lengd viðfangs sem tilgreind eru í hjálpinni.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Archive Get Impl ori - Method GetErrors - NamedType FormatLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2787212803 - Method 1158096087 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Remove the unknown parameter.</source>
-          <target>Fjarlægðu óþekkta viðfangið.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu óþekkta viðfangið.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Archive Get Impl ori - Method GetErrors - NamedType UnknownLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2787212803 - Method 1158096087 - NamedType 20080324" size-unit="char" translate="yes" xml:space="preserve">
-          <source>List versions with Projects.ProjectArchive.Get.</source>
-          <target>Sýndu útgáfur með Projects.ProjectArchive.Get.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sýndu útgáfur með Projects.ProjectArchive.Get.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Archive Get Impl ori - Method GetErrors - NamedType VersionLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2787212803 - Method 1158096087 - NamedType 2999628943" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Turn on Archive Projects in Jobs Setup.</source>
-          <target>Kveiktu á vistun verkefnaútgáfa í uppsetningu verkefna.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kveiktu á vistun verkefnaútgáfa í uppsetningu verkefna.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Archive Get Impl ori - Method GetErrors - NamedType SetupLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2787212803 - Method 1158096087 - NamedType 2229569886" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator for BIFROST Full ori to archive, or BIFROST Read ori to read archives, and the native project permissions.</source>
-          <target>Biddu kerfisstjóra um BIFROST Full ori til að vista útgáfu eða BIFROST Read ori til að lesa vistaðar útgáfur og innbyggðar verkefnaheimildir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu kerfisstjóra um BIFROST Full ori til að vista útgáfu eða BIFROST Read ori til að lesa vistaðar útgáfur og innbyggðar verkefnaheimildir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Archive Get Impl ori - Method GetErrors - NamedType PermissionsLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2787212803 - Method 1158096087 - NamedType 2119438125" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Correct the native validation error and retry; the failed archive is rolled back.</source>
-          <target>Leiðréttu innbyggðu villuna og reyndu aftur; misheppnuð vistun er afturkölluð.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu innbyggðu villuna og reyndu aftur; misheppnuð vistun er afturkölluð.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Archive Get Impl ori - Method GetErrors - NamedType NativeLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 2787212803 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>project, archive, version, task, snapshot</source>
           <target>verkefni, safn, útgáfa, verkhluti, afrit, vistaðar útgáfur, útgáfa verkefnis, afrit af verkefni</target>
           <note from="Developer" annotates="general" priority="2">is-IS=verkefni, safn, útgáfa, verkhluti, afrit, vistaðar útgáfur, útgáfa verkefnis, afrit af verkefni</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Archive Get Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2787212803 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Archiving requires Archive Projects to be enabled in Jobs Setup. Each successful archive call creates a new version through the native action and commits the isolated operation. Read requests never write; omit versionNo to list versions, or pass a positive versionNo to include its tasks and planning lines. Restoring and deleting archives are not supported.</source>
-          <target>Vistun útgáfu krefst þess að kveikt sé á vistun verkefnaútgáfa í uppsetningu verkefna. Hvert heppnað vistunarkall býr til nýja útgáfu með innbyggðri aðgerð og staðfestir einangruðu aðgerðina. Lesbeiðnir skrifa aldrei; slepptu versionNo til að sýna útgáfur eða sendu jákvætt versionNo til að fá verkhluta og áætlunarlínur útgáfunnar. Endurheimt og eyðing vistaðra útgáfa eru ekki studdar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Vistun útgáfu krefst þess að kveikt sé á vistun verkefnaútgáfa í uppsetningu verkefna. Hvert heppnað vistunarkall býr til nýja útgáfu með innbyggðri aðgerð og staðfestir einangruðu aðgerðina. Lesbeiðnir skrifa aldrei; slepptu versionNo til að sýna útgáfur eða sendu jákvætt versionNo til að fá verkhluta og áætlunarlínur útgáfunnar. Endurheimt og eyðing vistaðra útgáfa eru ekki studdar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Archive Get Impl ori - Method GetNotes - NamedType NotesLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2787212803 - Method 4268477247 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The new archived version number, or archived versions including tasks and planning lines when versionNo selects one version.</source>
-          <target>Númer nýrrar vistaðrar útgáfu eða vistaðar útgáfur með verkhlutum og áætlunarlínum þegar versionNo velur eina útgáfu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Númer nýrrar vistaðrar útgáfu eða vistaðar útgáfur með verkhlutum og áætlunarlínum þegar versionNo velur eina útgáfu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Archive Get Impl ori - Method GetResponse - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2787212803 - Method 3897248833 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Exact project number.</source>
@@ -2397,59 +2337,11 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu documentSendingProfile sem JSON-streng með mest 20 stöfum, eða slepptu lyklinum. Lengri kóða er hafnað, hann er aldrei styttur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Quote Send Impl ori - Method ValidateInput - NamedType ProfileNextStepLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3987711189 - NamedType 650235816" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Use a task belonging to the selected project.</source>
-          <target>Notaðu verkhluta sem tilheyrir völdu verkefni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu verkhluta sem tilheyrir völdu verkefni.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Report Impl ori - NamedType ConflictLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3987711189 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Use the parameter type and length listed in the help.</source>
-          <target>Notaðu gagnategund og lengd viðfangs sem tilgreind eru í hjálpinni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu gagnategund og lengd viðfangs sem tilgreind eru í hjálpinni.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Report Impl ori - NamedType FormatLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3987711189 - NamedType 3514698339" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Pass an existing project, task or register number.</source>
-          <target>Sendu verkefnis-, verkhluta- eða færsluskrárnúmer sem er til.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu verkefnis-, verkhluta- eða færsluskrárnúmer sem er til.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Report Impl ori - NamedType IdentifierLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3987711189 - NamedType 1128910002" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Pass the filter named in the refusal.</source>
-          <target>Sendu síuna sem nefnd er í synjuninni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu síuna sem nefnd er í synjuninni.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Report Impl ori - NamedType MissingLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3987711189 - NamedType 1218464063" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Use output inline or staged; staged only with format pdf.</source>
-          <target>Notaðu output inline eða staged; staged aðeins með format pdf.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu output inline eða staged; staged aðeins með format pdf.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Report Impl ori - NamedType OutputLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 3987711189 - NamedType 2009142491" size-unit="char" translate="yes" xml:space="preserve">
           <source>Ask an administrator for BIFROST Read ori and native project report read permissions.</source>
           <target>Biddu kerfisstjóra um BIFROST Read ori og innbyggðar lesheimildir fyrir verkefnaskýrslur.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Biddu kerfisstjóra um BIFROST Read ori og innbyggðar lesheimildir fyrir verkefnaskýrslur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Report Impl ori - NamedType PermissionLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3987711189 - NamedType 953218120" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The request cannot be executed with the supplied parameters or permissions.</source>
-          <target>Ekki er hægt að framkvæma beiðnina með sendum viðföngum eða heimildum.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Ekki er hægt að framkvæma beiðnina með sendum viðföngum eða heimildum.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Report Impl ori - NamedType RefusedLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3987711189 - NamedType 1687279216" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Use one of the values listed in the help.</source>
-          <target>Notaðu eitt gildanna sem talin eru upp í hjálpinni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu eitt gildanna sem talin eru upp í hjálpinni.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Report Impl ori - NamedType ReportLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3987711189 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Remove the unknown parameter.</source>
-          <target>Fjarlægðu óþekkta viðfangið.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu óþekkta viðfangið.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Proj. Report Impl ori - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3987711189 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Reads standard project Actual to Budget, Analysis, WIP to G/L or Register reports as typed rows or a base64 PDF.</source>
@@ -5877,12 +5769,6 @@
           <note from="Developer" annotates="general" priority="2">%1 = week number|is-IS=Vika %1</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Bulk Mgt ori - NamedType WeekTok</note>
         </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 433325807" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller is not the named approver.</source>
-          <target>Kallandinn er ekki tilgreindur samþykktaraðili.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn er ekki tilgreindur samþykktaraðili.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType ApproverErrorTxt</note>
-        </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 797955327" size-unit="char" translate="yes" xml:space="preserve">
           <source>Only the approver named on the time sheet can approve.</source>
           <target>Aðeins samþykktaraðilinn sem er nefndur á tímaskýrslunni getur samþykkt.</target>
@@ -5949,18 +5835,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Valfrjáls höfnunarathugasemd, að hámarki 80 stafir, vistuð á hverri hafnaðri línu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType CommentTxt</note>
         </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 1378863479" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The request names a record in more than one way.</source>
-          <target>Beiðnin nefnir færslu á fleiri en einn hátt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin nefnir færslu á fleiri en einn hátt.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType ConflictHelpLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 3299433917" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send only one identifier.</source>
-          <target>Sendu aðeins eitt auðkenni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu aðeins eitt auðkenni.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType ConflictNextLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 3380986179" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send only one identifier for the time sheet.</source>
           <target>Sendu aðeins eitt auðkenni fyrir tímaskýrsluna.</target>
@@ -5991,18 +5865,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Auðkenndu tímaskýrsluna í data.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType EnvelopeTxt</note>
         </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 4101607108" size-unit="char" translate="yes" xml:space="preserve">
-          <source>A key has the wrong JSON type.</source>
-          <target>Lykill er af röngu JSON-tagi.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Lykill er af röngu JSON-tagi.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType FormatHelpLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 4063910082" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send the key with the documented type.</source>
-          <target>Sendu lykilinn með skráðu tagi.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu lykilinn með skráðu tagi.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType FormatNextLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 970536280" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send the key with the documented type.</source>
           <target>Sendu lykilinn með skráðu tagi.</target>
@@ -6027,35 +5889,11 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Valin lína er ekki innsend. Aðeins samþykki tekur við þegar samþykktri línu án breytinga.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType InvalidLineTxt</note>
         </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 3997198142" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Run this action outside an uncommitted batch.</source>
-          <target>Keyrðu þessa aðgerð utan óstaðfestrar lotu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Keyrðu þessa aðgerð utan óstaðfestrar lotu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType IsolatedNextTxt</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 919938375" size-unit="char" translate="yes" xml:space="preserve">
-          <source>This action requires an isolated transaction.</source>
-          <target>Þessi aðgerð krefst einangraðrar færslu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Þessi aðgerð krefst einangraðrar færslu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType IsolatedTxt</note>
-        </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 2706729743" size-unit="char" translate="yes" xml:space="preserve">
           <source>Positive integer line numbers. Omitted selects all submitted lines; an empty array selects none.</source>
           <target>Jákvæðar heiltölur línunúmera. Sé sleppt eru allar innsendar línur valdar; tómt fylki velur engar.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Jákvæðar heiltölur línunúmera. Sé sleppt eru allar innsendar línur valdar; tómt fylki velur engar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType LinesTxt</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 239265665" size-unit="char" translate="yes" xml:space="preserve">
-          <source>A required key is missing.</source>
-          <target>Nauðsynlegur lykill vantar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Nauðsynlegur lykill vantar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType MissingHelpLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 3129818787" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send the missing key.</source>
-          <target>Sendu lykilinn sem vantar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu lykilinn sem vantar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType MissingNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 2016197661" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send the missing key.</source>
@@ -6075,18 +5913,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sé lineNos sleppt eru aðeins innsendar línur valdar. Tómt lineNos skilar tómum lista. Samþykki sérstaklega valinnar samþykktrar línu skilar changed false. Höfnun krefst þess að allar valdar línur séu innsendar. Staða er skilað óháð tungumáli. Heppnuð aðgerð staðfestir.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType NotesTxt</note>
         </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 1798906676" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The journal identifier does not match a record.</source>
-          <target>Auðkenni verkbókar passar ekki við færslu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Auðkenni verkbókar passar ekki við færslu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType NotFoundHelpLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 2824518802" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Use an identifier that exists.</source>
-          <target>Notaðu auðkenni sem er til.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu auðkenni sem er til.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType NotFoundNextLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 2117344776" size-unit="char" translate="yes" xml:space="preserve">
           <source>Use an identifier that exists.</source>
           <target>Notaðu auðkenni sem er til.</target>
@@ -6104,24 +5930,6 @@
           <target>Samþykki stjórnanda og höfnun innsendra tímaskýrslulína. Aðeins samþykktaraðili skýrslunnar má framkvæma aðgerðina; eigandinn má það ef uppsetning forðans gerir hann að samþykkjanda, eins og í Business Central. Aðskilnaður starfa kemur frá uppsetningu samþykkjanda á forðanum í Business Central. Óþekktum lyklum er hafnað.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Samþykki stjórnanda og höfnun innsendra tímaskýrslulína. Aðeins samþykktaraðili skýrslunnar má framkvæma aðgerðina; eigandinn má það ef uppsetning forðans gerir hann að samþykkjanda, eins og í Business Central. Aðskilnaður starfa kemur frá uppsetningu samþykkjanda á forðanum í Business Central. Óþekktum lyklum er hafnað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType OverviewTxt</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 2434548005" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller lacks access to a table used by this action.</source>
-          <target>Kallandinn hefur ekki aðgang að töflu sem aðgerðin notar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn hefur ekki aðgang að töflu sem aðgerðin notar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType PermissionErrorTxt</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 2943233132" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller cannot write the required time sheet or journal records.</source>
-          <target>Kallandinn getur ekki skrifað nauðsynlegar tímaskýrslu- eða verkbókarfærslur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn getur ekki skrifað nauðsynlegar tímaskýrslu- eða verkbókarfærslur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType PermissionHelpLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 3932376842" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.</source>
-          <target>Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType PermissionNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 2091803237" size-unit="char" translate="yes" xml:space="preserve">
           <source>Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.</source>
@@ -6213,24 +6021,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Opnar aftur innsendar eða samþykktar tímaskýrslulínur til lokadags. Óþekktum lyklum er hafnað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType ReopenOverviewLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 2263593789" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Selected lines: timeSheetNo, lineNo, status (Approved or Rejected), changed. Already approved selected lines return changed false for approval.</source>
-          <target>Valdar línur: timeSheetNo, lineNo, status (Approved eða Rejected), changed. Þegar samþykktar valdar línur skila changed false við samþykki.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Valdar línur: timeSheetNo, lineNo, status (Approved eða Rejected), changed. Þegar samþykktar valdar línur skila changed false við samþykki.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType ResponseTxt</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 3233704645" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Review the time sheet and journal setup, then retry the call.</source>
-          <target>Farðu yfir tímaskýrsluna og uppsetningu verkbókar og reyndu kallið aftur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Farðu yfir tímaskýrsluna og uppsetningu verkbókar og reyndu kallið aftur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType RetryHelpLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 3249605529" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Business Central rejected the operation.</source>
-          <target>Business Central hafnaði aðgerðinni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Business Central hafnaði aðgerðinni.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType RuntimeHelpLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 610076453" size-unit="char" translate="yes" xml:space="preserve">
           <source>Correct the Business Central error and retry.</source>
           <target>Leiðréttu Business Central villuna og reyndu aftur.</target>
@@ -6278,18 +6068,6 @@
           <target>Sendir valdar opnar línur inn. Hvert heppnað kall staðfestir breytingar. Ef einhver lína bregst eru allar breytingar kallsins afturkallaðar.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sendir valdar opnar línur inn. Hvert heppnað kall staðfestir breytingar. Ef einhver lína bregst eru allar breytingar kallsins afturkallaðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType SubmitEffectTxt</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 597730690" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Add lines first.</source>
-          <target>Bættu við línum fyrst.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Bættu við línum fyrst.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType SubmitEmptyNextTxt</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 1378698067" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The time sheet has no open lines.</source>
-          <target>Tímaskýrslan hefur engar opnar línur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tímaskýrslan hefur engar opnar línur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType SubmitEmptyTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 1793697175" size-unit="char" translate="yes" xml:space="preserve">
           <source>Fix the line and submit again.</source>
@@ -6345,41 +6123,11 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Projects.TimeSheet.Submit gerir eiganda tímaskýrslu kleift að senda opnar línur til samþykktar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType SubmitOverviewTxt</note>
         </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 784195310" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Only the owner can submit; ask the owner.</source>
-          <target>Aðeins eigandinn getur sent inn. Biddu eigandann.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins eigandinn getur sent inn. Biddu eigandann.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType SubmitOwnerNextTxt</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 680598903" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller is not the owner of the time sheet.</source>
-          <target>Kallandinn er ekki eigandi tímaskýrslunnar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn er ekki eigandi tímaskýrslunnar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType SubmitOwnerTxt</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 3788801764" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Assign the BIFROST Full ori and PROJ TS ADMIN ori permission sets.</source>
-          <target>Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu heimildasamstæðunum BIFROST Full ori og PROJ TS ADMIN ori.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType SubmitPermissionNextTxt</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 2743244529" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The caller cannot write time sheets.</source>
-          <target>Kallandinn getur ekki skrifað tímaskýrslur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn getur ekki skrifað tímaskýrslur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType SubmitPermissionTxt</note>
-        </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 1081969362" size-unit="char" translate="yes" xml:space="preserve">
           <source>Resource number, together with date, when timeSheetNo is omitted.</source>
           <target>Númer forða ásamt date þegar timeSheetNo er sleppt.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Númer forða ásamt date þegar timeSheetNo er sleppt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType SubmitResourceTxt</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 3851464265" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Lines with timeSheetNo, lineNo, status and changed. Submitted lines return changed false. Empty lines follow the Business Central submission policy.</source>
-          <target>Línur með timeSheetNo, lineNo, status og changed. Innsendar línur skila changed false. Tómar línur fylgja innsendingarstefnu Business Central.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Línur með timeSheetNo, lineNo, status og changed. Innsendar línur skila changed false. Tómar línur fylgja innsendingarstefnu Business Central.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType SubmitResponseTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 1041615709" size-unit="char" translate="yes" xml:space="preserve">
           <source>Time sheet number. Send this or resourceNo plus date.</source>
@@ -6422,18 +6170,6 @@
           <target>Beiðnin inniheldur óþekktan lykil.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin inniheldur óþekktan lykil.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType SubmitUnknownTxt</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 2910061509" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The request contains an unknown key.</source>
-          <target>Beiðnin inniheldur óþekktan lykil.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin inniheldur óþekktan lykil.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType UnknownHelpLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 932309119 - NamedType 2001379935" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Remove the unknown key.</source>
-          <target>Fjarlægðu óþekkta lykilinn.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu óþekkta lykilinn.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TS Contract Parts ori - NamedType UnknownNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 932309119 - NamedType 846182105" size-unit="char" translate="yes" xml:space="preserve">
           <source>Remove the unknown key.</source>

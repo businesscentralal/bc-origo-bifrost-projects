@@ -81,6 +81,8 @@ codeunit 70013507 "Proj. Task Create Impl ori" implements "Msg Interface ori", "
     var
         Fields: JsonArray;
         ResponseField: JsonObject;
+        ProjectNoTxt: Label 'Number of the project the task was created in.', Locked = true;
+        TaskNoTxt: Label 'Number of the created task.', Locked = true;
     begin
         ResponseField.Add('name', 'status');
         ResponseField.Add('type', 'string');
@@ -89,10 +91,12 @@ codeunit 70013507 "Proj. Task Create Impl ori" implements "Msg Interface ori", "
         Clear(ResponseField);
         ResponseField.Add('name', 'projectNo');
         ResponseField.Add('type', 'string');
+        ResponseField.Add('description', ProjectNoTxt);
         Fields.Add(ResponseField);
         Clear(ResponseField);
         ResponseField.Add('name', 'taskNo');
         ResponseField.Add('type', 'string');
+        ResponseField.Add('description', TaskNoTxt);
         Fields.Add(ResponseField);
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
@@ -106,7 +110,10 @@ codeunit 70013507 "Proj. Task Create Impl ori" implements "Msg Interface ori", "
     begin
         Errors := Contract.Errors();
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The project in projectNo does not exist.', 'Send an existing project in projectNo.'));
-        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'taskNo already exists in the project. Nothing was written.', 'Use Projects.Task.Update, or send a new taskNo.'));
+        // Each code is listed once, so the entries below also name the switched-off causes of AddSwitchedOff (#305).
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'taskNo already exists in the project, or the Projects domain of this type is turned off for this company (received names the domain). Nothing was written.', 'Use Projects.Task.Update, or send a new taskNo; for a domain that is turned off, ask an administrator to turn on the domain in Projects Setup.'));
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'Projects is turned off for this company.', 'Ask an administrator to turn on Enabled in Projects Setup.'));
+        Contract.AddUnknownKey(Errors, false);
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>

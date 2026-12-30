@@ -905,4 +905,44 @@ codeunit 97101 "Projects Write Tests ori"
         end;
         GlobalLanguage(PreviousLanguage);
     end;
+
+    /// <summary>#305 AC1/AC3: every field and refusal code of the project and task writes is in the help, in both languages.</summary>
+    [Test]
+    procedure Issue305_AC3_ProjectAndTaskWrites_AnswersAreInHelp()
+    var
+        ProjectRequest: JsonObject;
+        TaskRequest: JsonObject;
+        UpdateRequest: JsonObject;
+        MissingRequest: JsonObject;
+        LanguageId: Integer;
+    begin
+        // [GIVEN] A project of our own for each language.
+        foreach LanguageId in Library.SupportedLanguages() do begin
+            ProjectRequest := Library.NewProjectRequest();
+            Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.Create", ProjectRequest), 'Success');
+            Clear(UpdateRequest);
+            UpdateRequest.Add('projectNo', ProjectRequest.GetText('projectNo'));
+            UpdateRequest.Add('description', 'X updated');
+            Clear(TaskRequest);
+            TaskRequest.Add('projectNo', ProjectRequest.GetText('projectNo'));
+            TaskRequest.Add('taskNo', 'X100');
+            // [WHEN] Each write succeeds. [THEN] The help lists every field it returns.
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.Project.Update", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.Project.Update", UpdateRequest), '');
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.Task.Create", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.Task.Create", TaskRequest), '');
+            TaskRequest.Add('description', 'X updated');
+            Library.AssertAnswerInHelp("Message Type ori"::"Projects.Task.Update", Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.Task.Update", TaskRequest), '');
+        end;
+        // [THEN] The help lists every refusal code.
+        Library.AssertSharedRefusalsInHelp("Message Type ori"::"Projects.Project.Update", UpdateRequest, 'projectNo');
+        Library.AssertSharedRefusalsInHelp("Message Type ori"::"Projects.Task.Create", TaskRequest, 'projectNo');
+        Library.AssertSharedRefusalsInHelp("Message Type ori"::"Projects.Task.Update", TaskRequest, 'projectNo');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Task.Create", MissingRequest, 'MultipleErrors');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Task.Update", MissingRequest, 'MultipleErrors');
+        MissingRequest := UpdateRequest.Clone().AsObject();
+        MissingRequest.Replace('projectNo', 'X-NOT-FOUND');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.Update", MissingRequest, 'RecordNotFound');
+        MissingRequest := TaskRequest.Clone().AsObject();
+        MissingRequest.Replace('taskNo', 'X-NOT-FOUND');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Task.Update", MissingRequest, 'RecordNotFound');
+    end;
 }

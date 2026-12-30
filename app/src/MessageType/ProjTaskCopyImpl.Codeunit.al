@@ -75,13 +75,14 @@ codeunit 70013425 "Proj. Task Copy Impl ori" implements "Msg Interface ori", "Ms
     procedure GetParameters(var Parameters: JsonArray): Boolean
     var
         Input: Codeunit "Projects Followup Input ori";
+        PlanningLineTypeTxt: Label 'Budget, Billable or Both (default); filters the copied planning lines. It has no effect when source is ledgerEntries.', Locked = true;
     begin
         Parameters.Add(Input.Parameter('sourceProjectNo', 'string', true, 'Existing source project, up to 20 characters.', 20));
         Parameters.Add(Input.Parameter('targetProjectNo', 'string', true, 'Existing target project, different from the source.', 20));
         Parameters.Add(Input.Parameter('fromTaskNo', 'string', false, 'Inclusive lower task number; omitted means no lower bound.', 20));
         Parameters.Add(Input.Parameter('toTaskNo', 'string', false, 'Inclusive upper task number; omitted means no upper bound.', 20));
         Parameters.Add(Input.Parameter('source', 'string', false, 'planningLines (default) or ledgerEntries.', 0));
-        Parameters.Add(Input.Parameter('planningLineType', 'string', false, 'Budget, Billable or Both (default); filters planningLines only.', 0));
+        Parameters.Add(Input.Parameter('planningLineType', 'string', false, PlanningLineTypeTxt, 0));
         Parameters.Add(Input.Parameter('ledgerEntryType', 'string', false, 'Usage (default) or Sale; only valid with ledgerEntries.', 0));
         Parameters.Add(Input.Parameter('copyQuantity', 'boolean', false, 'Copy quantities; default true.', 0));
         Parameters.Add(Input.Parameter('copyPrices', 'boolean', false, 'Copy prices; default true, with native ledger conversion rules.', 0));
@@ -108,17 +109,24 @@ codeunit 70013425 "Proj. Task Copy Impl ori" implements "Msg Interface ori", "Ms
     /// <summary>Declares contract and native validation failures.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
-        Contract: Codeunit "Msg Contract Mgt ori";
+        Contract: Codeunit "Projects Contract ori";
+        MissingWhenTxt: Label 'sourceProjectNo or targetProjectNo is missing or empty.', Locked = true;
+        FormatWhenTxt: Label 'A key has the wrong JSON type or is too long; source, planningLineType or ledgerEntryType has a value that is not listed for the key; ledgerEntryType is sent without source ledgerEntries; or fromTaskNo is after toTaskNo.', Locked = true;
+        NotFoundWhenTxt: Label 'sourceProjectNo or targetProjectNo names no existing project.', Locked = true;
+        ConflictWhenTxt: Label 'sourceProjectNo and targetProjectNo are the same project, or the target project already has a task number in the range.', Locked = true;
+        ConflictFixTxt: Label 'Choose different projects and a task range with no task numbers already in the target.', Locked = true;
+        PreconditionWhenTxt: Label 'The target project is Completed or blocked for all activity; Business Central refuses a task or planning line; or the Projects domain of this type is turned off. Nothing was copied.', Locked = true;
+        PreconditionFixTxt: Label 'Use an open target project, correct the reported Business Central error, or ask an administrator to turn on the domain in Projects Setup.', Locked = true;
+        PermissionWhenTxt: Label 'The caller cannot insert project tasks and planning lines, cannot read project ledger entries when source is ledgerEntries, or Projects is turned off for this company.', Locked = true;
+        PermissionFixTxt: Label 'Ask an administrator for BIFROST Full ori and native project task and planning line insert permissions, and to check that Projects is turned on.', Locked = true;
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'The project task copy could not be completed.', 'Send sourceProjectNo and targetProjectNo.'));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'The project task copy could not be completed.', 'Use the option values and parameter types listed in the help.'));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'The project task copy could not be completed.', 'Remove the unknown parameter.'));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The project task copy could not be completed.', 'Choose two existing projects.'));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, 'The project task copy could not be completed.', 'Choose different projects and a task range with no task numbers already in the target.'));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The project task copy could not be completed.', 'Use an open target project that is not blocked for all activity; correct the native validation issue.'));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The project task copy could not be completed.', 'Ask an administrator for BIFROST Full ori and native project task and planning line insert permissions.'));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConfirmationRequired, 'The project task copy could not be completed.', 'Repeat the request with expectedCount from the preview.'));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConfirmationMismatch, 'The project task copy could not be completed.', 'Review the preview and send its current expectedCount.'));
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::MissingParameter, MissingWhenTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::InvalidParameterFormat, FormatWhenTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::RecordNotFound, NotFoundWhenTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::ConflictingIdentifiers, ConflictWhenTxt, ConflictFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::PreconditionFailed, PreconditionWhenTxt, PreconditionFixTxt);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::PermissionDenied, PermissionWhenTxt, PermissionFixTxt);
+        Contract.AddUnknownKey(Errors, false);
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### #305
+
+- Help only, no change in behaviour. The help of `Projects.Project.Update`, `Projects.Task.Create/Update/CopyFrom/Indent`, `Projects.Quote.Send`, `Projects.PurchaseLine.Link`, `Projects.ProjectArchive.Get`, `Projects.Report.Get`, `Projects.Statistics.Get` and `Projects.TimeSheet.Get/Submit/Approve/Reject/Reopen/Archive/PreviewPost/TransferToJournal/Post` lists every code and top-level field these types return, each code once and with the condition that causes it. `Projects.Task.CopyFrom` no longer lists confirmation codes, and `Reopen` and `Archive` no longer list codes they cannot return. The `Projects.TimeSheet.Post` example sends `expectedCount` and says how to read the number first.
+- Tests compare real answers with the help in English and Icelandic, among them the Post example with confirmation turned on. New shared test helpers in 97102. No new object IDs.
+
 ### #301
 
 - `Projects.PurchaseLine.Link` names the value that is wrong and gives a next step that fits it. An unknown document is refused on `documentNo`, an unknown line on `lineNo`, an unknown project on `projectNo` and an unknown task on `taskNo` (`RecordNotFound`). A total or heading task asks for a posting task. A planning line that does not fit the purchase line (type, No., Usage Link off, or created by the system) is refused with `InvalidParameter` on `planningLineNo` before anything is written; before, the raw Business Central error came back. The refusals for a blocked project and for `lineType` against a planning line have their own texts; their codes and parameters are unchanged. Repeating an existing link still returns `changed: false`.
@@ -38,6 +43,7 @@
 - Field visits and signatures, usage lines, time sheets, their details, archives and posting entries stay closed.
 - The restriction events do not name the message type that asks. In setup mode the opened fields are therefore also open to the other Foundation types that read the same events, for example notes and change log restore, and `Help.Fields.Get` shows them as writable.
 - The Setup Mode wizard describes this scope in English and Icelandic. Changed codeunits 70013455, 70013503 and 70013545; tests extend 97124. No new object IDs.
+
 ### #300, #290, #292
 
 - Unknown project, task, customer and currency numbers in project writes and in `Projects.Statistics.Get` / `Projects.BudgetVsActual.Get` answer `RecordNotFound` with `parameter`, `received` and `nextStep`. A task that exists answers `PreconditionFailed` on `taskNo` (`tasks.taskNo` when nested). A wrong date order answers `InvalidParameter` on the date, and both dates can move to a later period in one call.

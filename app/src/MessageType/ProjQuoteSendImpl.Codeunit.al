@@ -144,7 +144,12 @@ codeunit 70013548 "Proj. Quote Send Impl ori" implements "Msg Interface ori", "M
     /// <summary>Declares the coded refusals and Business Central failures.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        Contract: Codeunit "Projects Contract ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        NotFoundWhenTxt: Label 'The project in projectNo, or the Document Sending Profile in documentSendingProfile, does not exist. Nothing was sent.', Locked = true;
+        NotFoundFixTxt: Label 'Send the No. of an existing project and the Code of an existing Document Sending Profile, or leave documentSendingProfile out.', Locked = true;
+        PreconditionWhenTxt: Label 'parameter projectNo: the project does not have status Quote, or its bill-to customer is blank or does not exist. parameter documentSendingProfile: the customer''s profile was deleted; no profile was sent and neither the customer nor a default gives one; or the profile saves to disk or has E-Mail set to Yes (Prompt for Settings), which needs a client. parameter email: the profile sends e-mail and the customer has no e-mail address. parameter domain: the Projects domain of this type is turned off. Nothing was sent.', Locked = true;
+        PreconditionFixTxt: Label 'Set the status to Quote with Projects.Project.SetStatus, or an existing Bill-to Customer No. with Projects.Project.Update. Send documentSendingProfile with a profile that has no Disk channel and has E-Mail set to No or Yes (Use Default Settings), correct the profile on the customer, or mark one profile Default. Set the e-mail address of the customer. Ask an administrator to turn on the domain in Projects Setup.', Locked = true;
     begin
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'Projects messages are disabled for this company.', 'Enable Projects in Projects Setup.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'Permission denied for this Projects message type.', 'The caller has no read permission on Job.', 'Ask an administrator for the required Business Central role.'));
@@ -152,23 +157,9 @@ codeunit 70013548 "Proj. Quote Send Impl ori" implements "Msg Interface ori", "M
             'data is not an object, projectNo is not a string of at most 20 characters, or documentSendingProfile is not a string of at most 20 characters. A longer code is refused, never cut. Nothing was sent.', 'Use the declared parameter schema.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'A required Projects parameter is missing or empty.', 'projectNo is missing or empty. Nothing was sent.', 'Supply the key named by parameter.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MultipleErrors, 'Several input values are invalid; errors[] lists each. Nothing was sent.', 'Correct every entry in errors and retry.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'Project {projectNo} does not exist.', 'parameter is projectNo. Nothing was sent.', 'Send the No. of an existing project.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'Project {projectNo} has status {status}; only a project in status Quote can send a quote.',
-            'parameter is projectNo, received is the current status, expected is Quote. Nothing was sent.', 'Set the project status to Quote with Projects.Project.SetStatus, or send a project that is in status Quote.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'Project {projectNo} has no bill-to customer, or bill-to customer {customerNo} does not exist.',
-            'The quote is sent to the bill-to customer. parameter is projectNo. Nothing was sent.', 'Set an existing Bill-to Customer No. on the project with Projects.Project.Update, then retry.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'Document Sending Profile "{code}" not found.',
-            'documentSendingProfile names a profile that does not exist. Nothing was sent.', 'Send the Code of an existing Document Sending Profile, or leave the key out.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'Document Sending Profile "{code}" referenced by customer {customerNo} does not exist.',
-            'The bill-to customer''s Document Sending Profile field names a profile that was deleted. Nothing was sent.', 'Fix the profile on the customer card, or send documentSendingProfile.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'No Document Sending Profile resolved for customer {customerNo} and no system default profile exists.',
-            'No documentSendingProfile was sent, the customer has no profile and no profile is marked Default. Nothing was sent.', 'Send documentSendingProfile, give the customer a profile, or mark one profile Default.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'Document Sending Profile "{code}" saves the document to disk, which needs a client; it cannot run through the API.',
-            'The resolved profile has a Disk channel. parameter is documentSendingProfile. Nothing was sent.', 'Send documentSendingProfile with a profile that has no Disk channel: E-Mail, Electronic Document, or Printer with default settings.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'Document Sending Profile "{code}" prompts for e-mail settings, which needs a client; it cannot run through the API.',
-            'E-Mail is Yes (Prompt for Settings). parameter is documentSendingProfile and received is the resolved profile code. Nothing was sent.', 'Pass documentSendingProfile with E-Mail set to Yes (Use Default Settings), or change the resolved profile.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'Customer {customerNo} has no e-mail address for Document Sending Profile {code}.',
-            'The resolved profile sends e-mail and the bill-to customer has no e-mail address for the project quote. parameter is email. Nothing was sent.', 'Set the customer e-mail address or select a sending profile that does not send e-mail, then retry.'));
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::RecordNotFound, NotFoundWhenTxt, NotFoundFixTxt);
+        Contract.AddUnknownKey(Errors, false);
+        Contract.DocumentError(Errors, "Bifrost Error Code ori"::PreconditionFailed, PreconditionWhenTxt, PreconditionFixTxt);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central''s own error text',
             'Business Central refuses to send, e.g. no e-mail account set up, no report for the Report Selection usage Project Quote, an electronic document format that does not support project quotes, or any failure of a Printer channel. The send and the archive roll back.',
             'Read the text: it names the setup to fix. Check Sent Emails before sending again: a channel that ran before the failure may already have delivered the quote.'));

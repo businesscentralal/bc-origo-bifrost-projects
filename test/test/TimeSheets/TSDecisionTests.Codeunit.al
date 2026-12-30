@@ -1141,4 +1141,44 @@ codeunit 97145 "TS Decision Tests"
         exit(Caller."User Name");
     end;
 
+    /// <summary>#305 AC1/AC3: the Approve and Reject help lists every field and code, with decision and when it is returned.</summary>
+    [Test]
+    procedure Issue305_AC3_Decision_AnswersAreInHelp()
+    begin
+        AssertDecisionInHelp305("Message Type ori"::"Projects.TimeSheet.Approve");
+        AssertDecisionInHelp305("Message Type ori"::"Projects.TimeSheet.Reject");
+    end;
+
+    local procedure AssertDecisionInHelp305(MessageType: Enum "Message Type ori")
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        LanguageId: Integer;
+        SheetNo: Code[20];
+    begin
+        foreach LanguageId in Library.SupportedLanguages() do begin
+            SheetNo := CreateSheet(CreateResource(true), WorkDate(), UserId());
+            SetApprover(SheetNo, UserId());
+            CreateLine(SheetNo, 10000, 'Submitted');
+            Clear(Request);
+            Request.Add('timeSheetNo', SheetNo);
+            Response := Library.DispatchInLanguage(LanguageId, MessageType, Request);
+            Library.AssertAnswerInHelp(MessageType, Response, '');
+            Library.AssertKeysInFieldText(MessageType, 'lines', Response.GetArray('lines').GetObject(0));
+            if MessageType = MessageType::"Projects.TimeSheet.Approve" then begin
+                // An already approved selection is the only answer with decision.
+                Request.Add('lineNos', OneLine());
+                Response := Library.DispatchInLanguage(LanguageId, MessageType, Request);
+                Library.AssertAnswerInHelp(MessageType, Response, '');
+                Assert.IsTrue(Response.GetArray('lines').GetObject(0).Contains('decision'), 'An unchanged approval returns decision');
+                Library.AssertKeysInFieldText(MessageType, 'lines', Response.GetArray('lines').GetObject(0));
+                Request.Remove('lineNos');
+            end;
+        end;
+        Library.AssertSharedRefusalsInHelp(MessageType, Request, 'timeSheetNo');
+        SetApprover(SheetNo, 'XOTHER');
+        Library.AssertCallInHelp(MessageType, Request, 'PermissionDenied');
+        Request.Replace('timeSheetNo', 'X-NOT-FOUND');
+        Library.AssertCallInHelp(MessageType, Request, 'RecordNotFound');
+    end;
 }
