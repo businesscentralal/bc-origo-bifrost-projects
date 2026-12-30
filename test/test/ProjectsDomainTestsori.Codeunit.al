@@ -2,6 +2,8 @@ namespace Origo.Bifrost.Projects.Test;
 
 using Origo.Bifrost;
 using Origo.Bifrost.Projects;
+using Microsoft.Projects.TimeSheet;
+using System.Reflection;
 using System.Environment.Configuration;
 using System.Globalization;
 using System.TestLibraries.Utilities;
@@ -1638,20 +1640,6 @@ codeunit 97191 "Projects Domain Tests ori"
         VerifyTechnicianSetupAction(1039, 'Uppsetning tæknimanna');
     end;
 
-    /// <summary>#342 AC4: a Bifröst reader opens Time Sheet Usage Lines from the Bifröst page in 1033.</summary>
-    [Test]
-    procedure Issue342_AC4_UsageLines_Opens1033()
-    begin
-        VerifyUsageLinesAction(1033, 'Time Sheet Usage Lines');
-    end;
-
-    /// <summary>#342 AC4: a Bifröst reader opens Time Sheet Usage Lines from the Bifröst page in 1039.</summary>
-    [Test]
-    procedure Issue342_AC4_UsageLines_Opens1039()
-    begin
-        VerifyUsageLinesAction(1039, 'Notkunarlínur tímaskýrslna');
-    end;
-
     /// <summary>#342 AC4: callers without the page right are not offered the actions.</summary>
     [Test]
     procedure Issue342_AC4_ActionsNeedPageRight()
@@ -1662,19 +1650,16 @@ codeunit 97191 "Projects Domain Tests ori"
         // [GIVEN] A Bifröst reader has no right to Technician Setup.
         StartRole342('BIFROST Read ori', '');
         BifrostPage.OpenView();
-        // [THEN] Only Time Sheet Usage Lines is offered; Business Central leaves the other action out of the page.
-        Assert.IsTrue(BifrostPage.TimeSheetUsageLines.Visible(), 'A reader has the right to Time Sheet Usage Lines');
+        // [THEN] Business Central leaves the action out of the page.
         asserterror BifrostPage.ProjTechnicianSetup.Invoke();
         Assert.ExpectedErrorCode('TestActionNotFound');
         BifrostPage.Close();
         LowerPermissions.StopLoggingNAVPermissions();
-        // [GIVEN] A caller without any Bifröst role has neither right.
+        // [GIVEN] A caller without any Bifröst role.
         StartRole342('', '');
         BifrostPage.OpenView();
-        // [THEN] Neither action is offered.
+        // [THEN] The action is not offered.
         asserterror BifrostPage.ProjTechnicianSetup.Invoke();
-        Assert.ExpectedErrorCode('TestActionNotFound');
-        asserterror BifrostPage.TimeSheetUsageLines.Invoke();
         Assert.ExpectedErrorCode('TestActionNotFound');
         BifrostPage.Close();
         LowerPermissions.StopLoggingNAVPermissions();
@@ -1705,31 +1690,6 @@ codeunit 97191 "Projects Domain Tests ori"
         GlobalLanguage(SavedLanguage);
     end;
 
-    local procedure VerifyUsageLinesAction(LanguageId: Integer; ExpectedCaption: Text)
-    var
-        LowerPermissions: Codeunit "Library - Lower Permissions";
-        BifrostPage: TestPage "Bifrost ori";
-        UsageLines: TestPage "TS Usage Lines ori";
-        SavedLanguage: Integer;
-    begin
-        // [GIVEN] The caller holds the Bifröst read role.
-        SavedLanguage := GlobalLanguage();
-        GlobalLanguage(LanguageId);
-        StartRole342('BIFROST Read ori', '');
-        BifrostPage.OpenView();
-        Assert.IsTrue(BifrostPage.TimeSheetUsageLines.Visible(), 'The reader is offered Time Sheet Usage Lines');
-        // [WHEN] The action is chosen.
-        UsageLines.Trap();
-        BifrostPage.TimeSheetUsageLines.Invoke();
-        // [THEN] Time Sheet Usage Lines opens.
-        Assert.IsTrue(UsageLines."Time Sheet No.".Visible(), 'Time Sheet Usage Lines must open');
-        Assert.IsTrue(UsageLines.Caption().Contains(ExpectedCaption), 'Page caption: ' + UsageLines.Caption());
-        UsageLines.Close();
-        BifrostPage.Close();
-        LowerPermissions.StopLoggingNAVPermissions();
-        GlobalLanguage(SavedLanguage);
-    end;
-
     local procedure StartRole342(FoundationRole: Code[20]; ProjectsRole: Code[20])
     var
         FoundationSetup: Record "Setup ori";
@@ -1743,5 +1703,254 @@ codeunit 97191 "Projects Domain Tests ori"
             LowerPermissions.AddPermissionSet(FoundationRole);
         if ProjectsRole <> '' then
             LowerPermissions.AddPermissionSet(ProjectsRole);
+    end;
+
+    /// <summary>#347 AC1: the Bifröst page no longer opens Time Sheet Usage Lines; the setup actions stay.</summary>
+    [Test]
+    procedure Issue347_AC1_BifrostPageHasNoUsageLines()
+    var
+        PageAction: Record "Page Action";
+    begin
+        // [GIVEN] The actions of the Bifröst page, including those added by page extensions.
+        PageAction.SetRange("Page ID", Page::"Bifrost ori");
+        PageAction.SetRange(Name, 'ProjectsSetup');
+        Assert.IsFalse(PageAction.IsEmpty(), 'Projects Setup stays on the Bifröst page');
+        PageAction.SetRange(Name, 'ProjTechnicianSetup');
+        Assert.IsFalse(PageAction.IsEmpty(), 'Technician Setup stays on the Bifröst page');
+        // [THEN] No action of that name, and no action of any name, runs page Time Sheet Usage Lines.
+        PageAction.SetRange(Name, 'TimeSheetUsageLines');
+        Assert.IsTrue(PageAction.IsEmpty(), 'The action must be gone');
+        PageAction.SetRange(Name);
+        PageAction.SetRange(RunObjectID, Page::"TS Usage Lines ori");
+        Assert.IsTrue(PageAction.IsEmpty(), 'No action on the Bifröst page may run Time Sheet Usage Lines');
+    end;
+
+    /// <summary>#347 AC2: each of the three pages opens the usage lines of its own time sheet only, in 1033.</summary>
+    [Test]
+    procedure Issue347_AC2_UsageLines_OwnSheetOnly1033()
+    begin
+        VerifyUsageLinesPerSheet(1033, 'Time Sheet Usage Lines');
+    end;
+
+    /// <summary>#347 AC2: each of the three pages opens the usage lines of its own time sheet only, in 1039.</summary>
+    [Test]
+    procedure Issue347_AC2_UsageLines_OwnSheetOnly1039()
+    begin
+        VerifyUsageLinesPerSheet(1039, 'Notkunarlínur tímaskýrslna');
+    end;
+
+    /// <summary>#347 AC3: a time sheet without usage lines opens an empty list on all three pages.</summary>
+    [Test]
+    procedure Issue347_AC3_UsageLines_EmptySheet()
+    var
+        Header: Record "Time Sheet Header";
+        Card: TestPage "Time Sheet Card";
+        ManagerList: TestPage "Manager Time Sheet List";
+        ArchiveCard: TestPage "Time Sheet Archive Card";
+        UsageLines: TestPage "TS Usage Lines ori";
+        EmptyNo: Code[20];
+        ArchivedNo: Code[20];
+    begin
+        // [GIVEN] Another time sheet has usage lines; this one and an archived one have none.
+        Library.Initialize();
+        NewSheet347(true);
+        EmptyNo := NewSheet347(false);
+        ArchivedNo := NewSheet347(true);
+        ArchiveSheet347(ArchivedNo);
+        Header.Get(EmptyNo);
+        // [WHEN/THEN] The card opens an empty list.
+        Card.OpenView();
+        Card.GoToRecord(Header);
+        UsageLines.Trap();
+        Card.UsageLinesori.Invoke();
+        Assert.IsFalse(UsageLines.First(), 'Time Sheet Card: no usage lines expected');
+        UsageLines.Close();
+        Card.Close();
+        // [WHEN/THEN] The manager list opens an empty list.
+        ManagerList.OpenView();
+        ManagerList.GoToRecord(Header);
+        UsageLines.Trap();
+        ManagerList.UsageLinesori.Invoke();
+        Assert.IsFalse(UsageLines.First(), 'Manager Time Sheet List: no usage lines expected');
+        UsageLines.Close();
+        ManagerList.Close();
+        // [WHEN/THEN] The archive card opens an empty list.
+        ArchiveCard.OpenView();
+        ArchiveCard.Filter.SetFilter("No.", ArchivedNo);
+        Assert.AreEqual(ArchivedNo, ArchiveCard."No.".Value(), 'The archived time sheet must be shown');
+        UsageLines.Trap();
+        ArchiveCard.UsageLinesori.Invoke();
+        Assert.IsFalse(UsageLines.First(), 'Time Sheet Archive Card: no usage lines expected');
+        UsageLines.Close();
+        ArchiveCard.Close();
+    end;
+
+    /// <summary>#347 AC4: without the right to page Time Sheet Usage Lines the action is not offered and the pages work.</summary>
+    [Test]
+    procedure Issue347_AC4_ActionNeedsPageRight()
+    var
+        Header: Record "Time Sheet Header";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Card: TestPage "Time Sheet Card";
+        ManagerList: TestPage "Manager Time Sheet List";
+        ArchiveCard: TestPage "Time Sheet Archive Card";
+        SheetNo: Code[20];
+        ArchivedNo: Code[20];
+    begin
+        // [GIVEN] A time sheet and an archived one, and a time sheet administrator without a Bifröst role.
+        Library.Initialize();
+        SheetNo := NewSheet347(true);
+        ArchivedNo := NewSheet347(true);
+        ArchiveSheet347(ArchivedNo);
+        Header.Get(SheetNo);
+        StartRole342('', 'PROJ TS ADMIN ori');
+        // [THEN] Each page shows the time sheet and does not offer the action.
+        Card.OpenView();
+        Card.GoToRecord(Header);
+        Assert.AreEqual(SheetNo, Card."No.".Value(), 'Time Sheet Card must show the time sheet');
+        asserterror Card.UsageLinesori.Invoke();
+        Assert.ExpectedErrorCode('TestActionNotFound');
+        Card.Close();
+        ManagerList.OpenView();
+        ManagerList.GoToRecord(Header);
+        Assert.AreEqual(Header."Resource No.", ManagerList."Resource No.".Value(), 'Manager Time Sheet List must show the time sheet');
+        asserterror ManagerList.UsageLinesori.Invoke();
+        Assert.ExpectedErrorCode('TestActionNotFound');
+        ManagerList.Close();
+        ArchiveCard.OpenView();
+        ArchiveCard.Filter.SetFilter("No.", ArchivedNo);
+        Assert.AreEqual(ArchivedNo, ArchiveCard."No.".Value(), 'Time Sheet Archive Card must show the time sheet');
+        asserterror ArchiveCard.UsageLinesori.Invoke();
+        Assert.ExpectedErrorCode('TestActionNotFound');
+        ArchiveCard.Close();
+        LowerPermissions.StopLoggingNAVPermissions();
+        // [GIVEN] The same user also holds the Bifröst read role.
+        StartRole342('BIFROST Read ori', 'PROJ TS ADMIN ori');
+        // [THEN] Each page offers the action.
+        Card.OpenView();
+        Card.GoToRecord(Header);
+        Assert.IsTrue(Card.UsageLinesori.Visible(), 'Time Sheet Card must offer Usage Lines');
+        Card.Close();
+        ManagerList.OpenView();
+        ManagerList.GoToRecord(Header);
+        Assert.IsTrue(ManagerList.UsageLinesori.Visible(), 'Manager Time Sheet List must offer Usage Lines');
+        ManagerList.Close();
+        ArchiveCard.OpenView();
+        ArchiveCard.Filter.SetFilter("No.", ArchivedNo);
+        Assert.IsTrue(ArchiveCard.UsageLinesori.Visible(), 'Time Sheet Archive Card must offer Usage Lines');
+        ArchiveCard.Close();
+        LowerPermissions.StopLoggingNAVPermissions();
+    end;
+
+    local procedure VerifyUsageLinesPerSheet(LanguageId: Integer; ExpectedCaption: Text)
+    var
+        Header: Record "Time Sheet Header";
+        Card: TestPage "Time Sheet Card";
+        ManagerList: TestPage "Manager Time Sheet List";
+        ArchiveCard: TestPage "Time Sheet Archive Card";
+        UsageLines: TestPage "TS Usage Lines ori";
+        SheetNo: Code[20];
+        ArchivedNo: Code[20];
+        SavedLanguage: Integer;
+    begin
+        // [GIVEN] Two time sheets and one archived time sheet, each with usage lines.
+        SavedLanguage := GlobalLanguage();
+        Library.Initialize();
+        SheetNo := NewSheet347(true);
+        NewSheet347(true);
+        ArchivedNo := NewSheet347(true);
+        NewUsage347(SheetNo);
+        NewUsage347(SheetNo);
+        NewUsage347(ArchivedNo);
+        ArchiveSheet347(ArchivedNo);
+        Header.Get(SheetNo);
+        GlobalLanguage(LanguageId);
+        // [WHEN/THEN] The card shows the two lines of its sheet.
+        Card.OpenView();
+        Card.GoToRecord(Header);
+        UsageLines.Trap();
+        Card.UsageLinesori.Invoke();
+        Assert.IsTrue(UsageLines.Caption().Contains(ExpectedCaption), 'Page caption: ' + UsageLines.Caption());
+        AssertOnlySheet347(UsageLines, SheetNo, 2);
+        Card.Close();
+        // [WHEN/THEN] The manager list shows the two lines of the selected sheet.
+        ManagerList.OpenView();
+        ManagerList.GoToRecord(Header);
+        UsageLines.Trap();
+        ManagerList.UsageLinesori.Invoke();
+        AssertOnlySheet347(UsageLines, SheetNo, 2);
+        ManagerList.Close();
+        // [WHEN/THEN] The archive card shows the line of the archived sheet.
+        ArchiveCard.OpenView();
+        ArchiveCard.Filter.SetFilter("No.", ArchivedNo);
+        UsageLines.Trap();
+        ArchiveCard.UsageLinesori.Invoke();
+        AssertOnlySheet347(UsageLines, ArchivedNo, 1);
+        ArchiveCard.Close();
+        GlobalLanguage(SavedLanguage);
+    end;
+
+    local procedure AssertOnlySheet347(var UsageLines: TestPage "TS Usage Lines ori"; SheetNo: Code[20]; ExpectedCount: Integer)
+    var
+        LineCount: Integer;
+    begin
+        if UsageLines.First() then
+            repeat
+                Assert.AreEqual(SheetNo, UsageLines."Time Sheet No.".Value(), 'Only lines of the chosen time sheet');
+                LineCount += 1;
+            until not UsageLines.Next();
+        Assert.AreEqual(ExpectedCount, LineCount, 'Usage lines of time sheet ' + SheetNo);
+        UsageLines.Close();
+    end;
+
+    /// <summary>A time sheet owned and approved by the test user, with one line.</summary>
+    local procedure NewSheet347(WithResourceLine: Boolean) SheetNo: Code[20]
+    var
+        Header: Record "Time Sheet Header";
+        Line: Record "Time Sheet Line";
+    begin
+        SheetNo := CopyStr('X347' + DelChr(Format(CreateGuid(), 0, 4), '=', '{}-'), 1, MaxStrLen(SheetNo));
+        Header.Init();
+        Header."No." := SheetNo;
+        Header."Resource No." := CopyStr(SheetNo, 1, MaxStrLen(Header."Resource No."));
+        Header."Starting Date" := WorkDate();
+        Header."Ending Date" := WorkDate() + 6;
+        Header."Owner User ID" := CopyStr(UserId(), 1, MaxStrLen(Header."Owner User ID"));
+        Header."Approver User ID" := CopyStr(UserId(), 1, MaxStrLen(Header."Approver User ID"));
+        Header.Insert(false);
+        if not WithResourceLine then
+            exit;
+        Line.Init();
+        Line."Time Sheet No." := SheetNo;
+        Line."Line No." := 10000;
+        Line."Time Sheet Starting Date" := Header."Starting Date";
+        Line.Type := Line.Type::Resource;
+        Line.Insert(false);
+    end;
+
+    local procedure NewUsage347(SheetNo: Code[20])
+    var
+        Usage: Record "TS Usage Line ori";
+    begin
+        Usage.Init();
+        Usage."Time Sheet No." := SheetNo;
+        Usage."Time Sheet Line No." := 10000;
+        Usage.Type := Usage.Type::Item;
+        Usage.Date := WorkDate();
+        Usage.Quantity := 1;
+        Usage.Insert(true);
+    end;
+
+    local procedure ArchiveSheet347(SheetNo: Code[20])
+    var
+        Header: Record "Time Sheet Header";
+        Line: Record "Time Sheet Line";
+        TimeSheetMgt: Codeunit "Time Sheet Management";
+    begin
+        Line.SetRange("Time Sheet No.", SheetNo);
+        Line.ModifyAll(Status, Line.Status::Approved);
+        Line.ModifyAll(Posted, true);
+        Header.Get(SheetNo);
+        TimeSheetMgt.MoveTimeSheetToArchive(Header);
     end;
 }

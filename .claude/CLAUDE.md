@@ -92,7 +92,8 @@
 
 ## Issue #117 object ledger
 
-- Page extension 70013504 `Bifrost Projects Setup ori`: Related menu setup link; no permission grants. #342 adds Technician Setup (Setup) and Time Sheet Usage Lines (Tools), because these pages, Projects Setup and the setup guide have `UsageCategory = None`.
+- Page extension 70013504 `Bifrost Projects Setup ori`: Related menu setup link; no permission grants. #342 adds Technician Setup (Setup), because that page, Time Sheet Usage Lines, Projects Setup and the setup guide have `UsageCategory = None`.
+- #347: page extensions 70013505 `Time Sheet Card Usage ori` (973), 70013506 `Mgr. Time Sheet List Usage ori` (953) and 70013507 `Time Sheet Arc. Card Usage ori` (975) add **Usage Lines**, which opens page 70013400 for that time sheet. Tests extend 97191.
 - Tests in codeunit 97191 `Projects Domain Tests ori` (the 97100–97199 test range is full): Related-menu TestPage invocation in both languages, including missing setup.
 
 ## Issue #128 object ledger

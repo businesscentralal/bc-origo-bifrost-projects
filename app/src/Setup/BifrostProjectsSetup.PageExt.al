@@ -16,12 +16,6 @@ pageextension 70013504 "Bifrost Projects Setup ori" extends "Bifrost ori"
             {
             }
         }
-        addlast(Category_Tools)
-        {
-            actionref(TimeSheetUsageLines_Promoted; TimeSheetUsageLines)
-            {
-            }
-        }
         addafter(BifrostSetup)
         {
             action(ProjectsSetup)
@@ -40,18 +34,6 @@ pageextension 70013504 "Bifrost Projects Setup ori" extends "Bifrost ori"
                 ToolTip = 'Open the van location and default bin of each technician.', Comment = 'is-IS=Opna bílstaðsetningu og sjálfgefið hólf hvers tæknimanns.';
                 Image = ServiceSetup;
                 RunObject = page "Proj. Technician Setup ori";
-            }
-        }
-        addlast(NavTools)
-        {
-            action(TimeSheetUsageLines)
-            {
-                AccessByPermission = page "TS Usage Lines ori" = X;
-                ApplicationArea = All;
-                Caption = 'Time Sheet Usage Lines', Comment = 'is-IS=Notkunarlínur tímaskýrslna';
-                ToolTip = 'Open the items and resources recorded as used on time sheets.', Comment = 'is-IS=Opna vörur og forða sem skráð eru sem notkun á tímaskýrslum.';
-                Image = ResourceJournal;
-                RunObject = page "TS Usage Lines ori";
             }
         }
     }
