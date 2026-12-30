@@ -136,10 +136,15 @@ codeunit 70013515 "Proj. Copy Impl ori" implements "Msg Interface ori", "Msg Dis
     begin
         exit(false);
     end;
-    /// <summary>Provides a minimal request example.</summary>
+    /// <summary>Provides a request example with its answer.</summary>
     procedure GetExamples(var Examples: JsonArray): Boolean
+    var
+        Contract: Codeunit "Projects Contract ori";
+        TitleTxt: Label 'Copy a project with its budget lines to a new project', Locked = true;
+        RequestTxt: Label '{"projectNo":"PROJECT-001","targetProjectNo":"PROJECT-002","description":"Office renovation, building B","planningLineType":"Budget"}', Locked = true;
+        ResponseTxt: Label '{"status":"Success","projectNo":"PROJECT-002","sourceProjectNo":"PROJECT-001"}', Locked = true;
     begin
-        exit(false);
+        exit(Contract.AddExample(Examples, 'Projects.Project.Copy', TitleTxt, RequestTxt, ResponseTxt));
     end;
     /// <summary>Explains copying into a new project.</summary>
     procedure GetOverview(var Overview: Text): Boolean

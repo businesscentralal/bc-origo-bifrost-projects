@@ -147,10 +147,15 @@ codeunit 70013525 "Proj. Budget Actual Impl ori" implements "Msg Interface ori",
     begin
         exit(false);
     end;
-    /// <summary>Provides a minimal request example.</summary>
+    /// <summary>Provides a request example with its answer.</summary>
     procedure GetExamples(var Examples: JsonArray): Boolean
+    var
+        Contract: Codeunit "Projects Contract ori";
+        TitleTxt: Label 'Compare budget and actual for one task', Locked = true;
+        RequestTxt: Label '{"projectNo":"PROJECT-001","taskNo":"100"}', Locked = true;
+        ResponseTxt: Label '{"status":"Success","projectNo":"PROJECT-001","currency":"LCY","statistics":{"budget":{"resource":{"cost":4000,"price":6000},"item":{"cost":1500,"price":2000},"glAccount":{"cost":0,"price":0},"total":{"cost":5500,"price":8000}},"actual":{"resource":{"cost":2500,"price":3750},"item":{"cost":900,"price":1200},"glAccount":{"cost":0,"price":0},"total":{"cost":3400,"price":4950}},"billable":{"resource":{"cost":4000,"price":6000},"item":{"cost":1500,"price":2000},"glAccount":{"cost":0,"price":0},"total":{"cost":5500,"price":8000}},"invoiced":{"resource":{"cost":2000,"price":3000},"item":{"cost":0,"price":0},"glAccount":{"cost":0,"price":0},"total":{"cost":2000,"price":3000}}},"tasks":[{"taskNo":"100","statistics":{"budget":{"resource":{"cost":4000,"price":6000},"item":{"cost":1500,"price":2000},"glAccount":{"cost":0,"price":0},"total":{"cost":5500,"price":8000}},"actual":{"resource":{"cost":2500,"price":3750},"item":{"cost":900,"price":1200},"glAccount":{"cost":0,"price":0},"total":{"cost":3400,"price":4950}},"billable":{"resource":{"cost":4000,"price":6000},"item":{"cost":1500,"price":2000},"glAccount":{"cost":0,"price":0},"total":{"cost":5500,"price":8000}},"invoiced":{"resource":{"cost":2000,"price":3000},"item":{"cost":0,"price":0},"glAccount":{"cost":0,"price":0},"total":{"cost":2000,"price":3000}}}}]}', Locked = true;
     begin
-        exit(false);
+        exit(Contract.AddExample(Examples, 'Projects.BudgetVsActual.Get', TitleTxt, RequestTxt, ResponseTxt));
     end;
     /// <summary>Provides localized operation help.</summary>
     procedure GetOverview(var Overview: Text): Boolean

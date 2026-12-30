@@ -523,4 +523,41 @@ codeunit 97106 "Projects WIP Tests ori"
         end;
         Library.AssertStatus(Library.SendPublic(MessageType, Request), 'Success');
     end;
+
+    /// <summary>Issue #344 AC1, AC2 and AC4: the WIP examples run in their natural order and match the answers.</summary>
+    [Test]
+    [HandlerFunctions('DeclineGlobalDimensionFilterUpdate')]
+    procedure Issue344_AC2_WIPExamplesRun()
+    var
+        DefaultDimension: Record "Default Dimension";
+        ProjectNo: Text;
+        LanguageId: Integer;
+    begin
+        foreach LanguageId in Library.SupportedLanguages() do begin
+            // [GIVEN] Other records hold the numbers in the examples.
+            Library.OccupyExampleNumbers();
+            // [GIVEN] A project with posted usage and a WIP method.
+            if DefaultDimension.Get(Database::Job, '', 'P29MAND') then
+                DefaultDimension.Delete(false);
+            Initialize();
+            Library.RemoveOwnedWIPDimensions();
+            ProjectNo := Library.NewEconomicWIPRequest().GetText('projectNo');
+            // [WHEN] The examples are sent with its number. [THEN] They succeed with the answers the help shows.
+            RunWIPExample(LanguageId, "Message Type ori"::"Projects.WIP.Calculate", ProjectNo);
+            RunWIPExample(LanguageId, "Message Type ori"::"Projects.WIP.Get", ProjectNo);
+            RunWIPExample(LanguageId, "Message Type ori"::"Projects.WIP.PreviewPost", ProjectNo);
+            RunWIPExample(LanguageId, "Message Type ori"::"Projects.WIP.Post", ProjectNo);
+            CleanupOwnedJobDimensionFixture();
+            Library.RemoveOwnedWIPDimensions();
+        end;
+    end;
+
+    local procedure RunWIPExample(LanguageId: Integer; MessageType: Enum "Message Type ori"; ProjectNo: Text)
+    var
+        Data: JsonObject;
+    begin
+        Data := Library.ExampleData(MessageType);
+        Data.Replace('projectNo', ProjectNo);
+        Library.AssertExampleRuns(LanguageId, MessageType, Data);
+    end;
 }

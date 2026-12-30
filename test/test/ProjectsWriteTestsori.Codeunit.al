@@ -1016,4 +1016,55 @@ codeunit 97101 "Projects Write Tests ori"
         Assert.IsTrue(Library.HelpChapter("Message Type ori"::"Projects.Task.Update", 'parameters').Contains('On an existing line a new quantity'), 'Task.Update can change an existing planning line.');
     end;
 
+    /// <summary>Issue #344 AC1, AC2 and AC4: the project, task, planning line and amount examples run and match the answers.</summary>
+    [Test]
+    [HandlerFunctions('EndingDateMessage344')]
+    procedure Issue344_AC2_ProjectExamplesRun()
+    var
+        PlanningRequest: JsonObject;
+        Data: JsonObject;
+        ProjectNo: Text;
+        LanguageId: Integer;
+    begin
+        foreach LanguageId in Library.SupportedLanguages() do begin
+            // [GIVEN] Other records hold the numbers in the examples.
+            Library.OccupyExampleNumbers();
+            // [GIVEN] A project with a task, and a resource with prices.
+            PlanningRequest := Library.NewPlanningRequest('Resource');
+            ProjectNo := PlanningRequest.GetText('projectNo');
+            // [WHEN] Each example is sent with these numbers. [THEN] It succeeds with the answer the help shows.
+            Data := ProjectExample("Message Type ori"::"Projects.Task.Create", ProjectNo);
+            Library.AssertExampleRuns(LanguageId, "Message Type ori"::"Projects.Task.Create", Data);
+            RunProjectExample(LanguageId, "Message Type ori"::"Projects.Task.Update", ProjectNo);
+            Data := ProjectExample("Message Type ori"::"Projects.PlanningLine.Create", ProjectNo);
+            Data.Replace('no', PlanningRequest.GetText('no'));
+            Library.AssertExampleRuns(LanguageId, "Message Type ori"::"Projects.PlanningLine.Create", Data);
+            RunProjectExample(LanguageId, "Message Type ori"::"Projects.PlanningLine.Update", ProjectNo);
+            RunProjectExample(LanguageId, "Message Type ori"::"Projects.Project.Update", ProjectNo);
+            RunProjectExample(LanguageId, "Message Type ori"::"Projects.Statistics.Get", ProjectNo);
+            RunProjectExample(LanguageId, "Message Type ori"::"Projects.BudgetVsActual.Get", ProjectNo);
+            Data := ProjectExample("Message Type ori"::"Projects.Project.Copy", ProjectNo);
+            Data.Replace('targetProjectNo', CopyStr('Y' + ProjectNo, 1, 20));
+            Library.AssertExampleRuns(LanguageId, "Message Type ori"::"Projects.Project.Copy", Data);
+            RunProjectExample(LanguageId, "Message Type ori"::"Projects.Project.SetStatus", ProjectNo);
+        end;
+    end;
+
+    // Business Central shows this message when a project is completed and its ending date is not the work date.
+    [MessageHandler]
+    procedure EndingDateMessage344(MessageText: Text[1024])
+    begin
+        Assert.AreNotEqual('', MessageText, 'Native ending date message');
+    end;
+
+    local procedure RunProjectExample(LanguageId: Integer; MessageType: Enum "Message Type ori"; ProjectNo: Text)
+    begin
+        Library.AssertExampleRuns(LanguageId, MessageType, ProjectExample(MessageType, ProjectNo));
+    end;
+
+    local procedure ProjectExample(MessageType: Enum "Message Type ori"; ProjectNo: Text) Data: JsonObject
+    begin
+        Data := Library.ExampleData(MessageType);
+        Data.Replace('projectNo', ProjectNo);
+    end;
 }

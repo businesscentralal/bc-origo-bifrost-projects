@@ -136,10 +136,15 @@ codeunit 70013517 "Proj. WIP Get Impl ori" implements "Msg Interface ori", "Msg 
     begin
         exit(false);
     end;
-    /// <summary>Provides a minimal request example.</summary>
+    /// <summary>Provides a request example with its answer.</summary>
     procedure GetExamples(var Examples: JsonArray): Boolean
+    var
+        Contract: Codeunit "Projects Contract ori";
+        TitleTxt: Label 'Read the calculated and posted WIP of a project', Locked = true;
+        RequestTxt: Label '{"projectNo":"PROJECT-001"}', Locked = true;
+        ResponseTxt: Label '{"status":"Success","projectNo":"PROJECT-001","entries":[{"entryNo":501,"documentNo":"WIP-2026-10","postingDate":"2026-10-31","accountNo":"ACCOUNT-01","balanceAccountNo":"ACCOUNT-02","amount":-3400,"type":"Applied Costs","complete":false},{"entryNo":502,"documentNo":"WIP-2026-10","postingDate":"2026-10-31","accountNo":"ACCOUNT-03","balanceAccountNo":"ACCOUNT-02","amount":2400,"type":"Recognized Costs","complete":false}],"glEntries":[]}', Locked = true;
     begin
-        exit(false);
+        exit(Contract.AddExample(Examples, 'Projects.WIP.Get', TitleTxt, RequestTxt, ResponseTxt));
     end;
     /// <summary>Provides localized operation help.</summary>
     procedure GetOverview(var Overview: Text): Boolean

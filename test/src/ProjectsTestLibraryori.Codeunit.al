@@ -1385,4 +1385,185 @@ codeunit 97102 "Projects Test Library ori"
         GlobalLanguage(PreviousLanguage);
     end;
 
+    /// <summary>Returns the request data of the first served example, so that a test can put its own record numbers in it (#344).</summary>
+    procedure ExampleData(MessageType: Enum "Message Type ori"): JsonObject
+    begin
+        exit(ServedExample(1033, MessageType).GetObject('request').GetObject('data').Clone().AsObject());
+    end;
+
+    /// <summary>
+    /// Sends the served example twice in one language (#344): as written, where the invented number must be refused as missing, and with
+    /// the record numbers of the test, which must succeed. Records that hold an invented number are removed first. The answer must have the fields and value types of the example answer.
+    /// </summary>
+    /// <param name="LanguageId">The language of the help and of both calls.</param>
+    /// <param name="MessageType">The message type of the example.</param>
+    /// <param name="SeededData">ExampleData with the record numbers replaced.</param>
+    procedure AssertExampleRuns(LanguageId: Integer; MessageType: Enum "Message Type ori"; SeededData: JsonObject)
+    var
+        Assert: Codeunit "Library Assert";
+        Example: JsonObject;
+        Data: JsonObject;
+        Response: JsonObject;
+        KeyName: Text;
+        Context: Text;
+    begin
+        Example := ServedExample(LanguageId, MessageType);
+        Context := StrSubstNo(RefusalContextTok, MessageType, LanguageId, Example);
+        Assert.AreNotEqual('', Example.GetText('title'), 'Title: ' + Context);
+        Assert.AreEqual(MessageType.Names().Get(MessageType.Ordinals().IndexOf(MessageType.AsInteger())), Example.GetObject('request').GetText('type'), 'Type of the request: ' + Context);
+        Data := Example.GetObject('request').GetObject('data');
+        Assert.AreEqual(Data.Keys().Count(), SeededData.Keys().Count(), 'The test sends the keys of the example: ' + Context);
+        foreach KeyName in Data.Keys() do
+            Assert.IsTrue(SeededData.Contains(KeyName), 'The test sends ' + KeyName + ': ' + Context);
+        AssertAnswerInHelp(MessageType, Example.GetObject('response'), '');
+
+        RemoveExampleRecords(MessageType, Data);
+        Response := DispatchInLanguage(LanguageId, MessageType, Data.Clone().AsObject());
+        // Projects.Usage.List answers an unknown time sheet with an empty list; the other types refuse the invented number.
+        if MessageType = "Message Type ori"::"Projects.Usage.List" then begin
+            AssertStatus(Response, 'Success');
+            Assert.AreEqual(0, Response.GetArray('lines').Count(), 'The invented time sheet has no lines: ' + Format(Response) + Context);
+        end else begin
+            AssertStatus(Response, 'Error');
+            Assert.AreEqual('RecordNotFound', Response.GetText('code'), 'Only the invented number is refused: ' + Format(Response) + Context);
+        end;
+
+        Response := DispatchInLanguage(LanguageId, MessageType, SeededData.Clone().AsObject());
+        AssertStatus(Response, 'Success');
+        AssertSameShape(Example.GetObject('response').AsToken(), Response.AsToken(), '$', StrSubstNo(RefusalContextTok, MessageType, LanguageId, Response));
+    end;
+
+    /// <summary>
+    /// Gives the numbers in the examples to other records (#344): two projects, and a time sheet with a usage entry that another user
+    /// approves. The example tests must pass on a tenant where these numbers are in use. The entry number also moves the automatic
+    /// numbering past the example, so a test entry never gets it.
+    /// </summary>
+    procedure OccupyExampleNumbers()
+    var
+        Job: Record Job;
+        Header: Record "Time Sheet Header";
+        Usage: Record "TS Usage Line ori";
+        Data: JsonObject;
+        KeyName: Text;
+        EntryNo: Integer;
+    begin
+        Data := ExampleData("Message Type ori"::"Projects.Project.Copy");
+        foreach KeyName in ExampleProjectKeys() do
+            if not Job.Get(CopyStr(Data.GetText(KeyName), 1, MaxStrLen(Job."No."))) then begin
+                Job.Init();
+                Job."No." := CopyStr(Data.GetText(KeyName), 1, MaxStrLen(Job."No."));
+                Job.Insert(false);
+            end;
+
+        Data := ExampleData("Message Type ori"::"Projects.Usage.List");
+        if not Header.Get(CopyStr(Data.GetText('timeSheetNo'), 1, MaxStrLen(Header."No."))) then begin
+            Header.Init();
+            Header."No." := CopyStr(Data.GetText('timeSheetNo'), 1, MaxStrLen(Header."No."));
+            Header.Insert(false);
+        end;
+        Header."Owner User ID" := 'XOWNER';
+        Header."Approver User ID" := 'XAPPROVER';
+        Header.Modify(false);
+
+        EntryNo := ExampleData("Message Type ori"::"Projects.Usage.Reverse").GetInteger('entryNo');
+        if not Usage.Get(EntryNo) then begin
+            Usage.Init();
+            Usage."Entry No." := EntryNo;
+            Usage.Insert(false);
+        end;
+        Usage."Time Sheet No." := Header."No.";
+        Usage.Modify(false);
+    end;
+
+    // Frees the numbers in the example, so that the answer to the request as written does not depend on the data of the tenant.
+    // Only the example of Projects.Usage.Reverse finds its record by a usage entry number alone.
+    local procedure RemoveExampleRecords(MessageType: Enum "Message Type ori"; Data: JsonObject)
+    var
+        Job: Record Job;
+        Header: Record "Time Sheet Header";
+        Usage: Record "TS Usage Line ori";
+        KeyName: Text;
+    begin
+        foreach KeyName in ExampleProjectKeys() do
+            if Data.Contains(KeyName) then
+                if Job.Get(CopyStr(Data.GetText(KeyName), 1, MaxStrLen(Job."No."))) then
+                    Job.Delete(false);
+        if Data.Contains('timeSheetNo') then begin
+            if Header.Get(CopyStr(Data.GetText('timeSheetNo'), 1, MaxStrLen(Header."No."))) then
+                Header.Delete(false);
+            Usage.SetRange("Time Sheet No.", CopyStr(Data.GetText('timeSheetNo'), 1, MaxStrLen(Usage."Time Sheet No.")));
+            Usage.DeleteAll(false);
+        end;
+        if MessageType = "Message Type ori"::"Projects.Usage.Reverse" then
+            if Usage.Get(Data.GetInteger('entryNo')) then
+                Usage.Delete(false);
+    end;
+
+    local procedure ExampleProjectKeys() Keys: List of [Text]
+    begin
+        Keys.AddRange('projectNo', 'targetProjectNo');
+    end;
+
+    local procedure ServedExample(LanguageId: Integer; MessageType: Enum "Message Type ori"): JsonObject
+    var
+        Assert: Codeunit "Library Assert";
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Served: JsonObject;
+        PreviousLanguage: Integer;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Assert.IsTrue(ContractMgt.GetContract(MessageType, Served), 'Help contract: ' + Format(MessageType));
+        GlobalLanguage(PreviousLanguage);
+        Assert.IsTrue(Served.Contains('examples'), 'Examples chapter: ' + Format(MessageType));
+        exit(Served.GetArray('examples').GetObject(0));
+    end;
+
+    // Foundation can add warnings to an answer, so that field is not compared.
+    local procedure AssertSameShape(Expected: JsonToken; Actual: JsonToken; Path: Text; Context: Text)
+    var
+        Assert: Codeunit "Library Assert";
+        ExpectedChild: JsonToken;
+        ActualChild: JsonToken;
+        KeyName: Text;
+    begin
+        Assert.AreEqual(JsonKind(Expected), JsonKind(Actual), 'Value type of ' + Path + ': ' + Context);
+        if Expected.IsObject() then begin
+            foreach KeyName in Actual.AsObject().Keys() do
+                if KeyName <> 'warnings' then
+                    Assert.IsTrue(Expected.AsObject().Contains(KeyName), 'The example shows ' + Path + '.' + KeyName + ': ' + Context);
+            foreach KeyName in Expected.AsObject().Keys() do begin
+                Assert.IsTrue(Actual.AsObject().Get(KeyName, ActualChild), 'The call returns ' + Path + '.' + KeyName + ': ' + Context);
+                Expected.AsObject().Get(KeyName, ExpectedChild);
+                AssertSameShape(ExpectedChild, ActualChild, Path + '.' + KeyName, Context);
+            end;
+        end;
+        if Expected.IsArray() then begin
+            Assert.AreEqual(Expected.AsArray().Count() = 0, Actual.AsArray().Count() = 0, 'Example and answer both have rows, or neither has, in ' + Path + ': ' + Context);
+            if Expected.AsArray().Get(0, ExpectedChild) then begin
+                Actual.AsArray().Get(0, ActualChild);
+                AssertSameShape(ExpectedChild, ActualChild, Path + '[0]', Context);
+            end;
+        end;
+    end;
+
+    local procedure JsonKind(Token: JsonToken): Text
+    var
+        ValueText: Text;
+    begin
+        Token.WriteTo(ValueText);
+        case ValueText[1] of
+            '{':
+                exit('object');
+            '[':
+                exit('array');
+            '"':
+                exit('string');
+            't', 'f':
+                exit('boolean');
+            'n':
+                exit('null');
+        end;
+        exit('number');
+    end;
 }

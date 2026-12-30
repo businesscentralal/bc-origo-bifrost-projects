@@ -166,10 +166,15 @@ codeunit 70013519 "Proj. WIP Post Impl ori" implements "Msg Interface ori", "Msg
     begin
         exit(false);
     end;
-    /// <summary>Provides a minimal request example.</summary>
+    /// <summary>Provides a request example with its answer.</summary>
     procedure GetExamples(var Examples: JsonArray): Boolean
+    var
+        Contract: Codeunit "Projects Contract ori";
+        TitleTxt: Label 'Post the calculated WIP to the general ledger; run Projects.WIP.PreviewPost first', Locked = true;
+        RequestTxt: Label '{"projectNo":"PROJECT-001","postingDate":"2026-10-31","documentNo":"WIP-2026-10","expectedCount":1}', Locked = true;
+        ResponseTxt: Label '{"status":"Success","projectNo":"PROJECT-001","entries":[],"glEntries":[{"entryNo":601,"documentNo":"WIP-2026-10","postingDate":"2026-10-31","accountNo":"ACCOUNT-01","balanceAccountNo":"ACCOUNT-02","amount":-3400,"type":"Applied Costs","complete":false,"reversed":false,"glEntryNo":9002},{"entryNo":602,"documentNo":"WIP-2026-10","postingDate":"2026-10-31","accountNo":"ACCOUNT-03","balanceAccountNo":"ACCOUNT-02","amount":2400,"type":"Recognized Costs","complete":false,"reversed":false,"glEntryNo":9004}],"reverseOnly":false,"eligibleCount":2,"glEntryCount":4,"accounts":[{"accountNo":"ACCOUNT-01","name":"Applied project costs","amount":-3400},{"accountNo":"ACCOUNT-02","name":"WIP project costs","amount":1000},{"accountNo":"ACCOUNT-03","name":"Recognized project costs","amount":2400}],"registers":[{"registerNo":77,"fromEntryNo":9001,"toEntryNo":9004}],"registerNo":77}', Locked = true;
     begin
-        exit(false);
+        exit(Contract.AddExample(Examples, 'Projects.WIP.Post', TitleTxt, RequestTxt, ResponseTxt));
     end;
     /// <summary>Provides localized operation help.</summary>
     procedure GetOverview(var Overview: Text): Boolean
