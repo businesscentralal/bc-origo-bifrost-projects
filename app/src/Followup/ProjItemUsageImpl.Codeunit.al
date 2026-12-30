@@ -10,13 +10,6 @@ codeunit 70013534 "Proj. Item Usage Impl ori" implements "Msg Interface ori", "M
 
     var
         PermissionLbl: Label 'Ask an administrator for BIFROST Full ori and native purchase/project or inventory posting permissions.', Comment = 'is-IS=Biddu kerfisstjóra um BIFROST Full ori og innbyggðar innkaupa-, verkefna- eða birgðabókunarheimildir.';
-        MissingLbl: Label 'Send the parameter named in the refusal.', Comment = 'is-IS=Sendu viðfangið sem nefnt er í synjuninni.';
-        FormatLbl: Label 'Use the parameter type and length listed in the help.', Comment = 'is-IS=Notaðu gagnategund og lengd viðfangs sem tilgreind eru í hjálpinni.';
-        UnknownLbl: Label 'Remove the unknown parameter.', Comment = 'is-IS=Fjarlægðu óþekkta viðfangið.';
-        IdentifierLbl: Label 'Check the project and task nos.', Comment = 'is-IS=Athugaðu verkefnis- og verkhlutanúmerin.';
-        RefusedLbl: Label 'The request cannot be executed with the supplied parameters or permissions.', Comment = 'is-IS=Ekki er hægt að framkvæma beiðnina með sendum viðföngum eða heimildum.';
-        ConflictLbl: Label 'Use identifiers belonging to the same purchase line, project/task, or item/location.', Comment = 'is-IS=Notaðu auðkenni sem tilheyra sömu innkaupalínu, verkefni og verkhluta eða vöru og birgðageymslu.';
-        StatusLbl: Label 'Change the status with Projects.Project.SetStatus.', Comment = 'is-IS=Breyttu stöðunni með Projects.Project.SetStatus.';
 
     /// <summary>Checks native operation permissions before advertising availability.</summary>
     procedure IsEnabled(): Boolean
@@ -115,6 +108,22 @@ codeunit 70013534 "Proj. Item Usage Impl ori" implements "Msg Interface ori", "M
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         Contract: Codeunit "Msg Contract Mgt ori";
+        MissingParameterWhenTxt: Label 'projectNo, taskNo or lines is missing or empty, or an entry of lines has no itemNo or no quantity.', Locked = true;
+        MissingParameterFixTxt: Label 'Send the key named by parameter.', Locked = true;
+        InvalidParameterFormatWhenTxt: Label 'A key of data or of an entry of lines has the wrong type, length or format, or an entry of lines is not an object.', Locked = true;
+        InvalidParameterFormatFixTxt: Label 'Send the key named by parameter with the documented type, length and format.', Locked = true;
+        UnknownParameterWhenTxt: Label 'data, or an entry of lines, has a key this type does not declare. Always refused; nothing is posted.', Locked = true;
+        UnknownParameterFixTxt: Label 'Remove the key named by parameter.', Locked = true;
+        InvalidParameterWhenTxt: Label 'quantity in an entry of lines is zero or negative; serialNo is sent and the quantity is not exactly one base unit; or postingDate is an empty date.', Locked = true;
+        InvalidParameterFixTxt: Label 'Send a positive quantity, one base unit for each serialNo, and a real postingDate.', Locked = true;
+        RecordNotFoundWhenTxt: Label 'The project in projectNo or the task in taskNo does not exist, or the itemNo, variantCode, locationCode or unitOfMeasureCode of an entry of lines does not exist.', Locked = true;
+        RecordNotFoundFixTxt: Label 'Send an existing identifier in the key named by parameter.', Locked = true;
+        ConflictingIdentifiersWhenTxt: Label 'binCode in an entry of lines is not a bin of its locationCode.', Locked = true;
+        ConflictingIdentifiersFixTxt: Label 'Send a binCode that belongs to locationCode.', Locked = true;
+        PreconditionFailedWhenTxt: Label 'The project is not Open or is blocked; the task in taskNo is not a posting task; or the Projects domain of this type is turned off for this company.', Locked = true;
+        PreconditionFailedFixTxt: Label 'Change the status with Projects.Project.SetStatus, or send a posting task in taskNo. Ask an administrator to turn the domain on in Projects Setup.', Locked = true;
+        PermissionDeniedWhenTxt: Label 'You lack the native project and inventory posting permissions, or Projects is turned off for this company.', Locked = true;
+        PermissionDeniedFixTxt: Label 'Ask an administrator for BIFROST Full ori and the native project and inventory posting permissions. Enable Projects in Projects Setup.', Locked = true;
         ConfirmationRequiredTxt: Label 'expectedCount is missing while Bifrost Setup requires confirmation for irreversible operations. Nothing is posted.', Locked = true;
         ConfirmationRequiredFixTxt: Label 'Send expectedCount with the count in expected: 1 for the project in projectNo.', Locked = true;
         ConfirmationMismatchTxt: Label 'expectedCount is not the number of projects the call would post, which is 1. Nothing is posted.', Locked = true;
@@ -122,14 +131,14 @@ codeunit 70013534 "Proj. Item Usage Impl ori" implements "Msg Interface ori", "M
         NativeTxt: Label 'Business Central stops the posting with its own error, for example a posting setup, inventory, warehouse or item tracking rule. Nothing is posted.', Locked = true;
         NativeFixTxt: Label 'Correct the reported Business Central error and retry.', Locked = true;
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, RefusedLbl, MissingLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, RefusedLbl, FormatLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, RefusedLbl, UnknownLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, RefusedLbl, FormatLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RefusedLbl, IdentifierLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, RefusedLbl, ConflictLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, RefusedLbl, StatusLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, RefusedLbl, PermissionLbl));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingParameterWhenTxt, MissingParameterFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, InvalidParameterFormatWhenTxt, InvalidParameterFormatFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownParameterWhenTxt, UnknownParameterFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidParameterWhenTxt, InvalidParameterFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RecordNotFoundWhenTxt, RecordNotFoundFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, ConflictingIdentifiersWhenTxt, ConflictingIdentifiersFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, PreconditionFailedWhenTxt, PreconditionFailedFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionDeniedWhenTxt, PermissionDeniedFixTxt));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConfirmationRequired, ConfirmationRequiredTxt, ConfirmationRequiredFixTxt));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConfirmationMismatch, ConfirmationMismatchTxt, ConfirmationMismatchFixTxt));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, NativeTxt, NativeFixTxt));

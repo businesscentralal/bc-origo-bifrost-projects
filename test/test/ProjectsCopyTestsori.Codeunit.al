@@ -309,4 +309,26 @@ codeunit 97104 "Projects Copy Tests ori"
         Reply := true;
     end;
 
+    /// <summary>#296: every code and field that Project.Copy returns is in its help in 1033 and 1039.</summary>
+    [Test]
+    procedure Scenario_296_AC1_ProjectCopyHelp()
+    var
+        Source: JsonObject;
+        Request: JsonObject;
+    begin
+        Source := Library.NewProjectRequest();
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.Create", Source), 'Success');
+        Request.Add('projectNo', Source.GetText('projectNo'));
+        Request.Add('targetProjectNo', NewTargetNo());
+        Library.AssertWritesInHelp("Message Type ori"::"Projects.Project.Copy", Request, Library.RequestWith(Request, 'targetProjectNo', '"' + NewTargetNo() + '"'));
+        // The target exists now.
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.Copy", Request, 'PreconditionFailed');
+        Request.Replace('targetProjectNo', NewTargetNo());
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.Copy", Library.RequestWithout(Request, 'targetProjectNo'), 'MissingParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.Copy", Library.RequestWith(Request, 'copyQuantity', '"false"'), 'InvalidParameterFormat');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.Copy", Library.RequestWith(Request, 'unknownKey', '1'), 'UnknownParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.Copy", Library.RequestWith(Request, 'projectNo', '"XDOESNOTEXIST"'), 'RecordNotFound');
+        Library.AssertGatesInHelp("Message Type ori"::"Projects.Project.Copy", Request, 'InvalidParameter');
+        Library.AssertHelpComplete("Message Type ori"::"Projects.Project.Copy", '');
+    end;
 }

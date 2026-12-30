@@ -130,18 +130,29 @@ codeunit 70013427 "Proj. Plan Journal Impl ori" implements "Msg Interface ori", 
         exit(true);
     end;
 
-    /// <summary>Declares localized refusals and recovery guidance.</summary>
+    /// <summary>Documents the refusals in English, one entry per code (#296).</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         Contract: Codeunit "Msg Contract Mgt ori";
-        RefusedLbl: Label 'The planning line transfer was refused; no journal lines were created.', Comment = 'is-IS=Flutningi áætlunarlína var hafnað; engar verkbókarlínur voru stofnaðar.';
+        MissingParameterWhenTxt: Label 'projectNo, planningLines, templateName, batchName or postingDate is missing or empty, or an entry of planningLines has no taskNo or no lineNo.', Locked = true;
+        MissingParameterFixTxt: Label 'Send the key named by parameter.', Locked = true;
+        InvalidParameterFormatWhenTxt: Label 'data is not a JSON object; a key has the wrong type, length or format; planningLines is empty, has an entry that is not an object or selects the same line twice; or lineNo is zero.', Locked = true;
+        InvalidParameterFormatFixTxt: Label 'Send the key named by parameter with the documented type, and each planning line once.', Locked = true;
+        UnknownParameterWhenTxt: Label 'data, or an entry of planningLines, has a key this type does not declare. Always refused; nothing is written.', Locked = true;
+        UnknownParameterFixTxt: Label 'Remove the key named by parameter.', Locked = true;
+        RecordNotFoundWhenTxt: Label 'The project in projectNo, the journal template in templateName, the batch in batchName, the task in taskNo or the planning line in lineNo does not exist.', Locked = true;
+        RecordNotFoundFixTxt: Label 'Send an existing identifier in the key named by parameter.', Locked = true;
+        PreconditionFailedWhenTxt: Label 'The project is not Open or is blocked; the task is not a posting task; the planning line is billable only or a text line; quantity is not positive or is more than the remaining quantity; Business Central stops the transfer with its own error; or the Projects domain of this type is turned off for this company. No journal lines were created.', Locked = true;
+        PreconditionFailedFixTxt: Label 'Choose a budget resource, item or account line of an open, unblocked project, send a positive quantity no greater than the remaining quantity, or correct the reported Business Central error. Ask an administrator to turn the domain on in Projects Setup.', Locked = true;
+        PermissionDeniedWhenTxt: Label 'You lack BIFROST Full ori, read permission to projects, change permission to planning lines or insert permission to project journal lines, or Projects is turned off for this company.', Locked = true;
+        PermissionDeniedFixTxt: Label 'Ask an administrator for BIFROST Full ori and the native project, planning line and project journal permissions. Enable Projects in Projects Setup.', Locked = true;
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, RefusedLbl, FormatLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, RefusedLbl, FormatLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, RefusedLbl, FormatLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RefusedLbl, FindLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, RefusedLbl, BudgetLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, RefusedLbl, PermissionLbl));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingParameterWhenTxt, MissingParameterFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, InvalidParameterFormatWhenTxt, InvalidParameterFormatFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownParameterWhenTxt, UnknownParameterFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RecordNotFoundWhenTxt, RecordNotFoundFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, PreconditionFailedWhenTxt, PreconditionFailedFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionDeniedWhenTxt, PermissionDeniedFixTxt));
         exit(true);
     end;
 

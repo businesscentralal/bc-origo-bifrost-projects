@@ -274,7 +274,7 @@ codeunit 97179 "Proj. Plan Journal Tests ori"
         Assert.AreEqual(OriginalQty, Plan."Qty. to Transfer to Journal", 'Transfer quantity rolled back');
     end;
 
-    /// <summary>AC05: discovery and refusals translate while help chapters remain English.</summary>
+    /// <summary>AC05: discovery translates while every help chapter, also errors (#296), remains English.</summary>
     [Test]
     procedure AC05_BilingualContract()
     var
@@ -302,7 +302,7 @@ codeunit 97179 "Proj. Plan Journal Tests ori"
         Assert.AreEqual(EnglishOverview, Overview, 'English-only help');
         Impl.GetErrors(Errors);
         Errors.WriteTo(IcelandicErrors);
-        Assert.AreNotEqual(EnglishErrors, IcelandicErrors, 'Refusals and next steps translated');
+        Assert.AreEqual(EnglishErrors, IcelandicErrors, 'English-only errors chapter');
         Impl.GetEffect(Effect);
         Assert.AreEqual('write', Effect.GetText('effect'), 'No confirmation needed');
         GlobalLanguage(PreviousLanguage);
@@ -369,5 +369,22 @@ codeunit 97179 "Proj. Plan Journal Tests ori"
         Journal.SetRange("Journal Template Name", Request.GetText('templateName'));
         Journal.SetRange("Journal Batch Name", Request.GetText('batchName'));
         Assert.IsTrue(Journal.IsEmpty(), 'Nothing created on refusal');
+    end;
+
+    /// <summary>#296: every code and field that TransferToJournal returns is in its help in 1033 and 1039.</summary>
+    [Test]
+    procedure Scenario_296_AC2_TransferToJournalHelp()
+    var
+        Request: JsonObject;
+    begin
+        Request := Fixture.Seed();
+        Library.EnableAllDomains();
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PlanningLine.TransferToJournal", Library.RequestWithout(Request, 'projectNo'), 'MissingParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PlanningLine.TransferToJournal", Library.RequestWith(Request, 'planningLines', '[]'), 'InvalidParameterFormat');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PlanningLine.TransferToJournal", Library.RequestWith(Request, 'unknownKey', '1'), 'UnknownParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.PlanningLine.TransferToJournal", Library.RequestWith(Request, 'projectNo', '"XDOESNOTEXIST"'), 'RecordNotFound');
+        Library.AssertGatesInHelp("Message Type ori"::"Projects.PlanningLine.TransferToJournal", Request, 'PermissionDenied');
+        Library.AssertWritesInHelp("Message Type ori"::"Projects.PlanningLine.TransferToJournal", Request, Fixture.Seed());
+        Library.AssertHelpComplete("Message Type ori"::"Projects.PlanningLine.TransferToJournal", '');
     end;
 }

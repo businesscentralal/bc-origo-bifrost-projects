@@ -84,7 +84,7 @@ codeunit 70013424 "Proj. Plan Purchase Impl ori" implements "Msg Interface ori",
         exit(true);
     end;
 
-    /// <summary>Declares the exact request, including confirmation units.</summary>
+    /// <summary>Declares the exact request.</summary>
     procedure GetParameters(var Parameters: JsonArray): Boolean
     var
         Input: Codeunit "Projects Followup Input ori";
@@ -105,32 +105,45 @@ codeunit 70013424 "Proj. Plan Purchase Impl ori" implements "Msg Interface ori",
         Fields: JsonArray;
     begin
         Fields.Add(Contract.ResponseField('status', 'string', 'Success after preview rollback or purchase creation.'));
+        Fields.Add(Contract.ResponseField('projectNo', 'string', 'The project of the request, from projectNo.'));
         Fields.Add(Contract.ResponseField('proposals', 'array', 'planningLineNo, taskNo, itemNo, variantCode, locationCode, quantityToOrder, vendorNo, expectedReceiptDate.'));
         Fields.Add(Contract.ResponseField('purchaseOrders', 'array', 'number, vendorNo and lines with lineNo, taskNo and planningLineNo. Empty in preview.'));
         Fields.Add(Contract.ResponseField('skipped', 'array', 'planningLineNo, taskNo and reason: coveredByStockOrSupply, notItem or billableOnly.'));
-        Fields.Add(Contract.ResponseField('summary', 'object', 'planningLineCount (confirmation unit), purchaseOrderCount and skippedCount.'));
+        Fields.Add(Contract.ResponseField('summary', 'object', 'planningLineCount (number of proposals), purchaseOrderCount and skippedCount.'));
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
         exit(true);
     end;
 
-    /// <summary>Declares localized refusals and remedies.</summary>
+    /// <summary>Documents the refusals, one entry per code (#296).</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         Contract: Codeunit "Msg Contract Mgt ori";
-        NextStepLbl: Label 'Check the named parameter, project status, vendor and permissions. Finish or clear your lines on the Order Planning page before retrying.', Comment = 'is-IS=Athugaðu tilgreint viðfang, stöðu verkefnis, lánardrottin og heimildir. Ljúktu eða hreinsaðu línurnar þínar á síðunni Pöntunaráætlun áður en þú reynir aftur.';
-        RefusedLbl: Label 'The purchase request cannot be processed; nothing was changed.', Comment = 'is-IS=Ekki er hægt að vinna innkaupabeiðnina; engu var breytt.';
+        MissingParameterWhenTxt: Label 'projectNo is missing or empty, or an entry of vendorOverrides has no planningLineNo or no vendorNo.', Locked = true;
+        MissingParameterFixTxt: Label 'Send the key named by parameter.', Locked = true;
+        UnknownParameterWhenTxt: Label 'data, or an entry of vendorOverrides, has a key this type does not declare. Always refused; nothing is written.', Locked = true;
+        UnknownParameterFixTxt: Label 'Remove the key named by parameter.', Locked = true;
+        InvalidParameterFormatWhenTxt: Label 'A key has the wrong type or length; planningLineNos is empty, repeats a number or has an entry that is not a positive whole number; or an entry of vendorOverrides is not an object, repeats a planningLineNo, or has a planningLineNo that is not a positive whole number or a vendorNo that is empty or too long.', Locked = true;
+        InvalidParameterFormatFixTxt: Label 'Send the key named by parameter with the documented type, length and format.', Locked = true;
+        RecordNotFoundWhenTxt: Label 'The project in projectNo, the task in taskNo, a planning line in planningLineNos or the vendor in vendorNo does not exist, or the planningLineNo of a vendor override is not one of the selected planning lines.', Locked = true;
+        RecordNotFoundFixTxt: Label 'Send an existing identifier in the key named by parameter.', Locked = true;
+        ConflictingIdentifiersWhenTxt: Label 'taskNo and planningLineNos are both sent, or a number in planningLineNos or in planningLineNo of a vendor override occurs in more than one task.', Locked = true;
+        ConflictingIdentifiersFixTxt: Label 'Send either taskNo or planningLineNos. When a line number occurs in several tasks, select the task with taskNo.', Locked = true;
+        PreconditionFailedWhenTxt: Label 'The project is not Open or is blocked; you have lines of your own on the Order Planning page; a line to order has no vendor, or its vendor is blocked; or the Projects domain of this type is turned off for this company.', Locked = true;
+        PreconditionFailedFixTxt: Label 'Use an open, unblocked project; finish or clear your lines on the Order Planning page; set an unblocked vendor on the item or send vendorOverrides. Ask an administrator to turn the domain on in Projects Setup.', Locked = true;
+        PermissionDeniedWhenTxt: Label 'You lack permission to read projects and vendors or to maintain purchase, planning and order planning lines, or Projects is turned off for this company.', Locked = true;
+        PermissionDeniedFixTxt: Label 'Ask an administrator for BIFROST Full ori and the native project and purchase permissions. Enable Projects in Projects Setup.', Locked = true;
+        BusinessCentralErrorWhenTxt: Label 'Business Central stops the planning or the purchase order with its own error, for example a missing number series. Everything is rolled back.', Locked = true;
+        BusinessCentralErrorFixTxt: Label 'Correct the reported Business Central error and retry.', Locked = true;
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, RefusedLbl, NextStepLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, RefusedLbl, NextStepLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, RefusedLbl, NextStepLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RefusedLbl, NextStepLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, RefusedLbl, NextStepLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, RefusedLbl, NextStepLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, RefusedLbl, NextStepLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConfirmationRequired, RefusedLbl, NextStepLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConfirmationMismatch, RefusedLbl, NextStepLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, RefusedLbl, NextStepLbl));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingParameterWhenTxt, MissingParameterFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownParameterWhenTxt, UnknownParameterFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, InvalidParameterFormatWhenTxt, InvalidParameterFormatFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RecordNotFoundWhenTxt, RecordNotFoundFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, ConflictingIdentifiersWhenTxt, ConflictingIdentifiersFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, PreconditionFailedWhenTxt, PreconditionFailedFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionDeniedWhenTxt, PermissionDeniedFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, BusinessCentralErrorWhenTxt, BusinessCentralErrorFixTxt));
         exit(true);
     end;
 
@@ -158,7 +171,7 @@ codeunit 70013424 "Proj. Plan Purchase Impl ori" implements "Msg Interface ori",
         exit(true);
     end;
 
-    /// <summary>Explains preview then confirmation.</summary>
+    /// <summary>Explains preview then creation.</summary>
     procedure GetWorkflow(var Workflow: JsonObject): Boolean
     begin
         Workflow.Add('steps', 'Preview first. Review proposals and vendors, then repeat with preview=false.');
@@ -172,7 +185,7 @@ codeunit 70013424 "Proj. Plan Purchase Impl ori" implements "Msg Interface ori",
     begin
         Examples.Add(Contract.Example('Preview project purchases',
             '{"type":"Projects.PlanningLine.CreatePurchaseOrder","data":{"projectNo":"PROJECT-001","preview":true}}',
-            '{"status":"Success","proposals":[],"purchaseOrders":[],"skipped":[],"summary":{"planningLineCount":0,"purchaseOrderCount":0,"skippedCount":0}}'));
+            '{"status":"Success","projectNo":"PROJECT-001","proposals":[],"purchaseOrders":[],"skipped":[],"summary":{"planningLineCount":0,"purchaseOrderCount":0,"skippedCount":0}}'));
         exit(true);
     end;
 

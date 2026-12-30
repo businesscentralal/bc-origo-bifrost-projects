@@ -87,7 +87,7 @@ codeunit 70013449 "Proj. FU List Impl ori" implements "Msg Interface ori", "Msg 
     var
         VisitContract: Codeunit "Proj. Follow-up Contract ori";
     begin
-        VisitContract.AddResponse(Response);
+        VisitContract.AddResponse(Response, 2);
         exit(true);
     end;
 
@@ -95,10 +95,8 @@ codeunit 70013449 "Proj. FU List Impl ori" implements "Msg Interface ori", "Msg 
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         VisitContract: Codeunit "Proj. Follow-up Contract ori";
-        CallerResource: Codeunit "Proj. Caller Resource ori";
     begin
-        VisitContract.AddErrors(Errors);
-        CallerResource.AddErrors(Errors);
+        VisitContract.AddErrors(Errors, 2);
         exit(true);
     end;
 
@@ -136,7 +134,7 @@ codeunit 70013449 "Proj. FU List Impl ori" implements "Msg Interface ori", "Msg 
     var
         Contract: Codeunit "Msg Contract Mgt ori";
     begin
-        Examples.Add(Contract.Example('Follow-up list', '{"type":"Projects.FollowUp.List","data":{"status":"Open"}}', '{"status":"Success","summary":"Follow-up request processed."}'));
+        Examples.Add(Contract.Example('Follow-up list', '{"type":"Projects.FollowUp.List","data":{"status":"Open"}}', '{"status":"Success","requests":[{"requestId":1,"projectNo":"P00010","taskNo":"1000","resourceNo":"XTECH","description":"Replace valve","estimatedHours":3,"urgency":"normal","status":"Open","convertedTaskNo":"","resourcePlanningLineNo":0,"reason":"","items":[],"photos":[]}],"summary":"1 follow-up requests returned."}'));
         exit(true);
     end;
 

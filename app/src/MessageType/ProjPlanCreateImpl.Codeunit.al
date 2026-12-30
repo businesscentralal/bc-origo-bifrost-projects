@@ -90,10 +90,12 @@ codeunit 70013509 "Proj. Plan Create Impl ori" implements "Msg Interface ori", "
         Clear(ResponseField);
         ResponseField.Add('name', 'projectNo');
         ResponseField.Add('type', 'string');
+        ResponseField.Add('description', 'The project of the new planning line, from projectNo.');
         Fields.Add(ResponseField);
         Clear(ResponseField);
         ResponseField.Add('name', 'taskNo');
         ResponseField.Add('type', 'string');
+        ResponseField.Add('description', 'The task of the new planning line, from taskNo.');
         Fields.Add(ResponseField);
         Clear(ResponseField);
         ResponseField.Add('name', 'lineNo');
@@ -111,6 +113,9 @@ codeunit 70013509 "Proj. Plan Create Impl ori" implements "Msg Interface ori", "
         Contract: Codeunit "Projects Contract ori";
     begin
         Errors := Contract.Errors();
+        Contract.AddUnknownKey(Errors, false);
+        Contract.AddProjectsOff(Errors);
+        Contract.AddDomainOff(Errors);
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'projectNo or taskNo names a record that does not exist.', 'Send an existing record in the key named by parameter.'));
         exit(true);
     end;

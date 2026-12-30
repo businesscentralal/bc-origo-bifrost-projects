@@ -1252,4 +1252,137 @@ codeunit 97102 "Projects Test Library ori"
         foreach KeyName in ReturnedEntry.Keys() do
             Assert.IsTrue(Description.Contains(KeyName), Format(MessageType) + ' describes ' + KeyName + ' in ' + FieldName + ': ' + Description);
     end;
+
+    /// <summary>Returns a copy of the request with one field set to a JSON literal (#296).</summary>
+    procedure RequestWith(Request: JsonObject; FieldName: Text; Literal: Text) Result: JsonObject
+    var
+        Value: JsonToken;
+    begin
+        Result := RequestWithout(Request, FieldName);
+        Value.ReadFrom(Literal);
+        Result.Add(FieldName, Value);
+    end;
+
+    /// <summary>Returns a copy of the request without one field (#296).</summary>
+    procedure RequestWithout(Request: JsonObject; FieldName: Text) Result: JsonObject
+    begin
+        Result := Request.Clone().AsObject();
+        if Result.Contains(FieldName) then
+            Result.Remove(FieldName);
+    end;
+
+    /// <summary>Sends one successful write in 1033 and another in 1039 and requires every answer field in the help (#296).</summary>
+    procedure AssertWritesInHelp(MessageType: Enum "Message Type ori"; English: JsonObject; Icelandic: JsonObject)
+    begin
+        AssertAnswerInHelp(MessageType, DispatchInLanguage(1033, MessageType, English), '');
+        AssertAnswerInHelp(MessageType, DispatchInLanguage(1039, MessageType, Icelandic), '');
+    end;
+
+    /// <summary>Sends the call with the root option strict in 1033 and 1039 and requires the refusal in the help (#296).</summary>
+    procedure AssertStrictCallInHelp(MessageType: Enum "Message Type ori"; Request: JsonObject; ExpectedCode: Text)
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        RequestText: Text;
+        ResponseText: Text;
+        Response: JsonObject;
+        LanguageId: Integer;
+        PreviousLanguage: Integer;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        Request.WriteTo(RequestText);
+        foreach LanguageId in SupportedLanguages() do begin
+            GlobalLanguage(LanguageId);
+            Clear(RequestContent);
+            Clear(ResponseContent);
+            Clear(Response);
+            RequestContent.AddText(RequestText);
+            Commit();
+            Dispatcher.ExecuteStrict(MessageType, "Message Version ori"::"1.0", '', 'XPROJECTS296', 'application/json', RequestContent, ResponseContent, ContentType, false);
+            ResponseContent.GetSubText(ResponseText, 1);
+            Response.ReadFrom(ResponseText);
+            AssertAnswerInHelp(MessageType, Response, ExpectedCode);
+        end;
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    /// <summary>Turns Projects off and then only the domains off, and requires each refusal in the help in 1033 and 1039 (#296).</summary>
+    /// <param name="MessageType">The message type to call.</param>
+    /// <param name="Request">A valid request. Every call is refused, so nothing is written.</param>
+    /// <param name="ProjectsOffCode">The refusal code when Projects is off for the company, or empty when the type checks only its domain and still answers.</param>
+    procedure AssertGatesInHelp(MessageType: Enum "Message Type ori"; Request: JsonObject; ProjectsOffCode: Text)
+    var
+        Setup: Record "Projects Setup ori";
+    begin
+        EnableAllDomains();
+        Setup.Get();
+        Setup.Enabled := false;
+        Setup.Modify(true);
+        AssertCallInHelp(MessageType, Request, ProjectsOffCode);
+        Setup.Get();
+        Setup.Enabled := true;
+        Setup.SetAllDomains(false);
+        Setup.Modify(true);
+        AssertCallInHelp(MessageType, Request, 'PreconditionFailed');
+        EnableAllDomains();
+    end;
+
+    /// <summary>
+    /// Requires a complete help in 1033 and 1039 (#296): every answer field has a description, no two codes share a
+    /// condition, each code is listed once in English, and the removed codes stay out.
+    /// </summary>
+    /// <param name="MessageType">The message type to read.</param>
+    /// <param name="RemovedCodes">Comma-separated codes the type never returns.</param>
+    procedure AssertHelpComplete(MessageType: Enum "Message Type ori"; RemovedCodes: Text)
+    var
+        Assert: Codeunit "Library Assert";
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Served: JsonObject;
+        Entry: JsonToken;
+        Conditions: List of [Text];
+        Condition: Text;
+        RemovedCode: Text;
+        LanguageId: Integer;
+        PreviousLanguage: Integer;
+    begin
+        AssertErrorHelpOncePerCode(MessageType);
+        PreviousLanguage := GlobalLanguage();
+        foreach LanguageId in SupportedLanguages() do begin
+            GlobalLanguage(LanguageId);
+            Clear(Served);
+            Assert.IsTrue(ContractMgt.GetContract(MessageType, Served), 'Help contract: ' + Format(MessageType));
+            foreach Entry in Served.GetObject('response').GetArray('fields') do
+                Assert.AreNotEqual('', Entry.AsObject().GetText('description', true), 'Description of ' + Entry.AsObject().GetText('name') + ': ' + Format(MessageType));
+            Clear(Conditions);
+            foreach Entry in ErrorHelp(LanguageId, MessageType) do begin
+                Condition := Entry.AsObject().GetText('when');
+                Assert.AreNotEqual('', Condition, 'Condition of ' + Entry.AsObject().GetText('code') + ': ' + Format(MessageType));
+                Assert.IsFalse(Conditions.Contains(Condition), 'Two codes share a condition: ' + Format(MessageType) + ' ' + Condition);
+                Conditions.Add(Condition);
+            end;
+        end;
+        GlobalLanguage(PreviousLanguage);
+        if RemovedCodes <> '' then
+            foreach RemovedCode in RemovedCodes.Split(',') do
+                Assert.IsFalse(HelpListsCode(MessageType, RemovedCode), 'The type never returns ' + RemovedCode + ': ' + Format(MessageType));
+    end;
+
+    /// <summary>Returns one chapter of the English help as text (#296).</summary>
+    procedure HelpChapter(MessageType: Enum "Message Type ori"; Chapter: Text) Result: Text
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Served: JsonObject;
+        Value: JsonToken;
+        PreviousLanguage: Integer;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        if ContractMgt.GetContract(MessageType, Served) then
+            if Served.Get(Chapter, Value) then
+                Value.WriteTo(Result);
+        GlobalLanguage(PreviousLanguage);
+    end;
+
 }

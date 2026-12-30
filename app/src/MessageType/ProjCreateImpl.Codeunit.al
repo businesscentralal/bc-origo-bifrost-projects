@@ -88,6 +88,7 @@ codeunit 70013505 "Proj. Create Impl ori" implements "Msg Interface ori", "Msg D
         Clear(ResponseField);
         ResponseField.Add('name', 'projectNo');
         ResponseField.Add('type', 'string');
+        ResponseField.Add('description', 'The number of the new project, from projectNo.');
         Fields.Add(ResponseField);
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
@@ -100,9 +101,11 @@ codeunit 70013505 "Proj. Create Impl ori" implements "Msg Interface ori", "Msg D
         Contract: Codeunit "Projects Contract ori";
     begin
         Errors := Contract.ErrorsWithMissing('A required key is missing or empty, or billToCustomerNo is not sent with copyTasksFrom or tasks.', 'Supply the key named by parameter.');
+        Contract.ReplaceEntry(Errors, 'InvalidParameterFormat', CodeContract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'A key has the wrong JSON type, length, date or enum value; a copy option is sent without copyTasksFrom; or fromTaskNo is higher than toTaskNo.', 'Use the declared parameter schema; send the copy options only with copyTasksFrom, and a fromTaskNo that is not higher than toTaskNo.'));
+        Contract.AddUnknownKey(Errors, false);
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'copyTasksFrom, billToCustomerNo, currencyCode or tasks.taskNo with operation Update names a record that does not exist.', 'Send an existing record in the key named by parameter.'));
-        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'tasks sends the same new task number twice. Nothing was written.', 'Send each new task number once.'));
-        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The project would start after it ends. Nothing was written.', 'Send startingDate and endingDate in the right order.'));
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'tasks sends the same new task number twice, or the Projects domain of this type is turned off for this company. Nothing was written.', 'Send each new task number once. Ask an administrator to turn the domain on in Projects Setup.'));
+        Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The project would start after it ends, or Projects is turned off for this company. Nothing was written.', 'Send startingDate and endingDate in the right order. Enable Projects in Projects Setup.'));
         Errors.Add(CodeContract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, 'copyTasksFrom was sent together with tasks.', 'Send either copyTasksFrom or tasks; copy first and then call Projects.Task.Create, or create with tasks and then call Projects.Task.CopyFrom.'));
         exit(true);
     end;

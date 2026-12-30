@@ -85,42 +85,47 @@ codeunit 70013539 "Proj. Archive Impl ori" implements "Msg Interface ori", "Msg 
         exit(true);
     end;
 
-    /// <summary>Describes per-resource/per-period response rows.</summary>
+    /// <summary>Describes the archived project and the new version.</summary>
     procedure GetResponse(var Response: JsonObject): Boolean
     var
         Contract: Codeunit "Msg Contract Mgt ori";
         Fields: JsonArray;
-        DescriptionLbl: Label 'The new archived version number, or archived versions including tasks and planning lines when versionNo selects one version.', Comment = 'is-IS=Númer nýrrar vistaðrar útgáfu eða vistaðar útgáfur með verkhlutum og áætlunarlínum þegar versionNo velur eina útgáfu.';
+        ProjectTxt: Label 'The archived project, from projectNo.', Locked = true;
+        VersionTxt: Label 'Number of the archived version that this call created.', Locked = true;
     begin
-        Fields.Add(Contract.Parameter('versionNo', 'integer', true, DescriptionLbl));
+        Fields.Add(Contract.ResponseField('projectNo', 'string', ProjectTxt));
+        Fields.Add(Contract.ResponseField('versionNo', 'integer', VersionTxt));
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
         exit(true);
     end;
 
-    /// <summary>Describes stable refusal codes and corrective next steps.</summary>
+    /// <summary>Documents the refusals, one entry per code (#296).</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         Contract: Codeunit "Msg Contract Mgt ori";
-        NotFoundHelpLbl: Label 'projectNo does not identify an existing project.', Locked = true;
-        NotFoundStepLbl: Label 'Send the number of an existing project.', Locked = true;
-        InvalidLbl: Label 'The named parameter is invalid or missing.', Comment = 'is-IS=Tilgreint viðfang er ógilt eða vantar.';
-        MissingLbl: Label 'Send the parameter named in the refusal.', Comment = 'is-IS=Sendu viðfangið sem nefnt er í synjuninni.';
-        FormatLbl: Label 'Use the parameter type and length listed in the help.', Comment = 'is-IS=Notaðu gagnategund og lengd viðfangs sem tilgreind eru í hjálpinni.';
-        UnknownLbl: Label 'Remove the unknown parameter.', Comment = 'is-IS=Fjarlægðu óþekkta viðfangið.';
-        VersionLbl: Label 'List versions with Projects.ProjectArchive.Get.', Comment = 'is-IS=Sýndu útgáfur með Projects.ProjectArchive.Get.';
-        SetupLbl: Label 'Turn on Archive Projects in Jobs Setup.', Comment = 'is-IS=Kveiktu á vistun verkefnaútgáfa í uppsetningu verkefna.';
-        PermissionsLbl: Label 'Ask an administrator for BIFROST Full ori to archive, or BIFROST Read ori to read archives, and the native project permissions.', Comment = 'is-IS=Biddu kerfisstjóra um BIFROST Full ori til að vista útgáfu eða BIFROST Read ori til að lesa vistaðar útgáfur og innbyggðar verkefnaheimildir.';
-        NativeLbl: Label 'Correct the native validation error and retry; the failed archive is rolled back.', Comment = 'is-IS=Leiðréttu innbyggðu villuna og reyndu aftur; misheppnuð vistun er afturkölluð.';
+        MissingParameterWhenTxt: Label 'projectNo is missing or empty.', Locked = true;
+        MissingParameterFixTxt: Label 'Send projectNo.', Locked = true;
+        InvalidParameterFormatWhenTxt: Label 'projectNo is not text or is longer than 20 characters.', Locked = true;
+        InvalidParameterFormatFixTxt: Label 'Send projectNo as text of at most 20 characters.', Locked = true;
+        UnknownParameterWhenTxt: Label 'data has a key this type does not declare. Always refused; nothing is written.', Locked = true;
+        UnknownParameterFixTxt: Label 'Remove the key named by parameter.', Locked = true;
+        RecordNotFoundWhenTxt: Label 'The project in projectNo does not exist.', Locked = true;
+        RecordNotFoundFixTxt: Label 'Send the number of an existing project in projectNo.', Locked = true;
+        PreconditionFailedWhenTxt: Label 'Archive Projects is Never in Jobs Setup, or Jobs Setup does not exist; or the Projects domain of this type is turned off for this company.', Locked = true;
+        PreconditionFailedFixTxt: Label 'Turn on Archive Projects in Jobs Setup. Ask an administrator to turn the domain on in Projects Setup.', Locked = true;
+        PermissionDeniedWhenTxt: Label 'You lack BIFROST Full ori or the native permissions to read the project and write its archive, or Projects is turned off for this company.', Locked = true;
+        PermissionDeniedFixTxt: Label 'Ask an administrator for BIFROST Full ori and the native project permissions. Enable Projects in Projects Setup.', Locked = true;
+        BusinessCentralErrorWhenTxt: Label 'Business Central stops the archiving with its own error. Everything is rolled back.', Locked = true;
+        BusinessCentralErrorFixTxt: Label 'Correct the reported Business Central error and retry.', Locked = true;
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, InvalidLbl, MissingLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, InvalidLbl, FormatLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, InvalidLbl, UnknownLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidLbl, VersionLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundHelpLbl, NotFoundStepLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, InvalidLbl, SetupLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, InvalidLbl, PermissionsLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, InvalidLbl, NativeLbl));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingParameterWhenTxt, MissingParameterFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, InvalidParameterFormatWhenTxt, InvalidParameterFormatFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownParameterWhenTxt, UnknownParameterFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, RecordNotFoundWhenTxt, RecordNotFoundFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, PreconditionFailedWhenTxt, PreconditionFailedFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionDeniedWhenTxt, PermissionDeniedFixTxt));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, BusinessCentralErrorWhenTxt, BusinessCentralErrorFixTxt));
         exit(true);
     end;
 
@@ -169,12 +174,12 @@ codeunit 70013539 "Proj. Archive Impl ori" implements "Msg Interface ori", "Msg 
         exit(true);
     end;
 
-    /// <summary>Explains calendar boundaries, scope and allocation quantities.</summary>
+    /// <summary>Explains the setup requirement and where to read versions.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Archiving requires Archive Projects to be enabled in Jobs Setup. Each successful archive call creates a new version through the native action and commits the isolated operation. Read requests never write; omit versionNo to list versions, or pass a positive versionNo to include its tasks and planning lines. Restoring and deleting archives are not supported.', Comment = 'is-IS=Vistun útgáfu krefst þess að kveikt sé á vistun verkefnaútgáfa í uppsetningu verkefna. Hvert heppnað vistunarkall býr til nýja útgáfu með innbyggðri aðgerð og staðfestir einangruðu aðgerðina. Lesbeiðnir skrifa aldrei; slepptu versionNo til að sýna útgáfur eða sendu jákvætt versionNo til að fá verkhluta og áætlunarlínur útgáfunnar. Endurheimt og eyðing vistaðra útgáfa eru ekki studdar.';
+        NotesTxt: Label 'Archiving requires Archive Projects to be enabled in Jobs Setup. Each successful call creates a new version of the project with its tasks and planning lines through the native action. To list or read archived versions use Projects.ProjectArchive.Get. Restoring and deleting archives are not supported.', Locked = true;
     begin
-        Notes := NotesLbl;
+        Notes := NotesTxt;
         exit(true);
     end;
 

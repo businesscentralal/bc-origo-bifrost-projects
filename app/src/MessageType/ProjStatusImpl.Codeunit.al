@@ -88,6 +88,7 @@ codeunit 70013516 "Proj. Status Impl ori" implements "Msg Interface ori", "Msg D
         Clear(Field);
         Field.Add('name', 'projectNo');
         Field.Add('type', 'string');
+        Field.Add('description', 'The project whose status or blocked value was changed, from projectNo.');
         Fields.Add(Field);
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
@@ -97,14 +98,17 @@ codeunit 70013516 "Proj. Status Impl ori" implements "Msg Interface ori", "Msg D
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         Contract: Codeunit "Msg Contract Mgt ori";
+        ProjectsContract: Codeunit "Projects Contract ori";
     begin
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'Neither status nor blocked was sent, or projectNo is missing.', 'Send projectNo and at least one of status or blocked.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'projectNo, status or blocked has the wrong type, length or enum value.', 'Send status as Planning, Quote, Open or Completed and blocked as None, Posting or All.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MultipleErrors, 'Several of projectNo, status and blocked are invalid.', 'Correct every entry in errors and retry.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller lacks the native table permission.', 'Ask an administrator for the required Business Central role.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The project in projectNo does not exist.', 'Send an existing project in projectNo.'));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'status Completed was refused because the project has time sheet lines that are not posted. Nothing was changed.', 'Post or delete the time sheet lines named in nextStep, then send status again.'));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'status Completed was refused because the project has time sheet lines that are not posted, or the Projects domain of this type is turned off for this company. Nothing was changed.', 'Post or delete the time sheet lines named in nextStep, then send status again. Ask an administrator to turn the domain on in Projects Setup.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central refuses the status or blocked change.', 'Correct the reported native validation error; the operation is rolled back.'));
+        ProjectsContract.AddUnknownKey(Errors, false);
+        ProjectsContract.AddProjectsOff(Errors);
         exit(true);
     end;
     /// <summary>Documents transactional native writes.</summary>

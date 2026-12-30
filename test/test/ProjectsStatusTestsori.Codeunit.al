@@ -274,4 +274,24 @@ codeunit 97105 "Projects Status Tests ori"
         end;
         GlobalLanguage(PreviousLanguage);
     end;
+
+    /// <summary>#296: every code and field that Project.SetStatus returns is in its help in 1033 and 1039.</summary>
+    [Test]
+    procedure Scenario_296_AC1_SetStatusHelp()
+    var
+        Source: JsonObject;
+        Request: JsonObject;
+    begin
+        Source := Library.NewProjectRequest();
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.Create", Source), 'Success');
+        Request.Add('projectNo', Source.GetText('projectNo'));
+        Request.Add('status', 'Open');
+        Library.AssertWritesInHelp("Message Type ori"::"Projects.Project.SetStatus", Request, Library.RequestWith(Request, 'status', '"Quote"'));
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.SetStatus", Library.RequestWithout(Request, 'status'), 'MissingParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.SetStatus", Library.RequestWith(Request, 'status', '"Released"'), 'InvalidParameterFormat');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.SetStatus", Library.RequestWith(Request, 'unknownKey', '1'), 'UnknownParameter');
+        Library.AssertCallInHelp("Message Type ori"::"Projects.Project.SetStatus", Library.RequestWith(Request, 'projectNo', '"XDOESNOTEXIST"'), 'RecordNotFound');
+        Library.AssertGatesInHelp("Message Type ori"::"Projects.Project.SetStatus", Request, 'InvalidParameter');
+        Library.AssertHelpComplete("Message Type ori"::"Projects.Project.SetStatus", '');
+    end;
 }
