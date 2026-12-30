@@ -92,7 +92,7 @@
 
 ## Issue #117 object ledger
 
-- Page extension 70013504 `Bifrost Projects Setup ori`: Related menu setup link; no permission grants.
+- Page extension 70013504 `Bifrost Projects Setup ori`: Related menu setup link; no permission grants. #342 adds Technician Setup (Setup) and Time Sheet Usage Lines (Tools), because these pages, Projects Setup and the setup guide have `UsageCategory = None`.
 - Tests in codeunit 97191 `Projects Domain Tests ori` (the 97100–97199 test range is full): Related-menu TestPage invocation in both languages, including missing setup.
 
 ## Issue #128 object ledger
