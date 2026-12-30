@@ -385,7 +385,7 @@ codeunit 95002 "Proj. Usage Event Tests ori"
         // An unchanged status is not even looked up.
         Statements := SessionInformation.SqlStatementsExecuted();
         ProjectsEvents.ReportUsageChange(Usage, Usage.Status::Approved);
-        Assert.AreEqual(0, SessionInformation.SqlStatementsExecuted() - Statements, 'No change, no read.');
+        Assert.IsTrue(SessionInformation.SqlStatementsExecuted() = Statements, 'No change, no read.');
     end;
 
     [Test]
