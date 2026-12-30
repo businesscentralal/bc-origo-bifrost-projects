@@ -7,7 +7,7 @@ page 70013400 "TS Usage Lines ori"
     PageType = List;
     ContextSensitiveHelpPage = 'ts-usage-lines';
     ApplicationArea = All;
-    UsageCategory = Lists;
+    UsageCategory = None;
     SourceTable = "TS Usage Line ori";
     Editable = false;
     InsertAllowed = false;

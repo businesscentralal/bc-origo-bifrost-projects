@@ -10,7 +10,7 @@ page 70013482 "Projects Setup Wizard ori"
     PageType = NavigatePage;
     Caption = 'Set up Bifrost Projects', Comment = 'is-IS=Setja upp Bifröst verkefni';
     ApplicationArea = All;
-    UsageCategory = Administration;
+    UsageCategory = None;
     ContextSensitiveHelpPage = 'projects';
     SourceTable = "Projects Setup ori";
     SourceTableTemporary = true;

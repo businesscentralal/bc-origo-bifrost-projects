@@ -7,7 +7,7 @@ page 70013471 "Proj. Technician Setup ori"
     PageType = List;
     ContextSensitiveHelpPage = 'technician-setup';
     ApplicationArea = All;
-    UsageCategory = Administration;
+    UsageCategory = None;
     SourceTable = "Proj. Technician Setup ori";
 
     layout

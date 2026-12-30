@@ -459,6 +459,61 @@ codeunit 97158 "Proj. Create Copy Tests ori"
         Assert.AreNotEqual('PreconditionFailed', Library.ExecuteNative("Message Type ori"::"Projects.Project.Create", Request).GetText('code'), 'A used project number is not reported as a used task');
     end;
 
+    [Test]
+    procedure Issue291_TasksWithoutCustomer_AreMissingParameter()
+    var
+        Project: Record Job;
+        Source: JsonObject;
+        Request: JsonObject;
+        TaskRequest: JsonObject;
+        Tasks: JsonArray;
+        TargetNo: Code[20];
+    begin
+        Source := NewSource();
+        TargetNo := NewTargetNo();
+        Request := TargetRequest(TargetNo, Source.GetText('projectNo'));
+        Request.Remove('billToCustomerNo');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Project.Create", Request, "Bifrost Error Code ori"::MissingParameter, 'billToCustomerNo');
+        Request.Remove('copyTasksFrom');
+        TaskRequest.Add('taskNo', 'X100');
+        Tasks.Add(TaskRequest);
+        Request.Add('tasks', Tasks);
+        Request.Add('billToCustomerNo', '');
+        Library.AssertDocumentedRefusal("Message Type ori"::"Projects.Project.Create", Request, "Bifrost Error Code ori"::MissingParameter, 'billToCustomerNo');
+        Assert.IsFalse(Project.Get(TargetNo), 'Nothing created');
+        // An empty task list needs no customer.
+        Tasks.RemoveAt(0);
+        Request.Replace('tasks', Tasks);
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.Create", Request), 'Success');
+    end;
+
+    [Test]
+    procedure Issue291_HelpCopyExample_RunsWithOwnNumbers()
+    var
+        Task: Record "Job Task";
+        CreateImpl: Codeunit "Proj. Create Impl ori";
+        Source: JsonObject;
+        Request: JsonObject;
+        Examples: JsonArray;
+        Example: JsonToken;
+        Data: JsonToken;
+        TargetNo: Code[20];
+    begin
+        Source := NewSource();
+        TargetNo := NewTargetNo();
+        CreateImpl.GetExamples(Examples);
+        Examples.Get(Examples.Count() - 1, Example);
+        Example.AsObject().Get('data', Data);
+        Request := Data.AsObject().Clone().AsObject();
+        Request.Replace('projectNo', TargetNo);
+        Request.Replace('billToCustomerNo', Source.GetText('projectNo'));
+        Request.Replace('copyTasksFrom', Source.GetText('projectNo'));
+        Request.Replace('fromTaskNo', 'X200');
+        Request.Replace('toTaskNo', 'X200');
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.Project.Create", Request), 'Success');
+        Assert.IsTrue(Task.Get(TargetNo, 'X200'), 'The example copied the task');
+    end;
+
     local procedure NewCurrency(var Currency: Record Currency)
     var
         ExchangeRate: Record "Currency Exchange Rate";
