@@ -10479,6 +10479,30 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Uppsetning verkefna</note>
           <note from="Xliff Generator" annotates="general" priority="3">PageExtension Bifrost Projects Setup ori - Action ProjectsSetup - Property Caption</note>
         </trans-unit>
+        <trans-unit id="PageExtension 4255452238 - Action 2787468364 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 859178725">
+          <source>Open the van location and default bin of each technician.</source>
+          <target>Opna bílstaðsetningu og sjálfgefið hólf hvers tæknimanns.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Opna bílstaðsetningu og sjálfgefið hólf hvers tæknimanns.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension Bifrost Projects Setup ori - Action ProjTechnicianSetup - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 4255452238 - Action 2787468364 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 859178725">
+          <source>Technician Setup</source>
+          <target>Uppsetning tæknimanna</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Uppsetning tæknimanna</note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension Bifrost Projects Setup ori - Action ProjTechnicianSetup - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 4255452238 - Action 790572590 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 859178725">
+          <source>Open the items and resources recorded as used on time sheets.</source>
+          <target>Opna vörur og forða sem skráð eru sem notkun á tímaskýrslum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Opna vörur og forða sem skráð eru sem notkun á tímaskýrslum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension Bifrost Projects Setup ori - Action TimeSheetUsageLines - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 4255452238 - Action 790572590 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 859178725">
+          <source>Time Sheet Usage Lines</source>
+          <target>Notkunarlínur tímaskýrslna</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notkunarlínur tímaskýrslna</note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension Bifrost Projects Setup ori - Action TimeSheetUsageLines - Property Caption</note>
+        </trans-unit>
         <trans-unit id="PageExtension 2618994456 - Control 2424190774 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 1257057922">
           <source>Specifies the date of the time entry that this line invoices.</source>
           <target>Tilgreinir dagsetningu tímafærslunnar sem þessi lína reikningsfærir.</target>

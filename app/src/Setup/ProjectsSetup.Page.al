@@ -8,7 +8,7 @@ page 70013500 "Projects Setup ori"
     ContextSensitiveHelpPage = 'projects';
     PageType = Card;
     SourceTable = "Projects Setup ori";
-    UsageCategory = Administration;
+    UsageCategory = None;
     layout
     {
         area(Content)
