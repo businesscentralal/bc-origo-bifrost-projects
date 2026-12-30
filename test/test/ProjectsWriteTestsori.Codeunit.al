@@ -965,4 +965,14 @@ codeunit 97101 "Projects Write Tests ori"
         Assert.IsTrue(Library.HelpChapter("Message Type ori"::"Projects.PlanningLine.Update", 'parameters').Contains('runs the standard price lookup'), 'The quantity field tells about the price lookup.');
         Assert.IsTrue(Library.HelpChapter("Message Type ori"::"Projects.PlanningLine.Update", 'parameters').Contains('Send unitCost and unitPrice in the same call'), 'The quantity field tells how to set the prices.');
     end;
+
+    /// <summary>#296: nested planning lines tell about the price lookup only where the call can change an existing line.</summary>
+    [Test]
+    procedure Scenario_296_AC2_NestedQuantityHelp()
+    begin
+        Assert.IsFalse(Library.HelpChapter("Message Type ori"::"Projects.Project.Create", 'parameters').Contains('price lookup'), 'Project.Create only makes new planning lines.');
+        Assert.IsFalse(Library.HelpChapter("Message Type ori"::"Projects.Task.Create", 'parameters').Contains('price lookup'), 'Task.Create only makes new planning lines.');
+        Assert.IsTrue(Library.HelpChapter("Message Type ori"::"Projects.Project.Update", 'parameters').Contains('On an existing line a new quantity'), 'Project.Update can change an existing planning line.');
+        Assert.IsTrue(Library.HelpChapter("Message Type ori"::"Projects.Task.Update", 'parameters').Contains('On an existing line a new quantity'), 'Task.Update can change an existing planning line.');
+    end;
 }

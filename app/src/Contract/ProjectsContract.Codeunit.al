@@ -70,7 +70,7 @@ codeunit 70013504 "Projects Contract ori"
                         Result.Add(DecorateParameter(ContractMgt.Parameter('endingDate', 'date', false, 'Native ending date in ISO format YYYY-MM-DD.'), 'date', 0, ''));
                         Result.Add(DecorateParameter(ContractMgt.Parameter('currencyCode', 'string', false, 'Native currency code; empty uses local currency.'), 'string', 10, ''));
                         Entry := ContractMgt.Parameter('tasks', 'array', false, 'New nested records inheriting the parent keys. On Create a non-empty list needs billToCustomerNo.');
-                        Entry.Add('children', Parameters('Task', 'Create', true));
+                        Entry.Add('children', Parameters('Task', Operation, true));
                         Result.Add(Entry);
                         if (Operation = 'Create') and not Nested then begin
                             Result.Add(DecorateParameter(ContractMgt.Parameter('copyTasksFrom', 'string', false, 'Existing project number to copy tasks from into the new project; cannot be combined with tasks. Needs billToCustomerNo.'), 'string', 20, ''));
@@ -92,7 +92,7 @@ codeunit 70013504 "Projects Contract ori"
                         Result.Add(DecorateParameter(ContractMgt.Parameter('totaling', 'string', false, 'Native task-number totaling filter for a total task.'), 'string', 250, ''));
                         Result.Add(DecorateParameter(ContractMgt.Parameter('indentation', 'integer', false, 'Native task indentation level as a nonnegative integer.'), 'integer', 0, ''));
                         Entry := ContractMgt.Parameter('planningLines', 'array', false, 'New nested records inheriting the parent keys.');
-                        Entry.Add('children', Parameters('PlanningLine', 'Create', true));
+                        Entry.Add('children', Parameters('PlanningLine', Operation, true));
                         Result.Add(Entry);
                     end;
                 end;
@@ -111,7 +111,7 @@ codeunit 70013504 "Projects Contract ori"
                         Result.Add(DecorateParameter(ContractMgt.Parameter('description', 'string', false, 'Native description; omitted on update preserves the current value.'), 'string', 100, ''));
                         Result.Add(DecorateParameter(ContractMgt.Parameter('planningDate', 'date', false, 'Native planning date in ISO format YYYY-MM-DD.'), 'date', 0, ''));
                         Result.Add(DecorateParameter(ContractMgt.Parameter('unitOfMeasureCode', 'string', false, 'Native unit of measure code for the selected resource or item.'), 'string', 10, ''));
-                        Result.Add(DecorateParameter(ContractMgt.Parameter('quantity', 'number', false, QuantityText(Nested or (Operation = 'Update'))), 'number', 0, ''));
+                        Result.Add(DecorateParameter(ContractMgt.Parameter('quantity', 'number', false, QuantityText(Operation = 'Update')), 'number', 0, ''));
                         Result.Add(DecorateParameter(ContractMgt.Parameter('unitCost', 'number', false, 'Native unit cost; field validation recalculates dependent amounts.'), 'number', 0, ''));
                         Result.Add(DecorateParameter(ContractMgt.Parameter('unitPrice', 'number', false, 'Native unit price; field validation recalculates dependent amounts.'), 'number', 0, ''));
                     end;

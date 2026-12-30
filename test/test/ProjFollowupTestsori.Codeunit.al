@@ -1325,6 +1325,8 @@ codeunit 97198 "Proj. Follow-up Tests ori"
         AssertOwnFields296("Message Type ori"::"Projects.FollowUp.Reject", 'requestId,requestStatus,request,summary');
         Assert.IsFalse(Library.HelpChapter("Message Type ori"::"Projects.FollowUp.Request", 'parameters').Contains('newTask'), 'The taskNo text of Request does not describe Convert.');
         Assert.IsTrue(Library.HelpChapter("Message Type ori"::"Projects.FollowUp.Convert", 'parameters').Contains('newTask'), 'The taskNo text of Convert names its targets.');
+        Assert.IsTrue(Library.HelpChapter("Message Type ori"::"Projects.FollowUp.List", 'examples').Contains('1 follow-up requests returned.'), 'The example of List shows the summary that the call returns.');
+        Assert.IsTrue(Library.HelpChapter("Message Type ori"::"Projects.FollowUp.List", 'errors').Contains('own no resource that uses time sheets; you are not a manager and resourceNo names'), 'List separates the causes of PermissionDenied.');
     end;
 
     local procedure AssertOwnFields296(MessageType: Enum "Message Type ori"; FieldNames: Text)
