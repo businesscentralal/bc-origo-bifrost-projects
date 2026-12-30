@@ -436,6 +436,23 @@ States: Open, Submitted, Approved, Rejected, Transferred, Posted. Transferred me
 
 Journal mapping: an item line goes to the Item Journal (negative adjustment), a resource line to the Resource Journal (usage). A line whose time sheet line has a project goes to the Job Journal. Send `itemTemplate`/`itemBatch`, `resourceTemplate`/`resourceBatch` or `jobTemplate`/`jobBatch` for each kind present. Transfer and Reverse need write access to those journal tables and are refused with a next step otherwise. Owner `Projects.Usage.Register/Submit/List` calls accept `BIFROST Read ori` + `PROJ FIELD TECH ori` without journal permissions. Approver and back-office actions use `BIFROST Full ori` + `PROJ USAGE ori` (`BIFROST Read ori` + `PROJ USAGE ori` suffices for List); `PROJ USAGE ori` grants the Base Application time sheet, item, resource, journal and ledger data. The journal document number is `TSU` plus the entry number (`TSR` for a reversal).
 
+## Events that can start a playbook
+
+Projects reports three events through Foundation (`Bifrost Event Type ori`). A listener such as Orchestrator can start a playbook from them. Projects depends on Foundation only: without a listener nothing changes in the app.
+
+| Event | Main record | Reported when | Values | Example filter (`tableView`) |
+|---|---|---|---|---|
+| Field Visit Completed | `Proj. Field Visit ori` | A field visit gets the status Completed. Start, stop, sign and unlock give no event. | `projectNo`, `taskNo` | `WHERE(Project No.=CONST(PR00100))` |
+| Follow-up Request Status Changed | `Proj. Follow-up Request ori` | A request is created (empty to Open), converted or rejected. | `oldStatus`, `newStatus`, `projectNo`, `taskNo`, `convertedTaskNo` | `WHERE(Status=CONST(Converted))` |
+| Time Sheet Usage Status Changed | `TS Usage Line ori` | A usage line is created (empty to Open, also from a field visit or the van), submitted, approved, rejected, transferred to a journal or posted, or goes back to Approved because its journal line is deleted. | `oldStatus`, `newStatus`, `projectNo`, `taskNo` | `WHERE(Status=CONST(Approved))` |
+
+- **Values:** every value is text and always present. The statuses are the English names whatever the language of the user. `oldStatus` is empty for a new record, and `convertedTaskNo` is empty until the request is converted. No name, resource, quantity, hours, signature, note, comment or approver is sent. A playbook that needs them reads the record with its own rights.
+- **Project of a usage line:** it is read from the time sheet line, or from the archived line. It is empty when the line is not for a project, no longer exists, or the user may not read time sheets. The usage table has no project field, so **usage events cannot be filtered by project**.
+- **Status in a filter:** the filter sees the record as it was at the event. The record can have changed again when the playbook runs, so use `newStatus` from the request.
+- **No event** when the status does not change (a reversal keeps Posted), when a request is refused or answered again for the same `clientRequestId`, for a posting preview, and for `Projects.FollowUp.Convert` with `preview: true`.
+- **One event for each line.** Approving or posting many lines gives one event for each. Orchestrator turns an event line off after 1000 events in an hour, so an event line for usage should have a filter.
+- **When a listener fails:** the event is reported after the change is written, in the same transaction, and immediate execution is never allowed. A listener must contain its own errors. If it does not, the message call answers with an error and its changes are rolled back, or the journal posting stops.
+
 ## Read a time sheet
 
 ```json

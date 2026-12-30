@@ -5,7 +5,7 @@
     {
       "id": "AS0084",
       "action": "None",
-      "justification": "The test app uses its own object ID range 97100..97199, which is outside the AppSource ranges. It is not published to AppSource."
+      "justification": "The test app uses its own object ID range 97100..97199 and 95000..95099, which is outside the AppSource ranges. It is not published to AppSource."
     },
     {
       "id": "AS0092",

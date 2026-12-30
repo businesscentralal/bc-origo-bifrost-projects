@@ -6,6 +6,10 @@ using Origo.Bifrost;
 permissionsetextension 70013500 "Projects Read ori" extends "BIFROST Read ori"
 {
     Permissions =
+        codeunit "Projects Events ori" = X,
+        codeunit "Proj. Visit Completed Evt ori" = X,
+        codeunit "Proj. Follow-up Status Evt ori" = X,
+        codeunit "TS Usage Status Evt ori" = X,
         codeunit "Projects App Status ori" = X,
         codeunit "Projects App Status Subs ori" = X,
         codeunit "Proj. FU Req Impl ori" = X,

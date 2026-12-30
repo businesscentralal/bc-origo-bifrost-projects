@@ -36,11 +36,13 @@ codeunit 70013453 "Proj. Follow-up Runner ori"
         Task: Record "Job Task";
         Planning: Record "Job Planning Line";
         Result: Codeunit "Proj. Follow-up Result ori";
+        ProjectsEvents: Codeunit "Projects Events ori";
         Request: JsonObject;
         Response: JsonObject;
         Created: JsonObject;
         OriginalRequest: JsonObject;
         Steps: JsonArray;
+        OldStatus: Enum "Proj. Follow-up Status ori";
         Operation: Integer;
         Preview: Boolean;
     begin
@@ -65,6 +67,7 @@ codeunit 70013453 "Proj. Follow-up Runner ori"
                 exit;
         end else begin
             Header.Get(Mgt.IntegerValue(Request, 'requestId'));
+            OldStatus := Header.Status;
             if Operation = 3 then begin
                 OriginalRequest := Mgt.ToJson(Header);
                 Convert(Header, Request, Created);
@@ -79,6 +82,9 @@ codeunit 70013453 "Proj. Follow-up Runner ori"
             Header."Decided By" := UserSecurityId();
             Header."Decided At" := CurrentDateTime();
             Header.Modify(true);
+            // A preview is rolled back below, so nobody may act on it.
+            if not Preview then
+                ProjectsEvents.ReportFollowUpChange(Header, OldStatus);
         end;
         Response := ResponseFor(Header);
         if Operation = 3 then begin
@@ -101,6 +107,7 @@ codeunit 70013453 "Proj. Follow-up Runner ori"
         Line: Record "Proj. Follow-up Req. Line ori";
         Item: Record Item;
         Staging: Codeunit "Blob Staging ori";
+        ProjectsEvents: Codeunit "Projects Events ori";
         TempBlob: Codeunit "Temp Blob";
         Token: JsonToken;
         Child: JsonObject;
@@ -163,6 +170,7 @@ codeunit 70013453 "Proj. Follow-up Runner ori"
                 CopyStream(OutStr, InStr);
                 Line.Insert(true);
             end;
+        ProjectsEvents.ReportNewFollowUp(Header);
         exit(true);
     end;
 

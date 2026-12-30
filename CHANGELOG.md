@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### #270
+
+- Projects reports three events that a listener such as Orchestrator can start a playbook from: **Field Visit Completed**, **Follow-up Request Status Changed** and **Time Sheet Usage Status Changed**. Each change of status gives one event; posting previews, unchanged statuses and refused requests give none. The events hold project, task and status only, no personal data. Without a listener nothing changes. See `docs/projects.md`, "Events that can start a playbook".
+- A temporary item, resource or project ledger entry no longer marks a usage line as posted.
+- New app objects: enum extension 70013492 (values 70013492, 70013493 and 70013495) and codeunits 70013492, 70013493, 70013495 and 70013496. New test codeunits 95000-95005; the test app now also uses 95000-95099. Needs Foundation 28.0.26.
+
 ### #344
 
 - Help only, no change in behaviour. The 22 message types that had no `examples` chapter now show a request and its answer, in English in both languages: `Projects.Project.Update/Copy/SetStatus`, `Projects.Task.Create/Update`, `Projects.PlanningLine.Create/Update`, `Projects.Statistics.Get`, `Projects.BudgetVsActual.Get`, `Projects.Usage.Get/Link/Register/Submit/Approve/Reject/Transfer/Reverse/List` and `Projects.WIP.Calculate/Get/PreviewPost/Post`. The `Projects.WIP.Post` example sends `expectedCount` 1 and tells the caller to run `Projects.WIP.PreviewPost` first.

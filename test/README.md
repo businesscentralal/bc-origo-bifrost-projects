@@ -2,7 +2,7 @@
 
 Both packages must compile with CodeCop, AppSourceCop and UICop with 0 errors and 0 warnings.
 The test package uses `test/ruleset.json`, which switches off exactly two rules that cannot apply to it:
-AS0084 (the test object ID range 97100..97199) and AS0092 (no telemetry). The product package uses no ruleset.
+AS0084 (the test object ID range 97100..97199 and 95000..95099) and AS0092 (no telemetry). The product package uses no ruleset.
 
 Replace `<checkout>` with the full path of your clone and `<compiler>` with the full path of the AL
 extension's `bin` folder. Use full paths for every option.

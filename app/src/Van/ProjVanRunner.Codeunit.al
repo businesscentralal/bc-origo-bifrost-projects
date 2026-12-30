@@ -46,6 +46,7 @@ codeunit 70013475 "Proj. Van Runner ori"
         Line: Record "Time Sheet Line";
         Usage: Record "TS Usage Line ori";
         VisitRunner: Codeunit "Proj. Visit Runner ori";
+        ProjectsEvents: Codeunit "Projects Events ori";
         Items: JsonArray;
         Entry: JsonToken;
         Lines: JsonArray;
@@ -82,6 +83,7 @@ codeunit 70013475 "Proj. Van Runner ori"
             Usage."Client Request Id" := CopyStr(Payload.GetText('clientRequestId'), 1, MaxStrLen(Usage."Client Request Id"));
             Usage.Status := Usage.Status::Open;
             Usage.Insert(true);
+            ProjectsEvents.ReportNewUsage(Usage);
             Lines.Add(LineNode(Usage));
         end;
         Response.Add('status', 'Success');

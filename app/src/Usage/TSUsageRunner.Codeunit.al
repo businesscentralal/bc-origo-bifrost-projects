@@ -31,6 +31,7 @@ codeunit 70013403 "TS Usage Runner ori"
     var
         Usage: Record "TS Usage Line ori";
         Mgt: Codeunit "TS Usage Mgt ori";
+        ProjectsEvents: Codeunit "Projects Events ori";
         Params: JsonObject;
         Lines: JsonArray;
         Response: JsonObject;
@@ -55,6 +56,7 @@ codeunit 70013403 "TS Usage Runner ori"
         Usage."Serial No." := CopyStr(Mgt.GetText(Params, 'serialNo'), 1, MaxStrLen(Usage."Serial No."));
         Usage.Status := Usage.Status::Open;
         Usage.Insert();
+        ProjectsEvents.ReportNewUsage(Usage);
         Lines.Add(Mgt.LineNode(Usage, true));
         Response.Add('status', 'Success');
         Response.Add('lines', Lines);
@@ -65,11 +67,13 @@ codeunit 70013403 "TS Usage Runner ori"
     var
         Usage: Record "TS Usage Line ori";
         Mgt: Codeunit "TS Usage Mgt ori";
+        ProjectsEvents: Codeunit "Projects Events ori";
         Params: JsonObject;
         Token: JsonToken;
         Entry: JsonToken;
         Lines: JsonArray;
         Response: JsonObject;
+        OldStatus: Enum "TS Usage Status ori";
         Operation: Integer;
         Index: Integer;
     begin
@@ -81,6 +85,7 @@ codeunit 70013403 "TS Usage Runner ori"
             Token.AsArray().Get(Index, Entry);
             Usage.Get(Entry.AsValue().AsInteger());
             Mgt.ValidateDecision(Usage, Operation, CopyStr(Mgt.GetText(Params, 'timeSheetNo'), 1, MaxStrLen(Usage."Time Sheet No.")));
+            OldStatus := Usage.Status;
             case Operation of
                 2:
                     Usage.Status := Usage.Status::Submitted;
@@ -97,6 +102,7 @@ codeunit 70013403 "TS Usage Runner ori"
                     end;
             end;
             Usage.Modify();
+            ProjectsEvents.ReportUsageChange(Usage, OldStatus);
             Lines.Add(Mgt.LineNode(Usage, true));
         end;
         Response.Add('status', 'Success');
@@ -109,11 +115,13 @@ codeunit 70013403 "TS Usage Runner ori"
         Usage: Record "TS Usage Line ori";
         Journal: Codeunit "TS Usage Journal ori";
         Mgt: Codeunit "TS Usage Mgt ori";
+        ProjectsEvents: Codeunit "Projects Events ori";
         Params: JsonObject;
         Token: JsonToken;
         Entry: JsonToken;
         Lines: JsonArray;
         Response: JsonObject;
+        OldStatus: Enum "TS Usage Status ori";
         Template: Code[10];
         Batch: Code[10];
         Index: Integer;
@@ -129,8 +137,10 @@ codeunit 70013403 "TS Usage Runner ori"
             Usage."Journal Line No." := Journal.CreateJournalLine(Usage, Template, Batch, false, Usage."Document No.");
             Usage."Journal Template Name" := Template;
             Usage."Journal Batch Name" := Batch;
+            OldStatus := Usage.Status;
             Usage.Status := Usage.Status::Transferred;
             Usage.Modify();
+            ProjectsEvents.ReportUsageChange(Usage, OldStatus);
             Lines.Add(Mgt.LineNode(Usage, true));
         end;
         Response.Add('status', 'Success');
