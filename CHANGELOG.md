@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### #350
+
+- Maintenance: the build now runs CodeCop and UICop on the app and the test app, so their warnings show in the build log. No change in behaviour; no new object IDs; no docs impact.
+
 ### #270
 
 - Projects reports three events that a listener such as Orchestrator can start a playbook from: **Field Visit Completed**, **Follow-up Request Status Changed** and **Time Sheet Usage Status Changed**. Each change of status gives one event; posting previews, unchanged statuses and refused requests give none. The events hold project, task and status only, no personal data. Without a listener nothing changes. See `docs/projects.md`, "Events that can start a playbook".

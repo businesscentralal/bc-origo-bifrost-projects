@@ -29,4 +29,4 @@ dotnet <compiler>/alc.dll /project:<checkout>/test /packagecachepath:<checkout>/
 ```
 
 The compiler reads `test/AppSourceCop.json` from the project folder by itself. The ruleset applies only when
-`/ruleset` is passed. CI does not run these analyzers on the test app.
+`/ruleset` is passed. CI runs CodeCop and UICop on the test app, but not AppSourceCop.
