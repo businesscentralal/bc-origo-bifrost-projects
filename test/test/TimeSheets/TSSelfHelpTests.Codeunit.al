@@ -87,7 +87,7 @@ codeunit 97118 "TS Self Help Tests"
     [Test]
     procedure Scenario_AC05_RecordsSetHintNamesSelfServiceTypes()
     var
-        TempArgument: Record "Message Argument ori";
+        TempArgument: Record "Message Argument ori" temporary;
         Hint: Text;
     begin
         // Story #129, AC05 | Time: none | Risk: none

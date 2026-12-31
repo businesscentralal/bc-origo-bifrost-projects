@@ -348,7 +348,7 @@ codeunit 97186 "Proj. Visit Tests ori"
     var
         Visit: Record "Proj. Field Visit ori";
         TempArgument: Record "Message Argument ori" temporary;
-        TempMessageTask: Record "Message Argument ori";
+        TempMessageTask: Record "Message Argument ori" temporary;
         StopImpl: Codeunit "Proj. Visit Stop Impl ori";
         QueuedMessage: RecordRef;
         ResourceNo: Code[20];
