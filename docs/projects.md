@@ -14,11 +14,15 @@ The existing **Related → Setup** entry remains available after **Bifrost Setup
 In Icelandic, choose **Uppsetning → Uppsetning verkefna**.
 The page is not in search (#342).
 
-Open **Technician Setup** (**Uppsetning tæknimanna**) from **Bifröst → Setup**, and
-**Time Sheet Usage Lines** (**Notkunarlínur tímaskýrslna**) from **Bifröst → Tools**
-(**Verkfæri**). Both are also under **Related** and are shown to users with the right to
-the page: `PROJ TS ADMIN ori` for Technician Setup, `BIFROST Read ori` or
-`BIFROST Full ori` for Time Sheet Usage Lines. Neither is in search.
+Open **Technician Setup** (**Uppsetning tæknimanna**) from **Bifröst → Setup**. It is
+also under **Related** and is shown to users with the right to the page
+(`PROJ TS ADMIN ori`). It is not in search.
+
+**Time Sheet Usage Lines** (**Notkunarlínur tímaskýrslna**) opens from the time sheet
+with **Usage Lines** (**Notkunarlínur**) on **Time Sheet Card**, **Manager Time Sheet
+List** and **Time Sheet Archive Card**, and shows the lines of that time sheet only. The
+action is shown to users with the right to the page: `BIFROST Read ori` or
+`BIFROST Full ori`. The page is not in search.
 
 Open **Set up Bifrost Projects** from Assisted Setup, from the action on **Projects Setup**
 or from Foundation's registered applications (#113). The guide is not in search. It has five steps: Welcome,

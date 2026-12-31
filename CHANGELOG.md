@@ -28,10 +28,15 @@
 - `Projects.PurchaseLine.Link` names the value that is wrong and gives a next step that fits it. An unknown document is refused on `documentNo`, an unknown line on `lineNo`, an unknown project on `projectNo` and an unknown task on `taskNo` (`RecordNotFound`). A total or heading task asks for a posting task. A planning line that does not fit the purchase line (type, No., Usage Link off, or created by the system) is refused with `InvalidParameter` on `planningLineNo` before anything is written; before, the raw Business Central error came back. The refusals for a blocked project and for `lineType` against a planning line have their own texts; their codes and parameters are unchanged. Repeating an existing link still returns `changed: false`.
 - The errors help of the type lists each code once and says when it occurs. Tests extend 97124, in 1033 and 1039. No new object IDs; no docs impact.
 
+### #347
+
+- **Usage Lines** (**Notkunarlínur**) on **Time Sheet Card**, **Manager Time Sheet List** and **Time Sheet Archive Card** opens **Time Sheet Usage Lines** with the lines of that time sheet only. It is shown to users with the right to the page.
+- New page extensions 70013505, 70013506 and 70013507; tests extend 97191.
+
 ### #342
 
 - **Projects Setup**, **Set up Bifrost Projects**, **Technician Setup** and **Time Sheet Usage Lines** are no longer found in search (`UsageCategory = None`). **Project Follow-up Requests** stays searchable.
-- The **Bifröst** page has two new actions, in English and Icelandic: **Technician Setup** under **Setup** and **Time Sheet Usage Lines** under **Tools**, both also under **Related**. They are shown to users with the right to the page. Projects Setup opens from the Bifröst page as before, and the guide from Projects Setup and Assisted Setup.
+- The **Bifröst** page has a new action, in English and Icelandic: **Technician Setup** under **Setup**, also under **Related**. It is shown to users with the right to the page. Projects Setup opens from the Bifröst page as before, and the guide from Projects Setup and Assisted Setup.
 - Changed objects: pages 70013400, 70013471, 70013482 and 70013500, page extension 70013504; tests extend 97191. No new object IDs.
 
 ### #291
