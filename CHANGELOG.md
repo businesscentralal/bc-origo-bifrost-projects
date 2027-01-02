@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### #353
+
+- Help only, no change in behaviour. The `description` parameter of a planning line no longer promises that an omitted description is always kept on an update. It now says that sending `type` or `no` can replace or clear the text, and that `description` in the same call keeps or sets it. On a new line an omitted description comes from the record in `no`. Each message type shows only what applies to it: `Projects.PlanningLine.Create/Update`, and the nested planning lines of `Projects.Project.Create/Update` and `Projects.Task.Create/Update`. The notes of `Projects.PlanningLine.Update` say that `type` clears `no` and `description`.
+- Tests extend 97101, in 1033 and 1039. No new object IDs.
+
 ### #352
 
 - Help only, no change in behaviour. The `type` parameter of a planning line now says what happens when it is omitted: a new line gets `Resource`, and an existing line keeps its current type. Each message type shows only what applies to it: `Projects.PlanningLine.Create/Update`, and the nested planning lines of `Projects.Project.Create/Update` and `Projects.Task.Create/Update`.

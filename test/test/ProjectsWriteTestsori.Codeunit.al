@@ -5,6 +5,7 @@ using Origo.Bifrost.Projects;
 using Microsoft.Projects.Project.Job;
 using Microsoft.Projects.Project.Planning;
 using Microsoft.Projects.Project.Setup;
+using Microsoft.Projects.Resources.Resource;
 using Microsoft.Sales.Customer;
 using System.TestLibraries.Utilities;
 
@@ -16,6 +17,11 @@ codeunit 97101 "Projects Write Tests ori"
     var
         Assert: Codeunit "Library Assert";
         Library: Codeunit "Projects Test Library ori";
+        CustomDescriptionTok: Label 'X custom description', Locked = true;
+        SentDescriptionTok: Label 'X sent description', Locked = true;
+        ResourceANameTok: Label 'X resource A', Locked = true;
+        ResourceBNameTok: Label 'X resource B', Locked = true;
+        ItemDescriptionTok: Label 'X Projects item', Locked = true;
 
     [Test]
     procedure Scenario_AC01_CreateProject_NativeFieldsPersist()
@@ -1072,6 +1078,185 @@ codeunit 97101 "Projects Write Tests ori"
         AssertTypeHelp("Message Type ori"::"Projects.PlanningLine.Update", 'type', false, true);
     end;
 
+    /// <summary>#353 AC1 to AC3: what an update stores when description is omitted or sent, on every path that changes a planning line.</summary>
+    [Test]
+    procedure Issue353_AC3_UpdateDescription_StoredLine()
+    var
+        LanguageId: Integer;
+    begin
+        foreach LanguageId in Library.SupportedLanguages() do begin
+            AssertStoredDescriptions(LanguageId, "Message Type ori"::"Projects.PlanningLine.Update");
+            AssertStoredDescriptions(LanguageId, "Message Type ori"::"Projects.Task.Update");
+            AssertStoredDescriptions(LanguageId, "Message Type ori"::"Projects.Project.Update");
+        end;
+    end;
+
+    /// <summary>#353 AC1: a number that does not exist is refused, and the line keeps its number and description.</summary>
+    [Test]
+    procedure Issue353_AC1_UnknownNo_IsRefusedAndKeepsDescription()
+    var
+        PlanningLine: Record "Job Planning Line";
+        Seeded: JsonObject;
+        Change: JsonObject;
+        LanguageId: Integer;
+    begin
+        Seeded := Library.NewPlanningRequest('Resource');
+        Seeded.Add('description', CustomDescriptionTok);
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.PlanningLine.Create", Seeded), 'Success');
+        Change.Add('projectNo', Seeded.GetText('projectNo'));
+        Change.Add('taskNo', 'X100');
+        Change.Add('lineNo', 10000);
+        Change.Add('no', 'X353-NOT-THERE');
+        foreach LanguageId in Library.SupportedLanguages() do begin
+            Library.AssertStatus(Library.DispatchInLanguage(LanguageId, "Message Type ori"::"Projects.PlanningLine.Update", Change), 'Error');
+            PlanningLine.Get(Seeded.GetText('projectNo'), 'X100', 10000);
+            Assert.AreEqual(Seeded.GetText('no'), PlanningLine."No.", 'The number stays after a refusal.');
+            Assert.AreEqual(CustomDescriptionTok, PlanningLine.Description, 'The description stays after a refusal.');
+        end;
+    end;
+
+    /// <summary>#353 AC1 to AC3: the help of each message type says only what applies to it, in the same English text in both languages.</summary>
+    [Test]
+    procedure Issue353_AC2_DescriptionHelp_StatesWhatOmittingDoes()
+    var
+        Notes: Text;
+        LanguageId: Integer;
+        PreviousLanguage: Integer;
+        Contract: Interface "Msg Contract ori";
+        TypeClearsTok: Label 'Sending type clears no and description, so send no and description with it; no then fills in the standard name or description of the record.', Locked = true;
+    begin
+        AssertDescriptionHelp("Message Type ori"::"Projects.PlanningLine.Create", 'description', true, false);
+        AssertDescriptionHelp("Message Type ori"::"Projects.Task.Create", 'planningLines.description', true, false);
+        AssertDescriptionHelp("Message Type ori"::"Projects.Project.Create", 'tasks.planningLines.description', true, false);
+        AssertDescriptionHelp("Message Type ori"::"Projects.Task.Update", 'planningLines.description', true, true);
+        AssertDescriptionHelp("Message Type ori"::"Projects.Project.Update", 'tasks.planningLines.description', true, true);
+        AssertDescriptionHelp("Message Type ori"::"Projects.PlanningLine.Update", 'description', false, true);
+
+        Contract := "Message Type ori"::"Projects.PlanningLine.Update";
+        foreach LanguageId in Library.SupportedLanguages() do begin
+            PreviousLanguage := GlobalLanguage();
+            GlobalLanguage(LanguageId);
+            Contract.GetNotes(Notes);
+            GlobalLanguage(PreviousLanguage);
+            Assert.IsTrue(Notes.Contains(TypeClearsTok), 'The notes say what type does to no and description: ' + Format(LanguageId));
+        end;
+    end;
+
+    local procedure AssertStoredDescriptions(LanguageId: Integer; MessageType: Enum "Message Type ori")
+    var
+        PlanningLine: Record "Job Planning Line";
+        Project: Record Job;
+        Seeded: JsonObject;
+        ItemLine: JsonObject;
+        ProjectNo: Code[20];
+        ResourceA: Code[20];
+        ResourceB: Code[20];
+        ItemNo: Code[20];
+    begin
+        // [GIVEN] Two resources with different names and an item, and one line for a resource and one for the item, created without a description.
+        Seeded := Library.NewPlanningRequest('Resource');
+        ProjectNo := CopyStr(Seeded.GetText('projectNo'), 1, MaxStrLen(ProjectNo));
+        ResourceA := CopyStr(Seeded.GetText('no'), 1, MaxStrLen(ResourceA));
+        NameResource(ResourceA, ResourceANameTok);
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.PlanningLine.Create", Seeded), 'Success');
+        PlanningLine.Get(ProjectNo, 'X100', 10000);
+        Assert.AreEqual(ResourceANameTok, PlanningLine.Description, 'A new line takes the name of the resource.');
+
+        Project.Get(ProjectNo);
+        ItemNo := Library.SeedPlanningMaster(Project."Bill-to Customer No.", 'Item');
+        ItemLine.Add('projectNo', ProjectNo);
+        ItemLine.Add('taskNo', 'X100');
+        ItemLine.Add('lineNo', 20000);
+        ItemLine.Add('type', 'Item');
+        ItemLine.Add('no', ItemNo);
+        Library.AssertStatus(Library.ExecuteNative("Message Type ori"::"Projects.PlanningLine.Create", ItemLine), 'Success');
+        PlanningLine.Get(ProjectNo, 'X100', 20000);
+        Assert.AreEqual(ItemDescriptionTok, PlanningLine.Description, 'A new line takes the description of the item.');
+
+        ResourceB := Library.SeedPlanningMaster(Project."Bill-to Customer No.", 'Resource');
+        NameResource(ResourceB, ResourceBNameTok);
+
+        // [WHEN] A line with a custom description is changed. [THEN] The stored description is what the help says.
+        // Neither type nor no: the text stays.
+        AssertDescriptionAfter(LanguageId, MessageType, ProjectNo, 10000, '', '', '', ResourceA, CustomDescriptionTok);
+        // (b) The same resource without a type: the text stays.
+        AssertDescriptionAfter(LanguageId, MessageType, ProjectNo, 10000, '', ResourceA, '', ResourceA, CustomDescriptionTok);
+        // (a) Another resource: the name of that resource.
+        AssertDescriptionAfter(LanguageId, MessageType, ProjectNo, 10000, '', ResourceB, '', ResourceB, ResourceBNameTok);
+        // (e) The same type and the same resource: the name of the resource.
+        AssertDescriptionAfter(LanguageId, MessageType, ProjectNo, 10000, 'Resource', ResourceB, '', ResourceB, ResourceBNameTok);
+        // (c) Another resource with a description: the text that was sent.
+        AssertDescriptionAfter(LanguageId, MessageType, ProjectNo, 10000, '', ResourceA, SentDescriptionTok, ResourceA, SentDescriptionTok);
+        // (d) The same item: the description of the item.
+        AssertDescriptionAfter(LanguageId, MessageType, ProjectNo, 20000, '', ItemNo, '', ItemNo, ItemDescriptionTok);
+        // (f) A type without a number: both are empty.
+        AssertDescriptionAfter(LanguageId, MessageType, ProjectNo, 10000, 'Resource', '', '', '', '');
+    end;
+
+    // Gives the line a custom description, sends one change and compares the stored line. An empty value is not sent.
+    local procedure AssertDescriptionAfter(LanguageId: Integer; MessageType: Enum "Message Type ori"; ProjectNo: Code[20]; LineNo: Integer; TypeText: Text; No: Code[20]; Description: Text; ExpectedNo: Code[20]; ExpectedDescription: Text)
+    var
+        PlanningLine: Record "Job Planning Line";
+        NoProject: JsonObject;
+        Change: JsonObject;
+        Context: Text;
+    begin
+        PlanningLine.Get(ProjectNo, 'X100', LineNo);
+        PlanningLine.Validate(Description, CustomDescriptionTok);
+        PlanningLine.Modify(true);
+
+        Change.Add('lineNo', LineNo);
+        Change.Add('planningDate', '2026-10-17');
+        if TypeText <> '' then
+            Change.Add('type', TypeText);
+        if No <> '' then
+            Change.Add('no', No);
+        if Description <> '' then
+            Change.Add('description', Description);
+        Change.WriteTo(Context);
+        Context := Format(MessageType) + ' ' + Format(LanguageId) + ' ' + Context;
+        SendLine(LanguageId, MessageType, ProjectNo, 'X100', Change, NoProject);
+
+        PlanningLine.Get(ProjectNo, 'X100', LineNo);
+        Assert.AreEqual(ExpectedDescription, PlanningLine.Description, 'Description: ' + Context);
+        Assert.AreEqual(ExpectedNo, PlanningLine."No.", 'Number: ' + Context);
+        Assert.AreEqual(20261017D, PlanningLine."Planning Date", 'The change is stored: ' + Context);
+    end;
+
+    local procedure NameResource(ResourceNo: Code[20]; NewName: Text[100])
+    var
+        Resource: Record Resource;
+    begin
+        Resource.Get(ResourceNo);
+        Resource.Validate(Name, NewName);
+        Resource.Modify(true);
+    end;
+
+    local procedure AssertDescriptionHelp(MessageType: Enum "Message Type ori"; Path: Text; NewLine: Boolean; ExistingLine: Boolean)
+    var
+        Entry: JsonObject;
+        Expected: Text;
+        Context: Text;
+        LanguageId: Integer;
+        DescriptionTok: Label 'Native planning line description.', Locked = true;
+        NewLineTok: Label ' Omitted on a new line: the name or description of the record in no.', Locked = true;
+        ExistingLineTok: Label ' Omitted on an existing line (operation Update): the current text is kept when neither type nor no is sent. Sending type or no can replace or clear it. To keep or set a text, send description in the same call.', Locked = true;
+    begin
+        Expected := DescriptionTok;
+        if NewLine then
+            Expected += NewLineTok;
+        if ExistingLine then
+            Expected += ExistingLineTok;
+        foreach LanguageId in Library.SupportedLanguages() do begin
+            Context := Format(MessageType) + ' ' + Path + ' ' + Format(LanguageId);
+            Entry := ServedParameter(LanguageId, MessageType, Path);
+            Assert.AreEqual(Expected, Entry.GetText('description'), Context);
+            // The contract itself stays as it was.
+            Assert.IsFalse(Entry.GetBoolean('required'), 'description stays optional: ' + Context);
+            Assert.AreEqual(100, Entry.GetInteger('maxLength'), 'The length stays: ' + Context);
+        end;
+    end;
+
     local procedure AssertNewLineIsResource(LanguageId: Integer; MessageType: Enum "Message Type ori")
     var
         PlanningLine: Record "Job Planning Line";
@@ -1214,15 +1399,30 @@ codeunit 97101 "Projects Write Tests ori"
 
     local procedure AssertServedType(LanguageId: Integer; MessageType: Enum "Message Type ori"; Path: Text; Expected: Text)
     var
+        Entry: JsonObject;
+        Context: Text;
+        Allowed: Text;
+    begin
+        Context := Format(MessageType) + ' ' + Path + ' ' + Format(LanguageId);
+        Entry := ServedParameter(LanguageId, MessageType, Path);
+        Assert.AreEqual(Expected, Entry.GetText('description'), Context);
+        // The contract itself stays as it was.
+        Assert.IsFalse(Entry.GetBoolean('required'), 'type stays optional: ' + Context);
+        Assert.IsFalse(Entry.Contains('default') or Entry.Contains('defaultValue'), 'No default key is added: ' + Context);
+        Entry.GetArray('allowed').WriteTo(Allowed);
+        Assert.AreEqual('["Resource","Item","G/L Account","Text"]', Allowed, 'The allowed values stay: ' + Context);
+    end;
+
+    // Reads one parameter of the served help. Path names the parameter with its parents, for example planningLines.type.
+    local procedure ServedParameter(LanguageId: Integer; MessageType: Enum "Message Type ori"; Path: Text) Entry: JsonObject
+    var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Served: JsonObject;
-        Entry: JsonObject;
         Level: JsonArray;
         Token: JsonToken;
         PreviousLanguage: Integer;
         Context: Text;
         Name: Text;
-        Allowed: Text;
         Found: Boolean;
     begin
         Context := Format(MessageType) + ' ' + Path + ' ' + Format(LanguageId);
@@ -1245,13 +1445,6 @@ codeunit 97101 "Projects Write Tests ori"
             if Entry.Contains('children') then
                 Level := Entry.GetArray('children');
         end;
-
-        Assert.AreEqual(Expected, Entry.GetText('description'), Context);
-        // The contract itself stays as it was.
-        Assert.IsFalse(Entry.GetBoolean('required'), 'type stays optional: ' + Context);
-        Assert.IsFalse(Entry.Contains('default') or Entry.Contains('defaultValue'), 'No default key is added: ' + Context);
-        Entry.GetArray('allowed').WriteTo(Allowed);
-        Assert.AreEqual('["Resource","Item","G/L Account","Text"]', Allowed, 'The allowed values stay: ' + Context);
     end;
 
     /// <summary>Issue #344 AC1, AC2 and AC4: the project, task, planning line and amount examples run and match the answers.</summary>

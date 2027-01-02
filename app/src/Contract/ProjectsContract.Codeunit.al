@@ -108,7 +108,7 @@ codeunit 70013504 "Projects Contract ori"
                         Result.Add(DecorateParameter(ContractMgt.Parameter('lineType', 'string', false, 'Budget, Billable or Both Budget and Billable; native default on create.'), 'string', 0, 'Budget,Billable,Both Budget and Billable'));
                         Result.Add(DecorateParameter(ContractMgt.Parameter('type', 'string', false, PlanningLineTypeText(Operation, Nested)), 'string', 0, 'Resource,Item,G/L Account,Text'));
                         Result.Add(DecorateParameter(ContractMgt.Parameter('no', 'string', false, 'Native resource, item or G/L account number for the selected type.'), 'string', 20, ''));
-                        Result.Add(DecorateParameter(ContractMgt.Parameter('description', 'string', false, 'Native description; omitted on update preserves the current value.'), 'string', 100, ''));
+                        Result.Add(DecorateParameter(ContractMgt.Parameter('description', 'string', false, PlanningLineDescriptionText(Operation, Nested)), 'string', 100, ''));
                         Result.Add(DecorateParameter(ContractMgt.Parameter('planningDate', 'date', false, 'Native planning date in ISO format YYYY-MM-DD.'), 'date', 0, ''));
                         Result.Add(DecorateParameter(ContractMgt.Parameter('unitOfMeasureCode', 'string', false, 'Native unit of measure code for the selected resource or item.'), 'string', 10, ''));
                         Result.Add(DecorateParameter(ContractMgt.Parameter('quantity', 'number', false, QuantityText(Operation = 'Update')), 'number', 0, ''));
@@ -127,6 +127,20 @@ codeunit 70013504 "Projects Contract ori"
     begin
         Result := TypeTxt;
         // Nested lines of an Update can be new or existing; Projects.PlanningLine.Update never creates a line (#352).
+        if (Operation = 'Create') or Nested then
+            Result += NewLineTxt;
+        if Operation = 'Update' then
+            Result += ExistingLineTxt;
+    end;
+
+    local procedure PlanningLineDescriptionText(Operation: Text; Nested: Boolean) Result: Text
+    var
+        DescriptionTxt: Label 'Native planning line description.', Locked = true;
+        NewLineTxt: Label ' Omitted on a new line: the name or description of the record in no.', Locked = true;
+        ExistingLineTxt: Label ' Omitted on an existing line (operation Update): the current text is kept when neither type nor no is sent. Sending type or no can replace or clear it. To keep or set a text, send description in the same call.', Locked = true;
+    begin
+        Result := DescriptionTxt;
+        // Native validation of type and no writes the description, also when the value is the same as before (#353).
         if (Operation = 'Create') or Nested then
             Result += NewLineTxt;
         if Operation = 'Update' then

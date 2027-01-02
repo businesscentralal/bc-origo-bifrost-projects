@@ -161,7 +161,7 @@ codeunit 70013510 "Proj. Plan Update Impl ori" implements "Msg Interface ori", "
     /// <summary>Documents nested write behavior.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesTxt: Label 'Only the fields you send are written, but Business Central recalculates the amounts that depend on them. A new quantity also runs the standard price lookup, which can replace a unit cost and unit price that were set by hand. To set them, send unitCost and unitPrice in the same call. All changes roll back on a native error. No time sheets are processed.', Locked = true;
+        NotesTxt: Label 'Only the fields you send are written, but Business Central recalculates the amounts that depend on them. A new quantity also runs the standard price lookup, which can replace a unit cost and unit price that were set by hand. To set them, send unitCost and unitPrice in the same call. Sending type clears no and description, so send no and description with it; no then fills in the standard name or description of the record. All changes roll back on a native error. No time sheets are processed.', Locked = true;
     begin
         Notes := NotesTxt;
         exit(true);
