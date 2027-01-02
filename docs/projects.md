@@ -70,7 +70,8 @@ Descriptions, selection help and keywords support en-US and is-IS.
 All calls require a JSON object in `data`. Project, task and planning-line calls
 use `projectNo` (maximum 20 characters). WIP method calls use `code` instead;
 Get may omit it to list methods. See the [WIP method setup contract](contracts.md)
-for these two types. `subject` is not used. Update operations change only supplied fields.
+for these two types. `subject` is not used. Update operations change only supplied fields,
+but Business Central can also change fields that depend on them (see the planning line below).
 Create operations fail if the key already exists; they do not silently update it.
 
 - Project: `description` (100), `billToCustomerNo` (20), `personResponsible` (20),
@@ -84,8 +85,12 @@ Create operations fail if the key already exists; they do not silently update it
   nested `planningLines[]`); optional `type`
   (`Resource`, `Item`, `G/L Account`, `Text`; omitted on a new line: `Resource`; omitted on
   an existing line: the current type is kept), `lineType` (`Budget`, `Billable`,
-  `Both Budget and Billable`), `no` (20), `description` (100), `planningDate`,
-  `unitOfMeasureCode` (10), numeric `quantity`, `unitCost`, `unitPrice`.
+  `Both Budget and Billable`), `no` (20), `description` (100; omitted on a new line: the
+  name or description of the record in `no`), `planningDate`, `unitOfMeasureCode` (10),
+  numeric `quantity`, `unitCost`, `unitPrice`. On an existing line an omitted `description`
+  keeps its text only when neither `type` nor `no` is sent. `type` clears `no` and
+  `description`, and `no` can replace the text with the name or description of the record.
+  To keep or set a text, send `description` in the same call.
 
 Nested tasks inherit their project number; nested planning lines inherit both
 parent keys. Nested `operation` defaults to `Create`. Use `operation: "Update"` to
