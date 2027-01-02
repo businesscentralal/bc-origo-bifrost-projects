@@ -82,7 +82,8 @@ Create operations fail if the key already exists; they do not silently update it
   `Projects.PlanningLine.Create`: when omitted the next number in the task is used, highest
   existing + 10000 or 10000, and the response returns it; required on update, delete and in
   nested `planningLines[]`); optional `type`
-  (`Resource`, `Item`, `G/L Account`, `Text`), `lineType` (`Budget`, `Billable`,
+  (`Resource`, `Item`, `G/L Account`, `Text`; omitted on a new line: `Resource`; omitted on
+  an existing line: the current type is kept), `lineType` (`Budget`, `Billable`,
   `Both Budget and Billable`), `no` (20), `description` (100), `planningDate`,
   `unitOfMeasureCode` (10), numeric `quantity`, `unitCost`, `unitPrice`.
 

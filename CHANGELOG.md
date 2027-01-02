@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### #352
+
+- Help only, no change in behaviour. The `type` parameter of a planning line now says what happens when it is omitted: a new line gets `Resource`, and an existing line keeps its current type. Each message type shows only what applies to it: `Projects.PlanningLine.Create/Update`, and the nested planning lines of `Projects.Project.Create/Update` and `Projects.Task.Create/Update`.
+- Tests extend 97101, in 1033 and 1039. No new object IDs.
+
 ### #350
 
 - Maintenance: the build now runs CodeCop and UICop on the app and the test app, so their warnings show in the build log. No change in behaviour; no new object IDs; no docs impact.
