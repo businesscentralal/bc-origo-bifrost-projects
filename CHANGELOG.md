@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### #354
+
+- Tests only, no change in behaviour. The stored project and invoice currency are now checked after `Projects.Project.Create` and `Projects.Project.Update` with the currency omitted, empty and sent, with and without a new bill-to customer: an empty `currencyCode` stores local currency, also when the customer has its own currency.
+- Tests extend 97158, in 1033 and 1039. No new object IDs; no docs impact.
+
 ### #352
 
 - Help only, no change in behaviour. The `type` parameter of a planning line now says what happens when it is omitted: a new line gets `Resource`, and an existing line keeps its current type. Each message type shows only what applies to it: `Projects.PlanningLine.Create/Update`, and the nested planning lines of `Projects.Project.Create/Update` and `Projects.Task.Create/Update`.
