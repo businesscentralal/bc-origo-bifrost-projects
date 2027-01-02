@@ -106,7 +106,7 @@ codeunit 70013504 "Projects Contract ori"
                         Result.Add(DecorateParameter(ContractMgt.Parameter('lineNo', 'integer', true, 'Positive planning line number within the project and task.'), 'integer', 0, ''));
                     if Operation <> 'Delete' then begin
                         Result.Add(DecorateParameter(ContractMgt.Parameter('lineType', 'string', false, 'Budget, Billable or Both Budget and Billable; native default on create.'), 'string', 0, 'Budget,Billable,Both Budget and Billable'));
-                        Result.Add(DecorateParameter(ContractMgt.Parameter('type', 'string', false, 'Native planning line type: Resource, Item, G/L Account or Text.'), 'string', 0, 'Resource,Item,G/L Account,Text'));
+                        Result.Add(DecorateParameter(ContractMgt.Parameter('type', 'string', false, PlanningLineTypeText(Operation, Nested)), 'string', 0, 'Resource,Item,G/L Account,Text'));
                         Result.Add(DecorateParameter(ContractMgt.Parameter('no', 'string', false, 'Native resource, item or G/L account number for the selected type.'), 'string', 20, ''));
                         Result.Add(DecorateParameter(ContractMgt.Parameter('description', 'string', false, 'Native description; omitted on update preserves the current value.'), 'string', 100, ''));
                         Result.Add(DecorateParameter(ContractMgt.Parameter('planningDate', 'date', false, 'Native planning date in ISO format YYYY-MM-DD.'), 'date', 0, ''));
@@ -117,6 +117,20 @@ codeunit 70013504 "Projects Contract ori"
                     end;
                 end;
         end;
+    end;
+
+    local procedure PlanningLineTypeText(Operation: Text; Nested: Boolean) Result: Text
+    var
+        TypeTxt: Label 'Native planning line type: Resource, Item, G/L Account or Text.', Locked = true;
+        NewLineTxt: Label ' Omitted on a new line: Resource.', Locked = true;
+        ExistingLineTxt: Label ' Omitted on an existing line (operation Update): the current type is kept.', Locked = true;
+    begin
+        Result := TypeTxt;
+        // Nested lines of an Update can be new or existing; Projects.PlanningLine.Update never creates a line (#352).
+        if (Operation = 'Create') or Nested then
+            Result += NewLineTxt;
+        if Operation = 'Update' then
+            Result += ExistingLineTxt;
     end;
 
     local procedure QuantityText(CanUpdate: Boolean): Text
